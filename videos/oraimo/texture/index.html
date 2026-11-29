@@ -139,7 +139,7 @@ const show = (el, on) => { el.style.display = on ? '' : 'none'; };
 const blur = (el, b) => { el.style.filter = b > .15 ? `blur(${b.toFixed(2)}px)` : 'none'; };
 const rnd = (s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(23);
 // typing on twos: chunks land on whole drawings (1/12 s)
-const drawn = t => Math.floor(t * 12 + 1e-6) / 12;
+const drawn = t => Math.round(t * 12) / 12;
 
 // ---------- build ----------
 const TITLE = 'SpaceBuds Neo+', INTRO = 'Introducing';
@@ -199,7 +199,7 @@ function layout() {
 
 // ---------- seek ----------
 function paint(t) {
-  const L = id => $(id);
+  const L = id => $(id), tq = drawn(t);  // tq: the drawing this frame belongs to; every on/off change reads it so blur never doubles a state
   // ===== 1. title (0 - 1.62) =====
   const on1 = t < 1.62; show(L('L1'), on1);
   if (on1) {
@@ -233,17 +233,17 @@ function paint(t) {
       s.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; blur(s.el, Math.abs(s.d - 1) * 9); });
     // chat: each bubble springs in from the right; the thread scrolls up as it grows
     let scroll = 0; CB.forEach(b => { scroll += (b.h + 16) * clamp(S(t - b.t0 - .05, CARD)); });
-    CB.forEach(b => { const p = S(t - b.t0, SNAP), cx = b.k === 's' ? 2300 - b.w : 1560; b.el.style.visibility = t >= b.t0 ? 'visible' : 'hidden';
+    CB.forEach(b => { const p = S(t - b.t0, SNAP), cx = b.k === 's' ? 2300 - b.w : 1560; b.el.style.visibility = tq >= drawn(b.t0) ? 'visible' : 'hidden';
       b.el.style.transform = `translate(${(cx + 120 * (1 - clamp(p))).toFixed(1)}px,${(900 + b.y - scroll + 30 * (1 - clamp(p))).toFixed(1)}px) scale(${(.9 + .1 * p).toFixed(3)})`; blur(b.el, 8 * (1 - clamp(p))); });
     // the photo window with its stepped trail (black stage left of the field)
     const wp = u => { const a = cm(u, 3.72, .1, .22), b = cm(u, 4.7, .35), c = cm(u, 5.42, .1);
       return { x: -1500 + 900 * (1 - a) - 80 + 260 * b + 820 * c, y: 560 - 120 * b - 760 * c, s: (1 - .18 * b) * (1 - .45 * c) }; };
     const on5 = t >= 3.55; show(L('win'), on5);
     if (on5) { const p = wp(t), w = 940 * p.s, h = 720 * p.s; Object.assign(L('win').style, { left: (p.x - w / 2) + 'px', top: (p.y - h / 2) + 'px', width: w + 'px', height: h + 'px' });
-      const k = clamp(Math.floor((t - 3.75) * 6), 0, WI.length - 1); WI.forEach((im, i) => im.style.visibility = i === k ? 'visible' : 'hidden');
+      const k = clamp(Math.floor((tq - 3.75) * 6 + 1e-6), 0, WI.length - 1); WI.forEach((im, i) => im.style.visibility = i === k ? 'visible' : 'hidden');
       TR.forEach((d, i) => { const q = wp(t - (i + 1) * .024), g = 20, W = Math.round(940 * q.s / g) * g, Hh = Math.round(720 * q.s / g) * g;
         Object.assign(d.style, { left: Math.round((q.x - W / 2) / g) * g + 'px', top: Math.round((q.y - Hh / 2) / g) * g + 'px', width: W + 'px', height: Hh + 'px', visibility: t - (i + 1) * .024 > 3.6 ? 'visible' : 'hidden' }); });
-      const pl = t >= 4.25 && t < 4.95; L('pill5').style.visibility = pl ? 'visible' : 'hidden';
+      const pl = tq >= 4.25 && tq < 4.95; L('pill5').style.visibility = pl ? 'visible' : 'hidden';
       if (pl) { const pp = S(t - 4.25, SNAP); L('pill5').style.transform = `translate(${(p.x - w / 2 - 170).toFixed(1)}px,${(p.y - h / 2 - 40 + 20 * (1 - pp)).toFixed(1)}px) scale(${(.8 + .2 * pp).toFixed(3)})`; }
     } else TR.forEach(d => d.style.visibility = 'hidden');
   }
@@ -253,7 +253,7 @@ function paint(t) {
     // the camera creeps back, then accelerates into a pull as the frame melts out of focus
     const z = czoom(t, [[5.5, 1.06], [5.9, 1.0, .4], [7.02, .45, .17, .2]]); place(L('W6'), [960, 540 + 8 * Math.sin(t * 1.4)], z);
     DS.forEach((s, i) => { const t0 = drawn(5.52 + i * .058), p = S(t - t0, { k: 380, c: 26 });
-      s.style.visibility = t >= t0 ? 'visible' : 'hidden'; s.style.transform = `translateY(${(34 * (1 - p)).toFixed(1)}px) rotate(${(7 * (1 - p) * (i % 2 ? 1 : -1)).toFixed(2)}deg)`; s.style.filter = p < .97 ? `blur(${(9 * (1 - clamp(p))).toFixed(1)}px)` : 'none'; });
+      s.style.visibility = tq >= t0 ? 'visible' : 'hidden'; s.style.transform = `translateY(${(34 * (1 - p)).toFixed(1)}px) rotate(${(7 * (1 - p) * (i % 2 ? 1 : -1)).toFixed(2)}deg)`; s.style.filter = p < .97 ? `blur(${(9 * (1 - clamp(p))).toFixed(1)}px)` : 'none'; });
     const melt = clamp(2 * cm(t, 6.98, .1)); blur(L('L6'), 42 * melt);
   }
   // ===== 7. cards in depth (6.95 - 10.15) =====
@@ -273,7 +273,7 @@ function paint(t) {
     ['c7a', 'c7b', 'c7c', 'c7d'].forEach((id, i) => L(id).style.transform = `translateY(${(8 * Math.sin(t * 1.1 + i * 1.7)).toFixed(1)}px)`);
   }
   // ===== 8-11. the white half (10.0 - 16.8) =====
-  const on8 = t >= 10.0 && t < 16.8; show(L('L8'), on8);
+  const on8 = t >= 10.0 && tq < 16.8; show(L('L8'), on8);
   if (on8) {
     // out of a white blur; locked once the fog arrives (the calm half), only one whip from the pill to the fog
     const z = czoom(t, [[10.0, 1.0], [10.62, 1.3, .2], [10.98, 1.0, .1, .2]]);
@@ -282,16 +282,16 @@ function paint(t) {
     // the pairing pill: a dot that stretches into a field and types the name
     const g1 = clamp(S(t - 10.16, SNAP)), g2 = S(t - 10.38, CARD), w = lerp(96 * g1, 1100, g2);
     Object.assign(L('pill').style, { width: Math.max(1, w).toFixed(1) + 'px', left: (960 - w / 2).toFixed(1) + 'px', top: (540 - 48) + 'px', transform: `scale(${(.6 + .4 * g1).toFixed(3)})` });
-    const chunks = [[10.42, 'S'], [10.5, 'Space'], [10.58, 'SpaceBuds'], [10.67, 'SpaceBuds Neo+']]; let s = ''; chunks.forEach(([tc, v]) => { if (t >= tc) s = v; }); L('ptxt').textContent = s;
+    const chunks = [[10.42, 'S'], [10.5, 'Space'], [10.58, 'SpaceBuds'], [10.67, 'SpaceBuds Neo+']]; let s = ''; chunks.forEach(([tc, v]) => { if (tq >= tc) s = v; }); L('ptxt').textContent = s;
     const gl = clamp(S(t - 10.58, SOFT)); [['glowT', 540 - 62], ['glowB', 540 + 60]].forEach(([id, y]) => Object.assign(L(id).style, { width: (900 * gl).toFixed(1) + 'px', left: (960 - 450 * gl + (id === 'glowB' ? -120 : 140) * (1 - gl)).toFixed(1) + 'px', top: y + 'px' }));
     // the fog breathes
     L('fog').style.transform = `translate(${(30 * Math.sin(t * .5)).toFixed(1)}px,${(18 * Math.cos(t * .6)).toFixed(1)}px) scale(${(1 + .04 * Math.sin(t * .7)).toFixed(3)})`;
     // "30 Hours Of Playtime": grows as it types, spills past the edge, shrinks back; then the caret line pulls it away
     const CX = 3200, GT = '30 Hours Of Playtime';
     const tchunks = [[11.08, 1], [11.17, 2], [11.25, 4], [11.33, 5], [11.42, 7], [11.5, 9], [11.58, 10], [11.67, 12], [11.75, 13], [11.83, 15], [11.92, 17], [12.0, 19], [12.08, 20]];
-    let n = 0; tchunks.forEach(([tc, k]) => { if (t >= tc) n = k; });
-    const del = [[12.8, 17], [12.88, 12], [12.96, 8], [13.04, 5], [13.12, 2], [13.2, 0]]; del.forEach(([tc, k]) => { if (t >= tc) n = Math.min(n, k); });
-    const gOn = t >= 11.05 && t < 13.28; show(L('grow'), gOn);
+    let n = 0; tchunks.forEach(([tc, k]) => { if (tq >= tc) n = k; });
+    const del = [[12.8, 17], [12.88, 12], [12.96, 8], [13.04, 5], [13.12, 2], [13.2, 0]]; del.forEach(([tc, k]) => { if (tq >= tc) n = Math.min(n, k); });
+    const gOn = tq >= 11.05 && tq < 13.28; show(L('grow'), gOn);
     if (gOn) { L('grow').textContent = GT.slice(0, n) + '|';
       const sc = ct(t, [[11.05, .32], [11.6, .95, .25], [12.12, 2.15, .14, .18], [12.5, .78, .14, .25]]);
       const slide = -760 * cm(t, 12.98, .16); const gw = L('grow').offsetWidth;
@@ -303,18 +303,18 @@ function paint(t) {
       L('clp').setAttribute('d', `M ${x0} ${y0} L ${x0 + 700} ${y0} C ${x0 + 780} ${y0} ${x0 + 780} ${y0 - 70} ${x0 + 820} ${y0 - 70}`);
       const pl = L('clp').getTotalLength(); L('clp').setAttribute('stroke-dasharray', `${Math.max(0, Math.min(len, pl) - back)} ${pl * 2}`); L('clp').setAttribute('stroke-dashoffset', (-Math.min(back, pl)).toFixed(1)); }
     // "Made for [tile]": the tile swaps on every beat; the group re-centres; then the claims swap in full
-    const mOn = t >= 13.12 && t < 14.6; L('madeG').style.display = mOn ? 'flex' : 'none';
-    if (mOn) { const MT = 'Made for', mc = [[13.12, 1], [13.2, 3], [13.29, 5], [13.37, 6], [13.45, 8]]; let k = 0; mc.forEach(([tc, v]) => { if (t >= tc) k = v; }); L('madeT').textContent = MT.slice(0, k);
-      const tOn = t >= 13.55; L('tile').style.display = tOn ? 'block' : 'none'; const bi = clamp(Math.floor((t - 13.55) / .25), 0, TI.length - 1);
+    const mOn = tq >= 13.12 && tq < 14.6; L('madeG').style.display = mOn ? 'flex' : 'none';
+    if (mOn) { const MT = 'Made for', mc = [[13.12, 1], [13.2, 3], [13.29, 5], [13.37, 6], [13.45, 8]]; let k = 0; mc.forEach(([tc, v]) => { if (tq >= tc) k = v; }); L('madeT').textContent = MT.slice(0, k);
+      const tOn = tq >= 13.55; L('tile').style.display = tOn ? 'block' : 'none'; const bi = clamp(Math.floor((tq - 13.55) / .25 + 1e-6), 0, TI.length - 1);
       TI.forEach((im, i) => im.style.visibility = i === bi ? 'visible' : 'hidden');
       const pop = S(t - (13.55 + bi * .25), SNAP); L('tile').style.transform = `scale(${(.86 + .14 * pop).toFixed(3)})`;
       const gw = L('madeG').offsetWidth; Object.assign(L('madeG').style, { left: (3200 - gw / 2 - 18 * (t - 13.1)).toFixed(1) + 'px', top: (540 - 75).toFixed(1) + 'px' }); }
-    const cOn = t >= 14.6; show(L('claim'), cOn);
-    if (cOn) { L('claim').textContent = t < 15.68 ? 'Made For Every Day' : 'Beyond The Noise.'; const t0 = t < 15.68 ? 14.6 : 15.68, cw = L('claim').offsetWidth;
+    const cOn = tq >= 14.6; show(L('claim'), cOn);
+    if (cOn) { L('claim').textContent = tq < 15.68 ? 'Made For Every Day' : 'Beyond The Noise.'; const t0 = tq < 15.68 ? 14.6 : 15.68, cw = L('claim').offsetWidth;
       Object.assign(L('claim').style, { left: (3200 - cw / 2 + 40 - 70 * (t - t0)).toFixed(1) + 'px', top: (485 + 26 * (t - t0)).toFixed(1) + 'px' }); }
   }
   // ===== 12. logo on black (16.8 - 19) =====
-  const on12 = t >= 16.8; show(L('L12'), on12);
+  const on12 = tq >= 16.8; show(L('L12'), on12);
   if (on12) L('logo').style.transform = `scale(${(1 + .025 * (t - 16.8)).toFixed(4)})`;
 }
 window.seek = t => { paint(t); };
