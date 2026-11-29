@@ -89,6 +89,7 @@ For every launch, promo or product film, start with .claude/skills/climax-launch
 Before every film, and again before every new cut of it (never work from memory), read in full:
 - climax-launch: SKILL.md, TRANSITIONS.md, DEVICES.md, STORYBOARD.md, CRAFT.md, SOUND.md;
 - camera-style/SKILL.md and launch-style/SKILL.md;
+- texture-motion/SKILL.md when the film uses that style (the Krea study: twos, halftone, focus pulls, caret carriers);
 - motion-reel: SKILL.md, reference/RULES.md, and run its critique loop (review.py, flow_check.py, reference/CRITIQUE.md) on the render;
 - impeccable whenever the film shows UI screens (phones, apps, web pages).
 Start the first reply of each round with one line naming the skill files loaded, so the user can see it.
