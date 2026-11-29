@@ -164,7 +164,7 @@ const LIFE = ['life/dog1', 'life/gym1', 'life/bike1', 'life/jog1', 'people/run',
 const SW = LIFE.map((src, i) => { const el = document.createElement('div'), d = .55 + rnd() * .95, w = 230 * d, h = 290 * d;
   Object.assign(el.style, { position: 'absolute', width: w + 'px', height: h + 'px', borderRadius: (20 * d) + 'px', overflow: 'hidden', boxShadow: '0 12px 30px rgba(20,30,20,.16)' });
   el.innerHTML = `<img src="../assets/${src}.jpg" style="width:100%;height:100%;object-fit:cover">`; $('swarm').appendChild(el);
-  const a = i / LIFE.length * 6.283 + rnd() * .2, r = 430 + rnd() * 330; return { el, d, w, x: 950 + Math.cos(a) * r * 1.1 - w / 2, y: 540 + Math.sin(a) * r * .8 - h / 2, ph: rnd() * 6.28 }; });
+  const a = i / LIFE.length * 6.283 + rnd() * .2, r = 430 + rnd() * 330; return { el, d, w, k: i, x: 950 + Math.cos(a) * r * 1.1 - w / 2, y: 540 + Math.sin(a) * r * .8 - h / 2, ph: rnd() * 6.28 }; });
 { const el = document.createElement('img'); el.src = '../assets/neo/hero_cut.png'; Object.assign(el.style, { position: 'absolute', width: '420px', left: '740px', top: '300px', filter: 'drop-shadow(0 30px 40px rgba(20,30,20,.25))' }); el.id = 'hero3'; $('swarm').appendChild(el); }
 // the chat thread (Lagos, the commute)
 const CHAT = [['r', 'you on the danfo?'], ['s', "yes o. can't hear a thing"], ['r', 'switch ANC on'], ['s', "omo. it's quiet now"]];  // (user: only these four)
@@ -199,6 +199,11 @@ function layout() {
 }
 
 // ---------- seek ----------
+// the white field's camera (also used to hand the product over from card 2b without a jump)
+const cam3 = t => ({ z: czoom(t, [[1.95, 1.55], [2.3, .86, .15, .2], [2.72, 1.12, .17], [3.15, 1.38, .2], [3.62, .95, .1, .2], [5.3, .78, .25]]),
+  F: [ct(t, [[1.95, 950], [2.3, 1120, .15, .2], [2.72, 2290, .17], [3.62, -1500, .12, .24], [4.6, -1440, .5]]), ct(t, [[1.95, 560], [2.3, 500, .15], [2.9, 600, .2], [3.25, 640, .2], [3.62, 540, .12], [5.3, 470, .25]])] });
+const H = 2.02, HERO = { x: 950, y: 300 + 420 * 998 / 851 / 2, w: 420 };  // handover time, the field's product (world)
+const heroScreen = t => { const { z, F } = cam3(t), bob = 10 * Math.sin(t * 2.2); return { x: 960 + (HERO.x - F[0]) * z, y: 540 + (HERO.y + bob - F[1]) * z, w: HERO.w * z }; };
 function paint(t) {
   const L = id => $(id), tq = drawn(t);  // tq: the drawing this frame belongs to; every on/off change reads it so blur never doubles a state
   // ===== 1. title (0 - 1.62) =====
@@ -217,25 +222,34 @@ function paint(t) {
     L('L1').style.background = 'transparent';
   }
   // ===== 2. floating cards (1.4 - 2.06) =====
-  const on2 = t >= 1.4 && t < 2.06; show(L('L2'), on2);
+  const on2 = t >= 1.4 && t < H; show(L('L2'), on2);
   if (on2) {
     // pulls back out of the "o", then card 2b rushes the lens and becomes the white field
-    const z = czoom(t, [[1.4, 2.6], [1.56, 1.0, .07, .12], [1.98, 4.2, .07]]), F = [lerp(1000, 1220, cm(t, 1.98, .07)), lerp(520, 590, cm(t, 1.98, .07))]; place(L('W2'), F, z);
-    const rk = cm(t, 1.78, .06); blur(L('c2a'), 3 * rk); blur(L('c2b'), 3 * (1 - rk)); blur(L('c2c'), 0);
-    L('c2c').style.transform = `translateY(${(30 * (1 - clamp(S(t - 1.5, SNAP)))).toFixed(1)}px)`;
+    const z = czoom(t, [[1.4, 2.6], [1.56, 1.0, .07, .12]]), e = clamp(cm(t, 1.92, .045) / cm(H, 1.92, .045)), ec = cm(t, 1.92, .045);
+    const F = [lerp(1000, 1220, ec), lerp(520, 590, ec)]; place(L('W2'), F, z);
+    const rk = cm(t, 1.78, .06); blur(L('c2a'), 3 * rk); blur(L('c2b'), 3 * (1 - rk) * (1 - e)); blur(L('c2c'), 0);
+    L('c2c').style.transform = `translate(${(300 * ec).toFixed(1)}px,${(30 * (1 - clamp(S(t - 1.5, SNAP))) - 500 * ec).toFixed(1)}px)`;
+    L('c2a').style.transform = `translateX(${(-900 * ec).toFixed(1)}px)`;
+    // card 2b opens out into the white field; its product stays centred and grows to exactly where the field's product is
+    const w = lerp(720, 2600, ec), h = lerp(520, 1700, ec), hs = heroScreen(H), tx = F[0] + (hs.x - 960) / z, ty = F[1] + (hs.y - 540) / z;
+    Object.assign(L('c2b').style, { width: w + 'px', height: h + 'px', left: (1220 - w / 2) + 'px', top: (590 - h / 2) + 'px', borderRadius: (28 * (1 - ec)) + 'px', boxShadow: 'none' });
+    const pw = lerp(360, hs.w / z, e), pcx = lerp(1220, tx, e) - (1220 - w / 2), pcy = lerp(590 - 9, ty, e) - (590 - h / 2), im = L('ring2').firstChild;
+    Object.assign(im.style, { width: pw + 'px', left: (pcx - pw / 2) + 'px', top: (pcy - pw * 998 / 851 / 2) + 'px' });
+    L('L2').querySelector('.abs').style.opacity = 1;
   }
   // ===== 3-5. white field, chat, whip into the photo window (1.95 - 5.6) =====
-  const on3 = t >= 1.95 && t < 5.6; show(L('L3'), on3);
+  const on3 = t >= H && t < 5.6; show(L('L3'), on3);
   if (on3) {
-    const z = czoom(t, [[1.95, 1.55], [2.3, .86, .15, .2], [2.72, 1.12, .17], [3.15, 1.38, .2], [3.62, .95, .1, .2], [5.3, .78, .25]]);
-    const F = [ct(t, [[1.95, 950], [2.3, 1120, .15, .2], [2.72, 2290, .17], [3.62, -1500, .12, .24], [4.6, -1440, .5]]), ct(t, [[1.95, 560], [2.3, 500, .15], [2.9, 600, .2], [3.25, 640, .2], [3.62, 540, .12], [5.3, 470, .25]])];
+    const { z, F } = cam3(t);
     place(L('W3'), F, z);
     SW.forEach(s => { const x = s.x + (F[0] - 950) * (1 - s.d) * .5 + 14 * Math.sin(t * .9 + s.ph), y = s.y + (F[1] - 560) * (1 - s.d) * .5 + 10 * Math.cos(t * .8 + s.ph);
-      s.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; blur(s.el, Math.abs(s.d - 1) * 2.2); });
+      const g = clamp(S(t - H + .02 - s.k * .012, { k: 260, c: 26 })), gx = lerp(HERO.x - s.w / 2, x, g), gy = lerp(HERO.y - s.w * .63, y, g);
+      s.el.style.transform = `translate(${gx.toFixed(1)}px,${gy.toFixed(1)}px) scale(${(.2 + .8 * g).toFixed(3)})`; blur(s.el, Math.abs(s.d - 1) * 2.2); });
     $('hero3').style.transform = `translateY(${(10 * Math.sin(t * 2.2)).toFixed(1)}px) rotate(${(2 * Math.sin(t * 1.3)).toFixed(2)}deg)`;
-    // chat: four bubbles pop in like iPhone messages, one every 0.3 s of film time (scale up from their tail corner, tiny overshoot)
-    { const FT = window.FT || 0, fq = Math.round(FT * 12) / 12, c0 = filmOf(2.8);
-      CB.forEach(b => { const t0 = c0 + b.i * .3, p = S(FT - t0, { k: 520, c: 34 }), cx = b.k === 's' ? 2700 - b.w : 1880;
+    // chat: four bubbles pop in like iPhone messages, one every 0.9 s of film time (scale up from their tail corner, tiny overshoot)
+    { const FT = window.FT || 0, fq = Math.round(FT * 12) / 12, c0 = filmOf(2.7);
+      CB.forEach(b => { const t0 = c0 + b.i * .9,  // (user: each bubble stays at least 0.9 s before the next)
+        p = S(FT - t0, { k: 520, c: 34 }), cx = b.k === 's' ? 2700 - b.w : 1880;
         b.el.style.visibility = fq >= Math.round(t0 * 12) / 12 ? 'visible' : 'hidden';
         b.el.style.transform = `translate(${cx.toFixed(1)}px,${(b.y + 14 * (1 - clamp(p))).toFixed(1)}px) scale(${(.3 + .7 * p).toFixed(4)})`; blur(b.el, 0); }); }
     // the photo window with its stepped trail (black stage left of the field)
@@ -262,7 +276,7 @@ function paint(t) {
   // ===== 7. cards in depth (6.95 - 10.15) =====
   const on7 = t >= 6.95 && t < 10.15; show(L('L7'), on7);
   if (on7) {
-    const z = czoom(t, [[6.95, 1.5], [7.12, 1.0, .1, .2], [9.0, 1.08, .25], [9.95, 1.7, .12]]);
+    const z = czoom(t, [[6.95, 1.32], [7.1, 1.0, .12, .32], [9.0, 1.08, .25], [9.95, 1.7, .12]]);
     const F = [ct(t, [[6.95, 860], [7.35, 1150, .2], [8.35, 1720, .19], [9.0, 2560, .19], [9.95, 2640, .12]]), ct(t, [[6.95, 520], [8.35, 480, .2], [9.0, 560, .2], [9.95, 420, .12]])];
     place(L('W7'), F, z);
     const ab = cm(t, 7.75, .17), bc = cm(t, 8.95, .17);
@@ -323,7 +337,7 @@ function paint(t) {
 // pacing (user: the text parts were too fast to read): story time runs slower inside three spans, with smooth ramps,
 // so the chat, the feature cards and the pairing pill hold long enough to read; everything else keeps its speed.
 // Each span adds whole music bars (2 s at 120 BPM): +2 s before the drop, +1.5 s and +0.5 s after it.
-const SPANS = [[2.45, 3.44, 2.0], [7.1, 9.85, 1.5], [10.15, 10.95, .5]], RAMP = .18, DU = .001;
+const SPANS = [[2.45, 3.44, 4.0], [7.1, 9.85, 1.5], [10.15, 10.95, .5]], RAMP = .18, DU = .001;
 const rateAt = (u, a) => { let r = 1; SPANS.forEach(([s0, s1], i) => { const w = clamp((u - s0) / RAMP) * clamp((s1 - u) / RAMP), sm = w * w * (3 - 2 * w); r *= 1 - (1 - a[i]) * sm; }); return r; };
 const filmLen = (a, i) => { let t = 0; const [s0, s1] = SPANS[i]; for (let u = s0 - RAMP; u < s1 + RAMP; u += DU) t += DU / rateAt(u, a.map((x, j) => j === i ? x : 1)); return t - (s1 - s0 + 2 * RAMP); };
 const A = SPANS.map((sp, i) => { let lo = .05, hi = 1; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2, a = SPANS.map(() => 1); a[i] = m; if (filmLen(a, i) > sp[2]) lo = m; else hi = m; } return (lo + hi) / 2; });
@@ -331,7 +345,7 @@ const A = SPANS.map((sp, i) => { let lo = .05, hi = 1; for (let k = 0; k < 40; k
 const TU = [0]; for (let u = DU; u <= 19.0001; u += DU) TU.push(TU[TU.length - 1] + DU / rateAt(u - DU / 2, A));
 const warp = t => { let lo = 0, hi = TU.length - 1; if (t >= TU[hi]) return 19 + (t - TU[hi]); while (hi - lo > 1) { const m = (lo + hi) >> 1; if (TU[m] <= t) lo = m; else hi = m; } return (lo + (t - TU[lo]) / (TU[hi] - TU[lo])) * DU; };
 const filmOf = u => TU[Math.min(TU.length - 1, Math.round(u / DU))];
-window.FILM_DUR = 23;
+window.FILM_DUR = 25;
 window.seek = t => { window.FT = t; paint(warp(t)); };
 document.fonts.ready.then(() => Promise.all([...document.images].map(im => im.complete ? 1 : new Promise(r => { im.onload = im.onerror = r; })))).then(() => { layout(); paint(0); window.__ready = true; });
 </script>
