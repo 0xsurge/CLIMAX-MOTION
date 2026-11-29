@@ -15,7 +15,7 @@ const a = Object.fromEntries(rest.map(s => { const [k, v] = s.replace(/^--/, '')
 if (!dirArg) { console.error('usage: node render.mjs <film-dir> [--fmt --fps --dur --sub --from --to --out --stills --sheet]'); process.exit(1); }
 const film = resolve(dirArg);
 const fmt = a.fmt || '16x9'; const [W, H] = FORMATS[fmt] || fmt.split('x').map(Number);
-const fps = +(a.fps || 60), sub = Math.max(1, +(a.sub || 1)), shutter = 0.5;
+const fps = +(a.fps || 60), sub = Math.max(1, +(a.sub || 1)), shutter = +(a.shutter || 0.5); // --shutter=0.3 for lighter motion blur (fraction of a frame)
 const from = +(a.from || 0), to = +(a.to || a.dur || 5);
 
 const { chromium } = await import('playwright');

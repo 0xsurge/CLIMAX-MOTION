@@ -25,7 +25,7 @@ html,body{background:#000;overflow:hidden}
 .W{position:absolute;left:0;top:0;transform-origin:0 0}
 .abs{position:absolute}
 .card{position:absolute;border-radius:28px;overflow:hidden}
-.bub{position:absolute;padding:16px 26px;border-radius:30px;font:500 32px/1.2 D;white-space:nowrap}
+.bub{position:absolute;padding:18px 30px;border-radius:34px;font:500 38px/1.2 D;white-space:nowrap}
 .bub.r{background:#E7E9E4;color:#2B2F2A}
 .bub.s{background:#9BE33A;color:#0B2A0E}
 #halftone{position:absolute;inset:0;z-index:5;pointer-events:none;mix-blend-mode:overlay;opacity:.55;
@@ -44,7 +44,7 @@ html,body{background:#000;overflow:hidden}
           <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9FF6E"/><stop offset="1" stop-color="#139447"/></linearGradient>
         </defs>
       </svg>
-      <div id="ghost" class="abs type" style="font:700 176px/1 D;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:2.5px rgba(214,255,170,.55);filter:blur(2.5px);transform-origin:0 50%"></div>
+      <div id="ghost" class="abs type" style="font:700 176px/1 D;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:2.5px rgba(214,255,170,.55);filter:blur(.8px);transform-origin:0 50%"></div>
       <div id="intro" class="abs type" style="font:600 40px/1 D;letter-spacing:-.01em;color:#E9F5E4"></div>
       <div id="title" class="abs type" style="font:700 176px/1 D;letter-spacing:-.03em;color:#FFFFFF"></div>
     </div>
@@ -80,20 +80,20 @@ html,body{background:#000;overflow:hidden}
     <div id="W7" class="W">
       <div id="c7d" class="card" style="left:1920px;top:560px;width:520px;height:430px;background:#E9ECE6"><img src="../assets/neo/h30_cut.png" style="position:absolute;left:60px;top:30px;width:400px"></div>
       <div id="c7a" class="card" style="left:380px;top:230px;width:820px;height:540px;background:#0E1210;border:2px solid #1F2B22">
-        <div class="abs" style="left:56px;top:50px;font:600 34px/1 D;color:#B9C4B6">Playtime</div>
-        <div class="abs" style="left:56px;top:96px;font:500 26px/1 D;color:#6F7C6C">with the case, ANC off</div>
-        <div id="hrs" class="abs" style="left:52px;top:190px;font:700 220px/1 D;letter-spacing:-.04em;color:#B6FF4D">0h</div>
+        <div class="abs" style="left:56px;top:46px;font:700 46px/1 D;color:#E4ECE1">Playtime</div>
+        <div class="abs" style="left:56px;top:104px;font:500 34px/1 D;color:#8E9B8B">with the case, ANC off</div>
+        <div id="hrs" class="abs" style="left:52px;top:200px;font:700 220px/1 D;letter-spacing:-.04em;color:#B6FF4D">0h</div>
         <div class="abs" style="left:56px;top:452px;width:708px;height:30px;border-radius:15px;background:#1D2720"><div id="batt" class="abs" style="left:0;top:0;height:30px;border-radius:15px;background:linear-gradient(90deg,#2FA84F,#B6FF4D)"></div></div>
       </div>
       <div id="c7b" class="card" style="left:1340px;top:170px;width:760px;height:560px;background:#F4F5F1">
-        <div class="abs" style="left:50px;top:46px;font:700 40px/1 D;color:#0B2A0E">Sound360</div>
-        <div class="abs" style="left:50px;top:98px;font:500 26px/1 D;color:#6C7568">spatial audio</div>
+        <div class="abs" style="left:50px;top:44px;font:700 48px/1 D;color:#0B2A0E">Sound360</div>
+        <div class="abs" style="left:50px;top:104px;font:500 34px/1 D;color:#5E685A">spatial audio</div>
         <div id="eq" class="abs" style="left:50px;top:170px;width:660px;height:330px"></div>
       </div>
       <div id="c7c" class="card" style="left:2260px;top:300px;width:820px;height:520px;background:#0E1210">
         <img src="../assets/neo/game_screen.jpg" style="position:absolute;left:0;top:0;width:820px;height:348px;object-fit:cover">
-        <div class="abs" style="left:46px;top:392px;font:700 40px/1 D;color:#fff">Game mode</div>
-        <div class="abs" style="left:46px;top:444px;font:500 26px/1 D;color:#8C988A">low-latency audio</div>
+        <div class="abs" style="left:46px;top:382px;font:700 48px/1 D;color:#fff">Game mode</div>
+        <div class="abs" style="left:46px;top:442px;font:500 34px/1 D;color:#A3AFA1">low-latency audio</div>
         <div class="abs" style="left:640px;top:400px;width:132px;height:72px;border-radius:36px;background:#2A332C"><div id="tgb" class="abs" style="inset:0;border-radius:36px;background:#9BE33A"></div><div id="tgk" class="abs" style="left:6px;top:6px;width:60px;height:60px;border-radius:30px;background:#fff"></div></div>
       </div>
       <div id="c7f" class="card" style="left:560px;top:860px;width:1300px;height:520px;background:#F2F3EF"></div>
@@ -220,7 +220,7 @@ function paint(t) {
   if (on2) {
     // pulls back out of the "o", then card 2b rushes the lens and becomes the white field
     const z = czoom(t, [[1.4, 2.6], [1.56, 1.0, .07, .12], [1.98, 4.2, .07]]), F = [lerp(1000, 1220, cm(t, 1.98, .07)), lerp(520, 590, cm(t, 1.98, .07))]; place(L('W2'), F, z);
-    const rk = cm(t, 1.78, .06); blur(L('c2a'), 1 + 11 * rk); blur(L('c2b'), 12 * (1 - rk)); blur(L('c2c'), 6);
+    const rk = cm(t, 1.78, .06); blur(L('c2a'), 3 * rk); blur(L('c2b'), 3 * (1 - rk)); blur(L('c2c'), 0);
     L('c2c').style.transform = `translateY(${(30 * (1 - clamp(S(t - 1.5, SNAP)))).toFixed(1)}px)`;
   }
   // ===== 3-5. white field, chat, whip into the photo window (1.95 - 5.6) =====
@@ -230,11 +230,11 @@ function paint(t) {
     const F = [ct(t, [[1.95, 950], [2.3, 1120, .15, .2], [2.9, 1920, .19], [3.62, -1500, .12, .24], [4.6, -1440, .5]]), ct(t, [[1.95, 560], [2.3, 500, .15], [2.9, 600, .2], [3.25, 640, .2], [3.62, 540, .12], [5.3, 470, .25]])];
     place(L('W3'), F, z);
     SW.forEach(s => { const x = s.x + (F[0] - 950) * (1 - s.d) * .5 + 14 * Math.sin(t * .9 + s.ph), y = s.y + (F[1] - 560) * (1 - s.d) * .5 + 10 * Math.cos(t * .8 + s.ph);
-      s.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; blur(s.el, Math.abs(s.d - 1) * 9); });
+      s.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; blur(s.el, Math.abs(s.d - 1) * 2.2); });
     // chat: each bubble springs in from the right; the thread scrolls up as it grows
     let scroll = 0; CB.forEach(b => { scroll += (b.h + 16) * clamp(S(t - b.t0 - .05, CARD)); });
     CB.forEach(b => { const p = S(t - b.t0, SNAP), cx = b.k === 's' ? 2300 - b.w : 1560; b.el.style.visibility = tq >= drawn(b.t0) ? 'visible' : 'hidden';
-      b.el.style.transform = `translate(${(cx + 120 * (1 - clamp(p))).toFixed(1)}px,${(900 + b.y - scroll + 30 * (1 - clamp(p))).toFixed(1)}px) scale(${(.9 + .1 * p).toFixed(3)})`; blur(b.el, 8 * (1 - clamp(p))); });
+      b.el.style.transform = `translate(${(cx + 120 * (1 - clamp(p))).toFixed(1)}px,${(900 + b.y - scroll + 30 * (1 - clamp(p))).toFixed(1)}px) scale(${(.9 + .1 * p).toFixed(3)})`; blur(b.el, 2 * (1 - clamp(p))); });
     // the photo window with its stepped trail (black stage left of the field)
     const wp = u => { const a = cm(u, 3.72, .1, .22), b = cm(u, 4.7, .35), c = cm(u, 5.42, .1);
       return { x: -1500 + 900 * (1 - a) - 80 + 260 * b + 820 * c, y: 560 - 120 * b - 760 * c, s: (1 - .18 * b) * (1 - .45 * c) }; };
@@ -253,8 +253,8 @@ function paint(t) {
     // the camera creeps back, then accelerates into a pull as the frame melts out of focus
     const z = czoom(t, [[5.5, 1.06], [5.9, 1.0, .4], [7.02, .45, .17, .2]]); place(L('W6'), [960, 540 + 8 * Math.sin(t * 1.4)], z);
     DS.forEach((s, i) => { const t0 = drawn(5.52 + i * .058), p = S(t - t0, { k: 380, c: 26 });
-      s.style.visibility = tq >= t0 ? 'visible' : 'hidden'; s.style.transform = `translateY(${(34 * (1 - p)).toFixed(1)}px) rotate(${(7 * (1 - p) * (i % 2 ? 1 : -1)).toFixed(2)}deg)`; s.style.filter = p < .97 ? `blur(${(9 * (1 - clamp(p))).toFixed(1)}px)` : 'none'; });
-    const melt = clamp(2 * cm(t, 6.98, .1)); blur(L('L6'), 42 * melt);
+      s.style.visibility = tq >= t0 ? 'visible' : 'hidden'; s.style.transform = `translateY(${(34 * (1 - p)).toFixed(1)}px) rotate(${(7 * (1 - p) * (i % 2 ? 1 : -1)).toFixed(2)}deg)`; s.style.filter = p < .97 ? `blur(${(3 * (1 - clamp(p))).toFixed(1)}px)` : 'none'; });
+    const melt = clamp(2 * cm(t, 6.99, .05)); blur(L('L6'), 14 * melt);
   }
   // ===== 7. cards in depth (6.95 - 10.15) =====
   const on7 = t >= 6.95 && t < 10.15; show(L('L7'), on7);
@@ -263,13 +263,13 @@ function paint(t) {
     const F = [ct(t, [[6.95, 860], [7.35, 1150, .2], [8.35, 1720, .19], [9.0, 2560, .19], [9.95, 2640, .12]]), ct(t, [[6.95, 520], [8.35, 480, .2], [9.0, 560, .2], [9.95, 420, .12]])];
     place(L('W7'), F, z);
     const ab = cm(t, 7.75, .17), bc = cm(t, 8.95, .17);
-    blur(L('c7a'), 13 * ab); blur(L('c7b'), 13 * (1 - ab) + 13 * bc); blur(L('c7c'), 13 * (1 - bc)); blur(L('c7d'), 11); blur(L('c7f'), 34);
+    blur(L('c7a'), 2.5 * ab); blur(L('c7b'), 2.5 * (1 - ab) + 2.5 * bc); blur(L('c7c'), 2.5 * (1 - bc)); blur(L('c7d'), 3); blur(L('c7f'), 10);
     L('c7f').style.transform = `translate(${(-200 * cm(t, 8.35, .2)).toFixed(1)}px,${(260 * (1 - clamp(S(t - 6.85, CARD))) - 20 * Math.sin(t)).toFixed(1)}px)`;
     // live content: hours count up, the battery fills, the EQ dances, the game toggle switches on
     const hp = clamp(S(t - 7.15, { k: 30, c: 11 })); L('hrs').textContent = Math.round(30 * hp) + 'h'; L('batt').style.width = (708 * hp).toFixed(1) + 'px';
     EQ.forEach(e => { const h = 40 + 280 * e.a * (.55 + .45 * Math.sin(t * e.f * 3 + e.p)) * clamp(S(t - 7.5, SOFT)); e.d.style.height = h.toFixed(1) + 'px'; });
     const tg = clamp(S(t - 9.25, SNAP)); L('tgk').style.left = (6 + 60 * tg).toFixed(1) + 'px'; L('tgb').style.opacity = tg;
-    const melt = clamp(2 * cm(t, 10.1, .1)); blur(L('L7'), 44 * melt);
+    const melt = clamp(2 * cm(t, 10.11, .05)); blur(L('L7'), 14 * melt);
     ['c7a', 'c7b', 'c7c', 'c7d'].forEach((id, i) => L(id).style.transform = `translateY(${(8 * Math.sin(t * 1.1 + i * 1.7)).toFixed(1)}px)`);
   }
   // ===== 8-11. the white half (10.0 - 16.8) =====
@@ -278,7 +278,7 @@ function paint(t) {
     // out of a white blur; locked once the fog arrives (the calm half), only one whip from the pill to the fog
     const z = czoom(t, [[10.0, 1.0], [10.62, 1.3, .2], [10.98, 1.0, .1, .2]]);
     const F = [ct(t, [[10.0, 960], [10.62, 760, .2], [10.98, 960 + 2240, .1, .2]]), 540];
-    place(L('W8'), F, z); blur(L('L8'), 40 * (1 - cm(t, 10.12, .07)));
+    place(L('W8'), F, z); blur(L('L8'), 12 * (1 - cm(t, 10.08, .05)));
     // the pairing pill: a dot that stretches into a field and types the name
     const g1 = clamp(S(t - 10.16, SNAP)), g2 = S(t - 10.38, CARD), w = lerp(96 * g1, 1100, g2);
     Object.assign(L('pill').style, { width: Math.max(1, w).toFixed(1) + 'px', left: (960 - w / 2).toFixed(1) + 'px', top: (540 - 48) + 'px', transform: `scale(${(.6 + .4 * g1).toFixed(3)})` });
