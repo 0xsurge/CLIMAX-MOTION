@@ -144,3 +144,31 @@ Camera measured with `camflow.py` (`flow.json`), music with `beats.py` (`beats.j
 - Its type and UI planes are flat to the lens (fits our flat camera), but it rolls slightly in the people section.
 - It uses hard cuts on the claims (Everywhere → MCP, and the logo); our rules allow two or three.
 - Text sometimes enters by blur+rise and sometimes is just typed: no pure fades anywhere.
+
+## Focus and easing (measured, second pass)
+Sharpness = Laplacian variance per drawn frame, whole frame and left/right halves (960×540).
+
+### Scenes change through focus, not cuts
+- **Defocus out, then refocus in.** 6.67→7.0 s the whole "Dozens Of Presets" frame melts out of focus (sharpness
+  147 → 120 → 77 → 38 → 15, about 0.35 s, eased in). The next scene arrives already blurred and resolves.
+  9.9→10.33 s the same: the card scene melts to zero (1076 → 925 → 620 → 320 → 98 → 14 → 0), and the search dot
+  rises out of a soft white blur. It reads as one continuous lens, never a cut and never a crossfade.
+- **Rack focus inside a scene.** At 7.08 s the left card (CCTV) is sharp (580) and the right one soft (15). Over about
+  0.9 s the focus pulls right (15 → 68 → 320 → 445 → 732 → 892 by 8.0 s) on an ease-in-out. At 8.17–8.5 s the right
+  card goes soft again (890 → 239) while the left holds; it returns at 8.67–9.0 s. 9.08–9.5 s the focus lands on the
+  letter card (721 → 1329 → 1615). The eye is led from card to card by the focus plane, while the camera pans.
+- **The portal shots too:** at 1.58 s the left half is sharp (200) and the right blurred (20); by 1.83 s it swaps (93 / 220).
+  "Dozens" at 5.5–5.83 s comes up out of blur (left 1 → 47 → 121 → 228).
+
+### The ease (camera speed per drawn frame, px at 1080p)
+- **Exponential ease-in-out**, our camMove shape. Example pan 8.7–9.5 s: 42, 62, 96, 163, **176**, 105, 70, 48, 36,
+  26. It rises about ×1.5 per drawn frame and falls about ×0.65, so tau ≈ 0.19 s on both sides.
+- **Whip** 3.46–4.3 s: 140, 276, **522**, 514, 305, 261, 202, 121, 58, 30: a sharp peak and a longer tail out (the
+  landing takes about twice as long as the take-off).
+- **Push into the drop** 5.29–6.1 s: 103, 122, **392**, 250, 103, 77, 31, 23, 13, 9, 5: a hit on the beat, then a long
+  glide to nearly still.
+- **Ease-in into a transition:** during the 6.0–6.8 s "hold" the zoom keeps accelerating (−0.5, −0.8, −1.3, −2.0,
+  −3.3, −6.4 % per drawn frame, about ×1.6 each), and it ends in a −31 % pull at 6.96 s exactly as the defocus
+  bottoms out. The camera speeds up into the blur and the next scene takes over that speed.
+- **Moves overlap:** between 2 and 10 s the speed never reaches zero; each move starts before the last one has
+  settled. Only the white claims half (10–16.8 s) is locked.
