@@ -167,8 +167,8 @@ const SW = LIFE.map((src, i) => { const el = document.createElement('div'), d = 
   const a = i / LIFE.length * 6.283 + rnd() * .2, r = 430 + rnd() * 330; return { el, d, w, x: 950 + Math.cos(a) * r * 1.1 - w / 2, y: 540 + Math.sin(a) * r * .8 - h / 2, ph: rnd() * 6.28 }; });
 { const el = document.createElement('img'); el.src = '../assets/neo/hero_cut.png'; Object.assign(el.style, { position: 'absolute', width: '420px', left: '740px', top: '300px', filter: 'drop-shadow(0 30px 40px rgba(20,30,20,.25))' }); el.id = 'hero3'; $('swarm').appendChild(el); }
 // the chat thread (Lagos, the commute)
-const CHAT = [['r', 'you on the danfo?'], ['s', "yes o. can't hear a thing"], ['r', 'switch ANC on'], ['s', "omo. it's quiet now"], ['r', 'how long does it last?'], ['s', '30 hours']];
-const CB = CHAT.map(([k, s], i) => { const el = document.createElement('div'); el.className = 'bub ' + k; el.textContent = s; $('chat').appendChild(el); return { el, k, t0: 2.5 + i * .17 }; });
+const CHAT = [['r', 'you on the danfo?'], ['s', "yes o. can't hear a thing"], ['r', 'switch ANC on'], ['s', "omo. it's quiet now"]];  // (user: only these four)
+const CB = CHAT.map(([k, s], i) => { const el = document.createElement('div'); el.className = 'bub ' + k; el.textContent = s; $('chat').appendChild(el); el.style.transformOrigin = k === 's' ? '100% 100%' : '0% 100%'; return { el, k, i }; });
 // the photo window: a new person every 4 frames
 const SHOTS = ['life/dog2', 'life/gym1', 'life/bike2', 'life/jog1', 'people/smile', 'life/gym2', 'life/dog1', 'life/bike1', 'city/call', 'life/field', 'people/closed'];
 const WI = SHOTS.map(s => { const im = document.createElement('img'); im.src = `../assets/${s}.jpg`; Object.assign(im.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', objectFit: 'cover', visibility: 'hidden' }); $('wimgs').appendChild(im); return im; });
@@ -195,7 +195,7 @@ function layout() {
   // the drop line, centred
   const dr = $('drop'); dr.style.left = (960 - dr.offsetWidth / 2) + 'px'; dr.style.top = '486px';
   // chat thread layout (world coords, right of the field)
-  let y = 0; CB.forEach(b => { b.h = b.el.offsetHeight; b.w = b.el.offsetWidth; b.y = y; y += b.h + 16; });
+  let y = 0; CB.forEach(b => { b.h = b.el.offsetHeight; b.w = b.el.offsetWidth; b.y = y; y += b.h + 18; }); CB.forEach(b => b.y += 625 - (y - 18) / 2);
 }
 
 // ---------- seek ----------
@@ -227,16 +227,17 @@ function paint(t) {
   // ===== 3-5. white field, chat, whip into the photo window (1.95 - 5.6) =====
   const on3 = t >= 1.95 && t < 5.6; show(L('L3'), on3);
   if (on3) {
-    const z = czoom(t, [[1.95, 1.55], [2.3, .86, .15, .2], [2.95, 1.0, .2], [3.2, 1.42, .2], [3.62, .95, .1, .2], [5.3, .78, .25]]);
-    const F = [ct(t, [[1.95, 950], [2.3, 1120, .15, .2], [2.9, 2290, .19], [3.62, -1500, .12, .24], [4.6, -1440, .5]]), ct(t, [[1.95, 560], [2.3, 500, .15], [2.9, 600, .2], [3.25, 640, .2], [3.62, 540, .12], [5.3, 470, .25]])];
+    const z = czoom(t, [[1.95, 1.55], [2.3, .86, .15, .2], [2.72, 1.12, .17], [3.15, 1.38, .2], [3.62, .95, .1, .2], [5.3, .78, .25]]);
+    const F = [ct(t, [[1.95, 950], [2.3, 1120, .15, .2], [2.72, 2290, .17], [3.62, -1500, .12, .24], [4.6, -1440, .5]]), ct(t, [[1.95, 560], [2.3, 500, .15], [2.9, 600, .2], [3.25, 640, .2], [3.62, 540, .12], [5.3, 470, .25]])];
     place(L('W3'), F, z);
     SW.forEach(s => { const x = s.x + (F[0] - 950) * (1 - s.d) * .5 + 14 * Math.sin(t * .9 + s.ph), y = s.y + (F[1] - 560) * (1 - s.d) * .5 + 10 * Math.cos(t * .8 + s.ph);
       s.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; blur(s.el, Math.abs(s.d - 1) * 2.2); });
     $('hero3').style.transform = `translateY(${(10 * Math.sin(t * 2.2)).toFixed(1)}px) rotate(${(2 * Math.sin(t * 1.3)).toFixed(2)}deg)`;
-    // chat: each bubble springs in from the right; the thread scrolls up as it grows
-    let scroll = 0; CB.forEach(b => { scroll += (b.h + 16) * clamp(S(t - b.t0 - .05, CARD)); });
-    CB.forEach(b => { const p = S(t - b.t0, SNAP), cx = b.k === 's' ? 2700 - b.w : 1880; b.el.style.visibility = tq >= drawn(b.t0) ? 'visible' : 'hidden';
-      b.el.style.transform = `translate(${(cx + 120 * (1 - clamp(p))).toFixed(1)}px,${(900 + b.y - scroll + 30 * (1 - clamp(p))).toFixed(1)}px) scale(${(.9 + .1 * p).toFixed(3)})`; blur(b.el, 2 * (1 - clamp(p))); });
+    // chat: four bubbles pop in like iPhone messages, one every 0.3 s of film time (scale up from their tail corner, tiny overshoot)
+    { const FT = window.FT || 0, fq = Math.round(FT * 12) / 12, c0 = filmOf(2.8);
+      CB.forEach(b => { const t0 = c0 + b.i * .3, p = S(FT - t0, { k: 520, c: 34 }), cx = b.k === 's' ? 2700 - b.w : 1880;
+        b.el.style.visibility = fq >= Math.round(t0 * 12) / 12 ? 'visible' : 'hidden';
+        b.el.style.transform = `translate(${cx.toFixed(1)}px,${(b.y + 14 * (1 - clamp(p))).toFixed(1)}px) scale(${(.3 + .7 * p).toFixed(4)})`; blur(b.el, 0); }); }
     // the photo window with its stepped trail (black stage left of the field)
     const wp = u => { const a = cm(u, 3.72, .1, .22), b = cm(u, 4.7, .35), c = cm(u, 5.42, .1);
       return { x: -1500 + 900 * (1 - a) - 80 + 260 * b + 820 * c, y: 560 - 120 * b - 760 * c, s: (1 - .18 * b) * (1 - .45 * c) }; };
@@ -329,7 +330,8 @@ const A = SPANS.map((sp, i) => { let lo = .05, hi = 1; for (let k = 0; k < 40; k
 // story time u -> film time, tabulated once (deterministic), then inverted per seek
 const TU = [0]; for (let u = DU; u <= 19.0001; u += DU) TU.push(TU[TU.length - 1] + DU / rateAt(u - DU / 2, A));
 const warp = t => { let lo = 0, hi = TU.length - 1; if (t >= TU[hi]) return 19 + (t - TU[hi]); while (hi - lo > 1) { const m = (lo + hi) >> 1; if (TU[m] <= t) lo = m; else hi = m; } return (lo + (t - TU[lo]) / (TU[hi] - TU[lo])) * DU; };
+const filmOf = u => TU[Math.min(TU.length - 1, Math.round(u / DU))];
 window.FILM_DUR = 23;
-window.seek = t => { paint(warp(t)); };
+window.seek = t => { window.FT = t; paint(warp(t)); };
 document.fonts.ready.then(() => Promise.all([...document.images].map(im => im.complete ? 1 : new Promise(r => { im.onload = im.onerror = r; })))).then(() => { layout(); paint(0); window.__ready = true; });
 </script>
