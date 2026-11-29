@@ -157,19 +157,20 @@ STROKES.forEach(s => { s.p = document.createElementNS(SVGNS, 'path'); s.h = docu
   s.h.setAttribute('stroke', 'rgba(255,255,255,.55)'); s.h.setAttribute('stroke-width', s.w * .22); s.h.setAttribute('transform', 'translate(-7,-9)'); });
 // the ring of the product on card 2b (what we see through the "o")
 const CUTS = ['hero_cut', 'closed_cut', 'h30_cut', 'ipx4_cut', 'case_only', 'buds_pair', 'mic_cut'];
-CUTS.forEach((c, i) => { const im = document.createElement('img'); im.src = `../assets/neo/${c}.png`; const a = i / CUTS.length * 6.283, w = i ? 120 : 230;
-  Object.assign(im.style, { position: 'absolute', width: w + 'px', left: (360 + (i ? Math.cos(a) * 230 : 0) - w / 2) + 'px', top: (260 + (i ? Math.sin(a) * 170 : 0) - w * .45) + 'px' }); $('ring2').appendChild(im); });
+{ const im = document.createElement('img'); im.src = '../assets/neo/hero_cut.png'; Object.assign(im.style, { position: 'absolute', width: '360px', left: '180px', top: '40px' }); $('ring2').appendChild(im); }
 // the white field: the product and the people it's for, in depth
-const PEOPLE = ['o_bus', 'o_buswin', 'o_city', 'o_closed', 'o_run', 'o_sky', 'o_smile'];
-const SW = Array.from({ length: 34 }, (_, i) => { const isP = i % 3 === 1, el = document.createElement('img'); const d = .45 + rnd() * 1.15;
-  el.src = isP ? `../assets/people/${PEOPLE[i % PEOPLE.length]}.jpg` : `../assets/neo/${CUTS[i % CUTS.length]}.png`;
-  const w = (isP ? 110 : 150) * d; Object.assign(el.style, { position: 'absolute', width: w + 'px', borderRadius: isP ? '22px' : '0' });
-  $('swarm').appendChild(el); return { el, d, w, x: 120 + rnd() * 1700, y: 40 + rnd() * 1000, ph: rnd() * 6.28 }; });
+// (user: one product only, and many people doing different things around it)
+const LIFE = ['life/dog1', 'life/gym1', 'life/bike1', 'life/jog1', 'people/run', 'life/dog2', 'city/call', 'life/gym2', 'life/bike2', 'life/field', 'people/smile', 'life/jog2', 'city/gamer', 'life/dog3', 'people/buswin', 'life/bike3', 'people/sky', 'city/crosswalk', 'people/closed', 'city/curly', 'people/city', 'people/bus'];
+const SW = LIFE.map((src, i) => { const el = document.createElement('div'), d = .55 + rnd() * .95, w = 230 * d, h = 290 * d;
+  Object.assign(el.style, { position: 'absolute', width: w + 'px', height: h + 'px', borderRadius: (20 * d) + 'px', overflow: 'hidden', boxShadow: '0 12px 30px rgba(20,30,20,.16)' });
+  el.innerHTML = `<img src="../assets/${src}.jpg" style="width:100%;height:100%;object-fit:cover">`; $('swarm').appendChild(el);
+  const a = i / LIFE.length * 6.283 + rnd() * .2, r = 430 + rnd() * 330; return { el, d, w, x: 950 + Math.cos(a) * r * 1.1 - w / 2, y: 540 + Math.sin(a) * r * .8 - h / 2, ph: rnd() * 6.28 }; });
+{ const el = document.createElement('img'); el.src = '../assets/neo/hero_cut.png'; Object.assign(el.style, { position: 'absolute', width: '420px', left: '740px', top: '300px', filter: 'drop-shadow(0 30px 40px rgba(20,30,20,.25))' }); el.id = 'hero3'; $('swarm').appendChild(el); }
 // the chat thread (Lagos, the commute)
 const CHAT = [['r', 'you on the danfo?'], ['s', "yes o. can't hear a thing"], ['r', 'switch ANC on'], ['s', "omo. it's quiet now"], ['r', 'how long does it last?'], ['s', '30 hours']];
 const CB = CHAT.map(([k, s], i) => { const el = document.createElement('div'); el.className = 'bub ' + k; el.textContent = s; $('chat').appendChild(el); return { el, k, t0: 2.5 + i * .17 }; });
 // the photo window: a new person every 4 frames
-const SHOTS = ['people/smile', 'city/crosswalk', 'people/run', 'city/call', 'people/sky', 'city/gamer', 'people/buswin', 'city/curly', 'people/city', 'people/closed', 'people/bus'];
+const SHOTS = ['life/dog2', 'life/gym1', 'life/bike2', 'life/jog1', 'people/smile', 'life/gym2', 'life/dog1', 'life/bike1', 'city/call', 'life/field', 'people/closed'];
 const WI = SHOTS.map(s => { const im = document.createElement('img'); im.src = `../assets/${s}.jpg`; Object.assign(im.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', objectFit: 'cover', visibility: 'hidden' }); $('wimgs').appendChild(im); return im; });
 const TR = Array.from({ length: 9 }, (_, i) => { const d = document.createElement('div'); d.className = 'abs'; d.style.background = `rgb(${236 - i * 13},${238 - i * 12},${233 - i * 13})`; d.style.zIndex = String(20 - i); d.style.borderRadius = '34px'; $('trail').appendChild(d); return d; });
 // the drop line
@@ -177,7 +178,7 @@ const DROPT = 'Silence On Demand', DS = spanify($('drop'), DROPT); DS.forEach(s 
 // EQ bars
 const EQ = Array.from({ length: 22 }, (_, i) => { const d = document.createElement('div'); d.className = 'abs'; Object.assign(d.style, { left: (i * 30) + 'px', width: '18px', bottom: '0', borderRadius: '9px', background: 'linear-gradient(0deg,#2FA84F,#B6FF4D)' }); $('eq').appendChild(d); return { d, f: 1.2 + rnd() * 2.6, p: rnd() * 6.28, a: .35 + rnd() * .6 }; });
 // the photo tiles of "Made for"
-const TILES = ['people/o_bus', 'people/o_run', 'city/call', 'city/gamer', 'people/o_smile', 'city/crosswalk', 'people/o_sky', 'city/alapere'];
+const TILES = ['life/dog2', 'life/jog1', 'life/gym1', 'life/bike2', 'people/o_bus', 'city/call', 'life/gym2', 'city/gamer'];
 const TI = TILES.map(s => { const im = document.createElement('img'); im.src = `../assets/${s}.jpg`; Object.assign(im.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', objectFit: 'cover', visibility: 'hidden' }); $('tiles').appendChild(im); return im; });
 
 let O = { x: 0, y: 0 }, T1 = {}, GROWW = 0;
@@ -227,13 +228,14 @@ function paint(t) {
   const on3 = t >= 1.95 && t < 5.6; show(L('L3'), on3);
   if (on3) {
     const z = czoom(t, [[1.95, 1.55], [2.3, .86, .15, .2], [2.95, 1.0, .2], [3.2, 1.42, .2], [3.62, .95, .1, .2], [5.3, .78, .25]]);
-    const F = [ct(t, [[1.95, 950], [2.3, 1120, .15, .2], [2.9, 1920, .19], [3.62, -1500, .12, .24], [4.6, -1440, .5]]), ct(t, [[1.95, 560], [2.3, 500, .15], [2.9, 600, .2], [3.25, 640, .2], [3.62, 540, .12], [5.3, 470, .25]])];
+    const F = [ct(t, [[1.95, 950], [2.3, 1120, .15, .2], [2.9, 2290, .19], [3.62, -1500, .12, .24], [4.6, -1440, .5]]), ct(t, [[1.95, 560], [2.3, 500, .15], [2.9, 600, .2], [3.25, 640, .2], [3.62, 540, .12], [5.3, 470, .25]])];
     place(L('W3'), F, z);
     SW.forEach(s => { const x = s.x + (F[0] - 950) * (1 - s.d) * .5 + 14 * Math.sin(t * .9 + s.ph), y = s.y + (F[1] - 560) * (1 - s.d) * .5 + 10 * Math.cos(t * .8 + s.ph);
       s.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; blur(s.el, Math.abs(s.d - 1) * 2.2); });
+    $('hero3').style.transform = `translateY(${(10 * Math.sin(t * 2.2)).toFixed(1)}px) rotate(${(2 * Math.sin(t * 1.3)).toFixed(2)}deg)`;
     // chat: each bubble springs in from the right; the thread scrolls up as it grows
     let scroll = 0; CB.forEach(b => { scroll += (b.h + 16) * clamp(S(t - b.t0 - .05, CARD)); });
-    CB.forEach(b => { const p = S(t - b.t0, SNAP), cx = b.k === 's' ? 2300 - b.w : 1560; b.el.style.visibility = tq >= drawn(b.t0) ? 'visible' : 'hidden';
+    CB.forEach(b => { const p = S(t - b.t0, SNAP), cx = b.k === 's' ? 2660 - b.w : 1920; b.el.style.visibility = tq >= drawn(b.t0) ? 'visible' : 'hidden';
       b.el.style.transform = `translate(${(cx + 120 * (1 - clamp(p))).toFixed(1)}px,${(900 + b.y - scroll + 30 * (1 - clamp(p))).toFixed(1)}px) scale(${(.9 + .1 * p).toFixed(3)})`; blur(b.el, 2 * (1 - clamp(p))); });
     // the photo window with its stepped trail (black stage left of the field)
     const wp = u => { const a = cm(u, 3.72, .1, .22), b = cm(u, 4.7, .35), c = cm(u, 5.42, .1);
