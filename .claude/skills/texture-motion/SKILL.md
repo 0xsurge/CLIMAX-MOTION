@@ -45,6 +45,8 @@ the result ("I love the whole video") and these rules:
 9. **Check every handover frame by frame** (12 fps strips) and run `flow_check.py`; fix any jump the user would see
    before showing.
 10. **Deliver in 4K:** `render.mjs --scale=2` (3840×2160 from the 1920 layout), then double to 24 fps and mix to −14 LUFS.
+11. **Borderless space** (`../borderless-space/SKILL.md`): one open space, no frames or ground edges. The oraimo film's slip
+    to avoid: the white ground's edge sliding past into black during the fast pan at about 7.3 s.
 
 ## Part 1: the texture (what makes it feel hand-made)
 

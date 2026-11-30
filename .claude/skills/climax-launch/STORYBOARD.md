@@ -49,6 +49,8 @@ DEVICES.md. The storyboard is where the film is decided. Building is execution.
    generic. Change the image, the object or the words until it only fits this brand.
 
 ## 3. The storyboard page (what the user sees)
+- **Borderless (approved):** draw the film as one map of the space with the camera route, and each beat as an unboxed
+  still; no panel borders or grid boxes. Full rule: `../borderless-space/SKILL.md`.
 - **Idea:** the one-sentence truth, the tension and the hero object.
 - **Colour:** each chapter's ground rendered as a still, the palette with what each colour means, and the bridge.
 - **Motion test:** a few seconds of the signature device or effect.

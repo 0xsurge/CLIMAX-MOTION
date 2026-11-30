@@ -14,6 +14,7 @@
 - A pure opacity fade is never an enter or an exit.
 - Never hold still: the camera is always moving. Every scene has a slow push-in or pull-out plus a gentle drift (left/right, up/down) that alternates scene to scene and hands over to the next scene through a spring, so motion never stops. Landed elements keep a small float. Measure it: no frozen stretch of 0.25 s or more.
 - One continuous take by default: one camera for the whole film, built from spring keys plus a sway that always returns to centre (never linear, never reset at a scene change). Scenes change by morphing a carrier object, not by cutting; keep hard cuts for at most two or three big beats. Overlap: the next element moves before the last one settles. Measure it: flow_check.py, no jerks.
+- Borderless space (approved by the user): the film is one open space the camera travels through; no frames, panels, boxes, ground edges or demarcation lines between scenes. Full rule: .claude/skills/borderless-space/SKILL.md.
 
 ## Look
 - Banned defaults (clichés):
@@ -89,6 +90,7 @@ For every launch, promo or product film, start with .claude/skills/climax-launch
 Before every film, and again before every new cut of it (never work from memory), read in full:
 - climax-launch: SKILL.md, TRANSITIONS.md, DEVICES.md, STORYBOARD.md, CRAFT.md, SOUND.md;
 - camera-style/SKILL.md and launch-style/SKILL.md;
+- borderless-space/SKILL.md (every film and every storyboard);
 - texture-motion/SKILL.md when the film uses that style (the Krea study: twos, halftone, focus pulls, caret carriers);
 - motion-reel: SKILL.md, reference/RULES.md, and run its critique loop (review.py, flow_check.py, reference/CRITIQUE.md) on the render;
 - impeccable whenever the film shows UI screens (phones, apps, web pages).

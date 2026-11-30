@@ -19,7 +19,7 @@ the product and its real assets (logo, product photos or renders, copy), then st
 
 ## `texture`
 1. **Load the skills in full** (CLAUDE.md "Full skill load"): climax-launch (SKILL, TRANSITIONS, DEVICES, STORYBOARD,
-   CRAFT, SOUND), camera-style, launch-style, **texture-motion (its Part 0 rules win over everything else in it)**,
+   CRAFT, SOUND), camera-style, launch-style, **borderless-space**, **texture-motion (its Part 0 rules win over everything else in it)**,
    motion-reel (SKILL, RULES, CRITIQUE), and impeccable if the film shows app screens. Start the reply with one line
    naming the files loaded.
 2. **Gather the real brand:** logo, the one hero product (real photos or renders), fonts, colours, copy. Find people

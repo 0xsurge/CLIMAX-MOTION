@@ -27,6 +27,8 @@ The skill has two companion files, read alongside this one:
   air passes, camera-whip whooshes, landing sub-thumps), hits, female voiceover rules, and the SFX pack.
 - `CRAFT.md`: the craft rules approved on the Obi Igwe reel: pace, no tiny text or filler captions, Satoshi labels, highlight
   boxes, light grounds and the live meadow, real imagery in every frame, the split-second product swap, the CTA close.
+- `../borderless-space/SKILL.md`: the borderless rule for every film and storyboard (one open space the camera travels
+  through; no frames, panels, ground edges or demarcation lines). Always load it.
 - `../texture-motion/SKILL.md`: the tactile, hand-edited style from the Krea Motion study (motion on twos with blur, halftone,
   stepped trails, focus-pull transitions, measured easing, eight type and card devices). Use it when a film should feel
   printed and edited, or when the user names that style.
