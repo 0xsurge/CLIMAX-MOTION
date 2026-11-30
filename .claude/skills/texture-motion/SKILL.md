@@ -1,6 +1,6 @@
 ---
 name: texture-motion
-description: The "printed, hand-edited" launch look reverse-engineered frame by frame from the Krea Motion launch film (videos/reference/x-ref/STUDY.md). Motion on twos with motion blur, a halftone dot screen, pixel-stepped trails, deep depth of field with focus-pull transitions instead of cuts, measured exponential easing that speeds up into each transition, and eight type and card devices (ghost-outline typing, self-drawing strokes, the letter as a portal, outputs in depth with live content, type that grows as it types, the caret line that writes the next sentence, a swap on every beat inside a fixed sentence, a dense dark half then a calm light half). Use with /climax-launch when a film should feel tactile and edited rather than smooth and digital, or when the user names this style.
+description: The "printed, hand-edited" launch look reverse-engineered frame by frame from the Krea Motion launch film (videos/reference/x-ref/STUDY.md). Motion on twos with motion blur, a halftone dot screen, pixel-stepped trails, deep depth of field with focus-pull transitions instead of cuts, measured exponential easing that speeds up into each transition, and eight type and card devices (ghost-outline typing, self-drawing strokes, the letter as a portal, outputs in depth with live content, type that grows as it types, the caret line that writes the next sentence, a swap on every beat inside a fixed sentence, a dense dark half then a calm light half). Includes the user's approved rules from the oraimo build (Part 0: only movement blurs, readable holds, iPhone chat pops, one product, no jumps, eased transitions, 4K). Use with /climax-launch when a film should feel tactile and edited rather than smooth and digital, or when the user names this style or runs /theme texture.
 ---
 
 # /texture-motion
@@ -10,6 +10,42 @@ Approved by the user after the Krea Motion study. Measurements: `videos/referenc
 rules (CLAUDE.md) still decide everything else. Re-derive colours, words and objects from each brand; take only the
 grammar below.
 
+## Part 0: the user's approved rules (from the oraimo build; these override the reference numbers below)
+The oraimo SpaceBuds Neo+ film (`videos/oraimo/texture`, 4K delivery) took six rounds of feedback. The user approved
+the result ("I love the whole video") and these rules:
+
+1. **Only movement blurs, and only a little. Text and anything holding still are always sharp.**
+   - Motion blur: `--shutter=0.3` (render.mjs), not the 180° default.
+   - Depth of field: at most 2–3 px on out-of-focus cards that carry text; up to about 10 px only on blank foreground
+     shapes. The reference's 13–44 px blurs were rejected: "you can't read... the only thing that should be blur is the
+     movements".
+   - Focus melts between scenes: at most 12–14 px, only in the last ~0.1 s around the switch.
+   - Text entrances: at most 3 px of blur while the letter moves.
+2. **On/off changes snap to the drawing** (`tq = Math.round(t*12)/12`). Typed letters, photo swaps and hard cuts read
+   `tq`, so the sub-frame blur never shows two states at once (typed lines doubled up before this).
+3. **Text holds long enough to read; the rest stays fast.** Slow only the text scenes with a smooth time warp (story time
+   runs slower inside a span, smooth ramps at both ends), never the whole film. Each slowed span adds whole music bars
+   (2 s at 120 BPM), and the music is lengthened by repeating bars (30 ms crossfades) so the drop and the logo stay on
+   their musical marks.
+4. **Chat threads: a few bubbles only (four), iPhone-style pops, at least 0.9 s each.** Each bubble scales up from its
+   tail corner (received: bottom left; sent: bottom right), with a tiny settle (spring k 520, c 34). The next bubble
+   comes 0.9 s later in film time, and the last one holds about 1 s before the transition. Start the pops as the camera
+   lands, not while the chat is still small. Cut any line the eye can't catch before the transition.
+5. **One product only.** Never a swarm or ring of the product: show the single real product, and fill the world with
+   real people doing different things (walking a dog, jogging, the gym, cycling, the commute, a call, gaming). Use free
+   Unsplash photos (Unsplash License, not Unsplash+), downloaded at 2000 px for 4K, with a CREDITS.md.
+6. **No jumps at handovers.** When one scene becomes the next, the shared object keeps its exact screen place and size
+   across the switch: compute the next scene's camera at the handover time and drive the outgoing object to it. A card
+   that "becomes the field" opens out until it fills the frame; it never cuts halfway.
+7. **Every transition eases in and out, and is never too fast.** A card opening takes about 0.35 s (4–5 drawings); a
+   burst of photos fans out one after another over about 0.6 s (spring k 70, c 15, stagger 0.022 s); a camera
+   pull-back eases over about 0.6 s (camMove tau 0.28–0.3). Nothing changes completely between two drawings unless it is
+   a deliberate hard cut.
+8. **Readable type sizes.** Card titles 46–48 px, card sub-labels 34 px, chat bubbles 46 px (at 1080p).
+9. **Check every handover frame by frame** (12 fps strips) and run `flow_check.py`; fix any jump the user would see
+   before showing.
+10. **Deliver in 4K:** `render.mjs --scale=2` (3840×2160 from the 1920 layout), then double to 24 fps and mix to −14 LUFS.
+
 ## Part 1: the texture (what makes it feel hand-made)
 
 ### 1.1 Motion on twos, with motion blur
@@ -18,7 +54,7 @@ grammar below.
 - **Make it:** render at 12 fps with motion blur, then double every frame to 24 fps. The 180° shutter at 12 fps
   gives 1/24 s of blur, so each step is smeared, not strobed.
   ```
-  node $S/render.mjs <film> --fmt=16x9 --fps=12 --sub=8 --dur=<s> --out=renders/raw12.mp4
+  node $S/render.mjs <film> --fmt=16x9 --fps=12 --sub=6 --shutter=0.3 --dur=<s> --out=renders/raw12.mp4   # add --scale=2 for 4K
   ffmpeg -i renders/raw12.mp4 -vf "fps=24" -c:v libx264 -crf 16 -pix_fmt yuv420p renders/raw24.mp4
   ```
 - `flow_check.py` will report the 1/12 s holds as stillness: that is by design. Nothing may hold longer than one
