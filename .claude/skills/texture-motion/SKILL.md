@@ -47,6 +47,8 @@ the result ("I love the whole video") and these rules:
 10. **Deliver in 4K:** `render.mjs --scale=2` (3840×2160 from the 1920 layout), then double to 24 fps and mix to −14 LUFS.
 11. **Borderless space** (`../borderless-space/SKILL.md`): one open space, no frames or ground edges. The oraimo film's slip
     to avoid: the white ground's edge sliding past into black during the fast pan at about 7.3 s.
+    Alternative (approved): a fast pan past a ground edge is fine, like that very pan, as long as the edge crosses at whip
+    speed and is gone within about 0.3 s. Still no borderlines, panel outlines or slow or held edges.
 
 ## Part 1: the texture (what makes it feel hand-made)
 

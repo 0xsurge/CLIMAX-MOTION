@@ -14,6 +14,12 @@ share one world; the pairing pill, the fog and the claims share another; the pro
 it becomes the space. Its one slip, the edge of the white ground sliding past into black during the fast pan at about
 7.3 s, is exactly what this rule forbids.
 
+**The one allowed alternative (approved by the user):** a *fast pan past a ground edge is fine*. During a quick whip the
+edge of one ground may sweep through the frame into the next ground, as in that oraimo pan at 7.3 s, which the user
+kept ("I like it like that"). The edge must be moving at whip speed and gone within about 0.3 s, carried by the camera.
+It is a choice, not a default: still never show a border line, a panel outline or an edge that sits, slides slowly or
+holds in the frame. "I don't want to see those borderlines."
+
 This skill is the single source of the rule. CLAUDE.md, climax-launch (STORYBOARD.md) and texture-motion point here.
 
 ## The rule
@@ -29,6 +35,8 @@ This skill is the single source of the rule. CLAUDE.md, climax-launch (STORYBOAR
 4. **Cards, photos and windows are objects in the space,** floating at their depth like everything else, with soft
    rounded edges and shadows. They never act as a frame around a scene; when the story goes "into" one, it opens out
    past the edges of the view, so its border leaves the frame on every side at once.
+4a. **Alternative: a fast pan past a ground edge.** Allowed when the camera whips from one ground to the next and the
+   edge crosses the frame at whip speed (gone within about 0.3 s, motion-blurred). Never slow, never held, never a line.
 5. **No demarcation lines.** No frame borders, panel outlines, split screens, letterbox bars, dividers or seams. A drawn
    line is allowed only when it is an element with a meaning (a caret line that writes the next sentence, a stroke that
    draws itself), never as a boundary.
