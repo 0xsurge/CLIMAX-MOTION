@@ -1,0 +1,14 @@
+{
+  "name": "kinetic-type",
+  "version": "1.0.0",
+  "description": "A kinetic typography film rendered from code. Every frame is a pure function of time.",
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs",
+    "sheet": "node render.mjs --sheet"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.1"
+  },
+  "license": "MIT"
+}

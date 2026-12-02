@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Kinetic Type</title>
+<style>
+  html,body { margin:0; background:#0E0F12; }
+  canvas { display:block; }
+</style>
+
+<!-- p5 is vendored locally, not pulled from a CDN, so the render is
+     reproducible offline and the repo does not depend on a server staying up. -->
+<script src="vendor/p5.min.js"></script>
+
+<script type="module">
+  import { drawFrame, setFont, W, H, FPS, DURATION } from "./sketch.js";
+
+  // p5 "instance mode". The usual p5 setup runs its own animation loop on
+  // requestAnimationFrame — we must not use that, because a loop means the frame
+  // you get depends on when you looked. noLoop() switches it off, and we paint
+  // only when seek(t) is called.
+  new p5((p) => {
+    p.preload = () => { setFont(p.loadFont("vendor/anton.ttf")); };
+
+    p.setup = () => {
+      p.createCanvas(W, H);
+      p.pixelDensity(1);   // 1 device pixel per canvas pixel: exact output size
+      p.noLoop();
+      window.sketch = p;
+      window.FPS = FPS;
+      window.DURATION = DURATION;
+      window.seek = (t) => drawFrame(p, t);
+      window.seek(0);
+      window.ready = true; // the renderer waits for this before asking for frames
+    };
+  });
+</script>
