@@ -1,0 +1,233 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ridima explainer</title>
+<!-- Ridima explainer. Movement from the "hoy" launch study (videos/reference/move-ref/STUDY.md), borderless space
+     (one pastel ground that flows, no frames or edges), Ridima's real assets. 1920x1080, 28 s, pure function of t.
+       0.0-2.6   gift cards and coins fan out of a pile into a turning ring; "Too many cards" ... "you can't spend"
+       2.6-4.0   push through the ring; "Too much stress..."
+       4.0-6.3   a purple colour flood reveals a man on his phone; "There's a simpler way."
+       6.3-10.6  cream: "What if your gift cards / were naira in minutes?" with faces popping in; pull-out into a wall
+      10.6-14.6  lavender: the real Ridima phone; a scrolling word column beside it
+      14.6-17.6  dive into the app; tap Apple iTunes; the real wallet card counts up; "Payment received"
+      17.6-20.4  "a gift card" (cards rise) / "or some crypto" (a ring bursts)
+      20.4-22.8  "And pay every bill." a list checks off on the beat
+      22.8-25.0  a pill "Three taps." grows to "Sell. Get paid. Pay bills." and swells into the purple ground
+      25.0-28.0  the Ridima logo, "Download now", Android · iOS · Web -->
+<style>
+@font-face{font-family:C;font-weight:500;src:url(../assets/brand/CeraPro-Medium.woff2)}
+@font-face{font-family:C;font-weight:700;src:url(../assets/brand/CeraPro-Bold.woff2)}
+*{box-sizing:border-box;margin:0}
+html,body{background:#fff;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:C,sans-serif;color:#2A2440}
+.L{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden}
+.W{position:absolute;left:0;top:0;transform-origin:0 0}
+.abs{position:absolute}
+.line{position:absolute;white-space:nowrap;font:700 76px/1.1 C;letter-spacing:-.02em}
+.line span{display:inline-block}
+.tile{position:absolute;overflow:hidden;box-shadow:0 18px 40px rgba(60,40,140,.16)}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.col{position:absolute;white-space:nowrap;font:700 72px/1 C;letter-spacing:-.02em}
+.tick{position:absolute;width:18px;height:18px;border-color:#7165E3;border-style:solid;border-width:0}
+.li{position:absolute;left:0;display:flex;align-items:center;gap:30px;font:700 64px/1 C;white-space:nowrap}
+.ck{width:58px;height:58px;border-radius:50%;border:4px solid #CFC9EE;position:relative;flex:none}
+</style>
+<div id="stage">
+  <div id="ground" class="L"></div>
+  <div id="s1" class="L"><div id="W1" class="W"></div></div>
+  <div id="s2" class="L"><div id="t2" class="line"></div></div>
+  <div id="s3" class="L"><div id="ph3" class="abs" style="inset:0"><img src="../assets/people/smile.jpg" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+    <div id="duo" class="abs" style="inset:0;mix-blend-mode:color"></div><div id="t3" class="line" style="color:#fff;text-shadow:0 4px 30px rgba(20,10,60,.45)"></div></div>
+  <div id="s4" class="L"><div id="W4" class="W"><div id="faces"></div><div id="t4a" class="line"></div><div id="t4b" class="line"></div></div></div>
+  <div id="s5" class="L"><div id="W5" class="W"><div id="col"></div><div id="ticks"></div>
+      <img id="phone" src="../assets/brand/hfc1.0kex6qxht10p3.webp" class="abs" style="left:1030px;top:112px;width:420px;filter:drop-shadow(0 40px 60px rgba(60,40,140,.28))"></div>
+    <div id="tap" class="abs" style="width:120px;height:120px;border-radius:50%;border:6px solid #7165E3"></div>
+    <div id="sheet" class="abs" style="left:410px;top:380px;width:1100px;height:372px;border-radius:40px;overflow:hidden;box-shadow:0 40px 90px rgba(60,40,140,.28)">
+      <img src="../assets/cards/wallet_web.png" style="width:1100px;display:block">
+      <div class="abs" style="left:22px;top:224px;width:900px;height:110px;background:#7165E3"></div>
+      <div id="amt" class="abs" style="left:34px;top:226px;font:700 96px/110px C;color:#fff;letter-spacing:-.01em">&#8358;0.00</div></div>
+    <div id="toast" class="abs" style="left:0;top:0;height:92px;padding:0 40px 0 26px;border-radius:46px;background:#fff;display:flex;align-items:center;gap:18px;font:700 42px/1 C;color:#2A2440;box-shadow:0 20px 50px rgba(60,40,140,.2);white-space:nowrap">
+      <div style="width:50px;height:50px;border-radius:50%;background:#1FAF6A;position:relative"><svg width="50" height="50" viewBox="0 0 50 50" class="abs"><path d="M14 26l7 7 15-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Payment received</div>
+  </div>
+  <div id="s7" class="L"><div id="W7" class="W"><div id="rise"></div><div id="ring7"></div><div id="t7a" class="line"></div><div id="t7b" class="line"></div></div></div>
+  <div id="s8" class="L"><div id="t8" class="line" style="font-size:72px"></div><div id="list" class="abs" style="left:0;top:0"></div></div>
+  <div id="s9" class="L"><div id="pill" class="abs" style="background:#7165E3;overflow:hidden"><div id="pt" class="abs" style="left:0;width:100%;text-align:center;font:700 52px/1 C;color:#fff;white-space:nowrap"></div></div></div>
+  <div id="s10" class="L"><div id="end" class="abs" style="inset:0;transform-origin:960px 540px">
+      <img id="logo" src="../assets/brand/ridima-logo-allwhite.svg" class="abs" style="width:470px;top:470px">
+      <div id="dl" class="abs" style="top:486px;height:84px;width:330px;border-radius:42px;background:#fff;font:700 38px/84px C;color:#5D51D0;text-align:center;white-space:nowrap">Download now</div>
+      <div id="sub" class="abs" style="left:0;width:1920px;top:640px;text-align:center;font:500 38px/1 C;color:#E7E3FF">Android &#183; iOS &#183; Web</div></div></div>
+</div>
+<script src="../../moniepoint/assets/motion.js"></script>
+<script>
+const M = window.Motion, S = (t, p) => M.spring(t, p), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, u) => a + (b - a) * u;
+const $ = id => document.getElementById(id);
+window.FILM_DUR = 28;
+const SNAP = { k: 520, c: 40 }, POP = { k: 300, c: 22 }, SOFT = { k: 120, c: 20 }, CARD = { k: 200, c: 25 };
+const cm = (t, tc, tau, tau2) => t < tc ? 0.5 * Math.exp((t - tc) / tau) : 1 - 0.5 * Math.exp(-(t - tc) / (tau2 || tau));
+const ct = (t, keys) => keys.slice(1).reduce((v, k, i) => v + (k[1] - keys[i][1]) * cm(t, k[0], k[2], k[3]), keys[0][1]);
+const czoom = (t, keys) => Math.exp(ct(t, keys.map(k => [k[0], Math.log(k[1]), k[2], k[3]])));
+const place = (el, F, z) => { el.style.transform = `translate(${(960 - F[0] * z).toFixed(2)}px,${(540 - F[1] * z).toFixed(2)}px) scale(${z.toFixed(4)})`; };
+const show = (el, on) => { el.style.display = on ? '' : 'none'; };
+const blur = (el, b) => { el.style.filter = b > .15 ? `blur(${b.toFixed(2)}px)` : 'none'; };
+const fr = t => Math.round(t * 30) / 30;
+const rnd = (s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(7);
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, u) => `rgb(${hex(a).map((v, i) => Math.round(lerp(v, hex(b)[i], u))).join(',')})`;
+const INK = '#2A2440', PUR = '#7165E3';
+// ---------- the one ground (borderless: it only ever flows colour) ----------
+const GK = [[0, '#FBEFF6', '#E4DEFA'], [2.7, '#F3FBF6', '#D8EEE4'], [6.35, '#FFF8F0', '#F3E3D6'], [10.5, '#F7F4FF', '#DED7FA'], [17.6, '#FFF8F0', '#F2E4D8'],
+  [20.4, '#F8F6FF', '#E5E0F8'], [22.8, '#FFFFFF', '#EFECF9'], [24.75, '#8A80EE', '#5B4FCF']];
+const gcol = (t, j) => { const ch = [0, 1, 2].map(c => ct(t, GK.map((k, i) => [k[0], hex(k[j])[c], .22]))); return `rgb(${ch.map(v => Math.round(clamp(v, 0, 255))).join(',')})`; };
+// ---------- words that type in, each new word in the accent then settling to the ink ----------
+function wordLine(el, words, style) { el.innerHTML = ''; return words.map((w, i) => { const s = document.createElement('span'); s.textContent = w; if (i) s.style.marginLeft = '.26em'; el.appendChild(s); return s; }); }
+function typeWords(spans, times, t, ink = INK, acc = PUR) { const tq = fr(t);
+  spans.forEach((s, i) => { const t0 = times[i], on = tq >= fr(t0); s.style.visibility = on ? 'visible' : 'hidden'; if (!on) return;
+    const p = clamp(S(t - t0, { k: 380, c: 28 })), c = clamp((t - t0 - .18) / .32);
+    s.style.transform = `translateY(${(16 * (1 - p)).toFixed(1)}px)`; s.style.color = mix(acc, ink, c * c * (3 - 2 * c)); blur(s, 3 * (1 - p)); }); }
+const centre = (el, cx, cy) => { el.style.left = (cx - el.offsetWidth / 2).toFixed(1) + 'px'; el.style.top = (cy - el.offsetHeight / 2).toFixed(1) + 'px'; };
+
+// ---------- build ----------
+const CARDS = ['apple', 'amazon', 'steam', 'gplay', 'vvisa', 'amex', 'vmc', 'serve'], COINS = ['btc', 'eth', 'usdt', 'sol'];
+const mk = (parent, kind, name, w, h) => { const d = document.createElement('div'); d.className = 'tile'; Object.assign(d.style, { width: w + 'px', height: h + 'px', borderRadius: kind === 'k' ? '50%' : kind === 'c' ? Math.round(w * .07) + 'px' : '26px' });
+  d.innerHTML = kind === 'k' ? `<img src="../assets/coins/${name}.svg" style="object-fit:contain">` : kind === 'c' ? `<img src="../assets/cards/${name}.png">` : `<img src="../assets/${name}.jpg">`; if (kind === 'k') d.style.background = '#fff'; parent.appendChild(d); return d; };
+// 1. the ring of what people bring
+const R1 = [['c', 'apple'], ['k', 'btc'], ['c', 'steam'], ['k', 'usdt'], ['c', 'amazon'], ['k', 'eth'], ['c', 'gplay'], ['k', 'sol']].map(([k, n], i) => ({ el: mk($('W1'), k, n, k === 'c' ? 230 : 140, k === 'c' ? 143 : 140), k, i }));
+const T1a = wordLine(Object.assign(document.createElement('div'), { className: 'line', id: 't1a' }), ['Too', 'many', 'cards']);
+const T1b = wordLine(Object.assign(document.createElement('div'), { className: 'line', id: 't1b' }), ["you", "can't", 'spend']);
+$('W1').appendChild(T1a[0].parentNode); $('W1').appendChild(T1b[0].parentNode);
+const T2 = wordLine($('t2'), ['Too', 'much', 'stress…']);
+const T3 = wordLine($('t3'), ["There's", 'a', 'simpler', 'way.']);
+const T4a = wordLine($('t4a'), ['What', 'if', 'your', 'gift', 'cards']), T4b = wordLine($('t4b'), ['were', 'naira', 'in', 'minutes?']);
+// 4. faces around the line, then the wall
+const NEAR = [['people/laugh', 330, 250, 200], ['people/woman', 1580, 240, 190], ['people/couple', 260, 790, 210], ['people/gift', 1650, 820, 200], ['people/shop', 760, 900, 170], ['people/umbrella', 1200, 170, 170]];
+const FACES = NEAR.map(([n, x, y, s], i) => ({ el: mk($('faces'), 'p', n, s, s * 1.15), x, y, s, t0: 6.9 + i * .3 }));
+const WALLN = ['people/headph', 'cards/apple', 'people/glasses', 'coins/btc', 'people/smile', 'cards/steam', 'people/laugh', 'people/woman', 'cards/amazon', 'people/gift', 'coins/usdt', 'people/couple', 'cards/gplay', 'people/shop', 'people/umbrella', 'coins/eth', 'cards/vvisa', 'people/headph'];
+const WALL = WALLN.map((n, i) => { const a = i / WALLN.length * 6.283 + .3, r = 1250 + (i % 3) * 230, x = 960 + Math.cos(a) * r * 1.15, y = 540 + Math.sin(a) * r * .62;
+  const [kind, name] = n.startsWith('cards') ? ['c', n.slice(6)] : n.startsWith('coins') ? ['k', n.slice(6)] : ['p', n], s = kind === 'c' ? 300 : kind === 'k' ? 170 : 230;
+  return { el: mk($('faces'), kind, name, s, kind === 'c' ? s * .62 : kind === 'k' ? s : s * 1.15), x, y, s, t0: 9.72 + (i % 9) * .04 }; });
+// 5. the word column
+const COL = ['Sell', 'gift cards', 'and crypto', 'at high rates', 'paid', 'in minutes'].map((w, i) => { const d = document.createElement('div'); d.className = 'col'; d.textContent = w; $('col').appendChild(d); return d; });
+const TK = [0, 1, 2, 3].map(i => { const d = document.createElement('div'); d.className = 'tick'; d.style[['borderTopWidth', 'borderTopWidth', 'borderBottomWidth', 'borderBottomWidth'][i]] = '4px'; d.style[['borderLeftWidth', 'borderRightWidth', 'borderLeftWidth', 'borderRightWidth'][i]] = '4px'; $('ticks').appendChild(d); return d; });
+// 7. rising cards and the crypto ring
+const RISE = [['apple', 560, 840], ['steam', 960, 900], ['amazon', 1360, 840]].map(([n, x, y], i) => ({ el: mk($('rise'), 'c', n, 400, 248), x, y, i }));
+const R7 = ['btc', 'apple', 'eth', 'gplay', 'usdt', 'steam', 'sol', 'amazon', 'btc', 'vvisa', 'eth', 'amex'].map((n, i) => { const k = COINS.includes(n) ? 'k' : 'c'; return { el: mk($('ring7'), k, n, k === 'c' ? 210 : 130, k === 'c' ? 130 : 130), k, i }; });
+const T7a = wordLine($('t7a'), ['a', 'gift card']), T7b = wordLine($('t7b'), ['or', 'some', 'crypto']);
+// 8. the bills list
+const T8 = wordLine($('t8'), ['And', 'pay', 'every', 'bill.']);
+const LIST = ['Airtime', 'Data', 'TV', 'Electricity', 'Betting'].map(w => { const d = document.createElement('div'); d.className = 'li'; d.innerHTML = `<div class="ck"><svg width="58" height="58" viewBox="0 0 58 58" class="abs" style="left:-4px;top:-4px"><circle cx="29" cy="29" r="29" fill="#7165E3"/><path d="M17 30l8 8 16-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>${w}</span>`; $('list').appendChild(d); return d; });
+
+function layout() {
+  const a = $('t1a'), b = $('t1b'); a.style.left = (960 - 330 - a.offsetWidth) + 'px'; a.style.top = (540 - a.offsetHeight / 2) + 'px'; b.style.left = (960 + 330) + 'px'; b.style.top = (540 - b.offsetHeight / 2) + 'px';
+  centre($('t2'), 960, 540); centre($('t3'), 960, 820);
+  centre($('t4a'), 960, 490); centre($('t4b'), 960, 590);
+  COL.forEach(d => { d.w = d.offsetWidth; d.h = d.offsetHeight; });
+  centre($('t7a'), 960, 470); centre($('t7b'), 960, 540); centre($('t8'), 960, 250);
+}
+
+// ---------- paint ----------
+function paint(t) {
+  const tq = fr(t);
+  $('ground').style.background = `radial-gradient(ellipse 85% 95% at 46% 42%, ${gcol(t, 1)} 0%, ${gcol(t, 2)} 100%)`;
+  // ===== 1-2. the ring, the push through it =====
+  const on1 = t < 3.1; show($('s1'), on1);
+  if (on1) {
+    const z = czoom(t, [[0, .94], [1.3, 1.0, .9], [2.72, 7.5, .16, .14]]); place($('W1'), [960, 540 + 6 * Math.sin(t * 1.3)], z);
+    const fan = clamp(S(t - .12, { k: 55, c: 12 })), rot = .32 * t;
+    R1.forEach(o => { const a = o.i / 8 * 6.283 + rot - 1.57, r = lerp(30, 230, fan), w = o.k === 'c' ? 230 : 140, h = o.k === 'c' ? 143 : 140;
+      const x = 960 + Math.cos(a) * r * 1.05 - w / 2 + (1 - fan) * (o.i - 3.5) * 8, y = 540 + Math.sin(a) * r * .78 - h / 2 - (1 - fan) * o.i * 6;
+      o.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(8 * Math.sin(a + 1) * fan - (1 - fan) * (o.i - 4) * 4).toFixed(2)}deg)`; o.el.style.zIndex = Math.round(10 + 10 * Math.sin(a)); });
+    typeWords(T1a, [.35, .62, .89], t); typeWords(T1b, [1.25, 1.52, 1.79], t);
+  }
+  const on2 = t >= 2.55 && t < 4.3; show($('s2'), on2);
+  if (on2) { typeWords(T2, [2.75, 3.05, 3.35], t); $('t2').style.transform = `scale(${(1 + .03 * (t - 2.7)).toFixed(4)})`;
+    const m = clamp((t - 4.0) / .25); blur($('t2'), 10 * m); $('t2').style.opacity = 1 - m; }
+  // ===== 3. the purple flood reveals the photo =====
+  const on3 = t >= 3.95 && t < 6.75; show($('s3'), on3);
+  if (on3) {
+    const r = 2400 * cm(t, 4.2, .12), m = `radial-gradient(circle ${r.toFixed(0)}px at 960px 600px, #000 0%, #000 70%, transparent 100%)`; $('s3').style.webkitMaskImage = m;
+    const duo = 1 - clamp(S(t - 4.45, { k: 40, c: 13 })); $('duo').style.background = `linear-gradient(120deg, #7165E3, #E58BC9 55%, #FFC9A0)`; $('duo').style.opacity = duo.toFixed(3);
+    $('ph3').style.transform = `scale(${(1.04 + .025 * (t - 4)).toFixed(4)}) translateX(${(-12 * (t - 4)).toFixed(1)}px)`; $('ph3').style.filter = `saturate(${(1 - .9 * duo).toFixed(3)})`;
+    typeWords(T3, [4.75, 5.0, 5.2, 5.45], t, '#FFFFFF', '#CFC8FF');
+    const melt = clamp((t - 6.32) / .38), e = melt * melt * (3 - 2 * melt); blur($('s3'), 18 * e); $('s3').style.opacity = 1 - e; $('s3').style.transform = `scale(${(1 + .06 * e).toFixed(4)})`;
+  }
+  // ===== 4. the line, the faces, the wall =====
+  const on4 = t >= 6.4 && t < 11.0; show($('s4'), on4);
+  if (on4) {
+    const z = czoom(t, [[6.4, 1.06], [7.2, 1.0, .5], [10.0, .52, .26, .3]]); place($('W4'), [960 + 8 * Math.sin(t * .5), 540], z);
+    typeWords(T4a, [6.75, 7.05, 7.35, 7.65, 7.95], t); typeWords(T4b, [8.3, 8.6, 8.9, 9.2], t);
+    const out = clamp(S(t - 10.4, { k: 60, c: 13 }));
+    [...FACES, ...WALL].forEach(f => { const p = clamp(S(t - f.t0, POP)), on = tq >= fr(f.t0); f.el.style.visibility = on ? 'visible' : 'hidden';
+      const dx = f.x - 960, dy = f.y - 540, d = Math.hypot(dx, dy) || 1, fly = 1500 * out;
+      f.el.style.transform = `translate(${(f.x - f.s / 2 + dx / d * fly + 6 * Math.sin(t * 1.1 + f.x)).toFixed(1)}px,${(f.y - f.s * .57 + dy / d * fly + 8 * Math.cos(t * .9 + f.y)).toFixed(1)}px) scale(${(.35 + .65 * Math.min(1.04, S(t - f.t0, POP))).toFixed(3)})`; blur(f.el, 4 * out); });
+    const lm = clamp((t - 10.35) / .3); [$('t4a'), $('t4b')].forEach(el => { blur(el, 12 * lm); el.style.opacity = 1 - lm; });
+  }
+  // ===== 5-6. the phone and the word column, then the dive into the app =====
+  const on5 = t >= 10.45 && t < 18.0; show($('s5'), on5);
+  if (on5) {
+    const dive = cm(t, 14.95, .16, .2), AP = [1153.6, 394.2];
+    const z = czoom(t, [[10.45, .94], [11.2, 1.0, .4], [14.0, 1.04, .8], [14.95, 2.9, .16, .2]]);
+    const F = [lerp(960 + 30 * clamp((t - 10.5) / 4), AP[0], dive), lerp(540, AP[1], dive)]; place($('W5'), F, z);
+    const rise = S(t - 10.55, { k: 90, c: 17 }); $('phone').style.transform = `translateY(${(900 * (1 - rise) + 8 * Math.sin(t * 1.2)).toFixed(1)}px)`;
+    // the column steps up one word every 0.55 s; the current word is sharp and boxed with ticks
+    const steps = [11.0, 11.55, 12.1, 12.65, 13.2, 13.75]; let pos = -.6; steps.forEach((s, i) => { pos += (i === 0 ? .6 : 1) * cm(t, s, .07); });
+    const cx = 610, cy = 540, gap = 108; let cur = null;
+    COL.forEach((d, i) => { const y = cy + (i - pos) * gap, dist = Math.abs(i - pos), on = tq >= fr(steps[0] - .25) && i <= pos + 2.4;
+      d.style.visibility = on ? 'visible' : 'hidden'; d.style.left = (cx - d.w / 2).toFixed(1) + 'px'; d.style.top = (y - d.h / 2).toFixed(1) + 'px';
+      d.style.color = mix(INK, '#C8C1EC', clamp(dist * 1.6)); d.style.transform = `scale(${(1 - .12 * clamp(dist)).toFixed(3)})`; if (dist < .5) cur = d; });
+    const tk = cur && t > 10.9 && dive < .2; TK.forEach(k => k.style.visibility = tk ? 'visible' : 'hidden');
+    if (tk) { const x0 = parseFloat(cur.style.left) - 22, y0 = parseFloat(cur.style.top) - 14, x1 = x0 + cur.w + 44 - 18, y1 = y0 + cur.h + 28 - 18; [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].forEach(([x, y], i) => { TK[i].style.left = x + 'px'; TK[i].style.top = y + 'px'; }); }
+    // the tap on Apple iTunes, the wallet, the toast
+    const tp = clamp((t - 15.35) / .45), tOn = tq >= fr(15.35) && tp < 1; show($('tap'), tOn);
+    if (tOn) Object.assign($('tap').style, { left: (960 - 60) + 'px', top: (540 - 60) + 'px', transform: `scale(${(.5 + 1.1 * tp).toFixed(3)})`, opacity: (1 - tp).toFixed(3) });
+    const sh = clamp(S(t - 15.6, { k: 110, c: 19 })), sOn = tq >= fr(15.6); show($('sheet'), sOn);
+    if (sOn) { $('sheet').style.transform = `translateY(${(560 * (1 - sh) + 5 * Math.sin(t * 1.4)).toFixed(1)}px) scale(${(.9 + .1 * sh).toFixed(3)})`;
+      const v = 148000 * clamp(S(t - 15.85, { k: 26, c: 10 })); $('amt').textContent = '₦' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    blur($('W5'), 3 * sh);
+    const to = clamp(S(t - 16.55, POP)), toOn = tq >= fr(16.55); show($('toast'), toOn);
+    if (toOn) { const w = $('toast').offsetWidth; Object.assign($('toast').style, { left: (960 - w / 2) + 'px', top: '250px', transform: `translateY(${(-30 * (1 - to)).toFixed(1)}px) scale(${(.6 + .4 * Math.min(1.03, S(t - 16.55, POP))).toFixed(3)})` }); }
+    const melt = clamp((t - 17.55) / .4), e = melt * melt * (3 - 2 * melt); blur($('s5'), 16 * e); $('s5').style.opacity = 1 - e; $('s5').style.transform = `scale(${(1 + .05 * e).toFixed(4)})`;
+  }
+  // ===== 7. a gift card / or some crypto =====
+  const on7 = t >= 17.7 && t < 20.75; show($('s7'), on7);
+  if (on7) {
+    const z = czoom(t, [[17.7, 1.05], [18.4, 1.0, .5], [20.2, 1.05, .6]]); place($('W7'), [960, 540 + 6 * Math.sin(t)], z);
+    const A = tq < 19.1; show($('t7a'), A); show($('t7b'), !A);
+    typeWords(T7a, [17.9, 18.2], t); typeWords(T7b, [19.1, 19.35, 19.6], t);
+    const drop = clamp(S(t - 19.05, { k: 70, c: 14 }));
+    RISE.forEach(o => { const p = S(t - 17.85 - o.i * .1, { k: 80, c: 15 }); o.el.style.transform = `translate(${(o.x - 200).toFixed(1)}px,${(o.y - 124 + 700 * (1 - p) + 900 * drop + 6 * Math.sin(t * 1.3 + o.i)).toFixed(1)}px) rotate(${((o.i - 1) * 7 * (1 - drop * .5)).toFixed(2)}deg)`; });
+    const out = clamp(S(t - 20.35, { k: 60, c: 13 })), rot = .3 * (t - 19);
+    R7.forEach(o => { const p = clamp(S(t - 19.15 - o.i * .025, { k: 110, c: 16 })), a = o.i / R7.length * 6.283 + rot, r = lerp(20, 380, p) + 1400 * out, w = o.k === 'c' ? 210 : 130;
+      o.el.style.visibility = tq >= fr(19.15) ? 'visible' : 'hidden'; o.el.style.transform = `translate(${(960 + Math.cos(a) * r * 1.3 - w / 2).toFixed(1)}px,${(540 + Math.sin(a) * r * .82 - 65).toFixed(1)}px) scale(${(.3 + .7 * p).toFixed(3)})`; blur(o.el, 5 * out); });
+    const lm = clamp((t - 20.3) / .3); [$('t7a'), $('t7b')].forEach(el => { blur(el, 12 * lm); el.style.opacity = 1 - lm; });
+  }
+  // ===== 8. And pay every bill: the list checks off on the beat =====
+  const on8 = t >= 20.4 && t < 23.1; show($('s8'), on8);
+  if (on8) {
+    typeWords(T8, [20.5, 20.72, 20.94, 21.16], t);
+    const ck = [21.3, 21.66, 22.02, 22.38, 22.74]; let pos = 0; ck.forEach((c, i) => { if (i) pos += cm(t, c - .12, .07); });
+    LIST.forEach((d, i) => { const y = 640 + (i - pos) * 110, dist = Math.abs(i - pos), w = d.offsetWidth;
+      Object.assign(d.style, { left: (960 - w / 2).toFixed(1) + 'px', top: (y - 32).toFixed(1) + 'px', color: mix(INK, '#C8C1EC', clamp(dist * .9)), visibility: (tq >= fr(20.6 + i * .05) && y > 380 && y < 1000) ? 'visible' : 'hidden' });
+      const c = clamp(S(t - ck[i], { k: 420, c: 30 })), svg = d.querySelector('svg'); svg.style.transform = `scale(${c.toFixed(3)})`; svg.style.opacity = c > .02 ? 1 : 0; });
+    const melt = clamp((t - 22.85) / .3); blur($('s8'), 14 * melt); $('s8').style.opacity = 1 - melt;
+  }
+  // ===== 9. the pill grows and becomes the world =====
+  const on9 = t >= 22.85 && t < 25.2; show($('s9'), on9);
+  if (on9) {
+    const pop = Math.min(1.03, S(t - 22.95, POP)), grow = clamp(S(t - 23.7, { k: 160, c: 22 })), sw = clamp(S(t - 24.45, { k: 90, c: 17 }));
+    let w = lerp(lerp(120, 420, clamp(pop)), 860, grow), h = 110, r = 55; w = lerp(w, 3600, sw); h = lerp(h, 2600, sw); r = lerp(r, 1300, sw);
+    Object.assign($('pill').style, { width: w + 'px', height: h + 'px', borderRadius: r + 'px', left: (960 - w / 2) + 'px', top: (540 - h / 2) + 'px', transform: `scale(${(.4 + .6 * clamp(pop)).toFixed(3)})`,
+      background: sw > .02 ? `radial-gradient(ellipse 85% 95% at 46% 42%, #8A80EE, #5B4FCF)` : PUR });
+    const txt = tq < 23.72 ? 'Three taps.' : tq >= 23.86 ? 'Sell. Get paid. Pay bills.' : ''; $('pt').textContent = txt; $('pt').style.top = (h / 2 - 26) + 'px';
+    const tm = clamp((t - 24.5) / .25); blur($('pt'), 10 * tm); $('pt').style.opacity = 1 - tm;
+  }
+  // ===== 10. the logo and the call to action =====
+  const on10 = tq >= 24.95; show($('s10'), on10);
+  if (on10) {
+    const lp = S(t - 25.05, { k: 140, c: 22 }), dl = clamp(S(t - 25.7, { k: 150, c: 22 })), gw = 470 + 44 + 330, lx = lerp(960 - 235, 960 - gw / 2, dl);
+    Object.assign($('logo').style, { left: lx + 'px', transform: `scale(${(.7 + .3 * lp).toFixed(3)})` }); blur($('logo'), 4 * (1 - clamp(lp))); $('logo').style.visibility = tq >= fr(25.05) ? 'visible' : 'hidden';
+    Object.assign($('dl').style, { left: (lx + 470 + 44) + 'px', clipPath: `inset(0 ${(100 * (1 - dl)).toFixed(1)}% 0 0 round 42px)`, transform: `translateX(${(-40 * (1 - dl)).toFixed(1)}px)`, visibility: tq >= fr(25.7) ? 'visible' : 'hidden' });
+    const sp = clamp(S(t - 26.2, SOFT)); Object.assign($('sub').style, { transform: `translateY(${(20 * (1 - sp)).toFixed(1)}px)`, visibility: tq >= fr(26.2) ? 'visible' : 'hidden' }); blur($('sub'), 3 * (1 - sp));
+    $('end').style.transform = `scale(${(1 + .015 * (t - 25)).toFixed(4)})`;
+  }
+}
+window.seek = t => { paint(t); };
+document.fonts.ready.then(() => Promise.all([...document.images].map(im => im.complete ? 1 : new Promise(r => { im.onload = im.onerror = r; })))).then(() => { layout(); paint(0); window.__ready = true; });
+</script>
