@@ -1,0 +1,351 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ridima explainer (texture)</title>
+<!-- Ridima explainer, built with /theme texture (texture-motion + borderless-space), from the oraimo machinery.
+     1920x1080, 25 s film time (story time warped for reading), pure function of t. Rendered on twos with light blur.
+     Story: Introducing Ridima -> dive through the "a" -> the app's Sell Gift Cards screen opens into a light field of
+     gift cards, coins and people -> chat (4 bubbles) -> people window -> "Three Taps. Paid." -> real app cards in depth
+     -> App Store search types "Ridima" -> "Your Cards To Naira" -> "Sell [card/coin]" -> "Gift Cards. Crypto. Bills." /
+     "All In One App." -> logo. -->
+<style>
+@font-face{font-family:D;font-weight:500;src:url(../assets/brand/CeraPro-Medium.woff2)}
+@font-face{font-family:D;font-weight:600;src:url(../assets/brand/CeraPro-Bold.woff2)}
+@font-face{font-family:D;font-weight:700;src:url(../assets/brand/CeraPro-Bold.woff2)}
+*{box-sizing:border-box;margin:0}
+html,body{background:#000;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:D,sans-serif;background:#000}
+.L{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden}
+.W{position:absolute;left:0;top:0;transform-origin:0 0}
+.abs{position:absolute}
+.card{position:absolute;border-radius:28px;overflow:hidden}
+.bub{position:absolute;padding:20px 34px;border-radius:38px;font:500 46px/1.2 D;white-space:nowrap}
+.bub.r{background:#ECEAF5;color:#2A2440}
+.bub.s{background:#7165E3;color:#FFFFFF}
+#halftone{position:absolute;inset:0;z-index:5;pointer-events:none;mix-blend-mode:overlay;opacity:.55;
+  background:radial-gradient(circle,rgba(0,0,0,.6) 0 36%,rgba(255,255,255,.22) 46%) 0 0/4px 4px}
+.type{white-space:nowrap}
+</style>
+<div id="stage">
+  <!-- 1. title -->
+  <div id="L1" class="L" style="z-index:2">
+    <div id="bg1" class="abs" style="inset:0;background:radial-gradient(ellipse 70% 75% at 52% 56%,#2C2058 0%,#120C26 48%,#05030B 82%)"></div>
+    <div id="W1" class="W">
+      <svg id="strokes" class="abs" width="1920" height="1080" viewBox="0 0 1920 1080" style="left:0;top:0;overflow:visible">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#D6D0FF"/><stop offset=".7" stop-color="#9B90F5"/><stop offset="1" stop-color="#7165E3"/></linearGradient>
+          <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D9F6CC"/><stop offset=".5" stop-color="#FFD7C2"/><stop offset="1" stop-color="#B9AFFF"/></linearGradient>
+          <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8F2B8"/><stop offset="1" stop-color="#7165E3"/></linearGradient>
+        </defs>
+      </svg>
+      <div id="ghost" class="abs type" style="font:700 230px/1 D;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:2.5px rgba(199,190,255,.55);filter:blur(.8px);transform-origin:0 50%"></div>
+      <div id="intro" class="abs type" style="font:600 40px/1 D;letter-spacing:-.01em;color:#E6E2FF"></div>
+      <div id="title" class="abs type" style="font:700 230px/1 D;letter-spacing:-.03em;color:#FFFFFF"></div>
+    </div>
+  </div>
+  <!-- 2. floating cards (seen through the "o") -->
+  <div id="L2" class="L">
+    <div class="abs" style="inset:0;background:radial-gradient(ellipse 80% 80% at 50% 50%,#251B4D 0%,#0A0716 70%)"></div>
+    <div id="W2" class="W">
+      <div id="c2a" class="card" style="left:300px;top:190px;width:460px;height:600px;background:#fff"><img src="../assets/people/laugh.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+      <div id="c2b" class="card" style="left:860px;top:330px;width:720px;height:520px;background:#F4F2FA"><div id="ring2" class="abs" style="inset:0"></div></div>
+      <div id="c2c" class="bub s" style="left:1240px;top:220px">&#8358; in minutes?</div>
+    </div>
+  </div>
+  <!-- 3/4/5. one world: the white field (swarm + chat) and, to its left, the black stage of the photo window -->
+  <div id="L3" class="L">
+    <div id="W3" class="W">
+      <div class="abs" style="left:-260px;top:-700px;width:3600px;height:2500px;background:#F4F2FA"></div>
+      <div id="swarm" class="abs" style="left:0;top:0"></div>
+      <div id="chat" class="abs" style="left:0;top:0"></div>
+      <div id="trail" class="abs" style="left:0;top:0"></div>
+      <div id="win" class="card" style="background:#fff;border-radius:34px;z-index:40"><div id="wimgs" class="abs" style="inset:0"></div></div>
+      <div id="pill5" class="bub r" style="z-index:41;font-size:28px;padding:10px 22px;background:#7165E3;color:#fff">&#8358; received</div>
+    </div>
+  </div>
+  <!-- 6. the drop -->
+  <div id="L6" class="L">
+    <div class="abs" style="inset:0;background:radial-gradient(ellipse 65% 70% at 50% 54%,#2C2058 0%,#0F0A22 50%,#04030A 85%)"></div>
+    <div id="W6" class="W"><div id="drop" class="abs type" style="left:0;top:0;font:600 104px/1 D;letter-spacing:-.025em;color:#fff"></div></div>
+  </div>
+  <!-- 7. cards in depth with live content -->
+  <div id="L7" class="L">
+    <div class="abs" style="inset:0;background:radial-gradient(ellipse 85% 85% at 45% 50%,#251B4D 0%,#0C0819 55%,#040309 90%)"></div>
+    <div id="W7" class="W">
+      <div id="c7d" class="card" style="left:1920px;top:560px;width:520px;height:430px;background:#F4F2FA"><img src="../assets/brand/usdt01.1794figf-m8av.webp" style="position:absolute;left:60px;top:-60px;width:400px"></div>
+      <div id="c7a" class="card" style="left:380px;top:230px;width:820px;height:540px;background:#151029;border:2px solid #2A2350">
+        <div class="abs" style="left:46px;top:46px;font:700 48px/1 D;color:#F1EFFF">Your naira wallet</div>
+        <div class="abs" style="left:46px;top:106px;font:500 34px/1 D;color:#A9A3D6">paid in minutes</div>
+        <div class="abs" style="left:40px;top:180px;width:740px;height:250px;border-radius:24px;overflow:hidden"><img src="../assets/cards/wallet_web.png" style="width:740px;display:block">
+          <div class="abs" style="left:64px;top:150px;width:676px;height:72px;background:#7165E3"></div>
+          <div id="hrs" class="abs" style="left:66px;top:150px;font:700 64px/72px D;color:#fff;letter-spacing:-.01em">0.00</div></div>
+        <div id="batt" style="display:none"></div>
+      </div>
+      <div id="c7b" class="card" style="left:1340px;top:170px;width:760px;height:560px;background:#F4F2FA">
+        <div class="abs" style="left:50px;top:44px;font:700 48px/1 D;color:#3F1E4B">Sell gift cards</div>
+        <div class="abs" style="left:50px;top:104px;font:500 34px/1 D;color:#6E6690">Apple, Amazon, Steam &amp; more</div>
+        <div class="abs" style="left:50px;top:170px;width:660px;height:360px;overflow:hidden;border-radius:20px"><img id="gcs" src="../assets/brand/hfc1.0kex6qxht10p3.webp" style="position:absolute;left:-40px;top:-340px;width:740px"></div>
+        <div id="eq" style="display:none"></div>
+      </div>
+      <div id="c7c" class="card" style="left:2260px;top:300px;width:820px;height:520px;background:#151029">
+        <div class="abs" style="left:0;top:0;width:820px;height:348px;overflow:hidden;background:#fff"><img src="../assets/brand/hfc3.094ms43zicbt2.webp" style="position:absolute;left:-40px;top:-190px;width:900px"></div>
+        <div class="abs" style="left:46px;top:382px;font:700 48px/1 D;color:#fff">Pay bills</div>
+        <div class="abs" style="left:46px;top:442px;font:500 34px/1 D;color:#A9A3D6">airtime, TV, power, betting</div>
+        <div class="abs" style="left:600px;top:396px;width:172px;height:76px;border-radius:38px;overflow:hidden"><div id="tgb" class="abs" style="inset:0;border-radius:38px;background:#7165E3;font:700 34px/76px D;color:#fff;text-align:center">Paid</div><div id="tgk" style="display:none"></div></div>
+      </div>
+      <div id="c7f" class="card" style="left:560px;top:860px;width:1300px;height:520px;background:#F4F2FA"></div>
+    </div>
+  </div>
+  <!-- 8-11. the white half: pairing pill, then the lime fog claims (one world) -->
+  <div id="L8" class="L">
+    <div id="W8" class="W">
+      <div class="abs" style="left:-600px;top:-800px;width:5600px;height:2700px;background:#F5F3FA"></div>
+      <div id="fog" class="abs" style="left:2350px;top:120px;width:1700px;height:980px;border-radius:50%;background:radial-gradient(ellipse at 58% 58%,#9D93F2 0%,#C3BCFF 30%,rgba(214,240,205,.6) 52%,rgba(255,220,200,.4) 64%,rgba(245,243,250,0) 76%);filter:blur(40px)"></div>
+      <div id="pill" class="abs" style="height:96px;border-radius:48px;background:#fff;box-shadow:0 18px 50px rgba(40,30,90,.14),0 2px 6px rgba(40,30,90,.06);overflow:hidden">
+        <svg class="abs" style="left:30px;top:26px" width="44" height="44" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#7165E3" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="#7165E3" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <div id="ptxt" class="abs type" style="left:94px;top:26px;font:500 42px/1 D;color:#2A2440"></div>
+      </div>
+      <div id="glowT" class="abs" style="height:3px;border-radius:2px;background:linear-gradient(90deg,rgba(113,101,227,0),#8E84F0,rgba(113,101,227,0))"></div>
+      <div id="glowB" class="abs" style="height:3px;border-radius:2px;background:linear-gradient(90deg,rgba(113,101,227,0),#7165E3,rgba(113,101,227,0))"></div>
+      <div id="grow" class="abs type" style="font:700 120px/1 D;letter-spacing:-.03em;color:#3F1E4B;transform-origin:50% 50%"></div>
+      <svg id="cline" class="abs" width="4000" height="1200" viewBox="0 0 4000 1200" style="left:0;top:0;overflow:visible"><path id="clp" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+      <div id="madeG" class="abs" style="display:flex;align-items:center;gap:30px;transform-origin:50% 50%">
+        <div id="madeT" class="type" style="font:700 110px/1 D;letter-spacing:-.03em;color:#3F1E4B"></div>
+        <div id="tile" style="width:150px;height:150px;border-radius:36px;overflow:hidden;flex:none;box-shadow:0 14px 40px rgba(63,30,75,.22);background:#fff"><div id="tiles" style="position:relative;width:150px;height:150px"></div></div>
+      </div>
+      <div id="claim" class="abs type" style="font:700 110px/1 D;letter-spacing:-.03em;color:#3F1E4B"></div>
+    </div>
+  </div>
+  <!-- 12. logo -->
+  <div id="L12" class="L" style="background:#000"><img id="logo" src="../assets/brand/ridima-logo-white.svg" class="abs" style="left:765px;top:478px;width:390px;transform-origin:195px 47px"><div id="logoL" class="abs" style="left:0;width:1920px;top:604px;text-align:center;font:500 34px/1 D;color:#A9A3D6">Android &#183; iOS &#183; Web</div></div>
+  <div id="halftone"></div>
+</div>
+<script src="../../moniepoint/assets/motion.js"></script>
+<script>
+const M = window.Motion, S = (t, p) => M.spring(t, p), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, u) => a + (b - a) * u;
+const $ = id => document.getElementById(id);
+window.FILM_DUR = 19;
+const SNAP = { k: 520, c: 40 }, SOFT = { k: 140, c: 21 }, CARD = { k: 220, c: 25 }, HEAVY = { k: 120, c: 22 };
+// camMove: the measured exponential ease-in-out (camera-style); tau2 lets the landing run longer than the take-off
+const cm = (t, tc, tau, tau2) => t < tc ? 0.5 * Math.exp((t - tc) / tau) : 1 - 0.5 * Math.exp(-(t - tc) / (tau2 || tau));
+// a value through keys [[tc, value, tau, tau2]]: the first key is the start, each later key adds one move
+const ct = (t, keys) => keys.slice(1).reduce((v, k, i) => v + (k[1] - keys[i][1]) * cm(t, k[0], k[2], k[3]), keys[0][1]);
+const czoom = (t, keys) => Math.exp(ct(t, keys.map(k => [k[0], Math.log(k[1]), k[2], k[3]])));
+const place = (el, F, z) => { el.style.transform = `translate(${(960 - F[0] * z).toFixed(2)}px,${(540 - F[1] * z).toFixed(2)}px) scale(${z.toFixed(4)})`; };
+const show = (el, on) => { el.style.display = on ? '' : 'none'; };
+const blur = (el, b) => { el.style.filter = b > .15 ? `blur(${b.toFixed(2)}px)` : 'none'; };
+const rnd = (s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(23);
+// typing on twos: chunks land on whole drawings (1/12 s)
+const drawn = t => Math.round(t * 12) / 12;
+
+// ---------- build ----------
+const TITLE = 'Ridima', INTRO = 'Introducing';
+const spanify = (el, s) => { el.innerHTML = ''; return [...s].map(ch => { const sp = document.createElement('span'); sp.textContent = ch; el.appendChild(sp); return sp; }); };
+const TS = spanify($('title'), TITLE), GS = spanify($('ghost'), TITLE), IS = spanify($('intro'), INTRO);
+const STROKES = [
+  { d: 'M 640 -80 C 560 80 440 230 330 360 C 300 400 330 430 380 400', w: 64, g: 'g1', t0: .12, k: { k: 55, c: 12 } },
+  { d: 'M -100 860 C 280 950 760 960 1130 880', w: 58, g: 'g2', t0: .2, k: { k: 50, c: 12 } },
+  { d: 'M 1560 300 C 1720 250 1840 380 1760 540 C 1700 660 1560 760 1440 930', w: 60, g: 'g1', t0: .35, k: { k: 50, c: 12 } },
+  { d: '', w: 52, g: 'g3', t0: 1.12, k: { k: 120, c: 20 }, thru: 1 }];
+const SVGNS = 'http://www.w3.org/2000/svg';
+STROKES.forEach(s => { s.p = document.createElementNS(SVGNS, 'path'); s.h = document.createElementNS(SVGNS, 'path');
+  [s.p, s.h].forEach(p => { p.setAttribute('fill', 'none'); p.setAttribute('stroke-linecap', 'round'); $('strokes').appendChild(p); });
+  s.p.setAttribute('stroke', `url(#${s.g})`); s.p.setAttribute('stroke-width', s.w);
+  s.h.setAttribute('stroke', 'rgba(255,255,255,.55)'); s.h.setAttribute('stroke-width', s.w * .22); s.h.setAttribute('transform', 'translate(-7,-9)'); });
+// the ring of the product on card 2b (what we see through the "o")
+const PHONE = '../assets/brand/hfc1.0kex6qxht10p3.webp', AR = 1980 / 972;  // the one product: Ridima's real Sell Gift Cards screen
+{ const im = document.createElement('img'); im.src = PHONE; Object.assign(im.style, { position: 'absolute', width: '220px', left: '250px', top: '36px', filter: 'drop-shadow(0 20px 30px rgba(40,30,90,.25))' }); $('ring2').appendChild(im); }
+// the white field: the product and the people it's for, in depth
+// (user: one product only, and many people doing different things around it)
+// (one product: the phone; around it what people bring to Ridima: gift cards and coins, and the people themselves)
+const LIFE = [['c', 'cards/apple'], ['p', 'people/couple'], ['k', 'coins/btc'], ['c', 'cards/steam'], ['p', 'people/gift'], ['c', 'cards/amazon'], ['k', 'coins/usdt'],
+  ['p', 'people/smile'], ['c', 'cards/gplay'], ['k', 'coins/eth'], ['p', 'people/shop'], ['c', 'cards/vvisa'], ['p', 'people/headph'], ['k', 'coins/sol'], ['c', 'cards/amex'],
+  ['p', 'people/woman'], ['c', 'cards/vmc'], ['k', 'coins/btc'], ['p', 'people/glasses'], ['c', 'cards/serve'], ['p', 'people/umbrella'], ['k', 'coins/usdt']];
+const SW = LIFE.map(([ty, src], i) => { const el = document.createElement('div'), d = .55 + rnd() * .95, w = (ty === 'c' ? 270 : ty === 'k' ? 130 : 220) * d, h = (ty === 'c' ? 168 : ty === 'k' ? 130 : 276) * d;
+  Object.assign(el.style, { position: 'absolute', width: w + 'px', height: h + 'px', borderRadius: ty === 'k' ? '50%' : (ty === 'c' ? 16 : 20) * d + 'px', overflow: 'hidden', boxShadow: ty === 'k' ? '0 10px 24px rgba(40,30,90,.18)' : '0 12px 30px rgba(40,30,90,.16)' });
+  el.innerHTML = ty === 'k' ? `<img src="../assets/${src}.svg" style="width:100%;height:100%">` : `<img src="../assets/${src}.${ty === 'c' ? 'png' : 'jpg'}" style="width:100%;height:100%;object-fit:cover">`; $('swarm').appendChild(el);
+  const a = i / LIFE.length * 6.283 + rnd() * .2, r = 430 + rnd() * 330; return { el, d, w, k: i, x: 950 + Math.cos(a) * r * 1.1 - w / 2, y: 540 + Math.sin(a) * r * .8 - h / 2, ph: rnd() * 6.28 }; });
+{ const el = document.createElement('img'); el.src = PHONE; Object.assign(el.style, { position: 'absolute', width: '300px', left: '800px', top: (300 - 50) + 'px', filter: 'drop-shadow(0 30px 40px rgba(40,30,90,.28))' }); el.id = 'hero3'; $('swarm').appendChild(el); }
+// the chat thread (Lagos, the commute)
+const CHAT = [['r', 'got a $100 Apple card. now what?'], ['s', 'sell it on Ridima'], ['r', 'how long does it take?'], ['s', 'naira in minutes.']];
+const CB = CHAT.map(([k, s], i) => { const el = document.createElement('div'); el.className = 'bub ' + k; el.textContent = s; $('chat').appendChild(el); el.style.transformOrigin = k === 's' ? '100% 100%' : '0% 100%'; return { el, k, i }; });
+// the photo window: a new person every 4 frames
+const SHOTS = ['people/laugh', 'people/couple', 'people/gift', 'people/smile', 'people/shop', 'people/headph', 'people/woman', 'people/glasses', 'people/umbrella', 'people/laugh', 'people/couple'];
+const WI = SHOTS.map(s => { const im = document.createElement('img'); im.src = `../assets/${s}.jpg`; Object.assign(im.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', objectFit: 'cover', visibility: 'hidden' }); $('wimgs').appendChild(im); return im; });
+const TR = Array.from({ length: 9 }, (_, i) => { const d = document.createElement('div'); d.className = 'abs'; d.style.background = `rgb(${236 - i * 13},${238 - i * 12},${233 - i * 13})`; d.style.zIndex = String(20 - i); d.style.borderRadius = '34px'; $('trail').appendChild(d); return d; });
+// the drop line
+const DROPT = 'Three Taps. Paid.', DS = spanify($('drop'), DROPT); DS.forEach(s => { s.style.display = 'inline-block'; if (s.textContent === ' ') s.style.width = '.26em'; });
+// EQ bars
+const EQ = Array.from({ length: 22 }, (_, i) => { const d = document.createElement('div'); d.className = 'abs'; Object.assign(d.style, { left: (i * 30) + 'px', width: '18px', bottom: '0', borderRadius: '9px', background: 'linear-gradient(0deg,#2FA84F,#B6FF4D)' }); $('eq').appendChild(d); return { d, f: 1.2 + rnd() * 2.6, p: rnd() * 6.28, a: .35 + rnd() * .6 }; });
+// the photo tiles of "Made for"
+const TILES = ['cards/apple.png', 'coins/btc.svg', 'cards/steam.png', 'coins/usdt.svg', 'cards/amazon.png', 'coins/eth.svg', 'cards/gplay.png', 'coins/sol.svg'];
+const TI = TILES.map(s => { const im = document.createElement('img'); im.src = `../assets/${s}`; Object.assign(im.style, { position: 'absolute', left: '12px', top: '12px', width: '126px', height: '126px', objectFit: 'contain', visibility: 'hidden' }); $('tiles').appendChild(im); return im; });
+
+let O = { x: 0, y: 0 }, T1 = {}, GROWW = 0;
+function layout() {
+  // title group: intro label above the title, centred as one group
+  const title = $('title'), tw = title.offsetWidth; T1 = { x: 960 - tw / 2, y: 430 };
+  title.style.left = T1.x + 'px'; title.style.top = T1.y + 'px';
+  $('ghost').style.left = (T1.x) + 'px'; $('ghost').style.top = (T1.y) + 'px';
+  $('intro').style.left = (T1.x + 8) + 'px'; $('intro').style.top = (T1.y - 58) + 'px';
+  // the "o" of Neo: the portal
+  const oi = TITLE.lastIndexOf('a'), sp = TS[oi]; O = { x: T1.x + sp.offsetLeft + sp.offsetWidth * .44, y: T1.y + 230 * .64 };
+  STROKES[3].d = `M ${O.x + 6} ${O.y - 420} C ${O.x - 10} ${O.y - 150} ${O.x + 18} ${O.y + 120} ${O.x - 30} ${O.y + 440}`;
+  STROKES.forEach(s => { s.p.setAttribute('d', s.d); s.h.setAttribute('d', s.d); s.len = s.p.getTotalLength(); [s.p, s.h].forEach(p => p.setAttribute('stroke-dasharray', s.len + ' ' + (s.len + 10))); });
+  // the drop line, centred
+  const dr = $('drop'); dr.style.left = (960 - dr.offsetWidth / 2) + 'px'; dr.style.top = '486px';
+  // chat thread layout (world coords, right of the field)
+  let y = 0; CB.forEach(b => { b.h = b.el.offsetHeight; b.w = b.el.offsetWidth; b.y = y; y += b.h + 18; }); CB.forEach(b => b.y += 625 - (y - 18) / 2);
+}
+
+// ---------- seek ----------
+// the white field's camera (also used to hand the product over from card 2b without a jump)
+const cam3 = t => ({ z: czoom(t, [[1.95, 1.55], [2.38, .86, .28, .3], [2.72, 1.12, .17], [3.15, 1.38, .2], [3.62, .95, .1, .2], [5.3, .78, .25]]),
+  F: [ct(t, [[1.95, 950], [2.38, 1120, .28, .3], [2.72, 2290, .17], [3.62, -1500, .12, .24], [4.6, -1440, .5]]), ct(t, [[1.95, 560], [2.38, 500, .28], [2.9, 600, .2], [3.25, 640, .2], [3.62, 540, .12], [5.3, 470, .25]])] });
+const H = 2.12, HERO = { x: 950, y: 250 + 300 * AR / 2, w: 300 };  // handover time, the field's product (world)
+const heroScreen = t => { const { z, F } = cam3(t), bob = 10 * Math.sin(t * 2.2); return { x: 960 + (HERO.x - F[0]) * z, y: 540 + (HERO.y + bob - F[1]) * z, w: HERO.w * z }; };
+function paint(t) {
+  const L = id => $(id), tq = drawn(t);  // tq: the drawing this frame belongs to; every on/off change reads it so blur never doubles a state
+  // ===== 1. title (0 - 1.62) =====
+  const on1 = t < 1.62; show(L('L1'), on1);
+  if (on1) {
+    // camera: a slow push, then the dive into the counter of the "o" (accelerating; the next scene takes the speed)
+    const z = czoom(t, [[0, 1], [.75, 1.13, .45], [1.5, 70, .085, .11]]), dv = cm(t, 1.5, .085, .11);
+    const F = [lerp(960, O.x, clamp(dv * 1.6)), lerp(540, O.y, clamp(dv * 1.6))]; place(L('W1'), F, z);
+    STROKES.forEach(s => { const p = clamp(S(t - s.t0, s.k)); const off = s.len * (1 - p); s.p.setAttribute('stroke-dashoffset', off.toFixed(1)); s.h.setAttribute('stroke-dashoffset', off.toFixed(1)); });
+    const n = clamp(Math.floor((drawn(t) - .22) * 12), 0, TITLE.length), ni = clamp(Math.floor((drawn(t) - .08) * 18), 0, INTRO.length);
+    TS.forEach((s, i) => s.style.visibility = i < n ? 'visible' : 'hidden'); GS.forEach((s, i) => s.style.visibility = i < n ? 'visible' : 'hidden'); IS.forEach((s, i) => s.style.visibility = i < ni ? 'visible' : 'hidden');
+    const gw = n / TITLE.length; $('ghost').style.transform = `translate(${(-70 - 140 * gw - 30 * t).toFixed(1)}px,${(-8 + 6 * Math.sin(t * 2)).toFixed(1)}px) scale(${(1.18 + .2 * gw).toFixed(3)})`;
+    // the portal: a hole in the ground and the strokes where the counter of the "o" is
+    const sx = 960 + (O.x - F[0]) * z, sy = 540 + (O.y - F[1]) * z, r = 34 * z, m = t > 1.4 ? `radial-gradient(ellipse ${(r * .95).toFixed(1)}px ${(r * 1.12).toFixed(1)}px at ${sx.toFixed(1)}px ${sy.toFixed(1)}px, transparent 98%, #000 100%)` : 'none';
+    L('bg1').style.webkitMaskImage = m; L('strokes').style.webkitMaskImage = t > 1.4 ? `radial-gradient(ellipse 32px 38px at ${O.x.toFixed(1)}px ${O.y.toFixed(1)}px, transparent 98%, #000 100%)` : 'none';
+    L('L1').style.background = 'transparent';
+  }
+  // ===== 2. floating cards (1.4 - 2.06) =====
+  const on2 = t >= 1.4 && t < H; show(L('L2'), on2);
+  if (on2) {
+    // pulls back out of the "o", then card 2b rushes the lens and becomes the white field
+    const z = czoom(t, [[1.4, 2.6], [1.56, 1.0, .07, .12]]), e = clamp(cm(t, 1.92, .14) / cm(H, 1.92, .14)), ec = cm(t, 1.92, .14);
+    const F = [lerp(1000, 1220, ec), lerp(520, 590, ec)]; place(L('W2'), F, z);
+    const rk = cm(t, 1.78, .06); blur(L('c2a'), 3 * rk); blur(L('c2b'), 3 * (1 - rk) * (1 - e)); blur(L('c2c'), 0);
+    L('c2c').style.transform = `translate(${(300 * ec).toFixed(1)}px,${(30 * (1 - clamp(S(t - 1.5, SNAP))) - 500 * ec).toFixed(1)}px)`;
+    L('c2a').style.transform = `translateX(${(-900 * ec).toFixed(1)}px)`;
+    // card 2b opens out into the white field; its product stays centred and grows to exactly where the field's product is
+    const w = lerp(720, 2600, ec), h = lerp(520, 1700, ec), hs = heroScreen(H), tx = F[0] + (hs.x - 960) / z, ty = F[1] + (hs.y - 540) / z;
+    Object.assign(L('c2b').style, { width: w + 'px', height: h + 'px', left: (1220 - w / 2) + 'px', top: (590 - h / 2) + 'px', borderRadius: (28 * (1 - ec)) + 'px', boxShadow: 'none' });
+    const pw = lerp(220, hs.w / z, e), pcx = lerp(1220, tx, e) - (1220 - w / 2), pcy = lerp(590, ty, e) - (590 - h / 2), im = L('ring2').firstChild;
+    Object.assign(im.style, { width: pw + 'px', left: (pcx - pw / 2) + 'px', top: (pcy - pw * AR / 2) + 'px' });
+    L('L2').querySelector('.abs').style.opacity = 1;
+  }
+  // ===== 3-5. white field, chat, whip into the photo window (1.95 - 5.6) =====
+  const on3 = t >= H && t < 5.6; show(L('L3'), on3);
+  if (on3) {
+    const { z, F } = cam3(t);
+    place(L('W3'), F, z);
+    SW.forEach(s => { const x = s.x + (F[0] - 950) * (1 - s.d) * .5 + 14 * Math.sin(t * .9 + s.ph), y = s.y + (F[1] - 560) * (1 - s.d) * .5 + 10 * Math.cos(t * .8 + s.ph);
+      const g = clamp(S(t - H + .02 - s.k * .022, { k: 70, c: 15 })), gx = lerp(HERO.x - s.w / 2, x, g), gy = lerp(HERO.y - s.w * .4, y, g);
+      s.el.style.transform = `translate(${gx.toFixed(1)}px,${gy.toFixed(1)}px) scale(${(.2 + .8 * g).toFixed(3)})`; blur(s.el, Math.abs(s.d - 1) * 2.2); });
+    $('hero3').style.transform = `translateY(${(10 * Math.sin(t * 2.2)).toFixed(1)}px) rotate(${(2 * Math.sin(t * 1.3)).toFixed(2)}deg)`;
+    // chat: four bubbles pop in like iPhone messages, one every 0.9 s of film time (scale up from their tail corner, tiny overshoot)
+    { const FT = window.FT || 0, fq = Math.round(FT * 12) / 12, c0 = filmOf(2.7);
+      CB.forEach(b => { const t0 = c0 + b.i * .9,  // (user: each bubble stays at least 0.9 s before the next)
+        p = S(FT - t0, { k: 520, c: 34 }), cx = b.k === 's' ? 2700 - b.w : 1880;
+        b.el.style.visibility = fq >= Math.round(t0 * 12) / 12 ? 'visible' : 'hidden';
+        b.el.style.transform = `translate(${cx.toFixed(1)}px,${(b.y + 14 * (1 - clamp(p))).toFixed(1)}px) scale(${(.3 + .7 * p).toFixed(4)})`; blur(b.el, 0); }); }
+    // the photo window with its stepped trail (black stage left of the field)
+    const wp = u => { const a = cm(u, 3.72, .1, .22), b = cm(u, 4.7, .35), c = cm(u, 5.42, .1);
+      return { x: -1500 + 900 * (1 - a) - 80 + 260 * b + 820 * c, y: 560 - 120 * b - 760 * c, s: (1 - .18 * b) * (1 - .45 * c) }; };
+    const on5 = t >= 3.55; show(L('win'), on5);
+    if (on5) { const p = wp(t), w = 940 * p.s, h = 720 * p.s; Object.assign(L('win').style, { left: (p.x - w / 2) + 'px', top: (p.y - h / 2) + 'px', width: w + 'px', height: h + 'px' });
+      const k = clamp(Math.floor((tq - 3.75) * 6 + 1e-6), 0, WI.length - 1); WI.forEach((im, i) => im.style.visibility = i === k ? 'visible' : 'hidden');
+      TR.forEach((d, i) => { const q = wp(t - (i + 1) * .024), g = 20, W = Math.round(940 * q.s / g) * g, Hh = Math.round(720 * q.s / g) * g;
+        Object.assign(d.style, { left: Math.round((q.x - W / 2) / g) * g + 'px', top: Math.round((q.y - Hh / 2) / g) * g + 'px', width: W + 'px', height: Hh + 'px', visibility: t - (i + 1) * .024 > 3.6 ? 'visible' : 'hidden' }); });
+      const pl = tq >= 4.25 && tq < 4.95; L('pill5').style.visibility = pl ? 'visible' : 'hidden';
+      if (pl) { const pp = S(t - 4.25, SNAP); L('pill5').style.transform = `translate(${(p.x - w / 2 - 170).toFixed(1)}px,${(p.y - h / 2 - 40 + 20 * (1 - pp)).toFixed(1)}px) scale(${(.8 + .2 * pp).toFixed(3)})`; }
+    } else TR.forEach(d => d.style.visibility = 'hidden');
+  }
+  // ===== 6. the drop (5.5 - 7.02) =====
+  const on6 = t >= 5.5 && t < 7.02; show(L('L6'), on6);
+  if (on6) {
+    // the camera creeps back, then accelerates into a pull as the frame melts out of focus
+    const z = czoom(t, [[5.5, 1.06], [5.9, 1.0, .4], [7.02, .45, .17, .2]]); place(L('W6'), [960, 540 + 8 * Math.sin(t * 1.4)], z);
+    DS.forEach((s, i) => { const t0 = drawn(5.52 + i * .058), p = S(t - t0, { k: 380, c: 26 });
+      s.style.visibility = tq >= t0 ? 'visible' : 'hidden'; s.style.transform = `translateY(${(34 * (1 - p)).toFixed(1)}px) rotate(${(7 * (1 - p) * (i % 2 ? 1 : -1)).toFixed(2)}deg)`; s.style.filter = p < .97 ? `blur(${(3 * (1 - clamp(p))).toFixed(1)}px)` : 'none'; });
+    const melt = clamp(2 * cm(t, 6.99, .05)); blur(L('L6'), 14 * melt);
+  }
+  // ===== 7. cards in depth (6.95 - 10.15) =====
+  const on7 = t >= 6.95 && t < 10.15; show(L('L7'), on7);
+  if (on7) {
+    const z = czoom(t, [[6.95, 1.32], [7.1, 1.0, .12, .32], [9.0, 1.08, .25], [9.95, 1.7, .12]]);
+    const F = [ct(t, [[6.95, 860], [7.35, 1150, .2], [8.35, 1720, .19], [9.0, 2560, .19], [9.95, 2640, .12]]), ct(t, [[6.95, 520], [8.35, 480, .2], [9.0, 560, .2], [9.95, 420, .12]])];
+    place(L('W7'), F, z);
+    const ab = cm(t, 7.75, .17), bc = cm(t, 8.95, .17);
+    blur(L('c7a'), 2.5 * ab); blur(L('c7b'), 2.5 * (1 - ab) + 2.5 * bc); blur(L('c7c'), 2.5 * (1 - bc)); blur(L('c7d'), 3); blur(L('c7f'), 10);
+    L('c7f').style.transform = `translate(${(-200 * cm(t, 8.35, .2)).toFixed(1)}px,${(260 * (1 - clamp(S(t - 6.85, CARD))) - 20 * Math.sin(t)).toFixed(1)}px)`;
+    // live content: hours count up, the battery fills, the EQ dances, the game toggle switches on
+    const hp = clamp(S(t - 7.15, { k: 30, c: 11 })); L('hrs').textContent = (948015.56 * hp).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    L('gcs').style.top = (-340 - 420 * clamp(S(t - 7.9, { k: 40, c: 13 }))).toFixed(1) + 'px';
+    EQ.forEach(e => { const h = 40 + 280 * e.a * (.55 + .45 * Math.sin(t * e.f * 3 + e.p)) * clamp(S(t - 7.5, SOFT)); e.d.style.height = h.toFixed(1) + 'px'; });
+    const tg = clamp(S(t - 9.25, SNAP)); L('tgb').style.transform = `scale(${(.4 + .6 * tg).toFixed(3)})`; L('tgb').style.opacity = tg > .02 ? 1 : 0;
+    const melt = clamp(2 * cm(t, 10.11, .05)); blur(L('L7'), 14 * melt);
+    ['c7a', 'c7b', 'c7c', 'c7d'].forEach((id, i) => L(id).style.transform = `translateY(${(8 * Math.sin(t * 1.1 + i * 1.7)).toFixed(1)}px)`);
+  }
+  // ===== 8-11. the white half (10.0 - 16.8) =====
+  const on8 = t >= 10.0 && tq < 16.8; show(L('L8'), on8);
+  if (on8) {
+    // out of a white blur; locked once the fog arrives (the calm half), only one whip from the pill to the fog
+    const z = czoom(t, [[10.0, 1.0], [10.62, 1.3, .2], [10.98, 1.0, .1, .2]]);
+    const F = [ct(t, [[10.0, 960], [10.62, 760, .2], [10.98, 960 + 2240, .1, .2]]), 540];
+    place(L('W8'), F, z); blur(L('L8'), 12 * (1 - cm(t, 10.08, .05)));
+    // the pairing pill: a dot that stretches into a field and types the name
+    const g1 = clamp(S(t - 10.16, SNAP)), g2 = S(t - 10.38, CARD), w = lerp(96 * g1, 1100, g2);
+    Object.assign(L('pill').style, { width: Math.max(1, w).toFixed(1) + 'px', left: (960 - w / 2).toFixed(1) + 'px', top: (540 - 48) + 'px', transform: `scale(${(.6 + .4 * g1).toFixed(3)})` });
+    const chunks = [[10.42, 'R'], [10.5, 'Rid'], [10.58, 'Ridim'], [10.67, 'Ridima']]; let s = ''; chunks.forEach(([tc, v]) => { if (tq >= tc) s = v; }); L('ptxt').textContent = s;
+    const gl = clamp(S(t - 10.58, SOFT)); [['glowT', 540 - 62], ['glowB', 540 + 60]].forEach(([id, y]) => Object.assign(L(id).style, { width: (900 * gl).toFixed(1) + 'px', left: (960 - 450 * gl + (id === 'glowB' ? -120 : 140) * (1 - gl)).toFixed(1) + 'px', top: y + 'px' }));
+    // the fog breathes
+    L('fog').style.transform = `translate(${(30 * Math.sin(t * .5)).toFixed(1)}px,${(18 * Math.cos(t * .6)).toFixed(1)}px) scale(${(1 + .04 * Math.sin(t * .7)).toFixed(3)})`;
+    // "30 Hours Of Playtime": grows as it types, spills past the edge, shrinks back; then the caret line pulls it away
+    const CX = 3200, GT = 'Your Cards To Naira';
+    const tchunks = [[11.08, 1], [11.17, 2], [11.25, 4], [11.33, 5], [11.42, 7], [11.5, 9], [11.58, 10], [11.67, 12], [11.75, 13], [11.83, 15], [11.92, 17], [12.0, 18], [12.08, 19]];
+    let n = 0; tchunks.forEach(([tc, k]) => { if (tq >= tc) n = k; });
+    const del = [[12.8, 17], [12.88, 12], [12.96, 8], [13.04, 5], [13.12, 2], [13.2, 0]]; del.forEach(([tc, k]) => { if (tq >= tc) n = Math.min(n, k); });
+    const gOn = tq >= 11.05 && tq < 13.28; show(L('grow'), gOn);
+    if (gOn) { L('grow').textContent = GT.slice(0, n) + '|';
+      const sc = ct(t, [[11.05, .32], [11.6, .95, .25], [12.12, 2.15, .14, .18], [12.5, .78, .14, .25]]);
+      const slide = -760 * cm(t, 12.98, .16); const gw = L('grow').offsetWidth;
+      L('grow').style.left = (CX - gw / 2 + slide).toFixed(1) + 'px'; L('grow').style.top = '480px'; L('grow').style.transform = `scale(${sc.toFixed(4)})`; GROWW = gw * sc; }
+    // the caret line: draws out of the caret, runs right, bends up into the first letter of "Made for"
+    const lp = S(t - 12.68, { k: 70, c: 15 }), lOn = t >= 12.68 && t < 13.75; show(L('cline'), lOn);
+    if (lOn) { const sc = .78, cx0 = CX + GT.length * 0 + (720 * sc) / 2 * 0; const x0 = CX + 330 - 760 * cm(t, 12.98, .16), y0 = 545;
+      const len = 1400 * clamp(lp), back = 1400 * clamp(S(t - 13.3, { k: 120, c: 20 }));
+      L('clp').setAttribute('d', `M ${x0} ${y0} L ${x0 + 700} ${y0} C ${x0 + 780} ${y0} ${x0 + 780} ${y0 - 70} ${x0 + 820} ${y0 - 70}`);
+      const pl = L('clp').getTotalLength(); L('clp').setAttribute('stroke-dasharray', `${Math.max(0, Math.min(len, pl) - back)} ${pl * 2}`); L('clp').setAttribute('stroke-dashoffset', (-Math.min(back, pl)).toFixed(1)); }
+    // "Made for [tile]": the tile swaps on every beat; the group re-centres; then the claims swap in full
+    const mOn = tq >= 13.12 && tq < 14.6; L('madeG').style.display = mOn ? 'flex' : 'none';
+    if (mOn) { const MT = 'Sell', mc = [[13.12, 1], [13.2, 2], [13.29, 4]]; let k = 0; mc.forEach(([tc, v]) => { if (tq >= tc) k = v; }); L('madeT').textContent = MT.slice(0, k);
+      const tOn = tq >= 13.55; L('tile').style.display = tOn ? 'block' : 'none'; const bi = clamp(Math.floor((tq - 13.55) / .25 + 1e-6), 0, TI.length - 1);
+      TI.forEach((im, i) => im.style.visibility = i === bi ? 'visible' : 'hidden');
+      const pop = S(t - (13.55 + bi * .25), SNAP); L('tile').style.transform = `scale(${(.86 + .14 * pop).toFixed(3)})`;
+      const gw = L('madeG').offsetWidth; Object.assign(L('madeG').style, { left: (3200 - gw / 2 - 18 * (t - 13.1)).toFixed(1) + 'px', top: (540 - 75).toFixed(1) + 'px' }); }
+    const cOn = tq >= 14.6; show(L('claim'), cOn);
+    if (cOn) { L('claim').textContent = tq < 15.68 ? 'Gift Cards. Crypto. Bills.' : 'All In One App.'; const t0 = tq < 15.68 ? 14.6 : 15.68, cw = L('claim').offsetWidth;
+      Object.assign(L('claim').style, { left: (3200 - cw / 2 + 40 - 70 * (t - t0)).toFixed(1) + 'px', top: (485 + 26 * (t - t0)).toFixed(1) + 'px' }); }
+  }
+  // ===== 12. logo on black (16.8 - 19) =====
+  const on12 = tq >= 16.8; show(L('L12'), on12);
+  if (on12) { L('logo').style.transform = `scale(${(1 + .025 * (t - 16.8)).toFixed(4)})`; L('logoL').style.transform = `translateY(${(4 * Math.sin(t * 1.2)).toFixed(1)}px)`; }
+}
+// pacing (user: the text parts were too fast to read): story time runs slower inside three spans, with smooth ramps,
+// so the chat, the feature cards and the pairing pill hold long enough to read; everything else keeps its speed.
+// Each span adds whole music bars (2 s at 120 BPM): +2 s before the drop, +1.5 s and +0.5 s after it.
+const SPANS = [[2.45, 3.44, 4.0], [7.1, 9.85, 1.5], [10.15, 10.95, .5]], RAMP = .18, DU = .001;
+const rateAt = (u, a) => { let r = 1; SPANS.forEach(([s0, s1], i) => { const w = clamp((u - s0) / RAMP) * clamp((s1 - u) / RAMP), sm = w * w * (3 - 2 * w); r *= 1 - (1 - a[i]) * sm; }); return r; };
+const filmLen = (a, i) => { let t = 0; const [s0, s1] = SPANS[i]; for (let u = s0 - RAMP; u < s1 + RAMP; u += DU) t += DU / rateAt(u, a.map((x, j) => j === i ? x : 1)); return t - (s1 - s0 + 2 * RAMP); };
+const A = SPANS.map((sp, i) => { let lo = .05, hi = 1; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2, a = SPANS.map(() => 1); a[i] = m; if (filmLen(a, i) > sp[2]) lo = m; else hi = m; } return (lo + hi) / 2; });
+// story time u -> film time, tabulated once (deterministic), then inverted per seek
+const TU = [0]; for (let u = DU; u <= 19.0001; u += DU) TU.push(TU[TU.length - 1] + DU / rateAt(u - DU / 2, A));
+const warp = t => { let lo = 0, hi = TU.length - 1; if (t >= TU[hi]) return 19 + (t - TU[hi]); while (hi - lo > 1) { const m = (lo + hi) >> 1; if (TU[m] <= t) lo = m; else hi = m; } return (lo + (t - TU[lo]) / (TU[hi] - TU[lo])) * DU; };
+const filmOf = u => TU[Math.min(TU.length - 1, Math.round(u / DU))];
+window.FILM_DUR = 25;
+window.seek = t => { window.FT = t; paint(warp(t)); };
+document.fonts.ready.then(() => Promise.all([...document.images].map(im => im.complete ? 1 : new Promise(r => { im.onload = im.onerror = r; })))).then(() => { layout(); paint(0); window.__ready = true; });
+</script>
