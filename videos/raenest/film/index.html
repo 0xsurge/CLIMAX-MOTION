@@ -29,12 +29,15 @@ html,body{background:#000;overflow:hidden}
     <div id="dl" class="abs" style="left:760px;top:830px;width:400px;height:92px;border-radius:46px;background:#4F3FD7;color:#fff;font:700 40px/92px N;text-align:center;box-shadow:0 18px 40px rgba(20,10,80,.35)">Download the app</div>
   </div>
 </div>
+<script src="filefetch.js"></script>
 <script src="../../moniepoint/assets/motion.js"></script>
 <script type="importmap">{ "imports": { "three": "../../../.claude/skills/motion-reel/engine/lib/three/three.module.js", "three/addons/": "../../../.claude/skills/motion-reel/engine/lib/three/addons/" } }</script>
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 const M = window.Motion, S = (t, p) => M.spring(t, p), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, u) => a + (b - a) * u;
 const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const cm = (t, tc, tau, tau2) => t < tc ? 0.5 * Math.exp((t - tc) / tau) : 1 - 0.5 * Math.exp(-(t - tc) / (tau2 || tau));
@@ -50,7 +53,13 @@ const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, pre
 renderer.setPixelRatio(DPR); renderer.setSize(1920, 1080, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 await document.fonts.load('700 40px N'); await document.fonts.load('500 40px N'); await document.fonts.load('400 40px N');
-const pmrem = new THREE.PMREMGenerator(renderer), ENV = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+const pmrem = new THREE.PMREMGenerator(renderer);
+// real image-based light (Poly Haven HDRIs, CC0) and real props (Poly Haven models, CC0)
+const hdrStudio = await new HDRLoader().loadAsync('../assets/hdri/brown_photostudio_02.hdr'), hdrNight = await new HDRLoader().loadAsync('../assets/hdri/dikhololo_night.hdr');
+const ENV = pmrem.fromEquirectangular(hdrStudio).texture, ENV_N = pmrem.fromEquirectangular(hdrNight).texture;
+const GL = new GLTFLoader(), MODELS = {};
+for (const n of ['potted_plant_01', 'desk_lamp_arm_01', 'wooden_table_02', 'ceramic_vase_01']) MODELS[n] = (await GL.loadAsync(`../assets/models/${n}/${n}.gltf`)).scene;
+const model = (n, sc) => { const o = MODELS[n].clone(true); o.scale.setScalar(sc); o.traverse(m => { if (m.isMesh && m.material) { m.material = m.material.clone(); m.material.envMapIntensity = 1.0; } }); return o; };
 const VW = 1920, VH = 1080, FOV = 35, TV = Math.tan(THREE.MathUtils.degToRad(FOV / 2)), TH = TV * VW / VH;
 const mkRT = (w, h) => { const r = new THREE.WebGLRenderTarget(Math.round(w * DPR), Math.round(h * DPR), { samples: 4 }); r.texture.colorSpace = THREE.SRGBColorSpace; return r; };
 
@@ -66,8 +75,12 @@ const rbox = (w, h, d, r, mat) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d,
 const plane = (w, h, map, o = {}) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, toneMapped: false, ...o }));
 const shadowTex = (() => { const c = canvasTex(256, 256); const g = c.ctx.createRadialGradient(128, 128, 10, 128, 128, 128); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.ctx.fillStyle = g; c.ctx.fillRect(0, 0, 256, 256); return c.t; })();
 const contact = (w, h) => { const m = plane(w, h, shadowTex, { transparent: true, depthWrite: false }); m.rotation.x = -Math.PI / 2; return m; };
-function phone(w, h, color = 0x15131c) { const g = new THREE.Group(); const body = rbox(w, h, .32, Math.min(w, h) * .12, std(color, { roughness: .3, metalness: .4 })); g.add(body);
-  const scr = plane(w * .92, h * .955, null); scr.position.z = .165; g.add(scr); g.screen = scr; g.sw = w * .92; g.sh = h * .955; return g; }
+function phone(w, h, color = 0x1a1822) { const g = new THREE.Group(); const R = Math.min(w, h) * .14;
+  const frame = rbox(w, h, .3, R, new THREE.MeshPhysicalMaterial({ color: 0x9a9aa6, metalness: 1, roughness: .22, envMap: ENV, envMapIntensity: 1.2 })); g.add(frame);
+  const glass = rbox(w * .985, h * .99, .31, R * .95, new THREE.MeshPhysicalMaterial({ color: 0x050507, metalness: 0, roughness: .05, clearcoat: 1, clearcoatRoughness: .03, envMap: ENV, envMapIntensity: 1.4 })); glass.position.z = .006; g.add(glass);
+  [[.36, .22], [-.05, .3], [-.42, .3]].forEach(([y, l], i) => { const b = rbox(.05, h * l * .5, .1, .02, std(0x8d8d98, { metalness: 1, roughness: .25 })); b.position.set(i ? -w / 2 - .01 : w / 2 + .01, h * y, 0); g.add(b); });
+  const island = rbox(w * .2, h * .016, .02, h * .008, new THREE.MeshBasicMaterial({ color: 0x000000 }));
+  const scr = plane(w * .93, h * .965, null); scr.position.z = .162; g.add(scr); island.position.set(0, h * .455, .175); g.add(island); g.screen = scr; g.sw = w * .93; g.sh = h * .965; return g; }
 // camera that frames a screen mesh square-on so its width fills the frame (the hand-off pose)
 function squareOn(screen, sw, offY = 0) { screen.updateMatrixWorld(true); const c = new THREE.Vector3(), q = new THREE.Quaternion(); screen.matrixWorld.decompose(c, q, new THREE.Vector3());
   const n = new THREE.Vector3(0, 0, 1).applyQuaternion(q), up = new THREE.Vector3(0, 1, 0).applyQuaternion(q), d = (sw / 2) / TH;
@@ -88,18 +101,18 @@ const A_LAP = 16 / 10, A_PH = 9 / 16;
 
 // ============ W0: New York office at night ============
 const W0 = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(FOV, VW / VH, .05, 200) };
-{ const s = W0.scene; s.background = new THREE.Color(0x0a1020); s.environment = ENV;
+{ const s = W0.scene; s.background = new THREE.Color(0x0a1020); s.environment = ENV_N;
   s.add(new THREE.HemisphereLight(0x8fb0ff, 0x101018, .55)); const key = new THREE.SpotLight(0xffd7a8, 60, 30, .7, .6); key.position.set(-3, 6, 4); key.target.position.set(0, 0, 0); s.add(key, key.target);
   const desk = rbox(9, .3, 4.5, .06, std(0x3a2c22, { roughness: .6 })); desk.position.set(0, -.15, 0); s.add(desk);
   const city = canvasTex(1024, 512); { const c = city.ctx; const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#0b1633'); g.addColorStop(1, '#1b2a55'); c.fillStyle = g; c.fillRect(0, 0, 1024, 512);
     for (let i = 0; i < 60; i++) { const x = rnd() * 1024, w = 30 + rnd() * 60, h = 120 + rnd() * 330; c.fillStyle = `rgb(${12 + rnd() * 16},${20 + rnd() * 20},${40 + rnd() * 30})`; c.fillRect(x, 512 - h, w, h);
       for (let k = 0; k < h / 12; k++) for (let j = 0; j < w / 10; j++) if (rnd() < .3) { c.fillStyle = rnd() < .7 ? '#ffd58a' : '#bcd4ff'; c.fillRect(x + 3 + j * 10, 512 - h + 6 + k * 12, 4, 5); } } city.t.needsUpdate = true; }
   const win = plane(26, 13, city.t); win.position.set(0, 4, -9); s.add(win);
-  const lap = new THREE.Group(); const base = rbox(3.4, .14, 2.3, .06, std(0xb9bcc4, { metalness: .7, roughness: .3 })); lap.add(base);
-  const lid = new THREE.Group(); lid.position.set(0, .07, -1.12); lid.rotation.x = -.22; const lidb = rbox(3.4, 2.2, .08, .06, std(0xb9bcc4, { metalness: .7, roughness: .3 })); lidb.position.set(0, 1.1, 0); lid.add(lidb);
-  const scr = plane(3.2, 2.0, null); scr.position.set(0, 1.12, .045); lid.add(scr); lap.add(lid); s.add(lap); W0.screen = scr; W0.sw = 3.2;
+  const lap = new THREE.Group(); const alu = new THREE.MeshPhysicalMaterial({ color: 0xc9ccd4, metalness: 1, roughness: .28, envMap: ENV, envMapIntensity: 1.1 }); const base = rbox(3.4, .1, 2.3, .07, alu); lap.add(base);
+  const lid = new THREE.Group(); lid.position.set(0, .07, -1.12); lid.rotation.x = -.22; const lidb = rbox(3.4, 2.2, .06, .07, alu); const bez = rbox(3.34, 2.14, .02, .06, new THREE.MeshPhysicalMaterial({ color: 0x050507, roughness: .05, clearcoat: 1, envMap: ENV })); bez.position.set(0, 1.1, .03); lid.add(bez); lidb.position.set(0, 1.1, 0); lid.add(lidb);
+  const scr = plane(3.2, 2.0, null); scr.position.set(0, 1.12, .043); lid.add(scr); lap.add(lid); s.add(lap); W0.screen = scr; W0.sw = 3.2;
   const kb = plane(3.0, 1.2, null, { color: 0x2a2c33 }); kb.material = std(0x2a2c33); kb.rotation.x = -Math.PI / 2; kb.position.set(0, .075, .2); lap.add(kb);
-  const mug = new THREE.Mesh(new THREE.CylinderGeometry(.28, .25, .6, 32), std(0xe9e2d6)); mug.position.set(2.6, .3, .4); s.add(mug);
+  const mug = model('ceramic_vase_01', 2.6); mug.position.set(2.7, 0, .3); s.add(mug); const pl0 = model('potted_plant_01', 3.2); pl0.position.set(-3.9, 0, -1.6); s.add(pl0); const lp0 = model('desk_lamp_arm_01', 3.6); lp0.position.set(3.4, 0, -1.4); lp0.rotation.y = -2.2; s.add(lp0);
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(.25, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffe2b0 })); lamp.position.set(-3.4, 2.6, -.6); s.add(lamp);
   [[lap, 4.4, 3.2], [mug, 1, 1]].forEach(([o, w, h]) => { const c = contact(w, h); c.position.set(o.position.x, .005, o.position.z); s.add(c); });
   W0.lap = lap; }
@@ -145,14 +158,13 @@ const cvM = canvasTex(1080, 1920);
 { const s = W2.scene; s.background = new THREE.Color(0x2a1a14); s.environment = ENV; s.add(new THREE.HemisphereLight(0xffe2c4, 0x2a1810, .7));
   const key = new THREE.SpotLight(0xffc488, 90, 40, .55, .7); key.position.set(-2, 8, 5); key.target.position.set(1, 0, 0); s.add(key, key.target);
   const wood = canvasTex(1024, 512); { const c = wood.ctx; c.fillStyle = '#7a4a2c'; c.fillRect(0, 0, 1024, 512); for (let i = 0; i < 140; i++) { c.strokeStyle = `rgba(${40 + rnd() * 40},${20 + rnd() * 20},10,${.15 + rnd() * .2})`; c.lineWidth = 1 + rnd() * 3; c.beginPath(); const y = rnd() * 512; c.moveTo(0, y); c.bezierCurveTo(300, y + rnd() * 20 - 10, 700, y + rnd() * 20 - 10, 1024, y + rnd() * 16 - 8); c.stroke(); } wood.t.needsUpdate = true; }
-  const table = new THREE.Mesh(new THREE.BoxGeometry(40, .4, 12), new THREE.MeshStandardMaterial({ map: wood.t, roughness: .55, envMap: ENV, envMapIntensity: .3 })); table.position.set(6, -.2, 0); s.add(table);
+  const table = model('wooden_table_02', 36); table.position.set(6, -.8 * 36, -1); s.add(table);
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(80, 30), std(0x4a2a1c, { roughness: .9 })); wall.position.set(6, 10, -6); s.add(wall);
   const pa = phone(1.9, 3.38); pa.position.set(0, 1.85, 0); pa.rotation.x = -.18; s.add(pa); W2.pA = pa;
   const stand = rbox(1.2, .25, 1.4, .08, std(0x222222)); stand.position.set(0, .12, .3); s.add(stand);
   const pb = phone(1.9, 3.38); pb.position.set(12, 1.85, 0); pb.rotation.x = -.16; pb.rotation.y = -.08; s.add(pb); W2.pB = pb; pb.screen.material.map = cvM.t;
   const stand2 = rbox(1.2, .25, 1.4, .08, std(0x222222)); stand2.position.set(12, .12, .3); s.add(stand2);
-  const plant = new THREE.Group(); const pot = new THREE.Mesh(new THREE.CylinderGeometry(.55, .45, 1, 24), std(0xe8e2d4)); pot.position.y = .5; plant.add(pot);
-  for (let i = 0; i < 7; i++) { const l = rbox(.5, .5, .5, .12, std(0x3c7a3a)); l.position.set((rnd() - .5) * .9, 1.3 + rnd() * .9, (rnd() - .5) * .6); plant.add(l); } plant.position.set(-3.2, 0, -1.4); s.add(plant);
+  const plant = model('potted_plant_01', 3.4); plant.position.set(-3.4, 0, -2.2); s.add(plant); const lp2 = model('desk_lamp_arm_01', 5.2); lp2.position.set(-1.8, 0, -3.4); lp2.rotation.y = .9; s.add(lp2); const vs = model('ceramic_vase_01', 6); vs.position.set(16.5, 0, -2.4); s.add(vs);
   const nb = rbox(2.2, .2, 1.6, .05, std(0xd94f3a)); nb.position.set(3.6, .1, .8); nb.rotation.y = .3; s.add(nb);
   const mugB = new THREE.Mesh(new THREE.CylinderGeometry(.3, .27, .6, 32), std(0x4F3FD7)); mugB.position.set(14.6, .3, .9); s.add(mugB);
   const photo = plane(1.6, 2.1, tex('../assets/people/mum.jpg')); photo.position.set(9.6, 1.25, -.8); photo.rotation.y = .25; photo.rotation.x = -.08; s.add(photo);
