@@ -1,0 +1,313 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Raenest: One Dollar</title>
+<!-- Raenest contest film, screen-in-screen style (.claude/skills/screen-in-screen). 1920x1080, 45 s, pure function of t.
+     Four three.js worlds; each lives inside a screen of the one before (live render targets), hand-offs exact via
+     setViewOffset. W0 New York office (laptop) -> W1 the UI world (client chat, bank maze, Lagos chat, Raenest app)
+     -> W2 Lagos desk (phone A, Mum's phone B) -> W4 a field of screens. Words live in the UI (typed) plus three slams. -->
+<style>
+@font-face{font-family:N;font-weight:400;src:url(../assets/brand/N2-regular.woff2)}
+@font-face{font-family:N;font-weight:500;src:url(../assets/brand/N2-medium.woff2)}
+@font-face{font-family:N;font-weight:700;src:url(../assets/brand/N2-bold.woff2)}
+*{box-sizing:border-box;margin:0}
+html,body{background:#000;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:N,sans-serif}
+#gl{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.abs{position:absolute}
+.slam{position:absolute;left:0;width:1920px;text-align:center;font:700 200px/0.9 N;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+</style>
+<div id="stage">
+  <canvas id="gl" width="1920" height="1080"></canvas>
+  <div id="slamG" class="slam" style="top:400px"></div>
+  <div id="slamM" class="slam" style="top:380px;font-size:260px"></div>
+  <div id="end" class="abs" style="inset:0;display:none">
+    <img id="logo" src="../assets/brand/logo_white.svg" class="abs" style="left:610px;top:300px;width:700px;transform-origin:350px 60px">
+    <div id="tag" class="abs" style="left:0;width:1920px;top:500px;text-align:center;font:500 62px/1.3 N;color:#fff;letter-spacing:-.01em"></div>
+    <div id="search" class="abs" style="left:560px;top:700px;width:800px;height:104px;border-radius:52px;background:#fff;box-shadow:0 24px 60px rgba(20,10,80,.35)">
+      <svg class="abs" style="left:38px;top:30px" width="44" height="44" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#4F3FD7" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="#4F3FD7" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <div id="stxt" class="abs" style="left:104px;top:28px;font:500 46px/1 N;color:#1B1440"></div></div>
+    <div id="dl" class="abs" style="left:760px;top:830px;width:400px;height:92px;border-radius:46px;background:#4F3FD7;color:#fff;font:700 40px/92px N;text-align:center;box-shadow:0 18px 40px rgba(20,10,80,.35)">Download the app</div>
+  </div>
+</div>
+<script src="../../moniepoint/assets/motion.js"></script>
+<script type="importmap">{ "imports": { "three": "../../../.claude/skills/motion-reel/engine/lib/three/three.module.js", "three/addons/": "../../../.claude/skills/motion-reel/engine/lib/three/addons/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const M = window.Motion, S = (t, p) => M.spring(t, p), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, u) => a + (b - a) * u;
+const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const cm = (t, tc, tau, tau2) => t < tc ? 0.5 * Math.exp((t - tc) / tau) : 1 - 0.5 * Math.exp(-(t - tc) / (tau2 || tau));
+const fr = t => Math.round(t * 30) / 30;
+const $ = id => document.getElementById(id);
+const PUR = '#4F3FD7', INK = '#1B1440';
+window.FILM_DUR = 45;
+const rnd = (s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(11);
+
+// ---------- renderer ----------
+const DPR = window.devicePixelRatio || 1;
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(DPR); renderer.setSize(1920, 1080, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+await document.fonts.load('700 40px N'); await document.fonts.load('500 40px N'); await document.fonts.load('400 40px N');
+const pmrem = new THREE.PMREMGenerator(renderer), ENV = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+const VW = 1920, VH = 1080, FOV = 35, TV = Math.tan(THREE.MathUtils.degToRad(FOV / 2)), TH = TV * VW / VH;
+const mkRT = (w, h) => { const r = new THREE.WebGLRenderTarget(Math.round(w * DPR), Math.round(h * DPR), { samples: 4 }); r.texture.colorSpace = THREE.SRGBColorSpace; return r; };
+
+// ---------- helpers ----------
+const loader = new THREE.TextureLoader();
+const imgs = {}; const loadImg = src => new Promise(r => { const im = new Image(); im.onload = () => { imgs[src] = im; r(); }; im.onerror = () => r(); im.src = src; });
+const tex = src => { const t = loader.load(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+function canvasTex(w, h) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const ctx = cv.getContext('2d'); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { cv, ctx, t, w, h }; }
+const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
+const txt = (c, s, x, y, font, col, align = 'left') => { c.font = font; c.fillStyle = col; c.textAlign = align; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); };
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .45, metalness: 0, envMap: ENV, envMapIntensity: .6, ...o });
+const rbox = (w, h, d, r, mat) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 5, r), mat);
+const plane = (w, h, map, o = {}) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, toneMapped: false, ...o }));
+const shadowTex = (() => { const c = canvasTex(256, 256); const g = c.ctx.createRadialGradient(128, 128, 10, 128, 128, 128); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.ctx.fillStyle = g; c.ctx.fillRect(0, 0, 256, 256); return c.t; })();
+const contact = (w, h) => { const m = plane(w, h, shadowTex, { transparent: true, depthWrite: false }); m.rotation.x = -Math.PI / 2; return m; };
+function phone(w, h, color = 0x15131c) { const g = new THREE.Group(); const body = rbox(w, h, .32, Math.min(w, h) * .12, std(color, { roughness: .3, metalness: .4 })); g.add(body);
+  const scr = plane(w * .92, h * .955, null); scr.position.z = .165; g.add(scr); g.screen = scr; g.sw = w * .92; g.sh = h * .955; return g; }
+// camera that frames a screen mesh square-on so its width fills the frame (the hand-off pose)
+function squareOn(screen, sw, offY = 0) { screen.updateMatrixWorld(true); const c = new THREE.Vector3(), q = new THREE.Quaternion(); screen.matrixWorld.decompose(c, q, new THREE.Vector3());
+  const n = new THREE.Vector3(0, 0, 1).applyQuaternion(q), up = new THREE.Vector3(0, 1, 0).applyQuaternion(q), d = (sw / 2) / TH;
+  const look = c.clone().add(up.clone().multiplyScalar(offY)); return { p: look.clone().add(n.multiplyScalar(d)), l: look, up }; }
+const setCam = (cam, p, l, up = new THREE.Vector3(0, 1, 0), roll = 0) => { cam.position.copy(p); cam.up.copy(up); cam.lookAt(l); if (roll) cam.rotateZ(roll); };
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const vlerp = (a, b, u) => a.clone().lerp(b, u);
+// cover crop of the 16:9 virtual image to a screen of aspect a: region in virtual pixels
+const crop = a => a < VW / VH ? { x: (VW - VH * a) / 2, y: 0, w: VH * a, h: VH } : { x: 0, y: (VH - VW / a) / 2, w: VW, h: VW / a };
+// the 16:9 region seen when that screen's width fills the frame
+const fillR = a => { const c = crop(a); const h = c.w * 9 / 16; return { x: c.x, y: c.y + (c.h - h) / 2, w: c.w, h }; };
+const FULL = { x: 0, y: 0, w: VW, h: VH }, Rlerp = (a, b, u) => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), w: lerp(a.w, b.w, u), h: lerp(a.h, b.h, u) });
+function renderWorld(W, target, R) { const cam = W.cam; cam.setViewOffset(VW, VH, R.x, R.y, R.w, R.h); cam.updateProjectionMatrix(); renderer.setRenderTarget(target); renderer.render(W.scene, cam); }
+
+// ---------- timeline ----------
+const H1 = 2.2, H2 = 9.45, H4 = 13.9, H5 = 29.95, H6 = 33.5;
+const A_LAP = 16 / 10, A_PH = 9 / 16;
+
+// ============ W0: New York office at night ============
+const W0 = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(FOV, VW / VH, .05, 200) };
+{ const s = W0.scene; s.background = new THREE.Color(0x0a1020); s.environment = ENV;
+  s.add(new THREE.HemisphereLight(0x8fb0ff, 0x101018, .55)); const key = new THREE.SpotLight(0xffd7a8, 60, 30, .7, .6); key.position.set(-3, 6, 4); key.target.position.set(0, 0, 0); s.add(key, key.target);
+  const desk = rbox(9, .3, 4.5, .06, std(0x3a2c22, { roughness: .6 })); desk.position.set(0, -.15, 0); s.add(desk);
+  const city = canvasTex(1024, 512); { const c = city.ctx; const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#0b1633'); g.addColorStop(1, '#1b2a55'); c.fillStyle = g; c.fillRect(0, 0, 1024, 512);
+    for (let i = 0; i < 60; i++) { const x = rnd() * 1024, w = 30 + rnd() * 60, h = 120 + rnd() * 330; c.fillStyle = `rgb(${12 + rnd() * 16},${20 + rnd() * 20},${40 + rnd() * 30})`; c.fillRect(x, 512 - h, w, h);
+      for (let k = 0; k < h / 12; k++) for (let j = 0; j < w / 10; j++) if (rnd() < .3) { c.fillStyle = rnd() < .7 ? '#ffd58a' : '#bcd4ff'; c.fillRect(x + 3 + j * 10, 512 - h + 6 + k * 12, 4, 5); } } city.t.needsUpdate = true; }
+  const win = plane(26, 13, city.t); win.position.set(0, 4, -9); s.add(win);
+  const lap = new THREE.Group(); const base = rbox(3.4, .14, 2.3, .06, std(0xb9bcc4, { metalness: .7, roughness: .3 })); lap.add(base);
+  const lid = new THREE.Group(); lid.position.set(0, .07, -1.12); lid.rotation.x = -.22; const lidb = rbox(3.4, 2.2, .08, .06, std(0xb9bcc4, { metalness: .7, roughness: .3 })); lidb.position.set(0, 1.1, 0); lid.add(lidb);
+  const scr = plane(3.2, 2.0, null); scr.position.set(0, 1.12, .045); lid.add(scr); lap.add(lid); s.add(lap); W0.screen = scr; W0.sw = 3.2;
+  const kb = plane(3.0, 1.2, null, { color: 0x2a2c33 }); kb.material = std(0x2a2c33); kb.rotation.x = -Math.PI / 2; kb.position.set(0, .075, .2); lap.add(kb);
+  const mug = new THREE.Mesh(new THREE.CylinderGeometry(.28, .25, .6, 32), std(0xe9e2d6)); mug.position.set(2.6, .3, .4); s.add(mug);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.25, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffe2b0 })); lamp.position.set(-3.4, 2.6, -.6); s.add(lamp);
+  [[lap, 4.4, 3.2], [mug, 1, 1]].forEach(([o, w, h]) => { const c = contact(w, h); c.position.set(o.position.x, .005, o.position.z); s.add(c); });
+  W0.lap = lap; }
+W0.pose = t => { const so = squareOn(W0.screen, W0.sw); const P0 = V(-2.6, 2.4, 6.4), L0 = V(0, .9, -.6), P1 = V(-1.2, 1.9, 4.6), L1 = V(0, 1.05, -.9);
+  if (t < 1.25) { const u = sm(t / 1.25) * .9 + t * .02; return { p: vlerp(P0, P1, u), l: vlerp(L0, L1, u), up: V(0, 1, 0), roll: .02 * (1 - u) }; }
+  const u = clamp((t - 1.25) / (H1 - 1.25)), e = u * u; const p0 = vlerp(P0, P1, .9 + 1.25 * .02), l0 = vlerp(L0, L1, .9 + 1.25 * .02);
+  return { p: vlerp(p0, so.p, e), l: vlerp(l0, so.l, e), up: vlerp(V(0, 1, 0), so.up, e).normalize(), roll: 0 }; };
+
+// ============ W1: the UI world ============
+const W1 = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(FOV, VW / VH, .05, 400) };
+const D1 = 5.4 / TV;  // camera distance that frames a 19.2 x 10.8 plane exactly
+const cvA = canvasTex(1920, 1080), cvC = canvasTex(1080, 1920), cvD = canvasTex(1920, 1080);
+const coinTex = canvasTex(512, 512); { const c = coinTex.ctx; const g = c.createRadialGradient(220, 200, 30, 256, 256, 256); g.addColorStop(0, '#FFE58A'); g.addColorStop(.7, '#F2B52E'); g.addColorStop(1, '#C98A12'); c.fillStyle = g; c.beginPath(); c.arc(256, 256, 256, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(160,100,10,.6)'; c.lineWidth = 18; c.beginPath(); c.arc(256, 256, 210, 0, 7); c.stroke(); txt(c, '$', 256, 350, '700 280px N', '#9A6408', 'center'); coinTex.t.needsUpdate = true; }
+const mkCoin = r => { const g = new THREE.Mesh(new THREE.CylinderGeometry(r, r, r * .18, 64), [std(0xE0A21F, { metalness: .9, roughness: .25 }), new THREE.MeshStandardMaterial({ map: coinTex.t, metalness: .6, roughness: .3, envMap: ENV }), new THREE.MeshStandardMaterial({ map: coinTex.t, metalness: .6, roughness: .3, envMap: ENV })]); g.rotation.x = Math.PI / 2; const o = new THREE.Group(); o.add(g); return o; };
+const MAZE = [['Pending', '3–5 business days'], ['Unsupported country', 'Your region is not available'], ['Transfer fee', '$35.00 + FX markup'], ['Under review', 'We need more documents'], ['Payment failed', 'Try again later'], ['On hold', 'Compliance check']];
+{ const s = W1.scene; s.background = new THREE.Color(0xEDEBF7); s.environment = ENV; s.add(new THREE.HemisphereLight(0xffffff, 0xbdb8d8, 1.2)); const d = new THREE.DirectionalLight(0xffffff, 1.4); d.position.set(4, 8, 10); s.add(d);
+  const pA = plane(19.2, 10.8, cvA.t); s.add(pA);
+  // the bank maze (behind and right of the client chat)
+  W1.maze = MAZE.map(([a, b], i) => { const c = canvasTex(900, 520); const x = c.ctx; rr(x, 0, 0, 900, 520, 40); x.fillStyle = '#9EA0AA'; x.fill(); rr(x, 20, 20, 860, 480, 30); x.fillStyle = '#C9CAD1'; x.fill();
+    txt(x, a, 70, 190, '700 84px N', '#4A4C57'); txt(x, b, 70, 290, '500 52px N', '#5E606B'); rr(x, 70, 360, 300, 76, 38); x.fillStyle = '#A7A9B3'; x.fill(); txt(x, i % 2 ? 'Retry' : 'Contact support', 220, 412, '700 34px N', '#fff', 'center'); c.t.needsUpdate = true;
+    const m = plane(9, 5.2, c.t); const P = [[12, 1.5, -6, -.5], [21, -2.5, -10, -.25], [29, 2.5, -14, .1], [18, 4.5, -18, -.2], [34, -2, -9, .45], [25, -4.5, -20, 0]][i]; m.position.set(P[0], P[1], P[2]); m.rotation.y = P[3]; s.add(m); return m; });
+  W1.stamp = new THREE.Group(); { const c = canvasTex(1024, 360); const x = c.ctx; x.strokeStyle = '#E5322D'; x.lineWidth = 26; rr(x, 20, 20, 984, 320, 30); x.stroke(); txt(x, 'PENDING', 512, 250, '700 210px N', '#E5322D', 'center'); c.t.needsUpdate = true;
+    const face = plane(4.6, 1.62, c.t, { transparent: true }); W1.stamp.add(face); s.add(W1.stamp); }
+  W1.coin = mkCoin(.9); s.add(W1.coin);
+  // Lagos chat (region C) and the Raenest app (region D)
+  const pC = plane(7.2, 12.8, cvC.t); pC.position.set(70, 0, 0); s.add(pC);
+  const pD = plane(19.2, 10.8, cvD.t); pD.position.set(140, 0, 0); s.add(pD);
+  W1.cards = ['USD', 'GBP', 'EUR', 'USDT'].map((k, i) => { const c = canvasTex(800, 500); const m = rbox(4.4, 2.75, .12, .25, [0, 1, 2, 3].map(() => std(0xffffff)).concat([new THREE.MeshStandardMaterial({ map: c.t, roughness: .4, envMap: ENV, envMapIntensity: .4 }), std(0xffffff)]));
+    m.material = [std(0xf3f2fa), std(0xf3f2fa), std(0xf3f2fa), std(0xf3f2fa), new THREE.MeshStandardMaterial({ map: c.t, roughness: .4, envMap: ENV, envMapIntensity: .35 }), std(0xf3f2fa)]; s.add(m); return { m, c, k }; });
+  W1.card = rbox(4.6, 2.9, .06, .28, std(0x4F3FD7, { metalness: .5, roughness: .25 })); { const c = canvasTex(900, 567); const x = c.ctx; const g = x.createLinearGradient(0, 0, 900, 567); g.addColorStop(0, '#6A5CF0'); g.addColorStop(.6, '#4F3FD7'); g.addColorStop(1, '#2E2391'); x.fillStyle = g; x.fillRect(0, 0, 900, 567);
+    x.globalAlpha = .25; x.fillStyle = '#C8E26A'; x.beginPath(); x.ellipse(650, 420, 420, 120, -.5, 0, 7); x.fill(); x.globalAlpha = 1; rr(x, 70, 230, 120, 90, 14); x.fillStyle = '#D9C47A'; x.fill();
+    txt(x, 'VISA', 820, 520, 'italic 700 78px N', '#fff', 'right'); W1.cardTex = c; W1.card.material = [std(0x3a2ea8), std(0x3a2ea8), std(0x3a2ea8), std(0x3a2ea8), new THREE.MeshStandardMaterial({ map: c.t, metalness: .35, roughness: .25, envMap: ENV }), std(0x3a2ea8)]; }
+  s.add(W1.card);
+  W1.shops = ['google', 'canva', 'zoom'].map((n, i) => { const c = canvasTex(700, 820); const m = plane(4.2, 4.92, c.t); s.add(m); return { m, c, n }; });
+  W1.note = (() => { const c = canvasTex(1100, 220); const m = plane(8.25, 1.65, c.t, { transparent: true }); s.add(m); return { m, c }; })();
+  W1.send = (() => { const c = canvasTex(900, 1100); const m = plane(6.3, 7.7, c.t); s.add(m); return { m, c }; })();
+}
+
+// ============ W2: Lagos desk (phone A on a stand, Mum's phone B) ============
+const W2 = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(FOV, VW / VH, .05, 200) };
+const cvM = canvasTex(1080, 1920);
+{ const s = W2.scene; s.background = new THREE.Color(0x2a1a14); s.environment = ENV; s.add(new THREE.HemisphereLight(0xffe2c4, 0x2a1810, .7));
+  const key = new THREE.SpotLight(0xffc488, 90, 40, .55, .7); key.position.set(-2, 8, 5); key.target.position.set(1, 0, 0); s.add(key, key.target);
+  const wood = canvasTex(1024, 512); { const c = wood.ctx; c.fillStyle = '#7a4a2c'; c.fillRect(0, 0, 1024, 512); for (let i = 0; i < 140; i++) { c.strokeStyle = `rgba(${40 + rnd() * 40},${20 + rnd() * 20},10,${.15 + rnd() * .2})`; c.lineWidth = 1 + rnd() * 3; c.beginPath(); const y = rnd() * 512; c.moveTo(0, y); c.bezierCurveTo(300, y + rnd() * 20 - 10, 700, y + rnd() * 20 - 10, 1024, y + rnd() * 16 - 8); c.stroke(); } wood.t.needsUpdate = true; }
+  const table = new THREE.Mesh(new THREE.BoxGeometry(40, .4, 12), new THREE.MeshStandardMaterial({ map: wood.t, roughness: .55, envMap: ENV, envMapIntensity: .3 })); table.position.set(6, -.2, 0); s.add(table);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(80, 30), std(0x4a2a1c, { roughness: .9 })); wall.position.set(6, 10, -6); s.add(wall);
+  const pa = phone(1.9, 3.38); pa.position.set(0, 1.85, 0); pa.rotation.x = -.18; s.add(pa); W2.pA = pa;
+  const stand = rbox(1.2, .25, 1.4, .08, std(0x222222)); stand.position.set(0, .12, .3); s.add(stand);
+  const pb = phone(1.9, 3.38); pb.position.set(12, 1.85, 0); pb.rotation.x = -.16; pb.rotation.y = -.08; s.add(pb); W2.pB = pb; pb.screen.material.map = cvM.t;
+  const stand2 = rbox(1.2, .25, 1.4, .08, std(0x222222)); stand2.position.set(12, .12, .3); s.add(stand2);
+  const plant = new THREE.Group(); const pot = new THREE.Mesh(new THREE.CylinderGeometry(.55, .45, 1, 24), std(0xe8e2d4)); pot.position.y = .5; plant.add(pot);
+  for (let i = 0; i < 7; i++) { const l = rbox(.5, .5, .5, .12, std(0x3c7a3a)); l.position.set((rnd() - .5) * .9, 1.3 + rnd() * .9, (rnd() - .5) * .6); plant.add(l); } plant.position.set(-3.2, 0, -1.4); s.add(plant);
+  const nb = rbox(2.2, .2, 1.6, .05, std(0xd94f3a)); nb.position.set(3.6, .1, .8); nb.rotation.y = .3; s.add(nb);
+  const mugB = new THREE.Mesh(new THREE.CylinderGeometry(.3, .27, .6, 32), std(0x4F3FD7)); mugB.position.set(14.6, .3, .9); s.add(mugB);
+  const photo = plane(1.6, 2.1, tex('../assets/people/mum.jpg')); photo.position.set(9.6, 1.25, -.8); photo.rotation.y = .25; photo.rotation.x = -.08; s.add(photo);
+  const frame = rbox(1.8, 2.3, .1, .05, std(0xf2ece2)); frame.position.set(9.6, 1.25, -.86); frame.rotation.copy(photo.rotation); s.add(frame);
+  [[0, 2.6, 2], [12, 2.6, 2], [-3.2, 1.6, 1.6], [9.6, 2, 1]].forEach(([x, w, h]) => { const c = contact(w, h); c.position.set(x, .005, .2); s.add(c); });
+  W2.coin = mkCoin(.42); s.add(W2.coin); }
+
+// ============ W4: a field of screens ============
+const W4 = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(FOV, VW / VH, .05, 600) };
+{ const s = W4.scene; s.background = new THREE.Color(0x120c33); s.fog = new THREE.Fog(0x120c33, 40, 160); s.environment = ENV; s.add(new THREE.HemisphereLight(0xb8b0ff, 0x120c33, .9));
+  const vars = [0, 1, 2, 3, 4, 5].map(i => { const c = canvasTex(640, 360); const x = c.ctx; const g = x.createLinearGradient(0, 0, 640, 360); g.addColorStop(0, '#6A5CF0'); g.addColorStop(1, '#2E2391'); x.fillStyle = g; x.fillRect(0, 0, 640, 360);
+    rr(x, 60, 110, 520, 140, 30); x.fillStyle = 'rgba(255,255,255,.95)'; x.fill(); x.fillStyle = '#1FAF6A'; x.beginPath(); x.arc(125, 180, 36, 0, 7); x.fill();
+    txt(x, ['+$480.00', '+£1,200.00', '+$2,150.00', '+€900.00', '+$75.00', '+$3,400.00'][i], 185, 172, '700 46px N', INK); txt(x, 'received', 185, 222, '500 32px N', '#6E6A86'); c.t.needsUpdate = true; return c.t; });
+  W4.tabs = []; const dark = new THREE.MeshBasicMaterial({ color: 0x241a5a });
+  for (let gx = -9; gx <= 9; gx++) for (let gz = -6; gz <= 6; gz++) { if (gx === 0 && gz === 0) continue; const g = new THREE.Group(); const b = rbox(3.4, 2.05, .12, .14, std(0x1b1530, { metalness: .4, roughness: .35 })); g.add(b);
+    const sc = plane(3.2, 1.8, vars[Math.floor(rnd() * 6)]); sc.position.z = .065; g.add(sc); g.position.set(gx * 4.6 + (gz % 2) * 2.3, 0, gz * 3.6); g.rotation.x = -Math.PI / 2 + .55; g.lightAt = rnd(); g.sc = sc; g.lit = sc.material; g.dark = dark; s.add(g); W4.tabs.push(g); }
+  const c = new THREE.Group(); const b = rbox(3.4, 2.05, .12, .14, std(0x1b1530, { metalness: .4, roughness: .35 })); c.add(b); const sc = plane(3.2, 1.8, null); sc.position.z = .065; c.add(sc); c.rotation.x = -Math.PI / 2 + .55; s.add(c); W4.centre = sc; }
+
+// ---------- UI painters (pure functions of t) ----------
+const LOGO = '../assets/brand/icon256.png';
+function paintA(t) { const c = cvA.ctx, tq = fr(t); c.fillStyle = '#F5F4FA'; c.fillRect(0, 0, 1920, 1080);
+  c.fillStyle = '#fff'; c.fillRect(0, 0, 420, 1080); txt(c, 'Messages', 50, 92, '700 44px N', INK);
+  ['Sarah Lin · Acme Inc.', 'Brightline Studio', 'Nova Labs', 'Kofi A.'].forEach((n, i) => { rr(c, 30, 140 + i * 120, 360, 100, 22); c.fillStyle = i ? '#fff' : '#EEEAFE'; c.fill(); c.fillStyle = ['#F2A65A', '#6CC4A1', '#7AA7F0', '#E57B9B'][i]; c.beginPath(); c.arc(86, 190 + i * 120, 30, 0, 7); c.fill(); txt(c, n, 134, 200 + i * 120, '700 28px N', INK); });
+  txt(c, 'Sarah Lin · Acme Inc.', 480, 92, '700 40px N', INK); txt(c, 'Client · New York', 480, 132, '500 26px N', '#7B7794');
+  rr(c, 1180, 190, 680, 160, 30); c.fillStyle = PUR; c.fill(); txt(c, 'Final designs are attached.', 1220, 262, '500 36px N', '#fff'); txt(c, 'Invoice #2031 · $1,250.00', 1220, 315, '500 30px N', '#D9D4FF');
+  const typed = 'This is perfect!', k = clamp(Math.floor((tq - 2.45) / .055), 0, typed.length);
+  if (tq >= 2.4) { rr(c, 480, 400, 560, 110, 30); c.fillStyle = '#fff'; c.fill(); txt(c, typed.slice(0, k) + (k < typed.length ? '|' : ''), 520, 472, '500 44px N', INK); }
+  for (let i = 0; i < 5; i++) { const st = 3.45 + i * .12, p = clamp(S(t - st, { k: 300, c: 20 }) * 1.0); if (tq < fr(st)) continue; c.save(); c.translate(530 + i * 70, 580); c.scale(p, p); c.fillStyle = '#F5B82E'; c.beginPath(); for (let j = 0; j < 10; j++) { const r = j % 2 ? 13 : 30, a = j / 10 * 6.283 - 1.57; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.fill(); c.restore(); }
+  // invoice with the release button
+  rr(c, 480, 660, 760, 300, 34); c.fillStyle = '#fff'; c.fill(); txt(c, 'Invoice #2031', 530, 730, '700 40px N', INK); txt(c, '$1,250.00', 530, 800, '700 64px N', INK);
+  const press = tq >= 5.2 && tq < 5.45; rr(c, 530, 840, 420, 90, 45); c.fillStyle = press ? '#2E2391' : PUR; c.fill(); txt(c, tq >= 5.45 ? 'Payment sent' : 'Release payment', 740, 898, '700 36px N', '#fff', 'center');
+  // cursor
+  if (tq >= 4.2 && tq < 5.9) { const u = sm((t - 4.2) / .9), x = lerp(1500, 760, u), y = lerp(560, 890, u), s2 = press ? .86 : 1; c.save(); c.translate(x, y); c.scale(s2 * 1.6, s2 * 1.6); c.fillStyle = '#111'; c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 34); c.lineTo(9, 26); c.lineTo(16, 40); c.lineTo(22, 37); c.lineTo(15, 23); c.lineTo(27, 23); c.closePath(); c.fill(); c.stroke(); c.restore(); }
+  cvA.t.needsUpdate = true; }
+const BTN = { x: 740 / 1920 * 19.2 - 9.6, y: 5.4 - 885 / 1080 * 10.8 };  // the release button in W1 coordinates
+function bubble(c, s, x, y, me, scale = 1) { c.font = '700 84px N'; const w = c.measureText(s).width + 110, h = 160; const X = me ? 1030 - w : 50; c.save(); c.translate(me ? X + w : X, y + h); c.scale(scale, scale); c.translate(me ? -w : 0, -h);
+  rr(c, 0, 0, w, h, 80); c.fillStyle = me ? PUR : '#fff'; c.fill(); txt(c, s, 55, 108, '700 84px N', me ? '#fff' : INK); c.restore(); }
+function paintC(t) { const c = cvC.ctx, tq = fr(t); c.fillStyle = '#F2F0FB'; c.fillRect(0, 0, 1080, 1920);
+  c.fillStyle = '#fff'; c.fillRect(0, 0, 1080, 230); c.fillStyle = '#F2A65A'; c.beginPath(); c.arc(120, 140, 50, 0, 7); c.fill(); txt(c, 'Tolu', 200, 130, '700 50px N', INK); txt(c, 'Lagos', 200, 180, '500 34px N', '#7B7794');
+  if (tq >= fr(10.08)) bubble(c, "What's missing?", 0, 420, false, Math.min(1.03, S(t - 10.08, { k: 520, c: 34 })));
+  const typed = 'A global account.', k = clamp(Math.floor((tq - 11.75) / .04), 0, typed.length);
+  if (tq >= 12.45) bubble(c, typed, 0, 640, true, Math.min(1.03, S(t - 12.45, { k: 520, c: 34 })));
+  rr(c, 40, 1760, 1000, 120, 60); c.fillStyle = '#fff'; c.fill(); txt(c, tq >= 11.75 && tq < 12.45 ? typed.slice(0, k) + '|' : 'Message', 90, 1838, '500 44px N', tq >= 11.75 && tq < 12.45 ? INK : '#A3A0B8');
+  // the Raenest mark the coin falls into
+  if (imgs[LOGO]) { const a = clamp((t - 12.3) / .3); c.globalAlpha = a; c.drawImage(imgs[LOGO], 380, 1100, 320, 320); c.globalAlpha = 1; }
+  cvC.t.needsUpdate = true; }
+function paintD(t) { const c = cvD.ctx; const g = c.createLinearGradient(0, 0, 1920, 1080); g.addColorStop(0, '#F4F2FF'); g.addColorStop(1, '#E4E0FB'); c.fillStyle = g; c.fillRect(0, 0, 1920, 1080);
+  if (imgs[LOGO]) c.drawImage(imgs[LOGO], 70, 60, 90, 90); txt(c, 'Hi, Tolu', 190, 125, '700 50px N', INK); txt(c, 'Your global accounts', 70, 260, '500 38px N', '#6E6A86');
+  cvD.t.needsUpdate = true; }
+const FLAG = { USD: ['#B22234', '#fff', '#3C3B6E'], GBP: ['#012169', '#C8102E', '#fff'], EUR: ['#003399', '#FFCC00', '#003399'], USDT: ['#26A17B', '#fff', '#26A17B'] };
+function paintCard(o, t) { const c = o.c.ctx, k = o.k; c.fillStyle = '#fff'; c.fillRect(0, 0, 800, 500); const f = FLAG[k]; c.fillStyle = f[0]; c.beginPath(); c.arc(90, 90, 42, 0, 7); c.fill(); c.fillStyle = f[1]; c.fillRect(60, 84, 60, 12); c.fillStyle = f[2]; c.fillRect(84, 60, 12, 60);
+  txt(c, { USD: 'US Dollar', GBP: 'British Pound', EUR: 'Euro', USDT: 'USDT · USDC' }[k], 160, 108, '700 44px N', INK);
+  let bal = { USD: 2400.99, GBP: 1705.59, EUR: 980.2, USDT: 640.0 }[k]; if (k === 'USD') bal += 1250 * clamp(S(t - 20.9, { k: 40, c: 13 }));
+  txt(c, ({ USD: '$', GBP: '£', EUR: '€', USDT: '₮' })[k] + bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), 60, 280, '700 96px N', INK);
+  txt(c, 'Account number', 60, 380, '500 32px N', '#8A87A0'); txt(c, ({ USD: '8 4839 2756', GBP: '8 3947 215', EUR: 'DE89 3704 0044', USDT: 'TRC20 · ERC20' })[k], 60, 430, '700 36px N', INK);
+  if (k === 'USD') [['upwork', 18.78], ['fiverr', 19.44], ['paypal', 19.96]].forEach(([n, st], i) => { if (fr(t) < fr(st)) return; const p = Math.min(1.04, S(t - st, { k: 420, c: 26 })), im = imgs[`../assets/logos/${n}.svg`]; c.save(); c.translate(470 + i * 105, 300); c.scale(p, p); rr(c, -45, -45, 90, 90, 22); c.fillStyle = ['#14A800', '#1DBF73', '#003087'][i]; c.fill(); if (im) { c.filter = 'invert(1)'; c.drawImage(im, -27, -27, 54, 54); c.filter = 'none'; } c.restore(); });
+  o.c.t.needsUpdate = true; }
+function paintNote(t) { const c = W1.note.c.ctx; c.clearRect(0, 0, 1100, 220); rr(c, 0, 0, 1100, 220, 50); c.fillStyle = 'rgba(255,255,255,.97)'; c.fill(); if (imgs[LOGO]) c.drawImage(imgs[LOGO], 40, 50, 120, 120);
+  txt(c, '+$1,250.00 received', 190, 105, '700 56px N', INK); txt(c, 'From Acme Inc. via Upwork · just now', 190, 165, '500 34px N', '#6E6A86'); W1.note.c.t.needsUpdate = true; }
+function paintShop(o, t, i) { const c = o.c.ctx, st = [24.86, 25.5, 25.96][i], paid = fr(t) >= fr(st + .1); c.fillStyle = '#fff'; c.fillRect(0, 0, 700, 820); const im = imgs[`../assets/logos/${o.n}.svg`];
+  rr(c, 250, 70, 200, 200, 46); c.fillStyle = ['#4285F4', '#00C4CC', '#2D8CFF'][i]; c.fill(); if (im) { c.filter = 'invert(1)'; c.drawImage(im, 290, 110, 120, 120); c.filter = 'none'; }
+  txt(c, ['Google Workspace', 'Canva Pro', 'Zoom Pro'][i], 350, 360, '700 46px N', INK, 'center'); txt(c, ['$12.00 / month', '$14.99 / month', '$15.99 / month'][i], 350, 420, '500 36px N', '#6E6A86', 'center');
+  rr(c, 90, 560, 520, 120, 60); c.fillStyle = paid ? '#1FAF6A' : PUR; c.fill(); txt(c, paid ? 'Paid' : 'Pay with card', 350, 636, '700 44px N', '#fff', 'center'); o.c.t.needsUpdate = true; }
+function paintSend(t) { const c = W1.send.c.ctx, tq = fr(t); c.fillStyle = '#fff'; c.fillRect(0, 0, 900, 1100); txt(c, 'Send money', 60, 110, '700 58px N', INK);
+  rr(c, 60, 170, 780, 150, 34); c.fillStyle = '#F4F2FF'; c.fill(); c.fillStyle = '#E57B9B'; c.beginPath(); c.arc(140, 245, 46, 0, 7); c.fill(); txt(c, 'Mum', 210, 238, '700 46px N', INK); txt(c, 'Access Bank · 012 •••• 789', 210, 288, '500 30px N', '#6E6A86');
+  const amt = '$200', k = clamp(Math.floor((tq - 28.3) / .12), 0, amt.length); txt(c, 'You send', 60, 400, '500 34px N', '#6E6A86'); txt(c, amt.slice(0, k) + (tq < 28.9 ? '|' : ''), 60, 500, '700 96px N', INK);
+  txt(c, 'Mum gets', 60, 600, '500 34px N', '#6E6A86'); txt(c, tq >= 28.9 ? '₦310,000.00' : '₦0.00', 60, 690, '700 72px N', tq >= 28.9 ? '#1FAF6A' : '#B5B2C8');
+  const press = tq >= 29.3 && tq < 29.55; rr(c, 60, 860, 780, 140, 70); c.fillStyle = press ? '#2E2391' : PUR; c.fill(); txt(c, tq >= 29.55 ? 'Sent' : 'Send', 450, 950, '700 54px N', '#fff', 'center'); W1.send.c.t.needsUpdate = true; }
+function paintMum(t) { const c = cvM.ctx, tq = fr(t); c.fillStyle = '#F2F0FB'; c.fillRect(0, 0, 1080, 1920); txt(c, '9:41', 80, 90, '700 40px N', INK);
+  if (tq >= fr(30.95)) { const p = Math.min(1.03, S(t - 30.95, { k: 420, c: 28 })); c.save(); c.translate(540, 700); c.scale(p, p); rr(c, -460, -260, 920, 520, 60); c.fillStyle = '#fff'; c.fill(); c.fillStyle = '#1FAF6A'; c.beginPath(); c.arc(0, -120, 80, 0, 7); c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 16; c.lineCap = 'round'; c.beginPath(); c.moveTo(-36, -120); c.lineTo(-8, -90); c.lineTo(42, -150); c.stroke(); txt(c, '₦310,000.00', 0, 40, '700 96px N', INK, 'center'); txt(c, 'received from Tolu', 0, 120, '500 48px N', '#6E6A86', 'center'); c.restore(); }
+  else txt(c, 'No new alerts', 540, 900, '500 48px N', '#A3A0B8', 'center'); cvM.t.needsUpdate = true; }
+
+// ---------- W1 objects and camera over time ----------
+const coinPath = t => { // the client's dollar: out of the button, toward us, then lost in the maze
+  const a = V(BTN.x, BTN.y, .3), b = V(-2, 1.5, 7), c = V(14, .5, -2), d = V(24.5, -1.4, -8.2);
+  if (t < 6.3) return vlerp(a, b, sm((t - 5.5) / .8));
+  if (t < 7.3) { const u = sm((t - 6.3) / 1.0); return vlerp(vlerp(b, c, u), vlerp(c, d, u), u); } return d.clone().add(V(0, .05 * Math.sin(t * 3), 0)); };
+W1.pose = t => {
+  if (t < 13.0) { // the client chat, then the maze, then the Lagos chat
+    const A = { p: V(0, 0, D1), l: V(0, 0, 0) }, Bp = V(6, 2.2, 14), Bl = V(14, 0, -3), Cp = V(31.5, -.4, 4.2), Cl = V(24.5, -1.4, -8.2);
+    const cd = 7.2 / (2 * TH * (crop(A_PH).w / VW)) * 1.02, C = { p: V(70, -.6, cd), l: V(70, -.6, 0) };
+    let p = A.p.clone(), l = A.l.clone(); const u1 = cm(t, 6.0, .32, .45), u2 = cm(t, 7.6, .28, .4), u3 = cm(t, 9.8, .1, .18);
+    p = vlerp(vlerp(vlerp(p, Bp, u1), Cp, u2), C.p, u3); l = vlerp(vlerp(vlerp(l, Bl, u1), Cl, u2), C.l, u3);
+    p.z += t < 5.5 ? -.6 * t / 5.5 : -.6; p.x += .15 * Math.sin(t * .7) * (1 - u3); return { p, l, roll: -.03 * u1 * (1 - u2) + .02 * u2 * (1 - u3) }; }
+  // the Raenest app region (centre x = 140)
+  const X = 140, cd = 7.2 / (2 * TH * (crop(A_PH).w / VW)) * 1.15; let p = V(X, 0, cd), l = V(X, 0, 0);
+  const keys = [[14.0, V(X, .2, 17), V(X, 0, 0), .5], [20.3, V(X - 3.5, 1.5, 12), V(X - 3.5, 1.2, 0), .25], [23.4, V(X + 4, -.3, 13), V(X + 4.5, -.5, 0), .22], [27.3, V(X - 4.2, .3, 12.5), V(X - 4.2, 0, 1), .25], [29.5, V(X - 4.2, 1.2, 6.5), V(X - 4.2, 1.2, 1.5), .2]];
+  keys.forEach(([tc, kp, kl, tau]) => { const u = cm(t, tc, tau, tau * 1.6); p = vlerp(p, kp, u); l = vlerp(l, kl, u); });
+  return { p, l, roll: .012 * Math.sin(t * .6) }; };
+function poseW1Objects(t) { const tq = fr(t);
+  const cp = coinPath(t); W1.coin.position.copy(cp); W1.coin.visible = t > 5.5 && t < 9.9; W1.coin.rotation.set(.3 * Math.sin(t * 2), t * 4, .2);
+  const sd = S(t - 7.35, { k: 260, c: 18 }); W1.stamp.position.set(24.5, -1.4 + 4 * (1 - clamp(sd)) + .9, -8.2 + .6); W1.stamp.rotation.z = -.12; W1.stamp.scale.setScalar(lerp(1.6, 1, clamp(sd))); W1.stamp.visible = tq >= 7.35 && t < 9.9;
+  W1.maze.forEach((m, i) => { m.position.y += 0; });
+  // coin falls into the Raenest mark in the Lagos chat (region C): reuse the coin
+  if (t >= 12.2 && t < 13.9) { const u = clamp(S(t - 12.2, { k: 90, c: 14 })); W1.coin.visible = true; W1.coin.position.set(70, lerp(6, -3.1, u), .6); W1.coin.rotation.set(Math.PI / 2 * u, t * 6 * (1 - u), 0); W1.coin.scale.setScalar(lerp(.7, .45, u)); } else W1.coin.scale.setScalar(1);
+  // the app: cards fan out on the words, the notification, the card and the shops, the send panel
+  const X = 140, fan = [15.28, 15.98, 16.48, 17.1];
+  W1.cards.forEach((o, i) => { const p = clamp(S(t - fan[i], { k: 160, c: 21 })); const tx = X - 6.6 + (i % 2) * 4.9 + (i > 1 ? .9 : 0), ty = 1.5 - Math.floor(i / 2) * 3.2;
+    o.m.position.set(lerp(X, tx, p), lerp(-6, ty, p), .4 + .3 * Math.sin(t * 1.1 + i)); o.m.rotation.set(lerp(-.9, -.05, p), lerp(.6, .08 * (i % 2 ? -1 : 1), p), 0); o.m.visible = tq >= fr(fan[i]) && t < 27.0; paintCard(o, t); });
+  const nt = S(t - 20.6, { k: 160, c: 20 }); W1.note.m.position.set(X - 3.5, lerp(9, 4.3, clamp(nt)), 1.2); W1.note.m.visible = tq >= fr(20.6) && t < 23.6; if (W1.note.m.visible) paintNote(t);
+  const cf = clamp(S(t - 23.7, { k: 110, c: 18 })), sw = t - 24.5; const cx = lerp(X - 2, X + 6.6, clamp((t - 24.6) / 1.6)); W1.card.position.set(t < 24.5 ? lerp(X - 3.5, X - 1.5, cf) : cx, t < 24.5 ? lerp(-.5, -.5, cf) : -.5 + .25 * Math.sin(sw * 6), 2.2);
+  W1.card.rotation.set(lerp(-1.4, -.25, cf), lerp(3.14, .25, cf) + (t > 24.5 ? .15 * Math.sin(sw * 4) : 0), lerp(.4, -.1, cf)); W1.card.visible = tq >= fr(23.7) && t < 27.3;
+  W1.shops.forEach((o, i) => { const p = clamp(S(t - 24.2 - i * .12, { k: 160, c: 21 })); o.m.position.set(X + 1 + i * 4.6, lerp(-8, 0, p), 0.6); o.m.rotation.y = -.12; o.m.visible = t >= 24.2 && t < 27.3; if (o.m.visible) paintShop(o, t, i); });
+  const sp = clamp(S(t - 27.25, { k: 150, c: 21 })); W1.send.m.position.set(X - 4.2, lerp(-9, .4, sp), 1.0); W1.send.m.visible = tq >= fr(27.25); if (W1.send.m.visible) paintSend(t);
+  if (t >= 29.5) { const u = clamp(S(t - 29.5, { k: 70, c: 14 })); W1.coin.visible = true; W1.coin.scale.setScalar(.55); W1.coin.position.set(X - 4.2, lerp(-1.9, 1.6, u), lerp(1.3, 2.6, u)); W1.coin.rotation.set(Math.PI / 2 * (1 - u) + .2, t * 5, 0); } }
+
+// ---------- W2 camera and objects ----------
+const soA = () => squareOn(W2.pA.screen, W2.pA.sw);
+W2.pose = t => { const so = soA(), wide = { p: V(1.0, 2.9, 6.6), l: V(.3, 1.75, 0) };
+  if (t < H4) { if (t >= 13.25) { const u = clamp((t - 13.25) / (H4 - 13.25)), e = u * u; const w = { p: vlerp(so.p, wide.p, cm(13.25, H2 + .05, .22, .5)), l: vlerp(so.l, wide.l, cm(13.25, H2 + .05, .22, .5)) }; w.p.x += .25 * Math.sin(13.25 * .5); return { p: vlerp(w.p, so.p, e), l: vlerp(w.l, so.l, e), up: vlerp(V(0, 1, 0), so.up, e).normalize() }; }
+    const u = cm(t, H2 + .05, .22, .5); const p = vlerp(so.p, wide.p, u), l = vlerp(so.l, wide.l, u); p.x += .25 * Math.sin(t * .5); return { p, l, up: vlerp(so.up, V(0, 1, 0), u).normalize() }; }
+  // after the send: pull out, follow the coin to Mum's phone, settle
+  const u = cm(t, H5 + .05, .2, .45), B = { p: V(11.2, 2.5, 5.6), l: V(11.6, 1.85, 0) }; const mid = { p: V(6, 3.4, 9.5), l: V(6, 1.6, 0) };
+  let p = vlerp(so.p, mid.p, u), l = vlerp(so.l, mid.l, u); const u2 = cm(t, 30.9, .25, .5); p = vlerp(p, B.p, u2); l = vlerp(l, B.l, u2); p.z -= .5 * clamp((t - 31.2) / 2.3); return { p, l, up: vlerp(so.up, V(0, 1, 0), u).normalize() }; };
+function poseW2Objects(t) { const c = W2.coin; c.visible = t > H5 && t < 31.1; if (c.visible) { const u = sm((t - H5) / 1.05), a = V(0, 1.9, .4), b = V(12, 1.9, .4); const p = vlerp(a, b, u); p.y += Math.sin(u * Math.PI) * 2.6; p.z += Math.sin(u * Math.PI) * 1.2; c.position.copy(p); c.rotation.set(t * 3, t * 5, 0); }
+  paintMum(t); }
+
+// ---------- W4 ----------
+const soT = () => squareOn(W4.centre, 3.2);
+W4.pose = t => { const so = soT(), far = { p: V(0, 34, 30), l: V(0, -2, -4) }; const u = cm(t, H6 + .1, .3, .9); const p = vlerp(so.p, far.p, u), l = vlerp(so.l, far.l, u); p.y += .4 * (t - H6); return { p, l, up: vlerp(so.up, V(0, 1, 0), u).normalize() }; };
+function poseW4Objects(t) { W4.tabs.forEach(g => { const on = t > H6 + .3 + g.lightAt * 3.0; g.sc.material = on ? g.lit : g.dark; }); }
+
+// ---------- the frame ----------
+const rtLap = mkRT(1728, 1080), rtPh = mkRT(1080, 1920), rtTab = mkRT(1920, 1080);
+W0.screen.material.map = rtLap.texture; W2.pA.screen.material.map = rtPh.texture; W4.centre.material.map = rtTab.texture;
+[W0.screen, W2.pA.screen, W4.centre].forEach(m => { m.material.needsUpdate = true; });
+const applyPose = (W, t) => { const P = W.pose(t); setCam(W.cam, P.p, P.l, P.up || V(0, 1, 0), P.roll || 0); };
+function paintAll(t) { paintA(t); paintC(t); paintD(t); poseW1Objects(t); poseW2Objects(t); poseW4Objects(t); }
+function frame(t) {
+  paintAll(t); [W0, W1, W2, W4].forEach(W => applyPose(W, t));
+  const RL = fillR(A_LAP), RP = fillR(A_PH);
+  // which world is on screen, and what region of it
+  if (t < H1) { renderWorld(W1, rtLap, crop(A_LAP)); renderWorld(W0, null, FULL); }
+  else if (t < H2) { const R = t < H1 + 1 ? Rlerp(RL, FULL, 1 - Math.exp(-(t - H1) / .22) * (1 - clamp((t - H1) / 1))) : Rlerp(FULL, RP, sm(clamp((t - 8.85) / (H2 - 8.85))) ** 1.6); renderWorld(W1, null, R); }
+  else if (t < H4) { renderWorld(W1, rtPh, crop(A_PH)); renderWorld(W2, null, FULL); }
+  else if (t < H5) { let R = Rlerp(RP, FULL, 1 - Math.exp(-(t - H4) / .28)); if (t > 29.35) R = Rlerp(R, RP, sm(clamp((t - 29.35) / (H5 - 29.35))) ** 1.6); renderWorld(W1, null, R); }
+  else if (t < H6) { renderWorld(W1, rtPh, crop(A_PH)); renderWorld(W2, null, FULL); }
+  else { renderWorld(W1, rtPh, crop(A_PH)); renderWorld(W2, rtTab, FULL); renderWorld(W4, null, FULL); }
+  // the slams and the end card
+  const g = $('slamG'), gOn = fr(t) >= 12.25 && t < 13.6; g.style.display = gOn ? '' : 'none';
+  if (gOn) { const p = S(t - 12.25, { k: 260, c: 24 }), o = clamp((t - 13.3) / .3); g.innerHTML = 'GLOBAL<br>ACCOUNT'; g.style.transform = `scale(${lerp(1.35, 1, clamp(p)) * (1 - .04 * (t - 12.25))})`; g.style.filter = `blur(${(6 * (1 - clamp(p)) + 10 * o).toFixed(1)}px)`; g.style.opacity = 1 - o; g.style.textShadow = '0 10px 60px rgba(30,10,80,.55)'; }
+  const m = $('slamM'), mOn = fr(t) >= 34.1 && t < 37.6; m.style.display = mOn ? '' : 'none';
+  if (mOn) { const p = S(t - 34.1, { k: 240, c: 24 }), o = clamp((t - 37.25) / .35), n = Math.round(1000000 * clamp(S(t - 34.1, { k: 30, c: 11 }))); m.textContent = n.toLocaleString('en-US') + '+'; m.style.transform = `scale(${lerp(1.3, 1, clamp(p))})`; m.style.filter = `blur(${(6 * (1 - clamp(p)) + 10 * o).toFixed(1)}px)`; m.style.opacity = 1 - o; m.style.textShadow = '0 10px 60px rgba(20,10,60,.6)'; }
+  const eOn = fr(t) >= 37.9; $('end').style.display = eOn ? '' : 'none';
+  if (eOn) { const lp = S(t - 37.95, { k: 140, c: 22 }); $('logo').style.transform = `scale(${lerp(.8, 1, clamp(lp)) * (1 + .01 * (t - 38))})`; $('logo').style.filter = `blur(${(8 * (1 - clamp(lp))).toFixed(1)}px)`; $('logo').style.opacity = clamp(lp * 1.5);
+    const L1 = 'Your work has no borders.', L2 = 'Neither should your money.'; const a = fr(t) >= 39.1, b = fr(t) >= 40.6; $('tag').innerHTML = (a ? L1 : '') + '<br>' + (b ? L2 : '');
+    $('tag').style.transform = `translateY(${(10 * (1 - clamp(S(t - 39.1, { k: 200, c: 24 })))).toFixed(1)}px)`;
+    const sOn = fr(t) >= 41.9; $('search').style.display = sOn ? '' : 'none'; if (sOn) { const sp = S(t - 41.9, { k: 220, c: 24 }), k = clamp(Math.floor((fr(t) - 42.15) / .07), 0, 7); $('search').style.transform = `scale(${lerp(.6, 1, clamp(sp))})`; $('stxt').textContent = 'Raenest'.slice(0, k) + (k < 7 ? '|' : ''); }
+    const dOn = fr(t) >= 42.9; $('dl').style.display = dOn ? '' : 'none'; if (dOn) $('dl').style.transform = `translateY(${(30 * (1 - clamp(S(t - 42.9, { k: 220, c: 22 })))).toFixed(1)}px) scale(${lerp(.8, 1, clamp(S(t - 42.9, { k: 220, c: 22 })))})`;
+    $('end').style.background = `rgba(18,12,51,${(.78 * clamp((t - 37.9) / .6)).toFixed(3)})`; }
+}
+window.seek = t => { frame(t); };
+const preload = [LOGO, ...['upwork', 'fiverr', 'paypal', 'google', 'canva', 'zoom'].map(n => `../assets/logos/${n}.svg`)];
+await Promise.all(preload.map(loadImg)); await document.fonts.ready; await document.fonts.load('700 40px N'); await document.fonts.load('500 40px N');
+await new Promise(r => setTimeout(r, 300));
+frame(0); window.__ready = true;
+</script>

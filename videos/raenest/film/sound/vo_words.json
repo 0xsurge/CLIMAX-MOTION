@@ -1,0 +1,600 @@
+{
+ "language": "en",
+ "duration": 45.0,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 0.98,
+   "text": "You did the work.",
+   "words": [
+    {
+     "word": "You",
+     "start": 0.0,
+     "end": 0.42,
+     "p": 0.408
+    },
+    {
+     "word": "did",
+     "start": 0.42,
+     "end": 0.56,
+     "p": 0.972
+    },
+    {
+     "word": "the",
+     "start": 0.56,
+     "end": 0.7,
+     "p": 0.995
+    },
+    {
+     "word": "work.",
+     "start": 0.7,
+     "end": 0.98,
+     "p": 0.998
+    }
+   ]
+  },
+  {
+   "start": 2.3,
+   "end": 3.6,
+   "text": "Your client loved it.",
+   "words": [
+    {
+     "word": "Your",
+     "start": 2.3,
+     "end": 2.72,
+     "p": 0.952
+    },
+    {
+     "word": "client",
+     "start": 2.72,
+     "end": 3.08,
+     "p": 0.996
+    },
+    {
+     "word": "loved",
+     "start": 3.08,
+     "end": 3.34,
+     "p": 0.993
+    },
+    {
+     "word": "it.",
+     "start": 3.34,
+     "end": 3.6,
+     "p": 0.999
+    }
+   ]
+  },
+  {
+   "start": 5.2,
+   "end": 7.54,
+   "text": "So why does getting paid still feel like this?",
+   "words": [
+    {
+     "word": "So",
+     "start": 5.2,
+     "end": 5.72,
+     "p": 0.98
+    },
+    {
+     "word": "why",
+     "start": 5.72,
+     "end": 5.92,
+     "p": 0.919
+    },
+    {
+     "word": "does",
+     "start": 5.92,
+     "end": 6.04,
+     "p": 0.988
+    },
+    {
+     "word": "getting",
+     "start": 6.04,
+     "end": 6.26,
+     "p": 0.957
+    },
+    {
+     "word": "paid",
+     "start": 6.26,
+     "end": 6.56,
+     "p": 0.998
+    },
+    {
+     "word": "still",
+     "start": 6.56,
+     "end": 6.84,
+     "p": 0.996
+    },
+    {
+     "word": "feel",
+     "start": 6.84,
+     "end": 7.06,
+     "p": 0.999
+    },
+    {
+     "word": "like",
+     "start": 7.06,
+     "end": 7.28,
+     "p": 0.999
+    },
+    {
+     "word": "this?",
+     "start": 7.28,
+     "end": 7.54,
+     "p": 0.999
+    }
+   ]
+  },
+  {
+   "start": 10.12,
+   "end": 10.74,
+   "text": "What's missing?",
+   "words": [
+    {
+     "word": "What's",
+     "start": 10.12,
+     "end": 10.44,
+     "p": 0.953
+    },
+    {
+     "word": "missing?",
+     "start": 10.44,
+     "end": 10.74,
+     "p": 0.992
+    }
+   ]
+  },
+  {
+   "start": 11.92,
+   "end": 12.84,
+   "text": "A global account.",
+   "words": [
+    {
+     "word": "A",
+     "start": 11.92,
+     "end": 12.08,
+     "p": 0.964
+    },
+    {
+     "word": "global",
+     "start": 12.08,
+     "end": 12.3,
+     "p": 0.965
+    },
+    {
+     "word": "account.",
+     "start": 12.3,
+     "end": 12.84,
+     "p": 0.998
+    }
+   ]
+  },
+  {
+   "start": 14.08,
+   "end": 17.54,
+   "text": "With Reynest, you get dollar, pound, and euro accounts in minutes.",
+   "words": [
+    {
+     "word": "With",
+     "start": 14.08,
+     "end": 14.32,
+     "p": 0.996
+    },
+    {
+     "word": "Reynest,",
+     "start": 14.32,
+     "end": 14.78,
+     "p": 0.729
+    },
+    {
+     "word": "you",
+     "start": 15.02,
+     "end": 15.14,
+     "p": 0.99
+    },
+    {
+     "word": "get",
+     "start": 15.14,
+     "end": 15.28,
+     "p": 0.995
+    },
+    {
+     "word": "dollar,",
+     "start": 15.28,
+     "end": 15.58,
+     "p": 0.753
+    },
+    {
+     "word": "pound,",
+     "start": 15.98,
+     "end": 16.2,
+     "p": 0.995
+    },
+    {
+     "word": "and",
+     "start": 16.4,
+     "end": 16.48,
+     "p": 0.993
+    },
+    {
+     "word": "euro",
+     "start": 16.48,
+     "end": 16.72,
+     "p": 0.84
+    },
+    {
+     "word": "accounts",
+     "start": 16.72,
+     "end": 17.1,
+     "p": 0.978
+    },
+    {
+     "word": "in",
+     "start": 17.1,
+     "end": 17.28,
+     "p": 0.761
+    },
+    {
+     "word": "minutes.",
+     "start": 17.28,
+     "end": 17.54,
+     "p": 0.999
+    }
+   ]
+  },
+  {
+   "start": 18.12,
+   "end": 20.16,
+   "text": "Share them with Upwork, Fiverr, anyone.",
+   "words": [
+    {
+     "word": "Share",
+     "start": 18.12,
+     "end": 18.42,
+     "p": 0.993
+    },
+    {
+     "word": "them",
+     "start": 18.42,
+     "end": 18.62,
+     "p": 0.998
+    },
+    {
+     "word": "with",
+     "start": 18.62,
+     "end": 18.78,
+     "p": 0.999
+    },
+    {
+     "word": "Upwork,",
+     "start": 18.78,
+     "end": 19.16,
+     "p": 0.973
+    },
+    {
+     "word": "Fiverr,",
+     "start": 19.44,
+     "end": 19.9,
+     "p": 0.969
+    },
+    {
+     "word": "anyone.",
+     "start": 19.96,
+     "end": 20.16,
+     "p": 0.923
+    }
+   ]
+  },
+  {
+   "start": 20.62,
+   "end": 22.28,
+   "text": "Upwork earnings land in under an hour.",
+   "words": [
+    {
+     "word": "Upwork",
+     "start": 20.62,
+     "end": 20.88,
+     "p": 0.998
+    },
+    {
+     "word": "earnings",
+     "start": 20.88,
+     "end": 21.1,
+     "p": 0.976
+    },
+    {
+     "word": "land",
+     "start": 21.1,
+     "end": 21.52,
+     "p": 0.998
+    },
+    {
+     "word": "in",
+     "start": 21.52,
+     "end": 21.74,
+     "p": 0.998
+    },
+    {
+     "word": "under",
+     "start": 21.74,
+     "end": 21.94,
+     "p": 0.999
+    },
+    {
+     "word": "an",
+     "start": 21.94,
+     "end": 22.08,
+     "p": 0.996
+    },
+    {
+     "word": "hour.",
+     "start": 22.08,
+     "end": 22.28,
+     "p": 1.0
+    }
+   ]
+  },
+  {
+   "start": 23.7,
+   "end": 26.18,
+   "text": "Spend with your card on Google, Canva, Zoom.",
+   "words": [
+    {
+     "word": "Spend",
+     "start": 23.7,
+     "end": 24.22,
+     "p": 0.99
+    },
+    {
+     "word": "with",
+     "start": 24.22,
+     "end": 24.36,
+     "p": 0.997
+    },
+    {
+     "word": "your",
+     "start": 24.36,
+     "end": 24.46,
+     "p": 0.997
+    },
+    {
+     "word": "card",
+     "start": 24.46,
+     "end": 24.72,
+     "p": 0.993
+    },
+    {
+     "word": "on",
+     "start": 24.72,
+     "end": 24.86,
+     "p": 0.997
+    },
+    {
+     "word": "Google,",
+     "start": 24.86,
+     "end": 25.12,
+     "p": 0.993
+    },
+    {
+     "word": "Canva,",
+     "start": 25.5,
+     "end": 25.8,
+     "p": 0.981
+    },
+    {
+     "word": "Zoom.",
+     "start": 25.96,
+     "end": 26.18,
+     "p": 0.966
+    }
+   ]
+  },
+  {
+   "start": 28.23,
+   "end": 31.47,
+   "text": "Or send it home in seconds to a bank or mobile money.",
+   "words": [
+    {
+     "word": "Or",
+     "start": 28.23,
+     "end": 28.49,
+     "p": 0.994
+    },
+    {
+     "word": "send",
+     "start": 28.49,
+     "end": 28.75,
+     "p": 0.945
+    },
+    {
+     "word": "it",
+     "start": 28.75,
+     "end": 28.89,
+     "p": 0.977
+    },
+    {
+     "word": "home",
+     "start": 28.89,
+     "end": 29.05,
+     "p": 0.998
+    },
+    {
+     "word": "in",
+     "start": 29.05,
+     "end": 29.21,
+     "p": 0.998
+    },
+    {
+     "word": "seconds",
+     "start": 29.21,
+     "end": 29.55,
+     "p": 0.995
+    },
+    {
+     "word": "to",
+     "start": 29.55,
+     "end": 30.09,
+     "p": 0.714
+    },
+    {
+     "word": "a",
+     "start": 30.09,
+     "end": 30.25,
+     "p": 0.998
+    },
+    {
+     "word": "bank",
+     "start": 30.25,
+     "end": 30.49,
+     "p": 0.996
+    },
+    {
+     "word": "or",
+     "start": 30.49,
+     "end": 30.77,
+     "p": 0.986
+    },
+    {
+     "word": "mobile",
+     "start": 30.77,
+     "end": 31.11,
+     "p": 0.97
+    },
+    {
+     "word": "money.",
+     "start": 31.11,
+     "end": 31.47,
+     "p": 0.996
+    }
+   ]
+  },
+  {
+   "start": 33.49,
+   "end": 36.25,
+   "text": "Over a million people already get paid this way.",
+   "words": [
+    {
+     "word": "Over",
+     "start": 33.49,
+     "end": 33.97,
+     "p": 0.652
+    },
+    {
+     "word": "a",
+     "start": 33.97,
+     "end": 34.15,
+     "p": 0.986
+    },
+    {
+     "word": "million",
+     "start": 34.15,
+     "end": 34.37,
+     "p": 0.997
+    },
+    {
+     "word": "people",
+     "start": 34.37,
+     "end": 34.79,
+     "p": 0.999
+    },
+    {
+     "word": "already",
+     "start": 34.79,
+     "end": 35.33,
+     "p": 0.983
+    },
+    {
+     "word": "get",
+     "start": 35.33,
+     "end": 35.57,
+     "p": 0.998
+    },
+    {
+     "word": "paid",
+     "start": 35.57,
+     "end": 35.83,
+     "p": 0.999
+    },
+    {
+     "word": "this",
+     "start": 35.83,
+     "end": 36.03,
+     "p": 0.996
+    },
+    {
+     "word": "way.",
+     "start": 36.03,
+     "end": 36.25,
+     "p": 0.999
+    }
+   ]
+  },
+  {
+   "start": 38.36,
+   "end": 41.48,
+   "text": "Reynest, your work has no borders, neither should your money.",
+   "words": [
+    {
+     "word": "Reynest,",
+     "start": 38.36,
+     "end": 38.84,
+     "p": 0.352
+    },
+    {
+     "word": "your",
+     "start": 39.16,
+     "end": 39.28,
+     "p": 0.959
+    },
+    {
+     "word": "work",
+     "start": 39.28,
+     "end": 39.52,
+     "p": 0.998
+    },
+    {
+     "word": "has",
+     "start": 39.52,
+     "end": 39.7,
+     "p": 0.997
+    },
+    {
+     "word": "no",
+     "start": 39.7,
+     "end": 39.9,
+     "p": 0.999
+    },
+    {
+     "word": "borders,",
+     "start": 39.9,
+     "end": 40.3,
+     "p": 0.993
+    },
+    {
+     "word": "neither",
+     "start": 40.74,
+     "end": 40.86,
+     "p": 0.994
+    },
+    {
+     "word": "should",
+     "start": 40.86,
+     "end": 41.12,
+     "p": 0.999
+    },
+    {
+     "word": "your",
+     "start": 41.12,
+     "end": 41.26,
+     "p": 0.994
+    },
+    {
+     "word": "money.",
+     "start": 41.26,
+     "end": 41.48,
+     "p": 1.0
+    }
+   ]
+  }
+ ]
+}
