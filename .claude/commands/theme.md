@@ -13,6 +13,9 @@ The first word is the theme; everything after it is the brief (brand, product, c
 | theme | skill | proven on |
 |---|---|---|
 | `texture` | `.claude/skills/texture-motion/SKILL.md` (from the Krea Motion study) | oraimo SpaceBuds Neo+ (`videos/oraimo/texture`, approved: "I love the whole video") |
+| `screen` | `.claude/skills/screen-in-screen/SKILL.md` (from the director reel) | (new; first use: the Raenest entry) |
+
+For `screen`: load the same full skill set plus screen-in-screen and borderless-space, then follow the director arc in its section 6, with the brand's own containers, UI and words.
 
 If the theme isn't in this table, list the themes and ask which one to use. If the brief is empty, ask for the brand,
 the product and its real assets (logo, product photos or renders, copy), then start.

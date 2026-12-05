@@ -92,6 +92,7 @@ Before every film, and again before every new cut of it (never work from memory)
 - camera-style/SKILL.md and launch-style/SKILL.md;
 - borderless-space/SKILL.md (every film and every storyboard);
 - texture-motion/SKILL.md when the film uses that style (the Krea study: twos, halftone, focus pulls, caret carriers);
+- screen-in-screen/SKILL.md when the film uses that style (the director reel: 3D screen-in-screen dives, UI on 3D planes, voice-led captions);
 - motion-reel: SKILL.md, reference/RULES.md, and run its critique loop (review.py, flow_check.py, reference/CRITIQUE.md) on the render;
 - impeccable whenever the film shows UI screens (phones, apps, web pages).
 Start the first reply of each round with one line naming the skill files loaded, so the user can see it.

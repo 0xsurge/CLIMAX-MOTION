@@ -29,6 +29,8 @@ The skill has two companion files, read alongside this one:
   boxes, light grounds and the live meadow, real imagery in every frame, the split-second product swap, the CTA close.
 - `../borderless-space/SKILL.md`: the borderless rule for every film and storyboard (one open space the camera travels
   through; no frames, panels, ground edges or demarcation lines). Always load it.
+- `../screen-in-screen/SKILL.md`: the "director" reel style (a 3D camera flying from screen into screen, UI on tilted
+  3D planes, voice-led kinetic captions, typing as the beat). Use it when the user names it or the film lives around real apps.
 - `../texture-motion/SKILL.md`: the tactile, hand-edited style from the Krea Motion study (motion on twos with blur, halftone,
   stepped trails, focus-pull transitions, measured easing, eight type and card devices). Use it when a film should feel
   printed and edited, or when the user names that style.
