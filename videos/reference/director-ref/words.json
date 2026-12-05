@@ -1,0 +1,920 @@
+{
+ "language": "en",
+ "duration": 46.904,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 3.06,
+   "text": "What if Claude could make videos like mine?",
+   "words": [
+    {
+     "word": "What",
+     "start": 0.0,
+     "end": 0.3,
+     "p": 0.72
+    },
+    {
+     "word": "if",
+     "start": 0.3,
+     "end": 0.6,
+     "p": 0.997
+    },
+    {
+     "word": "Claude",
+     "start": 0.6,
+     "end": 1.78,
+     "p": 0.612
+    },
+    {
+     "word": "could",
+     "start": 1.78,
+     "end": 1.9,
+     "p": 0.981
+    },
+    {
+     "word": "make",
+     "start": 1.9,
+     "end": 2.08,
+     "p": 0.994
+    },
+    {
+     "word": "videos",
+     "start": 2.08,
+     "end": 2.46,
+     "p": 0.991
+    },
+    {
+     "word": "like",
+     "start": 2.46,
+     "end": 2.72,
+     "p": 0.998
+    },
+    {
+     "word": "mine?",
+     "start": 2.72,
+     "end": 3.06,
+     "p": 0.997
+    }
+   ]
+  },
+  {
+   "start": 3.68,
+   "end": 6.34,
+   "text": "Every time I post one, people ask the same thing.",
+   "words": [
+    {
+     "word": "Every",
+     "start": 3.68,
+     "end": 3.98,
+     "p": 0.963
+    },
+    {
+     "word": "time",
+     "start": 3.98,
+     "end": 4.16,
+     "p": 0.965
+    },
+    {
+     "word": "I",
+     "start": 4.16,
+     "end": 4.28,
+     "p": 0.975
+    },
+    {
+     "word": "post",
+     "start": 4.28,
+     "end": 4.54,
+     "p": 0.998
+    },
+    {
+     "word": "one,",
+     "start": 4.54,
+     "end": 4.86,
+     "p": 0.989
+    },
+    {
+     "word": "people",
+     "start": 5.06,
+     "end": 5.24,
+     "p": 0.994
+    },
+    {
+     "word": "ask",
+     "start": 5.24,
+     "end": 5.52,
+     "p": 0.995
+    },
+    {
+     "word": "the",
+     "start": 5.52,
+     "end": 5.72,
+     "p": 0.989
+    },
+    {
+     "word": "same",
+     "start": 5.72,
+     "end": 6.04,
+     "p": 0.999
+    },
+    {
+     "word": "thing.",
+     "start": 6.04,
+     "end": 6.34,
+     "p": 0.998
+    }
+   ]
+  },
+  {
+   "start": 6.82,
+   "end": 7.42,
+   "text": "What's the prompt?",
+   "words": [
+    {
+     "word": "What's",
+     "start": 6.82,
+     "end": 7.04,
+     "p": 0.946
+    },
+    {
+     "word": "the",
+     "start": 7.04,
+     "end": 7.14,
+     "p": 0.991
+    },
+    {
+     "word": "prompt?",
+     "start": 7.14,
+     "end": 7.42,
+     "p": 0.997
+    }
+   ]
+  },
+  {
+   "start": 7.98,
+   "end": 8.88,
+   "text": "Wrong question.",
+   "words": [
+    {
+     "word": "Wrong",
+     "start": 7.98,
+     "end": 8.28,
+     "p": 0.84
+    },
+    {
+     "word": "question.",
+     "start": 8.28,
+     "end": 8.88,
+     "p": 0.945
+    }
+   ]
+  },
+  {
+   "start": 9.76,
+   "end": 11.16,
+   "text": "There is no magic prompt.",
+   "words": [
+    {
+     "word": "There",
+     "start": 9.76,
+     "end": 9.86,
+     "p": 0.726
+    },
+    {
+     "word": "is",
+     "start": 9.86,
+     "end": 10.22,
+     "p": 0.982
+    },
+    {
+     "word": "no",
+     "start": 10.22,
+     "end": 10.44,
+     "p": 0.998
+    },
+    {
+     "word": "magic",
+     "start": 10.44,
+     "end": 10.74,
+     "p": 0.968
+    },
+    {
+     "word": "prompt.",
+     "start": 10.74,
+     "end": 11.16,
+     "p": 0.999
+    }
+   ]
+  },
+  {
+   "start": 11.6,
+   "end": 14.34,
+   "text": "Ask Claude for a cool video and you get slop.",
+   "words": [
+    {
+     "word": "Ask",
+     "start": 11.6,
+     "end": 11.86,
+     "p": 0.986
+    },
+    {
+     "word": "Claude",
+     "start": 11.86,
+     "end": 12.32,
+     "p": 0.992
+    },
+    {
+     "word": "for",
+     "start": 12.32,
+     "end": 12.48,
+     "p": 0.998
+    },
+    {
+     "word": "a",
+     "start": 12.48,
+     "end": 12.64,
+     "p": 0.997
+    },
+    {
+     "word": "cool",
+     "start": 12.64,
+     "end": 12.78,
+     "p": 0.997
+    },
+    {
+     "word": "video",
+     "start": 12.78,
+     "end": 13.16,
+     "p": 0.998
+    },
+    {
+     "word": "and",
+     "start": 13.16,
+     "end": 13.66,
+     "p": 0.488
+    },
+    {
+     "word": "you",
+     "start": 13.66,
+     "end": 13.76,
+     "p": 0.976
+    },
+    {
+     "word": "get",
+     "start": 13.76,
+     "end": 13.9,
+     "p": 0.97
+    },
+    {
+     "word": "slop.",
+     "start": 13.9,
+     "end": 14.34,
+     "p": 0.596
+    }
+   ]
+  },
+  {
+   "start": 14.8,
+   "end": 16.54,
+   "text": "Because most people treat it like an editor.",
+   "words": [
+    {
+     "word": "Because",
+     "start": 14.8,
+     "end": 15.08,
+     "p": 0.98
+    },
+    {
+     "word": "most",
+     "start": 15.08,
+     "end": 15.32,
+     "p": 0.996
+    },
+    {
+     "word": "people",
+     "start": 15.32,
+     "end": 15.6,
+     "p": 0.999
+    },
+    {
+     "word": "treat",
+     "start": 15.6,
+     "end": 15.88,
+     "p": 0.998
+    },
+    {
+     "word": "it",
+     "start": 15.88,
+     "end": 16.0,
+     "p": 0.997
+    },
+    {
+     "word": "like",
+     "start": 16.0,
+     "end": 16.14,
+     "p": 0.996
+    },
+    {
+     "word": "an",
+     "start": 16.14,
+     "end": 16.28,
+     "p": 0.996
+    },
+    {
+     "word": "editor.",
+     "start": 16.28,
+     "end": 16.54,
+     "p": 0.989
+    }
+   ]
+  },
+  {
+   "start": 16.94,
+   "end": 19.66,
+   "text": "They type make it look good and hope for the best.",
+   "words": [
+    {
+     "word": "They",
+     "start": 16.94,
+     "end": 17.1,
+     "p": 0.994
+    },
+    {
+     "word": "type",
+     "start": 17.1,
+     "end": 17.4,
+     "p": 0.996
+    },
+    {
+     "word": "make",
+     "start": 17.4,
+     "end": 17.78,
+     "p": 0.214
+    },
+    {
+     "word": "it",
+     "start": 17.78,
+     "end": 17.92,
+     "p": 0.99
+    },
+    {
+     "word": "look",
+     "start": 17.92,
+     "end": 18.08,
+     "p": 0.996
+    },
+    {
+     "word": "good",
+     "start": 18.08,
+     "end": 18.38,
+     "p": 0.997
+    },
+    {
+     "word": "and",
+     "start": 18.38,
+     "end": 18.84,
+     "p": 0.691
+    },
+    {
+     "word": "hope",
+     "start": 18.84,
+     "end": 19.04,
+     "p": 0.995
+    },
+    {
+     "word": "for",
+     "start": 19.04,
+     "end": 19.22,
+     "p": 0.999
+    },
+    {
+     "word": "the",
+     "start": 19.22,
+     "end": 19.3,
+     "p": 0.998
+    },
+    {
+     "word": "best.",
+     "start": 19.3,
+     "end": 19.66,
+     "p": 0.999
+    }
+   ]
+  },
+  {
+   "start": 20.18,
+   "end": 20.78,
+   "text": "What's missing?",
+   "words": [
+    {
+     "word": "What's",
+     "start": 20.18,
+     "end": 20.48,
+     "p": 0.898
+    },
+    {
+     "word": "missing?",
+     "start": 20.48,
+     "end": 20.78,
+     "p": 0.991
+    }
+   ]
+  },
+  {
+   "start": 21.34,
+   "end": 21.82,
+   "text": "A director.",
+   "words": [
+    {
+     "word": "A",
+     "start": 21.34,
+     "end": 21.42,
+     "p": 0.986
+    },
+    {
+     "word": "director.",
+     "start": 21.42,
+     "end": 21.82,
+     "p": 0.982
+    }
+   ]
+  },
+  {
+   "start": 22.38,
+   "end": 25.34,
+   "text": "So I wrote my directing down as one skill file.",
+   "words": [
+    {
+     "word": "So",
+     "start": 22.38,
+     "end": 22.66,
+     "p": 0.992
+    },
+    {
+     "word": "I",
+     "start": 22.66,
+     "end": 22.98,
+     "p": 0.745
+    },
+    {
+     "word": "wrote",
+     "start": 22.98,
+     "end": 23.16,
+     "p": 0.998
+    },
+    {
+     "word": "my",
+     "start": 23.16,
+     "end": 23.3,
+     "p": 0.998
+    },
+    {
+     "word": "directing",
+     "start": 23.3,
+     "end": 23.64,
+     "p": 0.993
+    },
+    {
+     "word": "down",
+     "start": 23.64,
+     "end": 23.96,
+     "p": 0.994
+    },
+    {
+     "word": "as",
+     "start": 23.96,
+     "end": 24.38,
+     "p": 0.903
+    },
+    {
+     "word": "one",
+     "start": 24.38,
+     "end": 24.68,
+     "p": 0.984
+    },
+    {
+     "word": "skill",
+     "start": 24.68,
+     "end": 25.0,
+     "p": 0.994
+    },
+    {
+     "word": "file.",
+     "start": 25.0,
+     "end": 25.34,
+     "p": 0.929
+    }
+   ]
+  },
+  {
+   "start": 25.76,
+   "end": 29.24,
+   "text": "It studies the reference, writes the script, plans every scene.",
+   "words": [
+    {
+     "word": "It",
+     "start": 25.76,
+     "end": 25.9,
+     "p": 0.994
+    },
+    {
+     "word": "studies",
+     "start": 25.9,
+     "end": 26.18,
+     "p": 0.996
+    },
+    {
+     "word": "the",
+     "start": 26.18,
+     "end": 26.38,
+     "p": 0.996
+    },
+    {
+     "word": "reference,",
+     "start": 26.38,
+     "end": 26.76,
+     "p": 0.997
+    },
+    {
+     "word": "writes",
+     "start": 27.1,
+     "end": 27.28,
+     "p": 0.997
+    },
+    {
+     "word": "the",
+     "start": 27.28,
+     "end": 27.5,
+     "p": 0.993
+    },
+    {
+     "word": "script,",
+     "start": 27.5,
+     "end": 27.78,
+     "p": 0.999
+    },
+    {
+     "word": "plans",
+     "start": 28.08,
+     "end": 28.4,
+     "p": 0.988
+    },
+    {
+     "word": "every",
+     "start": 28.4,
+     "end": 28.88,
+     "p": 0.995
+    },
+    {
+     "word": "scene.",
+     "start": 28.88,
+     "end": 29.24,
+     "p": 0.998
+    }
+   ]
+  },
+  {
+   "start": 29.24,
+   "end": 30.96,
+   "text": "Then animates it in code.",
+   "words": [
+    {
+     "word": "Then",
+     "start": 29.24,
+     "end": 29.84,
+     "p": 0.624
+    },
+    {
+     "word": "animates",
+     "start": 29.84,
+     "end": 30.46,
+     "p": 0.716
+    },
+    {
+     "word": "it",
+     "start": 30.46,
+     "end": 30.56,
+     "p": 0.984
+    },
+    {
+     "word": "in",
+     "start": 30.56,
+     "end": 30.66,
+     "p": 0.993
+    },
+    {
+     "word": "code.",
+     "start": 30.66,
+     "end": 30.96,
+     "p": 0.985
+    }
+   ]
+  },
+  {
+   "start": 31.5,
+   "end": 34.16,
+   "text": "3D motion graphics, captions, sound.",
+   "words": [
+    {
+     "word": "3D",
+     "start": 31.5,
+     "end": 31.84,
+     "p": 0.964
+    },
+    {
+     "word": "motion",
+     "start": 31.84,
+     "end": 32.28,
+     "p": 0.703
+    },
+    {
+     "word": "graphics,",
+     "start": 32.28,
+     "end": 32.8,
+     "p": 0.992
+    },
+    {
+     "word": "captions,",
+     "start": 33.04,
+     "end": 33.42,
+     "p": 0.99
+    },
+    {
+     "word": "sound.",
+     "start": 33.8,
+     "end": 34.16,
+     "p": 0.928
+    }
+   ]
+  },
+  {
+   "start": 34.56,
+   "end": 36.22,
+   "text": "Same Claude, different director.",
+   "words": [
+    {
+     "word": "Same",
+     "start": 34.56,
+     "end": 34.82,
+     "p": 0.983
+    },
+    {
+     "word": "Claude,",
+     "start": 34.82,
+     "end": 35.28,
+     "p": 0.8
+    },
+    {
+     "word": "different",
+     "start": 35.52,
+     "end": 35.8,
+     "p": 0.811
+    },
+    {
+     "word": "director.",
+     "start": 35.8,
+     "end": 36.22,
+     "p": 0.95
+    }
+   ]
+  },
+  {
+   "start": 36.76,
+   "end": 38.16,
+   "text": "In this video you're watching right now,",
+   "words": [
+    {
+     "word": "In",
+     "start": 36.76,
+     "end": 36.86,
+     "p": 0.876
+    },
+    {
+     "word": "this",
+     "start": 36.86,
+     "end": 37.02,
+     "p": 0.998
+    },
+    {
+     "word": "video",
+     "start": 37.02,
+     "end": 37.28,
+     "p": 0.998
+    },
+    {
+     "word": "you're",
+     "start": 37.28,
+     "end": 37.46,
+     "p": 0.92
+    },
+    {
+     "word": "watching",
+     "start": 37.46,
+     "end": 37.68,
+     "p": 0.995
+    },
+    {
+     "word": "right",
+     "start": 37.68,
+     "end": 37.92,
+     "p": 0.987
+    },
+    {
+     "word": "now,",
+     "start": 37.92,
+     "end": 38.16,
+     "p": 0.999
+    }
+   ]
+  },
+  {
+   "start": 38.42,
+   "end": 39.94,
+   "text": "made with that exact skill.",
+   "words": [
+    {
+     "word": "made",
+     "start": 38.42,
+     "end": 38.72,
+     "p": 0.973
+    },
+    {
+     "word": "with",
+     "start": 38.72,
+     "end": 38.92,
+     "p": 0.996
+    },
+    {
+     "word": "that",
+     "start": 38.92,
+     "end": 39.04,
+     "p": 0.986
+    },
+    {
+     "word": "exact",
+     "start": 39.04,
+     "end": 39.52,
+     "p": 0.997
+    },
+    {
+     "word": "skill.",
+     "start": 39.52,
+     "end": 39.94,
+     "p": 0.962
+    }
+   ]
+  },
+  {
+   "start": 40.42,
+   "end": 41.38,
+   "text": "It does most of the work.",
+   "words": [
+    {
+     "word": "It",
+     "start": 40.42,
+     "end": 40.56,
+     "p": 0.99
+    },
+    {
+     "word": "does",
+     "start": 40.56,
+     "end": 40.72,
+     "p": 0.997
+    },
+    {
+     "word": "most",
+     "start": 40.72,
+     "end": 40.94,
+     "p": 0.997
+    },
+    {
+     "word": "of",
+     "start": 40.94,
+     "end": 41.08,
+     "p": 0.997
+    },
+    {
+     "word": "the",
+     "start": 41.08,
+     "end": 41.14,
+     "p": 0.996
+    },
+    {
+     "word": "work.",
+     "start": 41.14,
+     "end": 41.38,
+     "p": 0.999
+    }
+   ]
+  },
+  {
+   "start": 41.8,
+   "end": 43.58,
+   "text": "You just bring the idea and your taste.",
+   "words": [
+    {
+     "word": "You",
+     "start": 41.8,
+     "end": 41.94,
+     "p": 0.995
+    },
+    {
+     "word": "just",
+     "start": 41.94,
+     "end": 42.12,
+     "p": 0.996
+    },
+    {
+     "word": "bring",
+     "start": 42.12,
+     "end": 42.28,
+     "p": 0.999
+    },
+    {
+     "word": "the",
+     "start": 42.28,
+     "end": 42.46,
+     "p": 0.994
+    },
+    {
+     "word": "idea",
+     "start": 42.46,
+     "end": 42.84,
+     "p": 0.997
+    },
+    {
+     "word": "and",
+     "start": 42.84,
+     "end": 43.16,
+     "p": 0.914
+    },
+    {
+     "word": "your",
+     "start": 43.16,
+     "end": 43.26,
+     "p": 0.968
+    },
+    {
+     "word": "taste.",
+     "start": 43.26,
+     "end": 43.58,
+     "p": 0.983
+    }
+   ]
+  },
+  {
+   "start": 44.06,
+   "end": 46.02,
+   "text": "Comment director and I'll send it to you.",
+   "words": [
+    {
+     "word": "Comment",
+     "start": 44.06,
+     "end": 44.38,
+     "p": 0.964
+    },
+    {
+     "word": "director",
+     "start": 44.38,
+     "end": 44.84,
+     "p": 0.428
+    },
+    {
+     "word": "and",
+     "start": 44.84,
+     "end": 45.36,
+     "p": 0.552
+    },
+    {
+     "word": "I'll",
+     "start": 45.36,
+     "end": 45.5,
+     "p": 0.984
+    },
+    {
+     "word": "send",
+     "start": 45.5,
+     "end": 45.66,
+     "p": 0.998
+    },
+    {
+     "word": "it",
+     "start": 45.66,
+     "end": 45.76,
+     "p": 0.998
+    },
+    {
+     "word": "to",
+     "start": 45.76,
+     "end": 45.9,
+     "p": 0.99
+    },
+    {
+     "word": "you.",
+     "start": 45.9,
+     "end": 46.02,
+     "p": 0.999
+    }
+   ]
+  }
+ ]
+}
