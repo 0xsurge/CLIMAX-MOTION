@@ -1,0 +1,308 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Raenest: One Dollar</title>
+<!-- Raenest contest film v2 (STORYBOARD2.md). 1920x1080, 45 s, a pure function of t: window.seek(t) paints frame t.
+     One three.js space, one camera (camMove keys), depth of field in a post pass. Real models (Sketchfab, credited in
+     assets/models/SOURCES.md), real Raenest app screens (App Store), real Raenest photos, logo and font. -->
+<style>
+@font-face{font-family:N;font-weight:400;src:url(../assets/brand/N2-regular.woff2)}
+@font-face{font-family:N;font-weight:500;src:url(../assets/brand/N2-medium.woff2)}
+@font-face{font-family:N;font-weight:700;src:url(../assets/brand/N2-bold.woff2)}
+*{box-sizing:border-box;margin:0}
+html,body{background:#000;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:N,sans-serif}
+#gl{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.abs{position:absolute}
+#cap{position:absolute;left:0;width:1920px;top:868px;display:flex;justify-content:center;gap:0 20px;font:700 74px/1.1 N;letter-spacing:-.02em;color:#fff;white-space:nowrap;text-shadow:0 4px 28px rgba(0,0,0,.55)}
+#cap span{display:inline-block}
+.slam{position:absolute;left:0;width:1920px;text-align:center;font:700 210px/0.88 N;letter-spacing:-.04em;color:#fff;white-space:nowrap;text-shadow:0 12px 70px rgba(10,4,40,.6)}
+.pill{position:absolute;left:0;top:0;height:96px;padding:0 36px 0 24px;border-radius:48px;background:#fff;display:flex;align-items:center;gap:18px;font:700 44px/1 N;color:#14102E;box-shadow:0 20px 50px rgba(10,5,40,.35);white-space:nowrap;transform-origin:50% 50%}
+.pill img{width:56px;height:56px}
+</style>
+<div id="stage">
+  <canvas id="gl" width="1920" height="1080"></canvas>
+  <div id="pills"></div>
+  <div id="slamG" class="slam" style="top:300px;display:none">GLOBAL<br>ACCOUNT</div>
+  <div id="slamM" class="slam" style="top:330px;font-size:250px;display:none"></div>
+  <div id="cap"></div>
+  <div id="end" class="abs" style="inset:0;display:none">
+    <img id="logo" src="../assets/brand/logo_white.svg" class="abs" style="left:560px;top:250px;width:800px;transform-origin:400px 70px">
+    <div id="tag" class="abs" style="left:0;width:1920px;top:470px;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 76px/1.15 N;color:#fff;letter-spacing:-.02em"><div id="t1" style="display:flex;gap:0 20px"></div><div id="t2" style="display:flex;gap:0 20px"></div></div>
+    <div id="dl" class="abs" style="left:710px;top:760px;width:500px;height:112px;border-radius:56px;background:#fff;color:#2F1FB8;font:700 46px/112px N;text-align:center;box-shadow:0 22px 50px rgba(10,5,60,.4)">Download the app</div>
+  </div>
+</div>
+<script src="../film/filefetch.js"></script>
+<script src="../../moniepoint/assets/motion.js"></script>
+<script type="importmap">{ "imports": { "three": "../../../.claude/skills/motion-reel/engine/lib/three/three.module.js", "three/addons/": "../../../.claude/skills/motion-reel/engine/lib/three/addons/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+
+const M = window.Motion, S = (t, p = 'default') => M.spring(t, p), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, u) => a + (b - a) * u;
+const $ = id => document.getElementById(id), fr = t => Math.round(t * 30) / 30;
+const camMove = (t, tc, tau) => t < tc ? 0.5 * Math.exp((t - tc) / tau) : 1 - 0.5 * Math.exp(-(t - tc) / tau);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const SN = { k: 420, c: 34 }, SOFT = { k: 120, c: 22 }, HEAVY = { k: 200, c: 30 };
+
+// ---------- renderer and post (depth of field) ----------
+const DPR = window.devicePixelRatio || 1, W = 1920, H = 1080;
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(DPR); renderer.setSize(W, H, false); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; renderer.outputColorSpace = THREE.SRGBColorSpace;
+const rt = new THREE.WebGLRenderTarget(W * DPR, H * DPR, { samples: 4, type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(W * DPR, H * DPR) });
+const post = new THREE.ShaderMaterial({ toneMapped: true, depthTest: false, depthWrite: false,
+  uniforms: { tC: { value: rt.texture }, tD: { value: rt.depthTexture }, near: { value: .05 }, far: { value: 600 }, focus: { value: 2 }, ap: { value: 14 }, maxR: { value: 16 }, res: { value: new THREE.Vector2(W * DPR, H * DPR) }, vig: { value: .35 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+  fragmentShader: `uniform sampler2D tC, tD; uniform float near, far, focus, ap, maxR, vig; uniform vec2 res; varying vec2 vUv;
+    float lin(float d){ float z = d * 2. - 1.; return 2. * near * far / (far + near - z * (far - near)); }
+    float coc(vec2 uv){ float z = lin(texture2D(tD, uv).x); return clamp(ap * abs(z - focus) / max(z, 1e-3), 0., maxR); }
+    void main(){ float c0 = coc(vUv); vec4 acc = texture2D(tC, vUv); float wsum = 1.;
+      if (c0 > .6) { for (int i = 1; i < 48; i++) { float fi = float(i); float r = sqrt(fi / 48.) * c0; float a = fi * 2.39996;
+        vec2 o = vec2(cos(a), sin(a)) * r / res; float cs = coc(vUv + o); float w = smoothstep(r - 1.5, r + .5, max(cs, c0 * .6));
+        acc += texture2D(tC, vUv + o) * w; wsum += w; } }
+      vec4 col = acc / wsum; vec2 q = vUv - .5; col.rgb *= 1. - vig * dot(q, q) * 1.6;
+      gl_FragColor = vec4(col.rgb, 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }` });
+const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post));
+
+// ---------- world ----------
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, W / H, .05, 600);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const ENV = pmrem.fromEquirectangular(await new HDRLoader().loadAsync('../assets/hdri/brown_photostudio_02.hdr')).texture;
+scene.environment = ENV; scene.environmentIntensity = .55;
+scene.fog = new THREE.FogExp2(0x05070d, .035);
+// the ground of the space: a huge sphere whose colours flood from cold night to Raenest violet (no edge ever shows)
+const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { a: { value: new THREE.Color(0x04060b) }, b: { value: new THREE.Color(0x0a1222) }, glow: { value: 0 }, gdir: { value: V(0, 0, -1) } },
+  vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: `uniform vec3 a, b, gdir; uniform float glow; varying vec3 vP; void main(){ float h = vP.y * .5 + .5; vec3 c = mix(b, a, smoothstep(.25, .85, h));
+    float g = pow(max(dot(vP, normalize(gdir)), 0.), 3.); c += vec3(.36, .26, .95) * g * glow; gl_FragColor = vec4(c, 1.); }` }));
+sky.renderOrder = -10; scene.add(sky);
+scene.add(new THREE.HemisphereLight(0x8aa0ff, 0x0a0a12, .35));
+
+const GLB = async n => (await new GLTFLoader().loadAsync(`../assets/models/sketchfab/${n}.glb`)).scene;
+const [roomM, lapM, phoneM, cardM, coinM, stampM, hgM] = await Promise.all(['room_night', 'laptop', 'phone', 'card', 'coin', 'stamp', 'hourglass'].map(GLB));
+const centre = (o, k) => { const b = new THREE.Box3().setFromObject(o); const c = b.getCenter(new THREE.Vector3()); const g = new THREE.Group(); o.position.sub(c); g.add(o); g.scale.setScalar(k); return g; };
+const img = src => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
+const canvas = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; };
+const ctex = (cv, flip = false) => { const t = new THREE.CanvasTexture(cv); t.flipY = flip; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
+const IM = {}; for (const [k, s] of Object.entries({ home: '../assets/appstore/ui_home.png', accounts: '../assets/appstore/ui_accounts.png', transfer: '../assets/appstore/ui_transfer.png', cardart: '../assets/appstore/ui_cardart.png',
+  icon: '../assets/brand/icon256.png', receive: '../assets/brand/receive.webp', p1: '../assets/brand/global_accounts.webp', p2: '../assets/brand/transfers.webp', p3: '../assets/brand/hero_personal.webp', p4: '../assets/brand/cards.webp', p5: '../assets/brand/hero_mobile.webp', p6: '../assets/brand/visacard.jpg' })) IM[k] = await img(s);
+
+// ---- 1. the night room, with the laptop on the bed ----
+roomM.traverse(m => { if (m.isMesh && /Window|Backdrop/.test(m.name)) m.visible = false; if (m.isMesh) { m.material.fog = false; } });
+scene.add(roomM);
+const lap = centre(lapM, 1.25); lap.position.set(.12, .5, -1.25); lap.rotation.y = .18; scene.add(lap);
+// the laptop screen: its texture region (1070,23,919,1493) is the screen, transposed
+const lapCv = canvas(2048, 2048), lapTex = ctex(lapCv); let lapScreen = null;
+lapM.traverse(m => { if (m.isMesh && m.material.name === 'Glass_-_Heavy_Color') { lapScreen = m; m.material = new THREE.MeshStandardMaterial({ map: lapTex, emissiveMap: lapTex, emissive: 0xffffff, emissiveIntensity: .95, roughness: .2, metalness: 0, fog: false }); } });
+const chatCv = canvas(1493, 919);
+function paintChat(t) { const c = chatCv.getContext('2d'); c.fillStyle = '#F3F4F8'; c.fillRect(0, 0, 1493, 919);
+  c.fillStyle = '#fff'; c.fillRect(0, 0, 1493, 120); c.fillStyle = '#E5E6EC'; c.fillRect(0, 120, 1493, 2);
+  c.fillStyle = '#2B6BE4'; c.beginPath(); c.arc(90, 60, 38, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = '700 40px N'; c.textAlign = 'center'; c.fillText('D', 90, 74);
+  c.textAlign = 'left'; c.fillStyle = '#14162A'; c.font = '700 44px N'; c.fillText('Daniel Brooks', 150, 58); c.fillStyle = '#7A7E92'; c.font = '500 32px N'; c.fillText('Client · New York', 150, 98);
+  const bub = (s, y, me, k = 1) => { c.font = '700 58px N'; const w = c.measureText(s).width + 80; const x = me ? 1430 - w : 64; c.save(); c.translate(x + (me ? w : 0), y + 50); c.scale(k, k); c.translate(-(x + (me ? w : 0)), -(y + 50));
+    rr(c, x, y, w, 100, 50); c.fillStyle = me ? '#2F1FB8' : '#fff'; c.fill(); c.fillStyle = me ? '#fff' : '#14162A'; c.fillText(s, x + 40, y + 70); c.restore(); };
+  bub('Final files are in the folder.', 170, true);
+  const msg = 'This is perfect!', n = clamp(Math.floor((fr(t) - 2.3) / .055), 0, msg.length);
+  if (fr(t) >= 2.3) bub(msg.slice(0, n) + (n < msg.length ? '|' : ''), 310, false, clamp(S(t - 2.3, SN)) * .2 + .8);
+  if (fr(t) >= 3.3) { for (let i = 0; i < 5; i++) { const k = clamp(S(t - 3.3 - i * .07, SN)); if (k <= 0) continue; c.save(); c.translate(120 + i * 84, 500); c.scale(k, k); c.fillStyle = '#F5B301'; c.beginPath();
+      for (let j = 0; j < 10; j++) { const r = j % 2 ? 16 : 36, a = -Math.PI / 2 + j * Math.PI / 5; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.restore(); } }
+  if (fr(t) >= 4.1) { const k = clamp(S(t - 4.1, SN)); c.save(); c.translate(64, 580 + 30 * (1 - k)); c.globalAlpha = clamp(k * 1.4); rr(c, 0, 0, 760, 250, 40); c.fillStyle = '#fff'; c.fill();
+    c.fillStyle = '#7A7E92'; c.font = '500 34px N'; c.fillText('Payment sent', 44, 66); c.fillStyle = '#14162A'; c.font = '700 92px N'; c.fillText('$1,250.00', 44, 170);
+    c.fillStyle = '#B4B7C6'; c.font = '500 30px N'; c.fillText('Processing · 3–5 business days', 44, 222); c.restore(); }
+}
+// the laptop's screen pose in world space, for the dive
+let lapSC = null, lapSN = null, lapSW = 0;
+// ---- 2. the stuck void: a light pool, the coin, the hourglass, the stamp ----
+const C2 = V(12, 0, 0);
+const poolCv = canvas(512, 512); { const c = poolCv.getContext('2d'); const g = c.createRadialGradient(256, 256, 0, 256, 256, 256); g.addColorStop(0, 'rgba(150,175,230,.55)'); g.addColorStop(.45, 'rgba(70,90,150,.18)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 512, 512); }
+const pool = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), new THREE.MeshBasicMaterial({ map: ctex(poolCv, true), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+pool.rotation.x = -Math.PI / 2; pool.position.copy(C2); scene.add(pool);
+const shadowCv = canvas(256, 256); { const c = shadowCv.getContext('2d'); const g = c.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(0,0,0,.7)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256); }
+const shadowT = ctex(shadowCv, true); const contact = s => { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: shadowT, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; scene.add(m); return m; };
+const inkCv = canvas(1024, 512); { const c = inkCv.getContext('2d'); c.translate(512, 256); c.rotate(-.12); c.strokeStyle = '#E23B3B'; c.lineWidth = 18; rr(c, -440, -150, 880, 300, 30); c.stroke();
+  c.fillStyle = '#E23B3B'; c.textAlign = 'center'; c.font = '700 170px N'; c.fillText('PENDING', 0, 40); c.font = '700 54px N'; c.fillText('3–5 BUSINESS DAYS', 0, 118); }
+const ink = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .75), new THREE.MeshBasicMaterial({ map: ctex(inkCv, true), transparent: true, depthWrite: false })); ink.rotation.x = -Math.PI / 2; ink.position.set(C2.x - .05, .012, C2.z + .55); scene.add(ink);
+const coin = centre(coinM, 11); scene.add(coin); const coinSh = contact(.7);
+coin.traverse(m => { if (m.isMesh) { m.material.envMapIntensity = 1.6; } });
+const hg = centre(hgM, 5.2); hg.position.set(C2.x - 1.15, .52, C2.z - .7); scene.add(hg); const hgSh = contact(1.1); hgSh.position.set(hg.position.x, .005, hg.position.z);
+const stamp = centre(stampM, 9.5); scene.add(stamp); const stSh = contact(.9);
+const key2 = new THREE.SpotLight(0xbfd2ff, 40, 14, .5, .7, 1.5); key2.position.set(C2.x + 1.5, 6, C2.z + 2); key2.target.position.copy(C2); scene.add(key2, key2.target);
+const warm = new THREE.PointLight(0xffb34a, 0, 3, 2); scene.add(warm);
+// ---- 3/4. the phone with the real Raenest app, the card, the logos ----
+const C3 = V(8, -11, 0);
+const phone = centre(phoneM, 8.2); phone.position.copy(C3); scene.add(phone);
+let phMat = null; phoneM.traverse(m => { if (m.isMesh) phMat = m.material; });
+const atlas = canvas(2048, 2048); atlas.getContext('2d').drawImage(phMat.map.image, 0, 0, 2048, 2048);
+const phCv = canvas(2048, 2048), phEm = canvas(2048, 2048), phTex = ctex(phCv), phEmT = ctex(phEm);
+phMat.map = phTex; phMat.emissiveMap = phEmT; phMat.emissive = new THREE.Color(0xffffff); phMat.emissiveIntensity = .92; phMat.transparent = false; phMat.depthWrite = true; phMat.opacity = 1; phMat.needsUpdate = true;
+const SR = { x: 34, y: 124, w: 826, h: 1737 };  // the display region of the phone's texture (painted upside down)
+const scrCv = canvas(826, 1737);
+function paintScreen(t) { const c = scrCv.getContext('2d'), w = 826, h = 1737; c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
+  // which real screen is up, sliding in from the right on each change (a UI push, not a fade)
+  const seq = [[0, 'home'], [14.3, 'accounts'], [20.45, 'home'], [27.75, 'transfer']];
+  let cur = 0; seq.forEach((s, i) => { if (fr(t) >= s[0]) cur = i; });
+  const draw = (k, x) => { const im = IM[k]; const s = w / im.width; const y0 = k === 'transfer' ? 120 : 0; c.drawImage(im, x, y0, w, im.height * s);
+    if (k === 'transfer') { c.fillStyle = '#14162A'; c.font = '700 40px N'; c.fillText('9:41', 70, 78); } };
+  const tIn = seq[cur][0], p = cur ? clamp(S(t - tIn, SN)) : 1;
+  if (cur && p < 1) { draw(seq[cur - 1][1], -w * .3 * p); c.fillStyle = `rgba(0,0,0,${.15 * p})`; c.fillRect(0, 0, w, h); }
+  c.save(); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 40; c.fillStyle = '#fff'; c.fillRect(w * (1 - p), 0, w, h); c.restore(); draw(seq[cur][1], w * (1 - p));
+  // notification: Upwork earnings land
+  if (t > 20.75 && t < 23.6) { const k = clamp(S(t - 20.75, SN)) - clamp(S(t - 23.1, SN)); c.save(); c.translate(0, -260 + 300 * k); rr(c, 30, 0, w - 60, 200, 46); c.fillStyle = 'rgba(248,248,252,.98)'; c.shadowColor = 'rgba(20,10,60,.3)'; c.shadowBlur = 50; c.fill(); c.shadowBlur = 0;
+    c.drawImage(IM.icon, 64, 40, 84, 84); c.fillStyle = '#7A7E92'; c.font = '500 30px N'; c.fillText('RAENEST · now', 172, 68); c.fillStyle = '#14162A'; c.font = '700 44px N'; c.fillText('+$1,250.00 received', 172, 122);
+    c.fillStyle = '#4A4E62'; c.font = '500 34px N'; c.fillText('From Upwork to your USD account', 64, 172); c.restore(); }
+  // highlight: should arrive in 30 seconds
+  if (cur === 3) { const k = clamp(S(t - 29.15, SN)); if (k > 0) { const s = w / IM.transfer.width, y = 120 + 742 * s, x0 = 44 * s; c.save(); c.globalCompositeOperation = 'multiply'; rr(c, x0, y, (IM.transfer.width - 88) * s * k, 112 * s, 18); c.fillStyle = '#FFD86B'; c.fill(); c.restore(); } }
+  // the coin dropping in: a violet ripple from the centre
+  if (t > 12.25 && t < 13.4) { const u = clamp((t - 12.25) / 1.1); c.save(); c.strokeStyle = `rgba(91,67,240,${(1 - u) * .8})`; c.lineWidth = 60 * (1 - u) + 6; c.beginPath(); c.arc(w / 2, h * .45, 60 + u * 900, 0, 7); c.stroke(); c.restore(); }
+}
+function paintPhone(t) { paintScreen(t); const c = phCv.getContext('2d'); c.drawImage(atlas, 0, 0); const e = phEm.getContext('2d'); e.fillStyle = '#000'; e.fillRect(0, 0, 2048, 2048);
+  c.fillStyle = '#050507'; c.fillRect(SR.x, SR.y, SR.w, SR.h); e.save(); e.translate(SR.x, SR.y + SR.h); e.scale(1, -1); e.drawImage(scrCv, 0, 0, SR.w, SR.h); e.restore();
+  phTex.needsUpdate = true; phEmT.needsUpdate = true; }
+// the real card: virtual card art on the front, violet on the back (regions painted upside down)
+const card = centre(cardM, 7.5); scene.add(card);
+{ let cm; cardM.traverse(m => { if (m.isMesh) cm = m.material; }); const cv = canvas(512, 512), c = cv.getContext('2d'); c.drawImage(cm.map.image, 0, 0, 512, 512);
+  c.save(); c.translate(88, 69 + 174); c.scale(1, -1); c.drawImage(IM.cardart, 0, 0, 340, 174); c.restore();
+  c.save(); c.translate(88, 280 + 175); c.scale(1, -1); const g = c.createLinearGradient(0, 0, 340, 174); g.addColorStop(0, '#2A1A9E'); g.addColorStop(1, '#5B43F0'); c.fillStyle = g; c.fillRect(0, 0, 340, 174); c.drawImage(IM.icon, 260, 20, 60, 60); c.restore();
+  cm.map = ctex(cv); cm.normalMap = null; cm.roughness = .35; cm.metalness = .1; cm.needsUpdate = true; }
+const rim = new THREE.DirectionalLight(0x8f7bff, 0); rim.position.set(C3.x - 4, C3.y + 3, C3.z - 4); rim.target.position.copy(C3); scene.add(rim, rim.target);
+const keyP = new THREE.SpotLight(0xffffff, 0, 12, .55, .8, 1.2); keyP.position.set(C3.x + 2, C3.y + 4, C3.z + 4); keyP.target.position.copy(C3); scene.add(keyP, keyP.target);
+// ---- 5. Raenest's own photos floating in the space (soft rounded edges, no frames) ----
+const photoTex = (im, r = 60) => { const k = Math.min(1, 1400 / Math.max(im.width, im.height)); const w = Math.round(im.width * k), h = Math.round(im.height * k); const cv = canvas(w, h), c = cv.getContext('2d'); rr(c, 0, 0, w, h, r); c.clip(); c.drawImage(im, 0, 0, w, h); return { t: ctex(cv, true), a: w / h }; };
+const photo = (im, hgt, pos, ry = 0) => { const { t, a } = photoTex(im); const m = new THREE.Mesh(new THREE.PlaneGeometry(hgt * a, hgt), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false })); m.position.copy(pos); m.rotation.y = ry; scene.add(m); return m; };
+const C5 = V(1, -10.6, -1.8);
+const home = photo(IM.receive, 3.2, C5);
+const field = [[IM.p1, 2.4, V(-2.6, -9.2, -4.5), .25], [IM.p3, 2.2, V(4.8, -8.4, -5.2), -.2], [IM.p2, 2.4, V(-3.2, -12.9, -3.6), .2], [IM.p5, 1.8, V(5.2, -12.7, -3.2), -.25], [IM.p4, 2.3, V(-6.4, -10.8, -7), .3], [IM.p6, 1.6, V(8.4, -10.2, -7.5), -.3]]
+  .map(([im, h, p, ry]) => photo(im, h, p, ry));
+const F0 = field.map(m => m.position.clone());
+const phones = []; for (let i = 0; i < 10; i++) { const r = M.mulberry32(40 + i); const o = phone.clone(true); o.scale.setScalar(.5); o.position.set(C5.x - 9 + r() * 18, C5.y - 4 + r() * 8, C5.z - 6 - r() * 6); o.rotation.set(-.2 + r() * .4, -.5 + r(), 0); o.visible = false; scene.add(o); phones.push(o); }
+
+// ---------- the camera: one take, camMove keys on position and target ----------
+lap.updateMatrixWorld(true); { const b = new THREE.Box3().setFromObject(lapScreen); lapSC = b.getCenter(new THREE.Vector3()); const s = b.getSize(new THREE.Vector3());
+  const nrm = new THREE.Vector3(0, 0, 1).applyQuaternion(lap.getWorldQuaternion(new THREE.Quaternion())); lapSN = nrm; lapSW = Math.max(s.x, Math.hypot(s.x, s.z)); }
+const TH = Math.tan(THREE.MathUtils.degToRad(17.5)) * W / H, dive = lapSC.clone().add(lapSN.clone().multiplyScalar(lapSW * .5 / TH * 1.02 + .02));
+const K = [ // [t, position, target, tau]
+  [0, V(.8, .95, .5), V(.1, .56, -1.4), 0],
+  [1.9, V(.36, .7, -.42), V(.12, .6, -1.3), .7],
+  [4.25, dive.clone().add(V(0, -.065, .02)), lapSC.clone().add(V(0, -.07, 0)), .32],
+  [5.45, V(lapSC.x + .9, lapSC.y + .25, lapSC.z + 1.6), V(lapSC.x + .4, lapSC.y + .2, lapSC.z + .5), .12],
+  [6.05, V(C2.x + 1.7, 1.25, C2.z + 2.7), V(C2.x - .1, .25, C2.z + .1), .12],
+  [9.2, V(C2.x + 1.05, .85, C2.z + 1.75), V(C2.x - .05, .2, C2.z + .2), .6],
+  [10.55, V(C2.x + 1.2, -3.2, C2.z + 3.2), V(C2.x, -6.5, C2.z), .14],
+  [11.45, V(C3.x + .9, C3.y + .75, C3.z + 3.4), V(C3.x, C3.y - .05, C3.z), .28],
+  [14.6, V(C3.x + .62, C3.y + .28, C3.z + 1.62), V(C3.x + .38, C3.y + .12, C3.z), .32],
+  [18.5, V(C3.x + 1.0, C3.y + .05, C3.z + 2.6), V(C3.x + .62, C3.y, C3.z), .3],
+  [20.55, V(C3.x + .45, C3.y + .62, C3.z + 1.35), V(C3.x + .33, C3.y + .45, C3.z), .2],
+  [23.75, V(C3.x + 1.25, C3.y - .1, C3.z + 2.4), V(C3.x + .95, C3.y - .05, C3.z + .35), .22],
+  [27.75, V(C3.x + .58, C3.y + .2, C3.z + 1.55), V(C3.x + .36, C3.y + .14, C3.z), .2],
+  [30.55, V(C5.x + .35, C5.y + .55, C5.z + 3.0), V(C5.x, C5.y + .55, C5.z), .16],
+  [33.6, V(C5.x + .6, C5.y + 1.2, C5.z + 13), V(C5.x - .3, C5.y + .4, C5.z - 2), .45],
+  [37.9, V(C5.x, C5.y + .4, C5.z + 18), V(C5.x, C5.y + .4, C5.z - 4), .5],
+];
+const camAt = t => { const p = K[0][1].clone(), l = K[0][2].clone();
+  for (let i = 1; i < K.length; i++) { const u = camMove(t, K[i][0], K[i][3]); p.addScaledVector(K[i][1].clone().sub(K[i - 1][1]), u); l.addScaledVector(K[i][2].clone().sub(K[i - 1][2]), u); }
+  // never still: a gentle sway that always returns to centre, smaller in the macro shots
+  const near = clamp(p.distanceTo(l) / 3); p.x += .03 * near * Math.sin(t * .55); p.y += .02 * near * Math.sin(t * .41 + 1); return { p, l }; };
+
+// ---------- objects over time ----------
+const coinAt = t => { // the dollar: out of the payment card, into the void, stamped, loose, into the phone, out to home
+  const P = new THREE.Vector3(), R = new THREE.Euler(); let vis = true, sc = 1;
+  const card0 = lapSC.clone().add(V(-.06, -.03, 0)).add(lapSN.clone().multiplyScalar(.02));
+  if (t < 5.2) { vis = false; }
+  else if (t < 6.4) { const u = clamp((t - 5.2) / 1.2), e = 1 - Math.pow(1 - u, 3); const a = card0, b = V(lapSC.x + .6, lapSC.y + .35, lapSC.z + .9), c = V(C2.x, .9, C2.z);
+    P.copy(a.clone().lerp(b, Math.min(1, e * 2))).lerp(c, Math.max(0, e * 2 - 1)); sc = lerp(.15, 1, clamp(u * 3)); R.set(t * 7, t * 3, 0); }
+  else if (t < 10.05) { const d = clamp(S(t - 6.4, { k: 160, c: 12 })); P.set(C2.x, lerp(.9, .03, d), C2.z); R.set(-Math.PI / 2 * clamp(d * 1.2), 0, .4 * (1 - d));
+    const sq = t > 7.32 ? 1 - .25 * clamp(S(t - 7.32, SN)) + .25 * clamp(S(t - 9.75, SN)) : 1; sc = sq; }
+  else if (t < 12.3) { const u = t - 10.05; P.set(C2.x + .15 * u, .03 + 2.4 * u - 4.9 * u * u * 1.6, C2.z + .1 * u); if (P.y < C3.y + .4) P.y = C3.y + .4; R.set(-Math.PI / 2 + u * 9, u * 4, 0);
+    const fall = clamp((t - 11.4) / .9); P.lerp(V(C3.x, C3.y + .25, C3.z + .18), fall * fall); sc = lerp(1, .35, fall); }
+  else if (t < 30.1) { vis = false; }
+  else if (t < 31.4) { const u = clamp((t - 30.1) / 1.3), e = 1 - Math.pow(1 - u, 2.4); const a = V(C3.x, C3.y + .1, C3.z + .2), b = V(C5.x + .1, C5.y + .3, C5.z + .3);
+    P.copy(a.clone().lerp(b, e)); P.y += Math.sin(u * Math.PI) * 1.2; P.z += Math.sin(u * Math.PI) * 1.4; sc = lerp(.4, .7, u) * (1 - clamp((u - .8) / .2)); R.set(t * 6, t * 4, 0); }
+  else vis = false;
+  return { P, R, vis, sc }; };
+function poseObjects(t) {
+  const c = coinAt(t); coin.visible = c.vis && c.sc > .01; coin.position.copy(c.P); coin.rotation.copy(c.R); coin.scale.setScalar(11 * c.sc);
+  coinSh.visible = t > 6.4 && t < 10.3; coinSh.position.set(C2.x, .004, C2.z); coinSh.material.opacity = clamp(1 - (c.P.y - .03) / .9);
+  warm.position.copy(c.P).add(V(0, .3, .3)); warm.intensity = c.vis ? 3 : 0;
+  // the hourglass turns over while the coin waits
+  hg.rotation.set(0, .4, Math.PI * clamp(S(t - 8.1, HEAVY)));
+  // the stamp: hangs above, slams on "this?", lifts on "What's missing?"
+  const dn = clamp(S(t - 7.15, { k: 900, c: 30 })), up = clamp(S(t - 9.75, SN)); stamp.position.set(C2.x, .62 + 2.6 * (1 - dn) + 2.8 * up, C2.z + .02); stamp.rotation.set(0, .3, 0);
+  stamp.visible = t > 6.3 && t < 11; stSh.visible = stamp.visible; stSh.position.set(C2.x, .005, C2.z); stSh.material.opacity = clamp(1.4 - (stamp.position.y - .6) / 2);
+  ink.visible = fr(t) >= 7.4; ink.material.opacity = clamp(S(t - 7.4, SN)) * (1 - clamp((t - 10.3) / .5));
+  pool.material.opacity = 1 - clamp((t - 10.2) / .8);
+  // the phone: glowing in the dark, then rising into the macro, swaying, letting the card out
+  const rise = clamp(S(t - 13.4, SOFT)); phone.position.set(C3.x, C3.y - .1 + .1 * rise + .015 * Math.sin(t * 1.3), C3.z);
+  phone.rotation.set(lerp(-.38, -.04, rise) + .015 * Math.sin(t * .9), lerp(-.25, .06, rise) + .05 * Math.sin(t * .5) * rise, 0);
+  roomM.visible = t < 5.95; lap.visible = t < 5.95;
+  phone.visible = t < 33.4; paintPhone(t);
+  const cIn = clamp(S(t - 23.65, { k: 150, c: 20 })); card.visible = t > 23.6 && t < 28.2;
+  card.position.set(C3.x + lerp(.05, .95, cIn), C3.y - .05 + .03 * Math.sin(t * 1.4), C3.z + lerp(-.1, .35, cIn) - .3 * clamp(S(t - 27.5, SN)));
+  card.rotation.set(lerp(-.2, -.12, cIn), lerp(Math.PI, -.32, cIn) + .1 * Math.sin((t - 24) * 1.1), lerp(.6, .05, cIn));
+  // light: cold key on the stuck void; violet rim and a white key on the phone from the flood on
+  const fl = clamp(S(t - 12.3, { k: 60, c: 14 })); key2.intensity = 40 * (1 - clamp((t - 10.4) / .8)); rim.intensity = 6 * fl; keyP.intensity = 25 * fl;
+  // the field of people
+  const out = clamp(S(t - 33.4, SOFT)); const away = clamp(S(t - 37.55, { k: 90, c: 16 })); field.forEach((m, i) => { m.visible = t > 32.8 && away < .98; m.position.copy(F0[i]).add(F0[i].clone().sub(C5).setY(F0[i].y - C5.y).multiplyScalar(1.6 * away)).add(V(0, 0, 6 * away)); m.material.opacity = clamp(out * 1.5 - i * .08); });
+  home.position.copy(C5).add(V(0, 0, -8 * away)); home.visible = away < .98;
+  phones.forEach((o, i) => { o.visible = t > 34.2 + i * .12 && t < 37.9; }); home.material.opacity = 1;
+  // the ground: night, then the violet flood out of the phone
+  const g = sky.material.uniforms; g.a.value.setRGB(lerp(.016, .06, fl), lerp(.024, .03, fl), lerp(.043, .26, fl)); g.b.value.setRGB(lerp(.04, .16, fl), lerp(.07, .1, fl), lerp(.13, .55, fl)); g.glow.value = fl * (1 + .3 * clamp((t - 37.9) / 2));
+  scene.fog.color.setRGB(lerp(.02, .08, fl), lerp(.027, .05, fl), lerp(.05, .3, fl)); scene.fog.density = lerp(.035, .02, fl);
+  scene.environmentIntensity = lerp(.55, .8, fl);
+}
+
+// ---------- type (DOM, flat to the lens) ----------
+const WORDS = [['You', 0], ['did', .42], ['the', .56], ['work.', .7, 1], ['Your', 2.3], ['client', 2.72], ['loved', 3.08, 1], ['it.', 3.34],
+  ['So', 5.2], ['why', 5.72], ['does', 5.92], ['getting', 6.04], ['paid', 6.26, 1], ['/'], ['still', 6.56], ['feel', 6.84], ['like', 7.06], ['this?', 7.28, 1], ["What's", 10.12], ['missing?', 10.44, 1],
+  ['With', 14.08], ['Raenest,', 14.32, 1], ['/'], ['you', 15.02], ['get', 15.14], ['dollar,', 15.28, 1], ['pound', 15.98, 1], ['and', 16.4], ['euro', 16.48, 1], ['/'], ['accounts', 16.72], ['in', 17.1], ['minutes.', 17.28, 1],
+  ['Share', 18.12], ['them', 18.42], ['with', 18.62], ['Upwork,', 18.78], ['Fiverr,', 19.44], ['anyone.', 19.96, 1], ['Upwork', 20.62], ['earnings', 20.88], ['/'], ['land', 21.1], ['in', 21.52], ['under', 21.74], ['an', 21.94], ['hour.', 22.08, 1],
+  ['Spend', 23.7], ['with', 24.22], ['your', 24.36], ['card', 24.46, 1], ['/'], ['on', 24.72], ['Google,', 24.86], ['Canva,', 25.5], ['Zoom.', 25.96], ['Or', 28.23], ['send', 28.49], ['it', 28.75], ['home', 28.89, 1], ['/'], ['in', 29.05], ['seconds,', 29.21, 1], ['/'],
+  ['to', 29.55], ['a', 30.09], ['bank', 30.25, 1], ['or', 30.49], ['mobile', 30.77, 1], ['money.', 31.11, 1], ['Over', 33.49], ['a', 33.97], ['million', 34.15, 1], ['people', 34.37], ['/'], ['already', 34.79], ['get', 35.33], ['paid', 35.57], ['this', 35.83], ['way.', 36.03]];
+// lines: split at '/' and wherever the gap to the next word is long (a new sentence)
+const LINES = []; { let cur = []; WORDS.forEach((w, i) => { if (w[0] === '/') { if (cur.length) LINES.push(cur); cur = []; return; } const prev = cur[cur.length - 1]; if (prev && (w[1] - prev[1] > 1.0 || /[.?!]$/.test(prev[0]) || cur.length >= 5)) { LINES.push(cur); cur = []; } cur.push(w); }); LINES.push(cur); }
+LINES.forEach((L, i) => { L.t0 = L[0][1]; const nx = LINES[i + 1]; L.t1 = Math.min(nx ? nx[0][1] - .02 : 99, L[L.length - 1][1] + 1.6); });
+const GOLD = '#FFC94A';
+function caption(t) { const box = $('cap'); const L = LINES.find(L => fr(t) >= fr(L.t0 - .03) && t < L.t1); const slamOn = t >= 11.9 && t < 13.75;
+  if (!L || slamOn) { box.innerHTML = ''; return; } const key = L.t0.toFixed(2); if (box.dataset.k !== key) { box.dataset.k = key; box.innerHTML = L.map(w => `<span>${w[0]}</span>`).join(''); }
+  const side = (L.t0 >= 14 && L.t0 < 23.5) || (L.t0 >= 27.6 && L.t0 < 29.5); const ex = clamp(S(t - (L.t1 - .12), SN)); [...box.children].forEach((s, i) => { const w = L[i]; const p = clamp(S(t - w[1] + .04, SN)); const on = fr(t) >= fr(w[1] - .04);
+    s.style.opacity = on ? (clamp(p * 1.6) * (1 - ex)).toFixed(3) : 0; s.style.filter = `blur(${(12 * (1 - clamp(p)) + 10 * ex).toFixed(1)}px)`; s.style.transform = `translate(${(34 * (1 - p)).toFixed(1)}px, ${(-26 * ex).toFixed(1)}px)`; s.style.color = w[2] ? (side ? '#3B22D6' : GOLD) : (side ? '#14102E' : '#fff'); s.style.textShadow = side ? 'none' : ''; });
+  const side0 = (L.t0 >= 14 && L.t0 < 23.5) || (L.t0 >= 27.6 && L.t0 < 29.5); box.style.left = side ? '880px' : '0px'; box.style.width = side ? '1000px' : '1920px'; box.style.top = side ? '520px' : '868px'; box.style.transformOrigin = side ? '50% 50%' : '50% 50%';
+  box.style.transform = `scale(${(1 - .025 * clamp((t - L.t0) / 2)).toFixed(4)})`; }
+// logo pills anchored to points in the space, flat to the lens
+const PILLS = [['upwork', 'Upwork', 18.78, V(.78, .42, .2), 20.5], ['fiverr', 'Fiverr', 19.44, V(1.28, .42, .2), 20.5], ['google', 'Google', 24.86, V(1.7, .45, .4), 27.6], ['canva', 'Canva', 25.5, V(1.85, -.05, .4), 27.6], ['zoom', 'Zoom', 25.96, V(1.7, -.55, .4), 27.6]];
+$('pills').innerHTML = PILLS.map(p => `<div class="pill" id="pl_${p[0]}"><img src="../assets/logos/${p[0]}.svg">${p[1]}</div>`).join('');
+function pills(t) { PILLS.forEach(([id, , t0, off, t1]) => { const el = $('pl_' + id), on = fr(t) >= fr(t0 - .04) && t < t1 + .3; el.style.display = on ? '' : 'none'; if (!on) return;
+  const p = clamp(S(t - t0 + .04, SN)), ex = clamp(S(t - t1, SN)); const v = C3.clone().add(off).project(cam); const x = (v.x * .5 + .5) * W, y = (-v.y * .5 + .5) * H; const r = el.getBoundingClientRect();
+  el.style.transform = `translate(${(x - el.offsetWidth / 2).toFixed(1)}px, ${(y - 48 + 20 * (1 - p) + .0).toFixed(1)}px) scale(${(.6 + .4 * p) * (1 - .3 * ex)})`; el.style.opacity = (clamp(p * 1.5) * (1 - ex)).toFixed(3); el.style.filter = `blur(${(10 * (1 - p) + 10 * ex).toFixed(1)}px)`; }); }
+function slams(t) { const g = $('slamG'), gOn = fr(t) >= 11.9 && t < 13.75; g.style.display = gOn ? '' : 'none';
+  if (gOn) { const p = clamp(S(t - 11.9, HEAVY)), o = clamp(S(t - 13.5, SN)); g.style.transform = `scale(${(lerp(1.3, 1, p) * (1 - .05 * (t - 11.9))).toFixed(4)})`; g.style.filter = `blur(${(16 * (1 - p) + 14 * o).toFixed(1)}px)`; g.style.opacity = (clamp(p * 2) * (1 - o)).toFixed(3); }
+  const m = $('slamM'), mOn = fr(t) >= 34.15 && t < 37.7; m.style.display = mOn ? '' : 'none';
+  if (mOn) { const p = clamp(S(t - 34.15, HEAVY)), o = clamp(S(t - 37.45, SN)), n = Math.round(1e6 * clamp(S(t - 34.15, { k: 40, c: 12.6 }))); m.textContent = n.toLocaleString('en-US') + '+';
+    m.style.transform = `scale(${lerp(1.25, 1, p).toFixed(4)})`; m.style.filter = `blur(${(14 * (1 - p) + 14 * o).toFixed(1)}px)`; m.style.opacity = (clamp(p * 2) * (1 - o)).toFixed(3); }
+  const eOn = fr(t) >= 37.75; $('end').style.display = eOn ? '' : 'none'; if (!eOn) return;
+  const lp = clamp(S(t - 37.8, HEAVY)); const lg = $('logo'); lg.style.transform = `scale(${(lerp(1.35, 1, lp) * (1 + .008 * (t - 38))).toFixed(4)})`; lg.style.filter = `blur(${(18 * (1 - lp)).toFixed(1)}px)`; lg.style.opacity = clamp(lp * 2).toFixed(3);
+  const words = (el, list) => { if (el.dataset.n !== String(list.length)) { el.dataset.n = list.length; el.innerHTML = list.map(w => `<span>${w[0]}</span>`).join(''); }
+    [...el.children].forEach((s, i) => { const p = clamp(S(t - list[i][1] + .04, SN)), on = fr(t) >= fr(list[i][1] - .04); s.style.opacity = on ? clamp(p * 1.6).toFixed(3) : 0; s.style.filter = `blur(${(12 * (1 - p)).toFixed(1)}px)`; s.style.transform = `translateX(${(34 * (1 - p)).toFixed(1)}px)`; s.style.color = list[i][2] ? GOLD : '#fff'; }); };
+  words($('t1'), [['Your', 39.16], ['work', 39.28], ['has', 39.52], ['no', 39.7], ['borders.', 39.9, 1]]); words($('t2'), [['Neither', 40.74], ['should', 40.86], ['your', 41.12], ['money.', 41.26, 1]]);
+  const d = clamp(S(t - 42.2, SN)); $('dl').style.opacity = fr(t) >= 42.2 ? clamp(d * 1.5).toFixed(3) : 0; $('dl').style.transform = `translateY(${(40 * (1 - d)).toFixed(1)}px) scale(${(.85 + .15 * d).toFixed(4)})`; $('dl').style.filter = `blur(${(10 * (1 - d)).toFixed(1)}px)`;
+  $('end').style.background = `radial-gradient(ellipse at 50% 45%, rgba(91,67,240,${(.55 * clamp((t - 37.75) / .7)).toFixed(3)}), rgba(20,12,70,${(.85 * clamp((t - 37.75) / .7)).toFixed(3)}) 75%)`; }
+
+// ---------- the frame ----------
+function frame(t) {
+  paintChat(t); { const c = lapCv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, 2048, 2048); c.save(); c.setTransform(0, 1493 / 1493, 919 / 919, 0, 1070, 23); c.drawImage(chatCv, 0, 0); c.restore(); lapTex.needsUpdate = true; }
+  poseObjects(t);
+  const { p, l } = camAt(t); cam.position.copy(p); cam.up.set(0, 1, 0); cam.lookAt(l); cam.updateMatrixWorld(true); sky.position.copy(p);
+  // focus on the subject, a shallow lens in the macro shots
+  const f = p.distanceTo(l); post.uniforms.focus.value = f; post.uniforms.ap.value = 16 * DPR * clamp(2.2 / f, .35, 1.6);
+  renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  caption(t); pills(t); slams(t);
+}
+window.seek = t => { frame(t); };
+await document.fonts.ready; await document.fonts.load('700 40px N'); await document.fonts.load('500 40px N');
+frame(0); window.__ready = true;
+</script>

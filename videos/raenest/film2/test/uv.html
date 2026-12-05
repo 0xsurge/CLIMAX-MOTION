@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><script src="../filefetch.js"></script><canvas id="c" width="1920" height="1080"></canvas>
+<script type="importmap">{ "imports": { "three": "../../../../.claude/skills/motion-reel/engine/lib/three/three.module.js", "three/addons/": "../../../../.claude/skills/motion-reel/engine/lib/three/addons/" } }</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.setSize(1920, 1080, false); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+const s = new THREE.Scene(); s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment()).texture; s.background = new THREE.Color(0x222228);
+function mark(size, regions) { const cv = document.createElement('canvas'); cv.width = cv.height = size; const c = cv.getContext('2d'); c.fillStyle = '#555'; c.fillRect(0, 0, size, size);
+  regions.forEach(([x, y, w, h, col, lab]) => { c.fillStyle = col; c.fillRect(x, y, w, h); c.fillStyle = '#fff'; c.font = `bold ${Math.round(w / 5)}px sans-serif`; c.fillText(lab, x + w * .1, y + h * .3); c.fillRect(x, y, w * .3, h * .05); });
+  const t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; return t; }
+const cfg = { phone: mark(2048, [[34, 124, 826, 1737, '#c22', 'L-TOP'], [880, 124, 860, 1737, '#22c', 'R-TOP']]),
+  laptop: mark(2048, [[1070, 23, 919, 1493, '#2a2', 'TOP']]), card: mark(512, [[88, 280, 340, 175, '#c80', 'FRONT'], [88, 69, 340, 174, '#08c', 'BACK']]) };
+const names = ['phone', 'laptop', 'card']; let i = 0;
+for (const n of names) { const g = await new GLTFLoader().loadAsync(`../../assets/models/sketchfab/${n}.glb`); const o = g.scene;
+  o.traverse(m => { if (m.isMesh && m.material.map) { m.material.map = cfg[n]; m.material.needsUpdate = true; } });
+  const b = new THREE.Box3().setFromObject(o); const sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()); const k = 1.6 / Math.max(sz.x, sz.y, sz.z);
+  for (const ry of [0, Math.PI]) { const w = new THREE.Group(); const oo = o.clone(); oo.position.sub(c); w.add(oo); w.scale.setScalar(k); w.rotation.y = ry + .25; w.rotation.x = n === 'laptop' ? .3 : 0; w.position.set(i * 2.2 - 4.4 + (ry ? 1.1 : 0) * 0, ry ? -1.1 : 1.1, 0); s.add(w); }
+  i += 2; }
+const cam = new THREE.PerspectiveCamera(35, 16 / 9, .01, 100); cam.position.set(0, 0, 9); r.render(s, cam); window.__ready = true; window.OUT = ['ok'];
+</script>
