@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><canvas id="c" width="1920" height="1080"></canvas>
+<script type="importmap">{ "imports": { "three": "../../../../.claude/skills/motion-reel/engine/lib/three/three.module.js", "three/addons/": "../../../../.claude/skills/motion-reel/engine/lib/three/addons/" } }</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.setSize(1920, 1080, false); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+const s = new THREE.Scene(); const hdr = await new HDRLoader().loadAsync('../../assets/hdri/brown_photostudio_02.hdr'); hdr.mapping = THREE.EquirectangularReflectionMapping; s.environment = hdr; s.background = new THREE.Color(0x333333);
+const out = []; let x = -1.2;
+for (const n of ['classic_laptop', 'potted_plant_01', 'desk_lamp_arm_01', 'wooden_table_02', 'ceramic_vase_01']) { const g = await new GLTFLoader().loadAsync(`../../assets/models/${n}/${n}.gltf`); const o = g.scene; const b = new THREE.Box3().setFromObject(o); const sz = b.getSize(new THREE.Vector3());
+  out.push(n + ' size ' + sz.toArray().map(v => v.toFixed(3)).join(',')); o.traverse(m => { if (m.isMesh) { const bb = new THREE.Box3().setFromObject(m); out.push('  ' + m.name + ' ' + bb.min.toArray().map(v => v.toFixed(3)) + ' / ' + bb.max.toArray().map(v => v.toFixed(3)) + ' mat ' + m.material.name); } });
+  if (n !== 'wooden_table_02') { o.position.x = x; x += .6; s.add(o); } }
+const cam = new THREE.PerspectiveCamera(35, 16 / 9, .01, 50); cam.position.set(.2, .6, 2.2); cam.lookAt(.2, .2, 0); r.render(s, cam); window.OUT = out; window.__ready = true; window.seek = () => {};
+</script>
