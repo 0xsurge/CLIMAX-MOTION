@@ -4,3 +4,5 @@ renders/
 delivery/*.mp4
 review/
 sound/music_opts/*.mp3
+sound/music_opts2/*.mp3
+delivery/music/
