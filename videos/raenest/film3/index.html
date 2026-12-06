@@ -187,8 +187,8 @@ const cur9 = cursor(g9, 'cg9');
 
 // ---------------------------------------------------------------- S10: over a million people
 const g10 = group(...P10);
-const L11 = line(g10, -250, [['Over', 23.56]], 'wh'); L11.l.style.font = '700 88px/1 N';
-const big = el('div', 'a', g10); Object.assign(big.style, { left: '-1000px', width: '2000px', top: '-150px', textAlign: 'center', font: '700 290px/1 N', letterSpacing: '-.05em', color: '#fff', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', textShadow: '0 20px 80px rgba(40,10,120,.35)' });
+const L11 = line(g10, -250, [['Over', 23.56]], 'wh'); L11.l.style.zIndex = 100; L11.l.style.font = '700 88px/1 N';
+const big = el('div', 'a', g10); Object.assign(big.style, { zIndex: 60, left: '-1000px', width: '2000px', top: '-150px', textAlign: 'center', font: '700 290px/1 N', letterSpacing: '-.05em', color: '#fff', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', textShadow: '0 20px 80px rgba(40,10,120,.35)' });
 const L12 = line(g10, 230, [['people', 24.64], ['already', 25.06], ['do.', 25.46]], 'wh'); L12.l.style.font = '700 88px/1 N'; L12.l.style.zIndex = 100; L12.l.style.textShadow = '0 6px 30px rgba(40,10,120,.45)';
 const avaSrc = [SITE + '67fd3b6d48813d28793babef_Hero_img_personal.webp', SITE + '67fe1f1810c4b7073c1eb0fd_image_front.webp', SITE + '67fe1f188cca21f55a1c3e34_Image_middle.webp', SITE + '6970bf1187dee404aee42a83_Raenest_India_2.png',
   SITE + '6973511d15f05ffbebd9d4f1_Raenest_Philipines_1.png', SITE + '69735a6bd934d9d0ad410999_Raenest_55.png', SITE + '680675ff6f6980770ed32d9d_mobile_img_03.webp', SITE + '6806761cd29e507d5580e6a7_mobile_img_01.webp',
@@ -480,7 +480,7 @@ function frame(t) {
   if (show11) {
     const col = S(t - 26.84, { k: 260, c: 26 }), dot = S(t - 27.0, { k: 260, c: 28 });
     const pw = lerp(PW0, 170, col), ps = 1 - dot * 0.86, pop = 1 + 0.05 * (S(t - 26.26, SN) - S(t - 26.5, SN));
-    Object.assign(pill.style, { width: pw + 'px', left: (-pw / 2) + 'px', background: col > 0.5 ? '#050507' : '#fff' });
+    const cv = Math.round(255 - 250 * clamp(col)); Object.assign(pill.style, { width: pw + 'px', left: (-pw / 2) + 'px', background: `rgb(${cv},${cv},${Math.round(cv * 0.98 + 7 * clamp(col))})` });
     tf(pill, 0, Math.sin(t * 1.4) * 4, ps * pop); pillIn.style.opacity = 1 - clamp(col * 3); pillIn.style.transform = `translate(${-col * 120}px,0)`; vis(pill, t < 27.25);
     moveCursor(cur11, t, [{ t: 0, x: 760, y: 520 }, { t: 26.1, x: 150, y: 40 }, { t: 26.92, x: 420, y: 520, sp: { k: 70, c: 14 } }], [26.74], [26.0, 27.3]);
     const lm = S(t - 27.34, 'heavy'); eMark.style.transform = `scale(${1.9 - 0.9 * lm})`; eMark.style.filter = lm < .99 ? `blur(${((1 - lm) * 24).toFixed(1)}px)` : 'none'; eMark.style.opacity = clamp(lm * 1.6); vis(eMark, t > 27.34);
@@ -496,7 +496,8 @@ function frame(t) {
     fctx.globalCompositeOperation = 'source-over';
     const cols = ['#8B6CFF', '#FF4FA3', '#D4F54A', '#4FB8FF', '#FF4FA3', '#5B43F0'];
     cols.forEach((col, i) => { const a = i * 1.05 + t * 1.6; blob(fctx, cx + Math.cos(a) * R * 0.32, cy + Math.sin(a) * R * 0.26, R * (0.75 + 0.1 * i % 3), col, 0.95 * (1 - clamp((t - 5.5) / 0.55))); });
-    { const fa = clamp((t - 4.98) / 0.16) * (1 - clamp(k * 1.6)); if (fa > 0) { fctx.globalAlpha = fa * fa * (3 - 2 * fa); fctx.fillStyle = '#F2D9FF'; fctx.fillRect(0, 0, W, H); fctx.globalAlpha = 1; } }
+    { const fa = clamp((t - 4.98) / 0.16) * (1 - clamp(k * 1.6)); if (fa > 0) { fctx.globalAlpha = fa * fa * (3 - 2 * fa); fctx.fillStyle = '#F2D9FF'; fctx.fillRect(0, 0, W, H); fctx.globalAlpha = 1;
+      [['#8B6CFF', 0], ['#FF4FA3', 2.1], ['#D4F54A', 4.2]].forEach(([col, ph]) => blob(fctx, 960 + 520 * Math.cos(t * 2.4 + ph), 540 + 300 * Math.sin(t * 2.1 + ph), 760, col, 0.55 * fa)); } }
   }
   if (t > 27.2) { const mp = toScreen(c, P11[0], P11[1]), u = S(t - 27.3, { k: 30, c: 10 });
     blob(fctx, mp[0] - 220 + 80 * Math.sin(t * .9), mp[1] + 330, 520 * u, '#5B43F0', .9); blob(fctx, mp[0] + 240 - 80 * Math.sin(t * .8), mp[1] + 380, 460 * u, '#D4F54A', .55); blob(fctx, mp[0], mp[1] + 420, 380 * u, '#FF4FA3', .45); }
