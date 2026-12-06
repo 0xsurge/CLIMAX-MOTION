@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Raenest — One app. Every currency.</title>
+<style>
+  /* The real brand face, pulled from raenest.com as woff2. */
+  @font-face{font-family:"National 2";font-weight:400;font-display:block;
+    src:url("../../projects/raenest-reel/assets/fonts/national-2-regular.woff2") format("woff2")}
+  @font-face{font-family:"National 2";font-weight:500;font-display:block;
+    src:url("../../projects/raenest-reel/assets/fonts/national-2-medium.woff2") format("woff2")}
+  @font-face{font-family:"National 2";font-weight:700;font-display:block;
+    src:url("../../projects/raenest-reel/assets/fonts/national-2-bold.woff2") format("woff2")}
+
+  :root{
+    --deep:#080615; --indigo:#340A7B; --violet:#4F3FD7; --lilac:#A79FEB;
+    --lime:#E6FF00; --paper:#F7F7FF; --ink:#24201E;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#000}
+  body{font-family:"National 2",-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+
+  /* A fixed 1920x1080 stage, scaled to whatever the renderer asks for, so
+     every layout number in the film is a real pixel at delivery size.
+     Centred with absolute positioning, not grid: an overflowing grid item
+     falls back to start-alignment, which silently offsets the whole film. */
+  #fit{position:absolute;inset:0;overflow:hidden}
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;
+         overflow:hidden;transform-origin:50% 50%;background:var(--deep)}
+  .layer{position:absolute;inset:0}
+  #gl{display:block}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage">
+  <div class="layer" id="bg"></div>
+  <canvas class="layer" id="gl" width="1920" height="1080"></canvas>
+  <div class="layer" id="ui"></div>
+  <div class="layer" id="type"></div>
+  <div class="layer" id="fx"></div>
+</div></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- directional blur: stdDeviation is driven per frame from velocity -->
+    <filter id="mblur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur id="mblurG" in="SourceGraphic" stdDeviation="0 0"/>
+    </filter>
+    <filter id="softblur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur id="softblurG" in="SourceGraphic" stdDeviation="0"/>
+    </filter>
+  </defs>
+</svg>
+
+<script type="module">
+  import { boot } from './raenest-reel/film.js';
+  boot().then(() => { window.__ready = true; });
+</script>
+</body>
+</html>

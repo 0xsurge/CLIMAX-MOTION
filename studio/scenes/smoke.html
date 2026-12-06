@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>smoke</title>
+<style>
+  html,body{margin:0;height:100%;background:#080615;overflow:hidden}
+  #box{position:absolute;top:50%;left:0;width:180px;height:180px;margin-top:-90px;
+       border-radius:28px;background:#E6FF00}
+  #t{position:absolute;left:24px;top:24px;color:#A79FEB;font:600 24px system-ui}
+</style>
+<div id="box"></div><div id="t"></div>
+<script type="module">
+import { track } from '../../lib/motion.js';
+const box = document.getElementById('box'), label = document.getElementById('t');
+const keys = [{t:0,to:40},{t:0.4,to:900,cfg:'default'},{t:1.2,to:300,cfg:'snappy'}];
+window.__DURATION = 2;
+window.seek = (t) => {
+  const x = track(keys, t);
+  box.style.transform = `translateX(${x.toFixed(3)}px)`;
+  label.textContent = `t=${t.toFixed(3)}  x=${x.toFixed(2)}`;
+};
+window.seek(0);
+window.__ready = true;
+</script>

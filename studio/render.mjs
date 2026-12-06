@@ -48,16 +48,16 @@ const FPS = +(argv.fps || 60);
 const SIZE = +(argv.size || 1440);
 const W = +(argv.width || SIZE);
 const H = +(argv.height || SIZE);
+const DSF = +(argv.dsf || 1);
 const FRAMES_DIR = path.join(ROOT, 'renders', `${SCENE}-frames`);
 const OUT = path.join(ROOT, 'renders', `${SCENE}.mp4`);
-const FFMPEG = '/usr/local/bin/ffmpeg';
+const FFMPEG = process.env.FFMPEG_PATH || 'ffmpeg';
 
-// Playwright 1.63 refuses to install its bundled Chromium on macOS 12
-// ("does not support chromium on mac12"), so drive the working system Chrome.
-// Override with CHROME_PATH on another machine.
-const CHROME =
-  process.env.CHROME_PATH ||
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+// On macOS 12 Playwright refuses to install its own Chromium, so a system
+// Chrome has to be pointed at explicitly. Everywhere else the bundled browser
+// is the right one — passing a stale executablePath is how you end up
+// rendering in a browser that does not match the installed Playwright.
+const CHROME = process.env.CHROME_PATH || null;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -100,7 +100,7 @@ function serve(rootDir) {
 const scenePath = path.join(__dirname, 'scenes', `${SCENE}.html`);
 if (!existsSync(scenePath)) throw new Error(`no scene at ${scenePath}`);
 
-await rm(FRAMES_DIR, { recursive: true, force: true });
+if (!argv.keep) await rm(FRAMES_DIR, { recursive: true, force: true });
 await mkdir(FRAMES_DIR, { recursive: true });
 
 // serve the repo root so both studio/ and assets/ are reachable
@@ -108,10 +108,13 @@ const { server, port } = await serve(ROOT);
 const url = `http://127.0.0.1:${port}/studio/scenes/${SCENE}.html`;
 
 const t0 = Date.now();
-const browser = await chromium.launch({ executablePath: CHROME });
+const browser = await chromium.launch({
+  ...(CHROME ? { executablePath: CHROME } : {}),
+  args: ['--force-color-profile=srgb', '--disable-lcd-text', '--hide-scrollbars'],
+});
 const page = await browser.newPage({
   viewport: { width: W, height: H },
-  deviceScaleFactor: 1,
+  deviceScaleFactor: DSF,
 });
 
 const errors = [];
@@ -130,10 +133,15 @@ try {
 await page.evaluate(() => document.fonts.ready);
 
 const DURATION = +(argv.duration || (await page.evaluate('window.__DURATION')) || 2);
-const total = Math.round(DURATION * FPS);
-process.stdout.write(`scene ${SCENE} · ${W}x${H} · ${FPS}fps · ${DURATION}s · ${total} frames\n`);
+// --from/--to render a slice of the film, for iterating on one shot without
+// paying for the whole timeline. Frame numbering stays absolute.
+const FROM = +(argv.from || 0);
+const TO = Math.min(DURATION, +(argv.to || DURATION));
+const first = Math.round(FROM * FPS);
+const total = Math.round(TO * FPS);
+process.stdout.write(`scene ${SCENE} · ${W}x${H} · ${FPS}fps · ${DURATION}s · ${total} frames · dsf ${DSF}\n`);
 
-for (let i = 0; i < total; i++) {
+for (let i = first; i < total; i++) {
   await page.evaluate((tt) => window.seek(tt), i / FPS);
   await page.screenshot({
     path: path.join(FRAMES_DIR, `f${String(i).padStart(5, '0')}.png`),
@@ -143,8 +151,11 @@ for (let i = 0; i < total; i++) {
 }
 await browser.close();
 server.close();
-process.stdout.write(`captured ${total} frames in ${((Date.now() - t0) / 1000).toFixed(1)}s\n`);
-if (errors.length) process.stdout.write(`note: ${errors.length} page error(s) during render\n`);
+process.stdout.write(`captured ${total - first} frames in ${((Date.now() - t0) / 1000).toFixed(1)}s\n`);
+if (errors.length) {
+  process.stdout.write(`note: ${errors.length} page error(s) during render\n`);
+  for (const e of [...new Set(errors)].slice(0, 10)) process.stdout.write(`  ${e}\n`);
+}
 
 if (argv['frames-only']) {
   process.stdout.write(`frames → ${FRAMES_DIR}\n`);
