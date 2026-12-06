@@ -54,7 +54,7 @@ export async function build(layers) {
   const panel = box({
     left: '150px', top: '258px', width: '1240px', borderRadius: '34px',
     background: 'rgba(255,255,255,0.045)', border: `1px solid rgba(255,255,255,0.09)`,
-    padding: '16px 0', overflow: 'hidden', backdropFilter: 'blur(2px)',
+    padding: '16px 0', overflow: 'hidden',
   });
   rail.appendChild(panel);
 

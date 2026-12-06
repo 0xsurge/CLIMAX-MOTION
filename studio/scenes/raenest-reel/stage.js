@@ -80,8 +80,10 @@ export function bloom(seedColors) {
       width: '1400px', height: '1400px', left: '50%', top: '50%',
       marginLeft: '-700px', marginTop: '-700px',
       borderRadius: '50%',
-      background: `radial-gradient(circle at 50% 50%, ${col} 0%, ${col}00 62%)`,
-      filter: 'blur(60px)',
+      // The gradient is already soft, so no blur filter: a blur on a 1400px
+      // layer gets re-rasterized on every frame once a parent transform
+      // animates, and that alone was costing more than the whole 3D rig.
+      background: `radial-gradient(circle at 50% 50%, ${col} 0%, ${col}00 72%)`,
       mixBlendMode: i === 0 ? 'normal' : 'screen',
     });
     wrap.appendChild(b);
