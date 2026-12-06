@@ -27,6 +27,7 @@ canvas.full,div.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .caret{display:inline-block;width:7px;height:108px;border-radius:3px;background:#5B43F0}
 .chip{display:inline-flex;align-items:center;gap:16px;height:118px;padding:0 36px 0 22px;border-radius:59px;background:#fff;font:700 62px/1 N;color:#14102E;box-shadow:0 0 0 2px rgba(20,168,0,.18),0 12px 40px rgba(20,168,0,.28)}
 .chip img{width:74px;height:74px}
+.chip.wm{padding:0 40px}.chip.wm img{width:auto;height:92px}
 .spark{display:inline-flex;width:116px;height:116px;border-radius:58px;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#8B6CFF,#4A2FE0);box-shadow:0 10px 36px rgba(91,67,240,.5)}
 .shot{position:absolute;border-radius:22px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.55);background:#111}
 .shot img{display:block;width:100%;height:100%;object-fit:cover}
@@ -39,11 +40,13 @@ canvas.full,div.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .acct .n{font:500 26px/1 N;color:#8A86A3;margin-top:14px}
 .lchip{position:absolute;display:flex;align-items:center;gap:16px;height:104px;padding:0 34px 0 22px;border-radius:52px;background:#fff;font:700 46px/1 N;color:#14102E;box-shadow:0 24px 60px rgba(0,0,0,.45);white-space:nowrap}
 .lchip img{width:58px;height:58px}
-.toast{position:absolute;width:560px;height:132px;border-radius:34px;background:#fff;display:flex;align-items:center;gap:22px;padding:0 28px;box-shadow:0 28px 70px rgba(0,0,0,.5);color:#14102E}
+.lchip.wm{padding:0 40px}.lchip.wm img{width:auto;height:54px}
+.toast{position:absolute;width:600px;height:132px;border-radius:34px;background:#fff;display:flex;align-items:center;gap:22px;padding:0 28px;box-shadow:0 28px 70px rgba(0,0,0,.5);color:#14102E}
 .toast .ic{width:80px;height:80px;border-radius:22px;flex:none}
 .toast .t1{font:500 28px/1 N;color:#6C6889}
 .toast .t2{font:700 44px/1.1 N;letter-spacing:-.02em;margin-top:6px;white-space:nowrap}
-.toast .lg{width:56px;height:56px;margin-left:auto;flex:none}
+.toast .lg{width:100px;height:auto;margin-left:auto;flex:none}
+.toast .t1{white-space:nowrap}
 .ava{position:absolute;border-radius:50%;overflow:hidden;box-shadow:0 18px 40px rgba(20,5,60,.4);border:5px solid #fff}
 .ava img{width:100%;height:100%;object-fit:cover}
 </style>
@@ -107,7 +110,7 @@ const P1 = [0, 0], P2 = [1150, 640], P3 = [200, 1380], P4 = [0, 0], P5 = [0, 0],
 
 // ---------------------------------------------------------------- S1–S3: the problem as sentences on cream
 const g1 = group(...P1);
-const L1 = line(g1, 0, [['Getting', -1], [`<span class="chip"><img src="${A}logos/upwork.svg">Upwork</span>`, 0.3], ['clients', 0.44], ['is', 0.84],
+const L1 = line(g1, 0, [['Getting', -1], [`<span class="chip wm"><img src="${A}logos/color/upwork.svg" alt="Upwork"></span>`, 0.3], ['clients', 0.44], ['is', 0.84],
   [`<span class="spark"><svg width="56" height="56" viewBox="0 0 24 24"><path d="M12 1 C13 8 16 11 23 12 C16 13 13 16 12 23 C11 16 8 13 1 12 C8 11 11 8 12 1Z" fill="#D4F54A"/></svg></span>`, 0.98], ['easy.', 1.08]]);
 const car1 = el('span', 'caret', L1.l); L1.parts.push(car1); car1._on = 1.2;
 const g2 = group(...P2);
@@ -168,13 +171,13 @@ const accts = [['us', 'US Dollar', '$12,400.99', '08392756'], ['gb', 'British Po
 // ---------------------------------------------------------------- S7: spend anywhere (3D card + real brand chips)
 const g7 = group(...P7);
 const L8 = line(g7, -410, [['Spend', 13.88], ['anywhere.', 14.4, 'gl2']], 'wh'); L8.l.style.font = '700 112px/1 N';
-const lchips = [['google', 'Google', -640, -190, 14.42], ['canva', 'Canva', 650, -170, 14.6], ['zoom', 'Zoom', -660, 250, 14.78], ['netflix', 'Netflix', 640, 270, 14.96]].map(([f, n, x, y, t0]) => {
-  const e = el('div', 'lchip', g7, `<img src="${A}logos/${f}.svg">${n}`); e._x = x; e._y = y; e._t = t0; return e; });
+const lchips = [['google', 'Google', -640, -190, 14.42], ['canva', '', 650, -170, 14.6], ['zoom', '', -660, 250, 14.78], ['netflix', 'Netflix', 640, 270, 14.96]].map(([f, n, x, y, t0]) => {
+  const e = el('div', n ? 'lchip' : 'lchip wm', g7, `<img src="${A}logos/color/${f}.svg" alt="${f}">${n}`); e._x = x; e._y = y; e._t = t0; return e; });
 
 // ---------------------------------------------------------------- S8: paid like a local (photo depth arc + notifications)
 const g8 = group(...P8);
 const toasts = [['Upwork', 'upwork', '+$1,250.00', 17.74], ['Fiverr', 'fiverr', '+$840.00', 18.5], ['Your client', null, '+$2,400.00', 19.06]].map(([who, lg, amt, t0], i) => {
-  const e = el('div', 'toast', g8, `<img class="ic" src="${A}brand/icon256.png"><div><div class="t1">Payment from ${who}</div><div class="t2">${amt}</div></div>${lg ? `<img class="lg" src="${A}logos/${lg}.svg">` : ''}`);
+  const e = el('div', 'toast', g8, `<img class="ic" src="${A}brand/icon256.png"><div><div class="t1">Payment from ${who}</div><div class="t2">${amt}</div></div>${lg ? `<img class="lg" src="${A}logos/color/${lg}.svg">` : ''}`);
   e._x = -840; e._y = -330 + i * 178; e._t = t0; return e; });
 const L9 = line(g8, 300, [['Paid', 19.3], ['like', 19.42], ['a', 19.62], ['local.', 19.74, 'gl2']], 'wh'); L9.l.style.font = '700 100px/1 N'; L9.l.style.left = '-2320px'; L9.l.style.justifyContent = 'flex-start'; L9.l.style.paddingLeft = '1800px';
 L9.l.style.textShadow = '0 6px 30px rgba(0,0,0,.7)';
