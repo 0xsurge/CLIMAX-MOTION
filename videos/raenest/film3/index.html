@@ -1,0 +1,514 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Raenest: Getting paid</title>
+<!-- Raenest 2D film v3 (STORYBOARD3.md). 1920x1080, 29 s, a pure function of t: window.seek(t) paints frame t.
+     One flat 2D camera over one world (camMove keys; zero-length moves only under a full-frame carrier), grounds that
+     change by flooding from a point, three.js only for the 3D accents (the glossy $, the turning Visa card, the photo
+     depth arc). Real Raenest UI (App Store + raenest.com), logo, font (National 2) and photos. -->
+<style>
+@font-face{font-family:N;font-weight:400;src:url(../assets/brand/N2-regular.woff2)}
+@font-face{font-family:N;font-weight:500;src:url(../assets/brand/N2-medium.woff2)}
+@font-face{font-family:N;font-weight:700;src:url(../assets/brand/N2-bold.woff2)}
+*{box-sizing:border-box;margin:0}
+html,body{background:#000;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:N,sans-serif;background:#050507}
+canvas.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.g{position:absolute;left:0;top:0;width:0;height:0}
+.a{position:absolute}
+.line{position:absolute;left:-1800px;width:3600px;display:flex;justify-content:center;align-items:center;gap:0 26px;white-space:nowrap;font:500 104px/1 N;letter-spacing:-.025em;color:#14102E}
+.line > span{display:inline-block}
+.wh{color:#fff}
+.gr{background:linear-gradient(90deg,#8B6CFF,#FF4FA3 55%,#FFB86B);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 4px 8px;margin-bottom:-8px}
+.lm{color:#D4F54A}
+.gl2{background:linear-gradient(90deg,#D4F54A,#4FB8FF);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 4px 8px;margin-bottom:-8px}
+.caret{display:inline-block;width:7px;height:108px;border-radius:3px;background:#5B43F0}
+.chip{display:inline-flex;align-items:center;gap:16px;height:118px;padding:0 36px 0 22px;border-radius:59px;background:#fff;font:700 62px/1 N;color:#14102E;box-shadow:0 0 0 2px rgba(20,168,0,.18),0 12px 40px rgba(20,168,0,.28)}
+.chip img{width:74px;height:74px}
+.spark{display:inline-flex;width:116px;height:116px;border-radius:58px;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#8B6CFF,#4A2FE0);box-shadow:0 10px 36px rgba(91,67,240,.5)}
+.shot{position:absolute;border-radius:22px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.55);background:#111}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.cur{position:absolute;left:0;top:0;width:110px;height:110px;transform-origin:8px 8px}
+.name{position:absolute;left:70px;top:78px;padding:10px 20px;border-radius:24px;font:700 32px/1 N;color:#14102E;white-space:nowrap}
+.acct{position:absolute;width:420px;height:270px;left:-210px;top:-135px;border-radius:34px;background:#fff;padding:34px 34px;box-shadow:0 30px 70px rgba(30,10,90,.35);color:#14102E}
+.acct .f{width:70px;height:70px;border-radius:35px;overflow:hidden}
+.acct .c{font:500 34px/1 N;color:#4B4766;margin-top:20px}
+.acct .b{font:700 62px/1 N;letter-spacing:-.03em;margin-top:12px}
+.acct .n{font:500 26px/1 N;color:#8A86A3;margin-top:14px}
+.lchip{position:absolute;display:flex;align-items:center;gap:16px;height:104px;padding:0 34px 0 22px;border-radius:52px;background:#fff;font:700 46px/1 N;color:#14102E;box-shadow:0 24px 60px rgba(0,0,0,.45);white-space:nowrap}
+.lchip img{width:58px;height:58px}
+.toast{position:absolute;width:560px;height:132px;border-radius:34px;background:#fff;display:flex;align-items:center;gap:22px;padding:0 28px;box-shadow:0 28px 70px rgba(0,0,0,.5);color:#14102E}
+.toast .ic{width:80px;height:80px;border-radius:22px;flex:none}
+.toast .t1{font:500 28px/1 N;color:#6C6889}
+.toast .t2{font:700 44px/1.1 N;letter-spacing:-.02em;margin-top:6px;white-space:nowrap}
+.toast .lg{width:56px;height:56px;margin-left:auto;flex:none}
+.ava{position:absolute;border-radius:50%;overflow:hidden;box-shadow:0 18px 40px rgba(20,5,60,.4);border:5px solid #fff}
+.ava img{width:100%;height:100%;object-fit:cover}
+</style>
+<div id="stage">
+  <canvas id="ground" class="full" width="1920" height="1080" style="z-index:1"></canvas>
+  <canvas id="gl" class="full" width="1920" height="1080" style="z-index:2"></canvas>
+  <div id="world" style="z-index:4"></div>
+  <canvas id="over" class="full" width="1920" height="1080" style="z-index:5"></canvas>
+  <canvas id="fx" class="full" width="1920" height="1080" style="z-index:6"></canvas>
+</div>
+<script src="../film/filefetch.js"></script>
+<script src="../../moniepoint/assets/motion.js"></script>
+<script type="importmap">{ "imports": { "three": "../../../.claude/skills/motion-reel/engine/lib/three/three.module.js", "three/addons/": "../../../.claude/skills/motion-reel/engine/lib/three/addons/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const M = window.Motion, S = (t, p = 'default') => M.spring(t, p), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, u) => a + (b - a) * u;
+const $ = id => document.getElementById(id);
+const camMove = (t, tc, tau) => t < tc ? 0.5 * Math.exp((t - tc) / tau) : 1 - 0.5 * Math.exp(-(t - tc) / tau);
+const SN = 'snappy', SOFT = { k: 120, c: 20 }, POP = { k: 380, c: 30 };
+const A = '../assets/', SITE = A + 'site/img/';
+const W = 1920, H = 1080;
+
+// ---------------------------------------------------------------- helpers
+const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
+const group = (x, y) => { const g = el('div', 'g', $('world')); g.dataset.x = x; g.dataset.y = y; g.style.transform = `translate(${x}px,${y}px)`; return g; };
+const tf = (e, x, y, s = 1, extra = '') => { e.style.transform = `translate(${x}px,${y}px) scale(${s})${extra}`; };
+const vis = (e, on) => { e.style.visibility = on ? 'visible' : 'hidden'; };
+// a word that enters from blur + motion on its spoken onset and leaves with blur + motion (never a pure fade)
+function word(e, t, on, off = 1e9, dx = 34) {
+  const a = S(t - on + 0.04, SN), o = S(t - off, SN);
+  const x = (1 - a) * dx - o * 44, b = (1 - a) * 12 + o * 12, op = clamp(a * 1.6) * (1 - clamp(o * 1.2));
+  e.style.transform = `translate(${x}px,0)`; e.style.filter = b > 0.3 ? `blur(${b.toFixed(1)}px)` : 'none'; e.style.opacity = op; vis(e, op > 0.004);
+}
+function line(parent, y, items, cls = '') {
+  const l = el('div', 'line ' + cls, parent); l.style.top = (y - 70) + 'px'; l.style.height = '140px';
+  const parts = items.map(([html, on, c]) => { const s = el('span', c || '', l, html); s._on = on; return s; });
+  return { l, parts };
+}
+const dart = (fill, id) => `<svg viewBox="0 0 110 110" width="110" height="110" style="overflow:visible">${fill.startsWith('url') ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B6CFF"/><stop offset=".55" stop-color="#FF4FA3"/><stop offset="1" stop-color="#FFB86B"/></linearGradient></defs>` : ''}<path d="M8 8 L96 42 L56 56 L42 96 Z" fill="${fill}" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg>`;
+function cursor(parent, id) { const c = el('div', 'cur', parent, dart(`url(#${id})`, id)); c.style.filter = 'drop-shadow(0 0 16px rgba(255,79,163,.55)) drop-shadow(0 10px 18px rgba(20,5,60,.35))'; return c; }
+// cursor path: keys [{t,x,y}], press time(s)
+function moveCursor(c, t, keys, presses = [], show = [0, 1e9]) {
+  const x = M.track(t, keys.map(k => ({ t: k.t, v: k.x, spring: k.sp || { k: 90, c: 17 } })));
+  const y = M.track(t, keys.map(k => ({ t: k.t, v: k.y, spring: k.sp || { k: 90, c: 17 } })));
+  let s = 1; for (const p of presses) s -= 0.14 * (S(t - p, SN) - S(t - p - 0.09, SN));
+  const fl = Math.sin(t * 3.1) * 3;
+  tf(c, x, y + fl, s); vis(c, t >= show[0] && t < show[1]);
+}
+
+// ---------------------------------------------------------------- world positions
+const P1 = [0, 0], P2 = [0, 340], P3 = [0, 680], P4 = [0, 3000], P5 = [0, 6000], P6 = [0, 9000], P7 = [2600, 9000], P8 = [2600, 11400], P9 = [2600 + 360, 11400 + 40], P10 = [0, 14000], P11 = [2600, 14000];
+
+// ---------------------------------------------------------------- S1–S3: the problem as sentences on cream
+const g1 = group(...P1);
+const L1 = line(g1, 0, [['Getting', -1], [`<span class="chip"><img src="${A}logos/upwork.svg">Upwork</span>`, 0.3], ['clients', 0.44], ['is', 0.84],
+  [`<span class="spark"><svg width="56" height="56" viewBox="0 0 24 24"><path d="M12 1 C13 8 16 11 23 12 C16 13 13 16 12 23 C11 16 8 13 1 12 C8 11 11 8 12 1Z" fill="#D4F54A"/></svg></span>`, 0.98], ['easy.', 1.08]]);
+const car1 = el('span', 'caret', L1.l); L1.parts.push(car1); car1._on = 1.2;
+const g2 = group(...P2);
+const L2 = line(g2, 0, [['Getting', 2.16], ['paid?', 2.5, 'gr']]); L2.l.style.left = '-1980px'; L2.l.style.font = '700 128px/1 N';
+const g3 = group(...P3);
+const L3 = line(g3, 0, [["That's", 3.54], ['where', 3.86], ['everyone', 3.98], ['waits.', 4.3, 'gr']]);
+const car3 = el('span', 'caret', L3.l); car3._on = 4.5;
+
+// ---------------------------------------------------------------- S4: the mark, the wordmark, the stage, the balance card
+const g4 = group(...P4);
+const mark = el('img', 'a', g4); mark.src = A + 'brand/mark_white.svg'; Object.assign(mark.style, { width: '150px', height: '150px', left: '-401px', top: '-75px' });
+const wordW = el('img', 'a', g4); wordW.src = A + 'brand/word_white.svg'; Object.assign(wordW.style, { width: '617px', height: '110px', left: '-215px', top: '-50px' });
+const wordG = el('img', 'a', g4); wordG.src = A + 'brand/word_grad.svg'; Object.assign(wordG.style, { width: '617px', height: '110px', left: '-215px', top: '-50px' });
+const car4 = el('div', 'a', g4); Object.assign(car4.style, { width: '7px', height: '120px', left: '0px', top: '-58px', borderRadius: '4px', background: '#fff' });
+const L4 = line(g4, 170, [['Not', 5.72], ['anymore.', 5.94]], 'wh'); L4.l.style.font = '500 66px/1 N';
+// balance card (real raenest.com UI), in a sub-group scaled for the zoomed-in camera
+const WC = [94, 6], ZC = 6;   // wordmark centre (local), zoom on the stage
+const g4c = el('div', 'g', g4); g4c.style.transform = `translate(${WC[0]}px,${WC[1]}px) scale(${1 / ZC})`;
+const bal = el('div', 'shot', g4c, `<img src="${SITE}68110746450a7a30c38d3225_cards_ui_-p-500.webp">`); Object.assign(bal.style, { width: '1000px', height: '554px', left: '-500px', top: '-300px', borderRadius: '44px', background: '#141414', boxShadow: '0 60px 120px rgba(40,20,120,.45)' });
+const L5a = line(g4c, 360, [['Your', 7.58], ['money,', 8.2]]); L5a.l.style.font = '700 88px/1 N';
+const BTN = [-500 + 158, -300 + 364];
+const cur4 = cursor(g4c, 'cg4');
+
+// ---------------------------------------------------------------- S5: burst into orbiting screens
+const g5 = group(...P5);
+const shots = [
+  A + 'appstore/ui_home.png', SITE + '67dd9af140daebeba53a0da1_hero_UI_elements-1.png', SITE + '6806761cd29e507d5580e6a7_mobile_img_01.webp', A + 'appstore/ui_cards.png',
+  SITE + '68110746450a7a30c38d3225_cards_ui_-p-500.webp', SITE + '67deaf884b0b9419f973baef_Paid_Globally_img.png', A + 'appstore/ui_accounts.png', SITE + '680f48e30e084ea64adfe67e_Global_accounts.webp',
+  A + 'brand/card_face.png', SITE + '67e93e70cf0f44a242dd76ae_3_cards_ui_img_02.webp', A + 'appstore/ui_transfer.png', SITE + '680675ff6f6980770ed32d9d_mobile_img_03.webp',
+  SITE + '67deaf882eff45c1fa839dbd_Paid_Globally_img_2.png', A + 'appstore/ui_cardart.png', SITE + '680f48e3a250148ddf386ba4_fast_transfers.webp', SITE + '6818822091c618f7e840f98b_card_Mobile_image_02.webp',
+  A + 'appstore/ui_invoice.png', SITE + '680a8ffc246faf7a360ef5bf_3_steps_personal_3rd.webp', SITE + '680675f6e7f3067582a9d119_mobile_img_02.webp', SITE + '67e934b850d269b73f494798_Raenest_card2_1.png',
+  SITE + '680f48e3bce57353bf2a8812_Receive_money.webp', SITE + '6818821cd991d2da069a83d2_card_Mobile_image_01.webp', SITE + '69ef77225716251290fc3b96_Card_Page.png', SITE + '680f48e4bce57353bf2a88b4_earn.webp',
+  SITE + '69ef770beca64fdb2ff862ed_Mockup_Secondary.png', SITE + '681882250aec5d683198f4e0_card_Mobile_image_03.webp'];
+const rnd = M.mulberry32(7);
+const orbit = shots.map((src, i) => {
+  const e = el('div', 'shot', g5, `<img src="${src}">`);
+  const ring = i % 2, n = shots.length;
+  return { e, src, a0: (i / n) * Math.PI * 2 + (rnd() - 0.5) * 0.2, rx: ring ? 1150 + rnd() * 120 : 860 + rnd() * 80, ry: ring ? 400 : 330, y0: (rnd() - 0.5) * 80, w: 200 + rnd() * 70, ar: 0, sp: 0.32 + ring * 0.05 };
+});
+const L6 = line(g5, 0, [['ready', 8.88], ['for', 9.02], ['the', 9.2], ['whole', 9.3, 'lm'], ['world.', 9.5, 'lm']], 'wh'); L6.l.style.font = '700 108px/1 N'; L6.l.style.zIndex = 2000; L6.l.style.textShadow = '0 0 40px #050507, 0 0 80px #050507, 0 6px 24px #000';
+const collab = [['Tolu', '#FF4FA3'], ['Ada', '#4FB8FF'], ['Kofi', '#D4F54A']].map(([n, c], i) => {
+  const e = el('div', 'cur', g5, dart(c) + `<div class="name" style="background:${c}">${n}</div>`); e.style.zIndex = 600; return e; });
+
+// ---------------------------------------------------------------- S6: get paid in dollars, pounds, euros
+const g6 = group(...P6);
+const L7 = line(g6, -250, [['Get', 10.96], ['paid', 11.14], ['in', 11.36]], 'wh'); L7.l.style.font = '700 112px/1 N'; L7.l.style.justifyContent = 'flex-end';
+const slot = el('div', 'a', g6); Object.assign(slot.style, { left: '0px', top: '-352px', height: '160px', borderRadius: '34px', background: '#fff', boxShadow: '0 20px 50px rgba(30,10,90,.35)', overflow: 'hidden' });
+const slotWords = ['dollars.', 'pounds.', 'euros.'].map(w => { const s = el('div', 'a', slot, w); Object.assign(s.style, { left: '32px', top: '24px', font: '700 112px/1 N', letterSpacing: '-.025em', color: '#5B43F0', whiteSpace: 'nowrap' }); return s; });
+const SLOT_T = [11.52, 12.22, 12.68];
+const flag = {
+  us: `<svg viewBox="0 0 70 70"><rect width="70" height="70" fill="#fff"/>${[0, 2, 4, 6, 8, 10, 12].map(i => `<rect y="${i * 5.4}" width="70" height="5.4" fill="#C8102E"/>`).join('')}<rect width="34" height="38" fill="#0A3161"/></svg>`,
+  gb: `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#012169"/><path d="M0 0L60 60M60 0L0 60" stroke="#fff" stroke-width="12"/><path d="M0 0L60 60M60 0L0 60" stroke="#C8102E" stroke-width="5"/><path d="M30 0V60M0 30H60" stroke="#fff" stroke-width="18"/><path d="M30 0V60M0 30H60" stroke="#C8102E" stroke-width="10"/></svg>`,
+  eu: `<svg viewBox="0 0 70 70"><rect width="70" height="70" fill="#003399"/>${Array.from({ length: 12 }, (_, i) => { const a = i / 12 * Math.PI * 2; return `<circle cx="${35 + 19 * Math.cos(a)}" cy="${35 + 19 * Math.sin(a)}" r="3" fill="#FFCC00"/>`; }).join('')}</svg>`,
+};
+const accts = [['us', 'US Dollar', '$12,400.99', '08392756'], ['gb', 'British Pound', '£70,995.59', '83947215'], ['eu', 'Euro', '€8,250.40', '61029384']].map(([f, c, b, n], i) => {
+  const w = el('div', 'g', g6); const e = el('div', 'acct', w, `<div class="f">${flag[f]}</div><div class="c">${c}</div><div class="b">${b}</div><div class="n">Account number&nbsp; ${n}</div>`); return { w, e }; });
+
+// ---------------------------------------------------------------- S7: spend anywhere (3D card + real brand chips)
+const g7 = group(...P7);
+const L8 = line(g7, -410, [['Spend', 13.88], ['anywhere.', 14.4, 'gl2']], 'wh'); L8.l.style.font = '700 112px/1 N';
+const lchips = [['google', 'Google', -640, -190, 14.42], ['canva', 'Canva', 650, -170, 14.6], ['zoom', 'Zoom', -660, 250, 14.78], ['netflix', 'Netflix', 640, 270, 14.96]].map(([f, n, x, y, t0]) => {
+  const e = el('div', 'lchip', g7, `<img src="${A}logos/${f}.svg">${n}`); e._x = x; e._y = y; e._t = t0; return e; });
+
+// ---------------------------------------------------------------- S8: paid like a local (photo depth arc + notifications)
+const g8 = group(...P8);
+const toasts = [['Upwork', 'upwork', '+$1,250.00', 17.74], ['Fiverr', 'fiverr', '+$840.00', 18.5], ['Your client', null, '+$2,400.00', 19.06]].map(([who, lg, amt, t0], i) => {
+  const e = el('div', 'toast', g8, `<img class="ic" src="${A}brand/icon256.png"><div><div class="t1">Payment from ${who}</div><div class="t2">${amt}</div></div>${lg ? `<img class="lg" src="${A}logos/${lg}.svg">` : ''}`);
+  e._x = -840; e._y = -330 + i * 178; e._t = t0; return e; });
+const L9 = line(g8, 300, [['Paid', 19.3], ['like', 19.42], ['a', 19.62], ['local.', 19.74, 'gl2']], 'wh'); L9.l.style.font = '700 100px/1 N'; L9.l.style.left = '-2320px'; L9.l.style.justifyContent = 'flex-start'; L9.l.style.paddingLeft = '1800px';
+L9.l.style.textShadow = '0 6px 30px rgba(0,0,0,.7)';
+
+// ---------------------------------------------------------------- S9: send it home in seconds (real transfer screen)
+const g9 = group(...P9);
+const box9 = el('div', 'a', g9); Object.assign(box9.style, { background: '#fff', overflow: 'hidden', boxShadow: '0 40px 90px rgba(40,20,110,.35)' });
+const trf = el('img', 'a', box9); trf.src = A + 'appstore/ui_transfer.png'; Object.assign(trf.style, { width: '600px', height: '882px', left: '0', top: '0' });
+const TS = 0.5882;   // 600 / 1020
+const BX = 20, BY = -441;
+const hl = el('div', 'a', box9); Object.assign(hl.style, { left: (615 * TS) + 'px', top: (768 * TS) + 'px', width: (345 * TS) + 'px', height: (80 * TS) + 'px', borderRadius: '10px', background: '#D4F54A', mixBlendMode: 'multiply', transformOrigin: '0 50%' });
+const btn = el('div', 'a', box9); Object.assign(btn.style, { left: (42 * TS) + 'px', top: (1192 * TS) + 'px', width: (934 * TS) + 'px', height: (150 * TS) + 'px', borderRadius: (38 * TS) + 'px', background: 'linear-gradient(90deg,#5B43F0,#FF4FA3 60%,#FFB86B)', transformOrigin: '0 50%' });
+const chk = el('div', 'a', box9, `<svg width="60" height="60" viewBox="0 0 60 60"><path d="M14 31 L26 43 L47 18" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="60" stroke-dashoffset="60"/></svg>`);
+Object.assign(chk.style, { left: (509 * TS - 30) + 'px', top: (1267 * TS - 30) + 'px' });
+const L10 = line(g9, -70, [['Send', 20.86], ['it', 21.1], ['home', 21.3]]); L10.l.style.font = '700 100px/1 N'; L10.l.style.left = '-3680px'; L10.l.style.justifyContent = 'flex-end';
+const L10b = line(g9, 60, [['in', 21.66], ['seconds.', 21.84, 'gr']]); L10b.l.style.font = '700 100px/1 N'; L10b.l.style.left = '-3680px'; L10b.l.style.justifyContent = 'flex-end';
+const cur9 = cursor(g9, 'cg9');
+
+// ---------------------------------------------------------------- S10: over a million people
+const g10 = group(...P10);
+const L11 = line(g10, -250, [['Over', 23.56]], 'wh'); L11.l.style.font = '700 88px/1 N';
+const big = el('div', 'a', g10); Object.assign(big.style, { left: '-1000px', width: '2000px', top: '-150px', textAlign: 'center', font: '700 290px/1 N', letterSpacing: '-.05em', color: '#fff', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', textShadow: '0 20px 80px rgba(40,10,120,.35)' });
+const L12 = line(g10, 230, [['people', 24.64], ['already', 25.06], ['do.', 25.46]], 'wh'); L12.l.style.font = '700 88px/1 N'; L12.l.style.zIndex = 100; L12.l.style.textShadow = '0 6px 30px rgba(40,10,120,.45)';
+const avaSrc = [SITE + '67fd3b6d48813d28793babef_Hero_img_personal.webp', SITE + '67fe1f1810c4b7073c1eb0fd_image_front.webp', SITE + '67fe1f188cca21f55a1c3e34_Image_middle.webp', SITE + '6970bf1187dee404aee42a83_Raenest_India_2.png',
+  SITE + '6973511d15f05ffbebd9d4f1_Raenest_Philipines_1.png', SITE + '69735a6bd934d9d0ad410999_Raenest_55.png', SITE + '680675ff6f6980770ed32d9d_mobile_img_03.webp', SITE + '6806761cd29e507d5580e6a7_mobile_img_01.webp',
+  SITE + '680f48e3bce57353bf2a8812_Receive_money.webp', SITE + '680f48e4bce57353bf2a88b4_earn.webp', SITE + '6806717462e8be535ca3b616_Card_slider_01.webp', SITE + '680671764cac99d4587f99dc_Card_slider_02.webp',
+  SITE + '680f48e30e084ea64adfe67e_Global_accounts.webp', SITE + '67da657539515e002e5ccd03_global_acc_slider2_img.png'];
+const avas = avaSrc.map((s, i) => { const e = el('div', 'ava', g10, `<img src="${s}">`); return { e, a0: i / avaSrc.length * Math.PI * 2 }; });
+
+// ---------------------------------------------------------------- S11: download, collapse to a dot, logo on black
+const g11 = group(...P11);
+const pill = el('div', 'a', g11); Object.assign(pill.style, { height: '170px', top: '-85px', borderRadius: '85px', background: '#fff', boxShadow: '0 30px 80px rgba(40,10,120,.4)', overflow: 'hidden' });
+const pillIn = el('div', 'a', pill, `<img src="${A}brand/icon256.png" style="width:110px;height:110px;border-radius:28px">Download Raenest`);
+Object.assign(pillIn.style, { left: '30px', top: '30px', display: 'flex', alignItems: 'center', gap: '28px', font: '700 74px/1 N', color: '#2F1FB8', letterSpacing: '-.02em', whiteSpace: 'nowrap' });
+const cur11 = cursor(g11, 'cg11');
+const eMark = el('img', 'a', g11); eMark.src = A + 'brand/mark_white.svg'; Object.assign(eMark.style, { width: '170px', height: '170px', left: '-455px', top: '-85px' });
+const eWord = el('img', 'a', g11); eWord.src = A + 'brand/word_white.svg'; Object.assign(eWord.style, { width: '700px', height: '125px', left: '-245px', top: '-57px' });
+
+// ---------------------------------------------------------------- camera (world px; zoom). camMove keys; tau ~0 only under a full-frame cover
+const CAM = [
+  { t: 0, x: P1[0], y: P1[1], z: 1.0 },
+  { t: 2.08, x: P2[0], y: P2[1], z: 1.0, tau: 0.11 },
+  { t: 3.5, x: P3[0], y: P3[1], z: 1.0, tau: 0.11 },
+  { t: 4.6, x: P3[0] + 260, y: P3[1], z: 1.35, tau: 0.22 },                 // lean into "waits" as the bloom grows
+  { t: 5.22, x: P4[0] - 20, y: P4[1], z: 1.12, tau: 0.001 },                 // under the bloom (full cover)
+  { t: 6.0, x: P4[0], y: P4[1], z: 1.0, tau: 0.5 },
+  { t: 6.78, x: P4[0] + WC[0], y: P4[1] + WC[1], z: ZC, tau: 0.17 },          // the wordmark becomes the stage
+  { t: 8.42, x: P4[0] + WC[0] + BTN[0] / ZC, y: P4[1] + WC[1] + BTN[1] / ZC, z: ZC * 3.2, tau: 0.12 }, // dive into Add Money
+  { t: 8.66, x: P5[0], y: P5[1], z: 1.15, tau: 0.001 },                       // under the black flood (full cover)
+  { t: 9.3, x: P5[0] - 140, y: P5[1], z: 1.0, tau: 0.45 },
+  { t: 10.3, x: P5[0] + 160, y: P5[1], z: 1.02, tau: 0.4 },
+  { t: 10.82, x: P5[0], y: P5[1], z: 4.0, tau: 0.09 },                       // dive through the orbit
+  { t: 10.98, x: P6[0], y: P6[1] + 30, z: 1.12, tau: 0.001 },                // under the gradient flood
+  { t: 11.6, x: P6[0], y: P6[1], z: 1.0, tau: 0.35 },
+  { t: 13.72, x: P7[0], y: P7[1], z: 1.0, tau: 0.1 },                         // whip right
+  { t: 16.9, x: P8[0], y: P8[1], z: 1.0, tau: 0.001 },                        // under the card passing the lens
+  { t: 20.9, x: P9[0], y: P9[1], z: 1.0, tau: 0.2 },
+  { t: 22.3, x: P9[0] + 60, y: P9[1] + 200, z: 1.12, tau: 0.25 },
+  { t: 23.28, x: P10[0], y: P10[1], z: 1.1, tau: 0.001 },                    // under the gradient flood
+  { t: 23.9, x: P10[0], y: P10[1], z: 1.0, tau: 0.4 },
+  { t: 25.96, x: P11[0], y: P11[1], z: 1.0, tau: 0.1 },                       // whip right
+  { t: 28.2, x: P11[0], y: P11[1], z: 1.1, tau: 0.9 },                        // slow push on the logo
+];
+function cam(t) {
+  let x = CAM[0].x, y = CAM[0].y, lz = Math.log(CAM[0].z);
+  for (let i = 1; i < CAM.length; i++) { const k = CAM[i], p = CAM[i - 1], m = camMove(t, k.t, k.tau); x += (k.x - p.x) * m; y += (k.y - p.y) * m; lz += (Math.log(k.z) - Math.log(p.z)) * m; }
+  const z = Math.exp(lz + 0.012 * Math.sin(t * 0.55));          // breathing push
+  return { x: x + (9 * Math.sin(t * 0.42) + 4 * Math.sin(t * 1.13)) / z, y: y + (6 * Math.sin(t * 0.61 + 1) + 3 * Math.sin(t * 1.37)) / z, z };
+}
+const toScreen = (c, wx, wy) => [W / 2 + (wx - c.x) * c.z, H / 2 + (wy - c.y) * c.z];
+
+// ---------------------------------------------------------------- grounds: base kinds + floods from a point
+const off = document.createElement('canvas'); off.width = W; off.height = H; const ox = off.getContext('2d');
+function blob(c, x, y, r, col, a = 1) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, col.length === 7 ? col + '00' : 'rgba(0,0,0,0)'); c.globalAlpha = a; c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.globalAlpha = 1; }
+const KINDS = {
+  cream(c, t) { c.fillStyle = '#F7F3EE'; c.fillRect(0, 0, W, H); blob(c, 260 + 60 * Math.sin(t * .4), 180, 760, '#E2D9FF', .7); blob(c, 1680, 930 + 40 * Math.sin(t * .5), 720, '#FFD6EA', .75); blob(c, 1560 + 50 * Math.sin(t * .3), 120, 520, '#EDF8C2', .6); },
+  black(c, t) { c.fillStyle = '#050507'; c.fillRect(0, 0, W, H); },
+  lilac(c, t) { c.fillStyle = '#F5F2FF'; c.fillRect(0, 0, W, H); blob(c, 200 + 80 * Math.sin(t * .5), 900, 800, '#DCD2FF', .8); blob(c, 1750, 160 + 50 * Math.sin(t * .6), 700, '#FFD3E9', .7); blob(c, 1500, 1000, 500, '#EAF7BE', .55); },
+  grad(c, t) { c.fillStyle = '#5B43F0'; c.fillRect(0, 0, W, H);
+    blob(c, 1560 + 160 * Math.sin(t * .7), 220 + 60 * Math.cos(t * .5), 980, '#FF4FA3', .95); blob(c, 260 + 120 * Math.sin(t * .6 + 1), 1000, 760, '#D4F54A', .9);
+    blob(c, 160, 120 + 80 * Math.sin(t * .8), 700, '#4FB8FF', .85); blob(c, 960 + 200 * Math.sin(t * .45), 640, 620, '#3A22C8', .7); },
+  deep(c, t) { c.fillStyle = '#100A2E'; c.fillRect(0, 0, W, H); blob(c, 960, 860, 900, '#5B43F0', .8); blob(c, 960 + 260 * Math.sin(t * .9), 980, 520, '#FF4FA3', .55); blob(c, 960 - 300 * Math.sin(t * .7), 1000, 420, '#D4F54A', .35); },
+  grad2(c, t) { c.fillStyle = '#7B3CF0'; c.fillRect(0, 0, W, H);
+    blob(c, 300 + 160 * Math.sin(t * .8), 200, 900, '#FF4FA3', .95); blob(c, 1650, 950 + 80 * Math.sin(t * .6), 820, '#D4F54A', .85);
+    blob(c, 1700 + 80 * Math.sin(t * .5), 120, 640, '#4FB8FF', .85); blob(c, 360, 1000, 600, '#5B43F0', .9); },
+};
+// floods: under = painted in the ground canvas; over = painted above the world until `end` (a full-frame carrier)
+const FLOODS = [
+  { t: -9, kind: 'cream', cx: 960, cy: 540, sp: SN },
+  { t: 4.96, kind: 'black', cx: 1240, cy: 540, sp: { k: 260, c: 30 } },
+  { t: 6.6, kind: 'lilac', cx: 1056, cy: 546, sp: { k: 70, c: 16 } },
+  { t: 8.34, kind: 'black', cx: null, sp: { k: 190, c: 26 }, over: true, end: 8.66 },   // from the Add Money button
+  { t: 10.66, kind: 'grad', cx: 960, cy: 540, sp: { k: 170, c: 25 }, over: true, end: 10.98 },
+  { t: 13.6, kind: 'deep', cx: 2300, cy: 540, sp: { k: 60, c: 15 } },
+  { t: 16.9, kind: 'black', cx: 960, cy: 540, sp: { k: 5000, c: 140 } },
+  { t: 20.7, kind: 'lilac', cx: null, sp: { k: 70, c: 16 } },                             // from the Upwork toast, over the photo
+  { t: 22.82, kind: 'grad2', cx: null, sp: { k: 150, c: 23 }, over: true, end: 23.28 },   // from the Continue button
+  { t: 26.98, kind: 'black', cx: null, sp: { k: 150, c: 23 } },                           // from the collapsed dot
+];
+const FEATHER = 520;
+function floodR(f, t, cx, cy) { const far = Math.max(Math.hypot(cx, cy), Math.hypot(W - cx, cy), Math.hypot(cx, H - cy), Math.hypot(W - cx, H - cy)) + FEATHER; return { r: S(t - f.t, f.sp) * far, far }; }
+function paintFlood(ctx, f, t, cx, cy) {
+  const { r, far } = floodR(f, t, cx, cy); if (r <= 2) return false;
+  if (r >= far - 2) { KINDS[f.kind](ctx, t); return true; }
+  ox.globalCompositeOperation = 'source-over'; ox.clearRect(0, 0, W, H); KINDS[f.kind](ox, t);
+  ox.globalCompositeOperation = 'destination-in'; const g = ox.createRadialGradient(cx, cy, Math.max(0, r - FEATHER), cx, cy, r);
+  g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); ox.fillStyle = g; ox.fillRect(0, 0, W, H); ox.globalCompositeOperation = 'source-over';
+  ctx.drawImage(off, 0, 0); return false;
+}
+
+// ---------------------------------------------------------------- three.js accents
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor(0x000000, 0);
+const pm = new THREE.PMREMGenerator(renderer); const envTex = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+const scene = new THREE.Scene(); scene.environment = envTex;
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 200);
+const keyL = new THREE.DirectionalLight(0xffffff, 1.6); keyL.position.set(-4, 8, 10); scene.add(keyL);
+const rimL = new THREE.DirectionalLight(0xD4F54A, 4.5); rimL.position.set(9, 3, -6); scene.add(rimL);
+const pinkL = new THREE.PointLight(0xFF4FA3, 120, 0, 2); pinkL.position.set(-9, -2, 6); scene.add(pinkL);
+// the glossy $ (National 2 bold glyph, extruded)
+const dPath = await (await fetch('dollar.path')).text();
+const shapes = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${dPath}"/></svg>`).paths.flatMap(p => SVGLoader.createShapes(p));
+const dGeo = new THREE.ExtrudeGeometry(shapes, { depth: 110, bevelEnabled: true, bevelThickness: 26, bevelSize: 16, bevelSegments: 6, curveSegments: 14 });
+dGeo.center(); dGeo.scale(0.0125, 0.0125, 0.0125);
+const dMat = new THREE.MeshPhysicalMaterial({ color: 0x6A4CFF, metalness: 0.15, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.3, sheen: 0.4, sheenColor: new THREE.Color(0xFF4FA3) });
+const dollar = new THREE.Mesh(dGeo, dMat); scene.add(dollar);
+// the Raenest Visa card (real card face)
+const tl = new THREE.TextureLoader();
+const loadTex = u => new Promise(r => tl.load(u, x => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; r(x); }));
+const [cardTex, photoTex, depthTex] = await Promise.all([loadTex(A + 'brand/card_face.png'), loadTex(A + 'depth/woman.jpg'), loadTex(A + 'depth/woman_depth.png')]);
+depthTex.colorSpace = THREE.NoColorSpace;
+const CW = 8.56, CH = 5.24, CR = 0.42; const cs = new THREE.Shape();
+cs.moveTo(-CW / 2 + CR, -CH / 2); cs.lineTo(CW / 2 - CR, -CH / 2); cs.quadraticCurveTo(CW / 2, -CH / 2, CW / 2, -CH / 2 + CR); cs.lineTo(CW / 2, CH / 2 - CR); cs.quadraticCurveTo(CW / 2, CH / 2, CW / 2 - CR, CH / 2);
+cs.lineTo(-CW / 2 + CR, CH / 2); cs.quadraticCurveTo(-CW / 2, CH / 2, -CW / 2, CH / 2 - CR); cs.lineTo(-CW / 2, -CH / 2 + CR); cs.quadraticCurveTo(-CW / 2, -CH / 2, -CW / 2 + CR, -CH / 2);
+const cGeo = new THREE.ExtrudeGeometry(cs, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3, curveSegments: 10 }); cGeo.translate(0, 0, -0.025);
+cardTex.repeat.set(1 / CW, 1 / CH); cardTex.offset.set(0.5, 0.5);
+const card = new THREE.Mesh(cGeo, [new THREE.MeshPhysicalMaterial({ map: cardTex, roughness: 0.3, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 0.9 }), new THREE.MeshStandardMaterial({ color: 0x3A2AC0, roughness: 0.35, metalness: 0.4 })]);
+scene.add(card);
+// the photo, displaced by its depth map, for the camera arc
+const PW = 16, PH = 16 * 830 / 1440;
+const pGeo = new THREE.PlaneGeometry(PW * 2.2, PH * 2.2, 400, 232);
+const pMat = new THREE.MeshBasicMaterial({ map: photoTex, toneMapped: false });
+{ // displace the vertices by the depth map (read from a blob, so the canvas is not tainted)
+  const bmp = await createImageBitmap(await (await fetch(A + 'depth/woman_depth.png')).blob());
+  const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height; const cx2 = cv.getContext('2d'); cx2.drawImage(bmp, 0, 0);
+  const d = cx2.getImageData(0, 0, cv.width, cv.height).data, pos = pGeo.attributes.position, uv = pGeo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) { const u = uv.getX(i), v = uv.getY(i); const px = Math.min(cv.width - 1, Math.round(u * (cv.width - 1))), py = Math.min(cv.height - 1, Math.round((1 - v) * (cv.height - 1)));
+    pos.setZ(i, d[(py * cv.width + px) * 4] / 255 * 3.0); }
+  pos.needsUpdate = true; pGeo.computeVertexNormals(); }
+const photo = new THREE.Mesh(pGeo, pMat); scene.add(photo);
+
+function render3D(t, c) {
+  const showD = t > 2.0 && t < 3.95, showC = t > 13.5 && t < 16.93, showP = t >= 16.9 && t < 21.4;
+  dollar.visible = showD; card.visible = showC; photo.visible = showP;
+  const gl = $('gl'); gl.style.display = (showD || showC || showP) ? 'block' : 'none'; if (!(showD || showC || showP)) return;
+  rimL.intensity = showP ? 0 : 4.5; pinkL.intensity = showP ? 0 : 120; keyL.intensity = showP ? 0 : 1.6;
+  if (showD) {
+    camera.fov = 30; camera.position.set(0, 0, 30); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix();
+    const up = S(t - 2.12, { k: 70, c: 13 }), out = S(t - 3.42, { k: 90, c: 15 });
+    const camShift = (c.y - P2[1]) * c.z / 1080 * 16.08;          // follow the flat camera's tilt
+    dollar.position.set(8.3, -15 + up * 15.4 + out * 19 + camShift + 0.25 * Math.sin(t * 2.2), -2);
+    dollar.rotation.set(0.1 * Math.sin(t * 1.3), -1.9 + up * 1.6 + 0.35 * Math.sin(t * 1.6) + out * 1.2, 0.08 * Math.sin(t * 1.1) - 0.1);
+    const s = 0.75 + up * 0.25; dollar.scale.set(s, s, s);
+  }
+  if (showC) {
+    camera.fov = 30; camera.position.set(0, 0, 22.5); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix();
+    const camX = (c.x - P7[0]) * c.z / 1080 * 12.06;              // ride the whip in with the world
+    const fly = S(t - 16.5, { k: 60, c: 13 });
+    const spin = S(t - 13.75, { k: 50, c: 11 });
+    card.position.set(-camX + 0.2 * Math.sin(t * 1.1), 0.45 + 0.18 * Math.sin(t * 1.7) - fly * 0.2, -1 + fly * 21.2);
+    card.rotation.set(0.16 * (1 - fly) + 0.05 * Math.sin(t * 1.2), lerp(-2.2, -0.42, spin) + 0.75 * clamp((t - 14) / 2.6) * (1 - fly) + fly * 0.33, -0.05 * (1 - fly));
+    rimL.position.set(12 * Math.cos(t * 1.1), 4, -4 + 8 * Math.sin(t * 1.1));         // the light sweeps across the card face
+    pinkL.position.set(-8 + 16 * clamp((t - 14.2) / 2.2), -3, 8);
+  }
+  if (showP) {
+    camera.fov = 30;
+    const arc = -0.22 + 0.44 * camMove(t, 18.85, 0.75), push = S(t - 16.9, { k: 25, c: 9 });
+    const R = 24 - push * 2.0 - 0.3 * (t - 16.9), tgt = new THREE.Vector3(3.3, 1.5, 0.5);
+    camera.position.set(tgt.x + R * Math.sin(arc), tgt.y + 0.15 * Math.sin(t * .8), tgt.z + R * Math.cos(arc)); camera.lookAt(tgt); camera.updateProjectionMatrix();
+    camera.setViewOffset(W, H, 0, 0, W, H);
+    const away = S(t - 20.72, { k: 60, c: 14 }); photo.position.z = -away * 6;
+  } else camera.clearViewOffset();
+  renderer.render(scene, camera);
+}
+
+// ---------------------------------------------------------------- the frame
+const gctx = $('ground').getContext('2d'), octx = $('over').getContext('2d'), fctx = $('fx').getContext('2d');
+let wordGW = 617, PW0 = 760;
+function frame(t) {
+  const c = cam(t);
+  $('world').style.transform = `translate(${W / 2}px,${H / 2}px) scale(${c.z}) translate(${-c.x}px,${-c.y}px)`;
+  // ---- floods (centres that follow world points)
+  const btnScr = toScreen(c, P4[0] + WC[0] + BTN[0] / ZC, P4[1] + WC[1] + BTN[1] / ZC);
+  const toastScr = toScreen(c, P8[0] + toasts[0]._x + 280, P8[1] + toasts[0]._y + 66);
+  const contScr = toScreen(c, P9[0] + BX + 509 * TS, P9[1] + BY + 1267 * TS);
+  const dotScr = toScreen(c, P11[0], P11[1]);
+  const centre = f => f.cx != null ? [f.cx, f.cy] : f.t < 9 ? btnScr : f.t < 21 ? toastScr : f.t < 24 ? contScr : dotScr;
+  let base = 0;
+  FLOODS.forEach((f, i) => { if (f.over ? t >= f.end : (() => { const [cx, cy] = centre(f); const q = floodR(f, t, cx, cy); return q.r >= q.far - 2; })()) base = i; });
+  if (FLOODS[base].t === 16.9 && t >= 20.7) gctx.clearRect(0, 0, W, H); else KINDS[FLOODS[base].kind](gctx, t);
+  for (let i = base + 1; i < FLOODS.length; i++) { const f = FLOODS[i]; if (f.over || t < f.t) continue; const [cx, cy] = centre(f); paintFlood(gctx, f, t, cx, cy); }
+  octx.clearRect(0, 0, W, H);
+  for (const f of FLOODS) if (f.over && t >= f.t && t < f.end) { const [cx, cy] = centre(f); paintFlood(octx, f, t, cx, cy); }
+  $('ground').style.zIndex = t >= 20.7 ? 3 : 1;
+
+  // ---- S1–S3 sentences
+  const show13 = t < 5.3; vis(g1, show13); vis(g2, show13); vis(g3, show13);
+  if (show13) {
+    L1.parts.forEach(p => word(p, t, p._on, 2.12)); car1.style.opacity = (t > 1.2 && t < 2.12 && Math.floor(t * 2.6) % 2 === 0) ? 1 : 0;
+    // the chip glows in on its own spring (it is the image inside the sentence)
+    const ch = L1.parts[1].firstChild; ch.style.transform = `scale(${0.6 + 0.4 * S(t - 0.3, POP)})`;
+    L2.parts.forEach(p => word(p, t, p._on, 3.5));
+    L3.parts.forEach((p, i) => word(p, t, p._on, i === 3 ? 1e9 : 5.0));
+    // "waits." is swallowed by the bloom: it swells and blurs into the light
+    const sw = S(t - 4.62, SOFT); const wt = L3.parts[3];
+    if (t > 4.62) { wt.style.transform = `scale(${1 + sw * 0.6})`; wt.style.filter = `blur(${(sw * 18).toFixed(1)}px)`; wt.style.opacity = 1 - clamp(sw * 1.1); }
+    car3.style.opacity = (t > 4.45 && t < 4.7 && Math.floor(t * 2.6) % 2 === 0) ? 1 : 0;
+  }
+  // ---- S4
+  const show4 = t > 5.1 && t < 8.7; vis(g4, show4);
+  if (show4) {
+    const m = S(t - 5.34, 'heavy'); mark.style.transform = `scale(${1.6 - 0.6 * m})`; mark.style.filter = `blur(${((1 - m) * 22).toFixed(1)}px)`; mark.style.opacity = clamp(m * 1.5);
+    const ty = clamp((t - 5.8) / 0.56), steps = Math.floor(ty * 7 + 1e-6) / 7;      // the wordmark types, letter by letter
+    wordW.style.clipPath = `inset(-20% ${(100 - steps * 100).toFixed(2)}% -20% 0)`; wordW.style.visibility = t > 5.8 ? 'visible' : 'hidden';
+    car4.style.transform = `translate(${-215 + steps * 617 + 14}px,0)`; car4.style.opacity = (t > 5.7 && t < 6.62 && Math.floor(t * 3) % 2 === 0) ? 1 : 0;
+    const sweep = S(t - 6.45, { k: 90, c: 18 });   // a light pass paints the wordmark in the gradient as it becomes the stage
+    wordG.style.clipPath = `inset(-20% ${(100 - sweep * 100).toFixed(2)}% -20% 0)`; vis(wordG, t > 6.45);
+    L4.parts.forEach(p => word(p, t, p._on, 6.52));
+    const r = S(t - 6.92, { k: 110, c: 18 }); tf(bal, 0, (1 - r) * 620, 0.88 + 0.12 * r); bal.style.opacity = clamp(r * 2); vis(bal, t > 6.92);
+    L5a.parts.forEach(p => word(p, t, p._on, 8.4));
+    moveCursor(cur4, t, [{ t: 0, x: 820, y: 640 }, { t: 7.45, x: BTN[0] + 14, y: BTN[1] + 18 }, { t: 8.36, x: BTN[0] + 40, y: BTN[1] + 300, sp: { k: 60, c: 14 } }], [8.28], [7.4, 8.7]);
+  }
+  // ---- S5 orbit
+  const show5 = t > 8.6 && t < 11.0; vis(g5, show5);
+  if (show5) {
+    orbit.forEach((o, i) => {
+      const b = S(t - 8.7 - (i % 9) * 0.018, { k: 150, c: 19 });
+      const a = o.a0 + o.sp * (t - 8.7) + (1 - b) * 0.8, z = Math.sin(a), zn = (z + 1) / 2;
+      const x = Math.cos(a) * o.rx * b, y = (o.y0 + Math.sin(a) * o.ry) * b;
+      const sc = (0.55 + 0.6 * zn) * (0.25 + 0.75 * b);
+      const img = o.e.firstChild; if (!o.ar && img.naturalWidth) o.ar = img.naturalHeight / img.naturalWidth;
+      const w = o.w, h = w * (o.ar || 1.4);
+      Object.assign(o.e.style, { width: w + 'px', height: h + 'px', left: (-w / 2) + 'px', top: (-h / 2) + 'px', zIndex: Math.round(zn * 400) + (z > 0.25 ? 200 : 0) });
+      tf(o.e, x, y, sc); o.e.style.filter = `brightness(${(0.55 + 0.45 * zn).toFixed(2)})` + (zn < 0.35 ? ` blur(${((0.35 - zn) * 9).toFixed(1)}px)` : '');
+    });
+    L6.parts.forEach(p => word(p, t, p._on, 10.56));
+    collab.forEach((e, i) => { const tt = t - 8.9 - i * 0.25, a = tt * (0.9 + i * 0.2) + i * 2.1;
+      const enter = S(tt, { k: 80, c: 15 });
+      tf(e, (Math.cos(a) * (520 + i * 120)) * enter + (1 - enter) * (i - 1) * 1400, (Math.sin(a * 1.3) * 300) * enter + (1 - enter) * 700, 0.85); vis(e, tt > 0); });
+  }
+  // ---- S6 currencies
+  const show6 = t > 10.9 && t < 14.4; vis(g6, show6);
+  if (show6) {
+    L7.parts.forEach(p => word(p, t, p._on, 13.62));
+    const sIn = S(t - 11.5, SN), sOut = S(t - 13.62, SN);
+    let wsum = 0; slotWords.forEach((s, i) => { const on = SLOT_T[i], offT = SLOT_T[i + 1] || 13.62;
+      const a = S(t - on + 0.03, SN), o = S(t - offT + 0.03, SN);
+      s.style.transform = `translate(0,${(1 - a) * 120 - o * 120}px)`; s.style.filter = `blur(${((1 - a) * 10 + o * 10).toFixed(1)}px)`; vis(s, a > 0.01 && o < 0.99);
+      wsum += (s._w || 0) * (a - o); });
+    slot.style.width = (wsum + 60) + 'px'; tf(slot, -sOut * 40, 0, 1); slot.style.opacity = clamp(sIn * 2) * (1 - sOut); slot.style.filter = sOut > 0.01 ? `blur(${(sOut * 12).toFixed(1)}px)` : 'none'; vis(slot, sIn > 0.01);
+    accts.forEach((a, i) => { const on = SLOT_T[i] - 0.06, p = S(t - on, { k: 260, c: 24 });
+      const act = S(t - on, SN) - (SLOT_T[i + 1] ? S(t - SLOT_T[i + 1] + 0.06, SN) : 0);
+      const fl = Math.sin(t * 1.6 + i) * 6;
+      tf(a.w, (i - 1) * 560, 170 + (1 - p) * 160 + fl, (0.7 + 0.3 * p + 0.06 * act) * 1.22); a.e.style.opacity = clamp(p * 2); a.e.style.filter = p < 0.98 ? `blur(${((1 - p) * 14).toFixed(1)}px)` : 'none';
+      a.e.style.boxShadow = `0 30px 70px rgba(30,10,90,.35), 0 0 0 ${(act * 6).toFixed(1)}px #D4F54A`; vis(a.w, p > 0.01); });
+  }
+  // ---- S7 card + chips
+  const show7 = t > 13.4 && t < 16.95; vis(g7, show7);
+  if (show7) {
+    L8.parts.forEach(p => word(p, t, p._on, 16.4));
+    lchips.forEach((e, i) => { const p = S(t - e._t, POP), o = S(t - 16.3 - i * 0.03, SN), fl = Math.sin(t * 1.8 + i * 1.7) * 7;
+      tf(e, e._x * (0.55 + 0.45 * p) * (1 + o * 0.5) - e.offsetWidth / 2, e._y * (0.55 + 0.45 * p) * (1 + o * 0.5) - 52 + fl, 0.5 + 0.5 * p);
+      e.style.opacity = clamp(p * 2) * (1 - o); e.style.filter = (p < .98 || o > .01) ? `blur(${((1 - p) * 10 + o * 14).toFixed(1)}px)` : 'none'; vis(e, p > 0.01); });
+  }
+  // ---- S8 toasts on the photo
+  const show8 = t > 16.85 && t < 21.6; vis(g8, show8);
+  if (show8) {
+    toasts.forEach((e, i) => { const p = S(t - e._t, POP), o = S(t - 20.72 - (i === 0 ? 9 : 0), SN), fl = Math.sin(t * 1.5 + i) * 5;
+      tf(e, e._x + (1 - p) * -60 - o * 80, e._y + (1 - p) * 40 + fl, (0.86 + 0.14 * p) * 1.12); e.style.opacity = clamp(p * 2) * (1 - o);
+      e.style.filter = (p < .98 || o > .01) ? `blur(${((1 - p) * 12 + o * 12).toFixed(1)}px)` : 'none'; vis(e, p > 0.01 && (i !== 0 || t < 20.78)); });
+    L9.parts.forEach(p => word(p, t, p._on, 20.66));
+  }
+  // ---- S9 the Upwork toast grows into the transfer screen
+  const show9 = t > 20.7 && t < 23.4; vis(g9, show9);
+  if (show9) {
+    const m = S(t - 20.72, { k: 120, c: 19 });
+    const tx0 = P8[0] + toasts[0]._x - P9[0], ty0 = P8[1] + toasts[0]._y - P9[1];
+    const bx = lerp(tx0, BX, m), by = lerp(ty0, BY, m), bw = lerp(560 * 1.12, 600, m), bh = lerp(132 * 1.12, 882, m);
+    Object.assign(box9.style, { left: bx + 'px', top: by + 'px', width: bw + 'px', height: bh + 'px', borderRadius: lerp(34, 40, m) + 'px' });
+    trf.style.opacity = M.swapAlpha(t, 20.84, 99); trf.style.transform = `translate(0,${(1 - S(t - 20.84, SN)) * 30}px)`;
+    hl.style.transform = `scaleX(${S(t - 21.84, { k: 140, c: 20 })})`; hl.style.opacity = M.swapAlpha(t, 21.84, 99, 0.05);
+    btn.style.transform = `scaleX(${S(t - 22.48, { k: 150, c: 22 })})`; vis(btn, t > 22.48);
+    chk.querySelector('path').style.strokeDashoffset = 60 * (1 - S(t - 22.62, { k: 160, c: 22 })); vis(chk, t > 22.6);
+    L10.parts.forEach(p => word(p, t, p._on, 22.8)); L10b.parts.forEach(p => word(p, t, p._on, 22.8));
+    moveCursor(cur9, t, [{ t: 0, x: 900, y: 700 }, { t: 21.9, x: BX + 509 * TS + 30, y: BY + 1267 * TS + 20 }], [22.42], [21.85, 23.4]);
+  }
+  // ---- S10 a million people
+  const show10 = t > 23.2 && t < 26.4; vis(g10, show10);
+  if (show10) {
+    L11.parts.forEach(p => word(p, t, p._on, 25.9)); L12.parts.forEach(p => word(p, t, p._on, 25.9));
+    const v = S(t - 23.56, { k: 30, c: 11 }), n = Math.round(Math.min(1, v) * 1000000);
+    big.textContent = n.toLocaleString('en-US') + (v > 0.97 ? '+' : '');
+    const bs = S(t - 23.5, 'heavy'), bo = S(t - 25.9, SN);
+    big.style.transform = `translate(${-bo * 60}px,0) scale(${(1.25 - 0.25 * bs) * (1 - 0.04 * clamp((t - 24.4) / 1.5))})`; big.style.filter = (bs < .98 || bo > .01) ? `blur(${((1 - bs) * 20 + bo * 14).toFixed(1)}px)` : 'none'; big.style.opacity = clamp(bs * 2) * (1 - bo);
+    avas.forEach((o, i) => { const b = S(t - 23.62 - i * 0.03, { k: 130, c: 18 }), a = o.a0 + 0.42 * (t - 23.6), z = Math.sin(a), zn = (z + 1) / 2, sz = 150 + 70 * zn;
+      Object.assign(o.e.style, { width: sz + 'px', height: sz + 'px', left: (-sz / 2) + 'px', top: (-sz / 2) + 'px', zIndex: z > 0.2 ? 50 : 0 });
+      tf(o.e, Math.cos(a) * 820 * b, Math.sin(a) * 380 * b, 0.3 + 0.7 * b); vis(o.e, b > 0.06); o.e.style.filter = zn < 0.3 ? `blur(${((0.3 - zn) * 10).toFixed(1)}px)` : 'none'; });
+  }
+  // ---- S11 download pill, collapse to a dot, logo on black
+  const show11 = t > 25.6; vis(g11, show11);
+  if (show11) {
+    const col = S(t - 26.84, { k: 260, c: 26 }), dot = S(t - 27.0, { k: 260, c: 28 });
+    const pw = lerp(PW0, 170, col), ps = 1 - dot * 0.86, pop = 1 + 0.05 * (S(t - 26.26, SN) - S(t - 26.5, SN));
+    Object.assign(pill.style, { width: pw + 'px', left: (-pw / 2) + 'px', background: col > 0.5 ? '#050507' : '#fff' });
+    tf(pill, 0, Math.sin(t * 1.4) * 4, ps * pop); pillIn.style.opacity = 1 - clamp(col * 3); pillIn.style.transform = `translate(${-col * 120}px,0)`; vis(pill, t < 27.25);
+    moveCursor(cur11, t, [{ t: 0, x: 760, y: 520 }, { t: 26.1, x: 150, y: 40 }, { t: 26.92, x: 420, y: 520, sp: { k: 70, c: 14 } }], [26.74], [26.0, 27.3]);
+    const lm = S(t - 27.34, 'heavy'); eMark.style.transform = `scale(${1.9 - 0.9 * lm})`; eMark.style.filter = lm < .99 ? `blur(${((1 - lm) * 24).toFixed(1)}px)` : 'none'; eMark.style.opacity = clamp(lm * 1.6); vis(eMark, t > 27.34);
+    const lw = clamp((t - 27.62) / 0.42), st = Math.floor(lw * 7 + 1e-6) / 7; eWord.style.clipPath = `inset(-20% ${(100 - st * 100).toFixed(2)}% -20% 0)`; vis(eWord, t > 27.62);
+    const lp = S(t - 27.5, { k: 40, c: 12 }); eWord.style.transform = eMark.style.transform.includes('scale') ? `translate(0,${Math.sin(t * 1.2) * 2}px)` : '';
+  }
+  // ---- fx: the bloom (turn) and the light under the end logo
+  fctx.clearRect(0, 0, W, H);
+  if (t > 4.4 && t < 6.4) {
+    const wp = toScreen(c, P3[0] + 250, P3[1]), g = S(t - 4.5, { k: 40, c: 10 }), k = S(t - 5.3, { k: 70, c: 15 });
+    const mk = toScreen(c, P4[0] - 326, P4[1]), cx = lerp(wp[0], mk[0], k), cy = lerp(wp[1], mk[1], k);
+    const R = (40 + 1500 * g) * (1 - 0.93 * k);
+    fctx.globalCompositeOperation = 'source-over';
+    const cols = ['#8B6CFF', '#FF4FA3', '#D4F54A', '#4FB8FF', '#FF4FA3', '#5B43F0'];
+    cols.forEach((col, i) => { const a = i * 1.05 + t * 1.6; blob(fctx, cx + Math.cos(a) * R * 0.32, cy + Math.sin(a) * R * 0.26, R * (0.75 + 0.1 * i % 3), col, 0.95 * (1 - clamp((t - 5.5) / 0.55))); });
+    { const fa = clamp((t - 4.98) / 0.16) * (1 - clamp(k * 1.6)); if (fa > 0) { fctx.globalAlpha = fa * fa * (3 - 2 * fa); fctx.fillStyle = '#F2D9FF'; fctx.fillRect(0, 0, W, H); fctx.globalAlpha = 1; } }
+  }
+  if (t > 27.2) { const mp = toScreen(c, P11[0], P11[1]), u = S(t - 27.3, { k: 30, c: 10 });
+    blob(fctx, mp[0] - 220 + 80 * Math.sin(t * .9), mp[1] + 330, 520 * u, '#5B43F0', .9); blob(fctx, mp[0] + 240 - 80 * Math.sin(t * .8), mp[1] + 380, 460 * u, '#D4F54A', .55); blob(fctx, mp[0], mp[1] + 420, 380 * u, '#FF4FA3', .45); }
+  render3D(t, c);
+}
+
+await document.fonts.ready;
+await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+slotWords.forEach(s => { s._w = s.offsetWidth; });
+{ const wl = L7.parts.reduce((a, p) => a + p.offsetWidth, 0) + 26 * 2, ws = Math.max(...slotWords.map(s => s._w)) + 64, tot = wl + 28 + ws;
+  L7.l.style.left = (-tot / 2 + wl - 3600) + 'px'; slot.style.left = (-tot / 2 + wl + 28) + 'px'; }
+PW0 = pillIn.offsetWidth + 90;
+window.seek = t => { frame(t); };
+frame(0); window.__ready = true;
+</script>
