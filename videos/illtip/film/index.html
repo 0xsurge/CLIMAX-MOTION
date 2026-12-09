@@ -326,9 +326,9 @@ const hsh = (x, y) => NP[(x * 73 + y * 151) & 511];
 function vn(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
   const a = hsh(xi, yi), b = hsh(xi + 1, yi), c = hsh(xi, yi + 1), d = hsh(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
 const fbm = (x, y, o = 4) => { let s = 0, a = 0.5, f = 1; for (let i = 0; i < o; i++) { s += a * vn(x * f, y * f); a *= 0.5; f *= 2.03; } return s; };
-const WBL = [ // colour, home position (0-1), radius, strength
-  [[255, 184, 28], 0.82, 0.12, 0.62, 0.95], [[230, 244, 92], 0.14, 0.86, 0.66, 0.9], [[150, 238, 206], 0.56, 1.08, 0.6, 0.9],
-  [[246, 248, 168], 0.44, 0.5, 0.5, 0.55], [[255, 214, 90], 0.98, 0.7, 0.42, 0.6], [[205, 240, 120], 0.3, 0.12, 0.38, 0.45]];
+const WBL = [ // i'llTip's own colours: brand blue leads, the four logo petals as smaller washes; the caption zone (right of centre) stays pale
+  [[63, 79, 245], 0.1, 0.12, 0.62, 0.62], [[35, 146, 227], 0.97, 1.02, 0.58, 0.6], [[60, 205, 104], 0.42, 1.14, 0.42, 0.42],
+  [[253, 227, 72], 1.0, 0.02, 0.36, 0.5], [[253, 0, 44], 0.0, 0.98, 0.3, 0.28], [[140, 165, 255], 0.55, 0.0, 0.4, 0.35]];
 let GCAM = { x: 0, y: 0, z: 1 };
 function watercolour(t) {
   const d = WIMG.data, px = GCAM.x * 0.00003, py = GCAM.y * 0.00003, T = t * 0.09;
@@ -402,7 +402,7 @@ function drawTrails(t) {
   tctx.globalAlpha = 1;
 }
 const FGD = [[P1, -950, 400, 380, '#4a5466'], [P2, 1000, -430, 320, '#3b4455'], [P3, -1000, 380, 360, '#4a5466'], [PK, -950, -450, 420, '#3b4455'], [PA, 950, 470, 400, '#4a5466']];
-const FGL = [[P10, 1050, -420, 320, '#ffc94a'], [P11, 1000, 450, 360, '#e3f25c'], [P12, -1000, -430, 380, '#9eeecf'], [P13, 1000, -420, 360, '#ffc94a'], [P14, -1000, 430, 400, '#9eeecf']];
+const FGL = [[P10, 1050, -420, 320, '#8c98ff'], [P11, 1000, 450, 360, '#7cc0f0'], [P12, -1000, -430, 380, '#8ee0a8'], [P13, 1000, -420, 360, '#fde97a'], [P14, -1000, 430, 400, '#8c98ff']];
 const FG = [...FGD, ...FGL].map(([p, dx, dy, w, col]) => { const e = el('div', 'fgs', $('fg')); Object.assign(e.style, { width: w + 'px', height: w + 'px', marginLeft: (-w / 2) + 'px', marginTop: (-w / 2) + 'px',
   background: `radial-gradient(circle at 35% 30%, ${col}, ${col}66)`, filter: 'blur(10px)' }); return { e, p, dx, dy }; });
 function drawFG(t, c) {
@@ -538,7 +538,7 @@ function frame(t) {
   if (t > 18.9 && t < 21.0) wordM.querySelectorAll('span').forEach((s, i) => { const a = S(t - 19.2 - i * 0.05, 'heavy'); s.style.transform = `translateY(${((1 - a) * 0.4 * UM).toFixed(1)}px)`; s.style.clipPath = `inset(-20% -10% ${((1 - a) * 100).toFixed(1)}% -10%)`; });
 
   // ---- B10–B13: one held phone; its screens ride the camera (whips slide them sideways, the tilt scrolls them up)
-  const hOn = t >= HT0 && t < HT1 + 0.6; vis($('held'), hOn);
+  const hOn = t >= HT0 && t < HT1 + 0.6; $('held').style.display = hOn ? 'block' : 'none';
   const s10 = t > 20.9 && t < 24.6, s11 = t > 23.3 && t < 27.6, s12 = t > 26.5 && t < 29.4, s13 = t > 28.3 && t < 31.3;
   [C10a, C10b].forEach(g => gshow(g.g, s10)); [C11a, C11c, C11b].forEach(g => gshow(g.g, s11)); gshow(gCity, s11); [C12a, C12b].forEach(g => gshow(g.g, s12)); [C13a, C13b].forEach(g => gshow(g.g, s13));
   if (hOn) {
