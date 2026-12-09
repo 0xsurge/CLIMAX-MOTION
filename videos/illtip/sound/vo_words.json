@@ -1,0 +1,578 @@
+{
+ "language": "en",
+ "duration": 36.0,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 4.26,
+   "text": "You send the application, then another and another.",
+   "words": [
+    {
+     "word": "You",
+     "start": 0.0,
+     "end": 0.42,
+     "p": 0.589
+    },
+    {
+     "word": "send",
+     "start": 0.42,
+     "end": 0.68,
+     "p": 0.979
+    },
+    {
+     "word": "the",
+     "start": 0.68,
+     "end": 0.84,
+     "p": 0.998
+    },
+    {
+     "word": "application,",
+     "start": 0.84,
+     "end": 1.4,
+     "p": 0.997
+    },
+    {
+     "word": "then",
+     "start": 1.92,
+     "end": 3.18,
+     "p": 0.926
+    },
+    {
+     "word": "another",
+     "start": 3.18,
+     "end": 3.48,
+     "p": 0.994
+    },
+    {
+     "word": "and",
+     "start": 3.48,
+     "end": 3.96,
+     "p": 0.715
+    },
+    {
+     "word": "another.",
+     "start": 3.96,
+     "end": 4.26,
+     "p": 0.998
+    }
+   ]
+  },
+  {
+   "start": 5.34,
+   "end": 7.64,
+   "text": "50 applications, no reply.",
+   "words": [
+    {
+     "word": "50",
+     "start": 5.34,
+     "end": 5.92,
+     "p": 0.313
+    },
+    {
+     "word": "applications,",
+     "start": 5.92,
+     "end": 6.5,
+     "p": 0.948
+    },
+    {
+     "word": "no",
+     "start": 7.0,
+     "end": 7.2,
+     "p": 0.992
+    },
+    {
+     "word": "reply.",
+     "start": 7.2,
+     "end": 7.64,
+     "p": 0.998
+    }
+   ]
+  },
+  {
+   "start": 7.8,
+   "end": 10.56,
+   "text": "Meanwhile, Kwame gives the sharpest fade in Acra.",
+   "words": [
+    {
+     "word": "Meanwhile,",
+     "start": 7.8,
+     "end": 8.14,
+     "p": 0.974
+    },
+    {
+     "word": "Kwame",
+     "start": 8.62,
+     "end": 8.8,
+     "p": 0.82
+    },
+    {
+     "word": "gives",
+     "start": 8.8,
+     "end": 9.08,
+     "p": 0.991
+    },
+    {
+     "word": "the",
+     "start": 9.08,
+     "end": 9.28,
+     "p": 0.994
+    },
+    {
+     "word": "sharpest",
+     "start": 9.28,
+     "end": 9.74,
+     "p": 0.989
+    },
+    {
+     "word": "fade",
+     "start": 9.74,
+     "end": 10.0,
+     "p": 0.972
+    },
+    {
+     "word": "in",
+     "start": 10.0,
+     "end": 10.24,
+     "p": 0.991
+    },
+    {
+     "word": "Acra.",
+     "start": 10.24,
+     "end": 10.56,
+     "p": 0.769
+    }
+   ]
+  },
+  {
+   "start": 11.0,
+   "end": 12.84,
+   "text": "Toonday can fix any car in Lagos.",
+   "words": [
+    {
+     "word": "Toonday",
+     "start": 11.0,
+     "end": 11.32,
+     "p": 0.757
+    },
+    {
+     "word": "can",
+     "start": 11.32,
+     "end": 11.52,
+     "p": 0.989
+    },
+    {
+     "word": "fix",
+     "start": 11.52,
+     "end": 11.76,
+     "p": 0.996
+    },
+    {
+     "word": "any",
+     "start": 11.76,
+     "end": 11.94,
+     "p": 0.998
+    },
+    {
+     "word": "car",
+     "start": 11.94,
+     "end": 12.2,
+     "p": 0.997
+    },
+    {
+     "word": "in",
+     "start": 12.2,
+     "end": 12.4,
+     "p": 0.878
+    },
+    {
+     "word": "Lagos.",
+     "start": 12.4,
+     "end": 12.84,
+     "p": 0.92
+    }
+   ]
+  },
+  {
+   "start": 13.16,
+   "end": 16.4,
+   "text": "Anna designs brands from Berlin, but no one sees them.",
+   "words": [
+    {
+     "word": "Anna",
+     "start": 13.16,
+     "end": 13.44,
+     "p": 0.808
+    },
+    {
+     "word": "designs",
+     "start": 13.44,
+     "end": 13.76,
+     "p": 0.991
+    },
+    {
+     "word": "brands",
+     "start": 13.76,
+     "end": 14.24,
+     "p": 0.996
+    },
+    {
+     "word": "from",
+     "start": 14.24,
+     "end": 14.52,
+     "p": 0.999
+    },
+    {
+     "word": "Berlin,",
+     "start": 14.52,
+     "end": 14.82,
+     "p": 0.999
+    },
+    {
+     "word": "but",
+     "start": 15.24,
+     "end": 15.42,
+     "p": 0.997
+    },
+    {
+     "word": "no",
+     "start": 15.42,
+     "end": 15.64,
+     "p": 0.998
+    },
+    {
+     "word": "one",
+     "start": 15.64,
+     "end": 15.9,
+     "p": 0.987
+    },
+    {
+     "word": "sees",
+     "start": 15.9,
+     "end": 16.14,
+     "p": 0.997
+    },
+    {
+     "word": "them.",
+     "start": 16.14,
+     "end": 16.4,
+     "p": 1.0
+    }
+   ]
+  },
+  {
+   "start": 16.88,
+   "end": 18.24,
+   "text": "What if great work came first?",
+   "words": [
+    {
+     "word": "What",
+     "start": 16.88,
+     "end": 17.06,
+     "p": 0.984
+    },
+    {
+     "word": "if",
+     "start": 17.06,
+     "end": 17.2,
+     "p": 0.99
+    },
+    {
+     "word": "great",
+     "start": 17.2,
+     "end": 17.42,
+     "p": 0.949
+    },
+    {
+     "word": "work",
+     "start": 17.42,
+     "end": 17.66,
+     "p": 0.999
+    },
+    {
+     "word": "came",
+     "start": 17.66,
+     "end": 17.92,
+     "p": 0.999
+    },
+    {
+     "word": "first?",
+     "start": 17.92,
+     "end": 18.24,
+     "p": 0.999
+    }
+   ]
+  },
+  {
+   "start": 18.84,
+   "end": 19.64,
+   "text": "Meet I'll Tip.",
+   "words": [
+    {
+     "word": "Meet",
+     "start": 18.84,
+     "end": 19.12,
+     "p": 0.986
+    },
+    {
+     "word": "I'll",
+     "start": 19.12,
+     "end": 19.42,
+     "p": 0.775
+    },
+    {
+     "word": "Tip.",
+     "start": 19.42,
+     "end": 19.64,
+     "p": 0.56
+    }
+   ]
+  },
+  {
+   "start": 20.68,
+   "end": 23.34,
+   "text": "Post what you need, pros nearby answer.",
+   "words": [
+    {
+     "word": "Post",
+     "start": 20.68,
+     "end": 21.26,
+     "p": 0.977
+    },
+    {
+     "word": "what",
+     "start": 21.26,
+     "end": 21.48,
+     "p": 0.998
+    },
+    {
+     "word": "you",
+     "start": 21.48,
+     "end": 21.64,
+     "p": 0.999
+    },
+    {
+     "word": "need,",
+     "start": 21.64,
+     "end": 21.9,
+     "p": 1.0
+    },
+    {
+     "word": "pros",
+     "start": 22.36,
+     "end": 22.5,
+     "p": 0.366
+    },
+    {
+     "word": "nearby",
+     "start": 22.5,
+     "end": 22.86,
+     "p": 0.972
+    },
+    {
+     "word": "answer.",
+     "start": 22.86,
+     "end": 23.34,
+     "p": 0.747
+    }
+   ]
+  },
+  {
+   "start": 23.88,
+   "end": 26.66,
+   "text": "Find remote and local jobs, updated daily.",
+   "words": [
+    {
+     "word": "Find",
+     "start": 23.88,
+     "end": 24.16,
+     "p": 0.997
+    },
+    {
+     "word": "remote",
+     "start": 24.16,
+     "end": 24.6,
+     "p": 0.997
+    },
+    {
+     "word": "and",
+     "start": 24.6,
+     "end": 24.82,
+     "p": 0.998
+    },
+    {
+     "word": "local",
+     "start": 24.82,
+     "end": 25.04,
+     "p": 0.999
+    },
+    {
+     "word": "jobs,",
+     "start": 25.04,
+     "end": 25.62,
+     "p": 0.999
+    },
+    {
+     "word": "updated",
+     "start": 25.96,
+     "end": 26.3,
+     "p": 0.947
+    },
+    {
+     "word": "daily.",
+     "start": 26.3,
+     "end": 26.66,
+     "p": 0.996
+    }
+   ]
+  },
+  {
+   "start": 27.14,
+   "end": 28.24,
+   "text": "Share your work, get seen.",
+   "words": [
+    {
+     "word": "Share",
+     "start": 27.14,
+     "end": 27.26,
+     "p": 0.996
+    },
+    {
+     "word": "your",
+     "start": 27.26,
+     "end": 27.42,
+     "p": 0.998
+    },
+    {
+     "word": "work,",
+     "start": 27.42,
+     "end": 27.7,
+     "p": 1.0
+    },
+    {
+     "word": "get",
+     "start": 27.86,
+     "end": 27.96,
+     "p": 0.978
+    },
+    {
+     "word": "seen.",
+     "start": 27.96,
+     "end": 28.24,
+     "p": 0.985
+    }
+   ]
+  },
+  {
+   "start": 28.73,
+   "end": 30.32,
+   "text": "And when it's great, get tipped.",
+   "words": [
+    {
+     "word": "And",
+     "start": 28.73,
+     "end": 29.0,
+     "p": 0.446
+    },
+    {
+     "word": "when",
+     "start": 29.0,
+     "end": 29.14,
+     "p": 0.942
+    },
+    {
+     "word": "it's",
+     "start": 29.14,
+     "end": 29.32,
+     "p": 0.984
+    },
+    {
+     "word": "great,",
+     "start": 29.32,
+     "end": 29.56,
+     "p": 0.989
+    },
+    {
+     "word": "get",
+     "start": 29.86,
+     "end": 29.96,
+     "p": 0.957
+    },
+    {
+     "word": "tipped.",
+     "start": 29.96,
+     "end": 30.32,
+     "p": 0.975
+    }
+   ]
+  },
+  {
+   "start": 30.8,
+   "end": 32.02,
+   "text": "Find work, get seen.",
+   "words": [
+    {
+     "word": "Find",
+     "start": 30.8,
+     "end": 31.18,
+     "p": 0.985
+    },
+    {
+     "word": "work,",
+     "start": 31.18,
+     "end": 31.44,
+     "p": 0.978
+    },
+    {
+     "word": "get",
+     "start": 31.62,
+     "end": 31.74,
+     "p": 0.986
+    },
+    {
+     "word": "seen.",
+     "start": 31.74,
+     "end": 32.02,
+     "p": 0.988
+    }
+   ]
+  },
+  {
+   "start": 32.5,
+   "end": 33.06,
+   "text": "Get tipped.",
+   "words": [
+    {
+     "word": "Get",
+     "start": 32.5,
+     "end": 32.64,
+     "p": 0.989
+    },
+    {
+     "word": "tipped.",
+     "start": 32.64,
+     "end": 33.06,
+     "p": 0.998
+    }
+   ]
+  },
+  {
+   "start": 33.52,
+   "end": 34.04,
+   "text": "I'll tip.",
+   "words": [
+    {
+     "word": "I'll",
+     "start": 33.52,
+     "end": 33.78,
+     "p": 0.991
+    },
+    {
+     "word": "tip.",
+     "start": 33.78,
+     "end": 34.04,
+     "p": 0.991
+    }
+   ]
+  }
+ ]
+}

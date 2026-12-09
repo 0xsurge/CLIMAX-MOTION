@@ -1,0 +1,559 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>i'llTip: Great work, seen</title>
+<!-- i'llTip launch film (STORYBOARD.md draft 2). 1920x1080, 35.6 s, a pure function of t: window.seek(t) paints frame t.
+     One flat 2D camera over one open world (camMove keys; zero-length moves only under a full-frame carrier). A dark,
+     grey "unseen" half (the problem, the people) turns into a light, coloured "seen" half when the 3D mark is born.
+     Concept UI from ../ui/screens.html (i'llTip brand: Poppins, their blues, the four petal colours). -->
+<style>
+@font-face{font-family:P;src:url(../assets/fonts/Poppins-Regular.ttf);font-weight:400}
+@font-face{font-family:P;src:url(../assets/fonts/Poppins-Medium.ttf);font-weight:500}
+@font-face{font-family:P;src:url(../assets/fonts/Poppins-SemiBold.ttf);font-weight:600}
+@font-face{font-family:P;src:url(../assets/fonts/Poppins-Bold.ttf);font-weight:700}
+*{box-sizing:border-box;margin:0}
+html,body{background:#000;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:P,sans-serif;background:#262c37}
+canvas.full,div.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#halftone{pointer-events:none;mix-blend-mode:overlay;opacity:.42;background:radial-gradient(circle,rgba(0,0,0,.55) 0 38%,rgba(255,255,255,.25) 44%) 0 0/4px 4px}
+#world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.g{position:absolute;left:0;top:0;width:0;height:0}
+.a{position:absolute}
+.line{position:absolute;left:-1800px;width:3600px;display:flex;justify-content:center;align-items:center;gap:0 .26em;white-space:nowrap;font:600 76px/1.15 P;letter-spacing:-.02em;color:#fff}
+.line.l{justify-content:flex-start;left:0}
+.line > span{display:inline-block}
+.ink{color:#0f1b2d}
+.acc{color:#8fbaff}
+.blue{color:#3f4ff5}
+.hlg{background:#f5b301;color:#1a1300;padding:0 .18em;border-radius:.14em}
+.fgs{position:absolute;left:0;top:0;border-radius:50%}
+.cur{position:absolute;left:0;top:0;width:110px;height:110px;transform-origin:8px 8px}
+/* problem UI (desaturated) */
+.apply{position:absolute;width:980px;height:300px;border-radius:40px;background:#e6e9ef;box-shadow:0 30px 70px rgba(0,0,0,.35);display:flex;align-items:center;gap:34px;padding:0 44px;color:#1d2330}
+.apply .co{width:116px;height:116px;border-radius:30px;background:#8a93a5;color:#fff;font:700 46px/116px P;text-align:center;flex:none}
+.apply .tt{font:600 50px/1.15 P;letter-spacing:-.02em}
+.apply .sb{font:500 34px/1 P;color:#5d6678;margin-top:12px}
+.apply .bt{margin-left:auto;height:104px;padding:0 48px;border-radius:28px;background:#56627a;color:#fff;font:600 44px/104px P;flex:none}
+.counter{position:absolute;display:flex;align-items:center;gap:26px;height:120px;padding:0 44px;border-radius:60px;background:rgba(255,255,255,.1);color:#fff;font:500 44px/1 P;white-space:nowrap}
+.counter b{font:700 70px/1 P;font-variant-numeric:tabular-nums;min-width:96px;text-align:right}
+.inbox{position:absolute;width:940px;height:470px;border-radius:44px;background:#e6e9ef;box-shadow:0 30px 70px rgba(0,0,0,.35);color:#1d2330;padding:44px 52px}
+.inbox h3{font:600 56px/1 P;letter-spacing:-.02em;display:flex;align-items:center;gap:22px}
+.inbox h3 i{font:600 34px/1 P;font-style:normal;color:#5d6678;background:#d3d8e1;border-radius:24px;padding:10px 22px}
+.inbox .em{display:flex;flex-direction:column;align-items:center;margin-top:48px;color:#5d6678;font:500 44px/1 P;gap:28px}
+.slam{position:absolute;left:-1800px;width:3600px;text-align:center;font:700 190px/1 P;letter-spacing:-.04em;color:#fff;white-space:nowrap}
+.photo{position:absolute;width:700px;height:860px;border-radius:44px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.45);background:#333}
+.photo img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.who{position:absolute;color:#fff;white-space:nowrap}
+.who .nm{font:700 120px/1 P;letter-spacing:-.035em}
+.who .ln{font:600 64px/1.2 P;letter-spacing:-.02em;margin-top:22px}
+.who .tag{display:inline-block;margin-top:30px;font:600 40px/1 P;padding:16px 28px;border-radius:30px;background:rgba(255,255,255,.12)}
+.ad{position:absolute;border-radius:34px;background:#dfe3ea;box-shadow:0 26px 60px rgba(0,0,0,.4);color:#1d2330;overflow:hidden}
+.ad .hd{display:flex;align-items:center;gap:18px;padding:26px 30px;font:600 38px/1 P}
+.ad .hd i{width:60px;height:60px;border-radius:30px;background:#a9b1bf;flex:none}
+.ad .hd s{text-decoration:none;font:500 30px/1 P;color:#6b7486;margin-left:auto}
+.ad .im{margin:0 30px;border-radius:22px;background:linear-gradient(135deg,#b7bfcc,#cdd3dd)}
+.pill{position:absolute;display:flex;align-items:center;gap:16px;height:104px;padding:0 38px;border-radius:52px;background:#dfe3ea;color:#1d2330;font:700 46px/1 P;white-space:nowrap;box-shadow:0 22px 50px rgba(0,0,0,.4)}
+.pill small{font:500 34px/1 P;color:#5d6678}
+/* phones */
+.pshell{position:absolute;overflow:hidden;width:418px;height:872px;left:-209px;top:-436px;border-radius:64px;background:#0f1b2d;padding:14px;box-shadow:0 50px 110px rgba(15,27,45,.28),0 12px 30px rgba(15,27,45,.18)}
+.ui .phone{border-radius:50px!important}
+.word{position:absolute;font:700 168px/1 P;letter-spacing:-.035em;color:#0f1b2d;white-space:nowrap}
+.word span{display:inline-block}
+.city{position:absolute;display:flex;align-items:center;gap:18px;height:96px;padding:0 34px 0 22px;border-radius:48px;background:#fff;color:#0f1b2d;font:600 42px/1 P;white-space:nowrap;box-shadow:0 18px 44px rgba(15,27,45,.16)}
+.city i{width:52px;height:52px;border-radius:26px;flex:none}
+.city small{font:500 34px/1 P;color:#4a5874}
+.coin{position:absolute;width:120px;height:120px;left:-60px;top:-60px;border-radius:60px;background:radial-gradient(circle at 35% 30%,#ffe486,#f5b301 55%,#d99a00);box-shadow:inset 0 -6px 0 rgba(140,90,0,.35),0 16px 34px rgba(170,110,0,.4);color:#5a3f00;font:700 60px/120px P;text-align:center}
+.get{position:absolute;left:-1000px;width:2000px;text-align:center;font:500 40px/1 P;color:#4a5874}
+</style>
+<div id="stage">
+  <canvas id="ground" class="full" width="1920" height="1080" style="z-index:1"></canvas>
+  <canvas id="gl" class="full" width="1920" height="1080" style="z-index:2"></canvas>
+  <canvas id="trail" class="full" width="1920" height="1080" style="z-index:5"></canvas>
+  <div id="world" style="z-index:6"></div>
+  <div id="fg" class="full" style="z-index:7;overflow:hidden"></div>
+  <canvas id="over" class="full" width="1920" height="1080" style="z-index:8"></canvas>
+  <div id="halftone" class="full" style="z-index:10"></div>
+</div>
+<script src="../../raenest/film/filefetch.js"></script>
+<script src="../../../.claude/skills/motion-reel/engine/lib/motion.js"></script>
+<script type="importmap">{ "imports": { "three": "../../../.claude/skills/motion-reel/engine/lib/three/three.module.js", "three/addons/": "../../../.claude/skills/motion-reel/engine/lib/three/addons/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { makeMark } from './mark.js';
+
+const M = window.Motion, S = (t, p = 'default') => M.spring(Math.max(0, t), p), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, u) => a + (b - a) * u;
+const $ = id => document.getElementById(id);
+const camMove = (t, tc, tau) => t < tc ? 0.5 * Math.exp((t - tc) / tau) : 1 - 0.5 * Math.exp(-(t - tc) / tau);
+const SN = 'snappy', POP = { k: 380, c: 30 }, CARD = { k: 160, c: 22 };
+const W = 1920, H = 1080, DUR = 35.6;
+const PE = '../assets/people/';
+const tqf = t => Math.round(t * 12) / 12;
+
+// ---------------------------------------------------------------- helpers
+const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
+const group = (x, y) => { const g = el('div', 'g', $('world')); g.style.transform = `translate(${x}px,${y}px)`; return g; };
+const tf = (e, x, y, s = 1) => { e.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFixed(4)})`; };
+const vis = (e, on) => { e.style.visibility = on ? 'visible' : 'hidden'; };
+const gshow = (g, on) => { g.style.display = on ? 'block' : 'none'; };
+// a word enters from blur + motion on its spoken onset and leaves with blur + motion (never a pure fade)
+function word(e, t, on, off = 1e9, dx = 34) {
+  const a = S(t - on + 0.04, SN), o = S(t - off, SN);
+  const x = (1 - a) * dx - o * 44, b = (1 - a) * 3 + o * 10, op = clamp(a * 1.6) * (1 - clamp(o * 1.2));
+  e.style.transform = `translate(${x.toFixed(1)}px,0)`; e.style.filter = b > 0.3 ? `blur(${b.toFixed(1)}px)` : 'none'; e.style.opacity = op; vis(e, op > 0.004);
+}
+function line(parent, y, items, cls = '', font) {
+  const l = el('div', 'line ' + cls, parent); l.style.top = (y - 60) + 'px'; l.style.height = '120px'; if (font) l.style.font = font;
+  const parts = items.map(([html, on, c]) => { const s = el('span', c || '', l, html); s._on = on; return s; });
+  return { l, parts };
+}
+const runLine = (L, t, off) => L.parts.forEach(p => word(p, t, p._on, off));
+// the cursor: a notched dart. Dark ground: black fill + thick white outline. Light ground: navy fill + soft shadow.
+const dartSVG = (fill, stroke) => `<svg viewBox="0 0 110 110" width="96" height="96" style="overflow:visible"><path d="M8 8 L96 42 L56 56 L42 96 Z" fill="${fill}" ${stroke ? `stroke="${stroke}" stroke-width="8"` : ''} stroke-linejoin="round"/></svg>`;
+function cursor(parent, dark) { const c = el('div', 'cur', parent, dark ? dartSVG('#0b0f16', '#fff') : dartSVG('#141826')); c.style.filter = 'drop-shadow(0 6px 12px rgba(0,0,0,.3))'; c.style.zIndex = 50; return c; }
+function moveCursor(c, t, keys, presses = [], show = [0, 1e9]) {
+  const x = M.track(t, keys.map(k => ({ t: k.t, v: k.x, spring: k.sp || { k: 90, c: 17 } })));
+  const y = M.track(t, keys.map(k => ({ t: k.t, v: k.y, spring: k.sp || { k: 90, c: 17 } })));
+  let s = 1; for (const p of presses) s -= 0.14 * (S(t - p, SN) - S(t - p - 0.09, SN));
+  tf(c, x, y + Math.sin(t * 3.1) * 3, s); vis(c, t >= show[0] && t < show[1]);
+}
+const press = (t, at) => 1 - 0.06 * (S(t - at, SN) - S(t - at - 0.1, SN));
+
+// ---------------------------------------------------------------- world places
+const P1 = [0, 0], P2 = [2200, 0], P3 = [2200, 1350];
+const PK = [1100, 2950], PT = [2900, 2950], PA = [4700, 2950];
+const P10 = [0, 6000], P11 = [2700, 6000], P12 = [2700, 7500], P13 = [5300, 7500], P14 = [5300, 9000];
+const ZO = 0.37;
+const PS = 1.14;            // phone scale            // overview zoom over the three people
+const UM = 560;             // mark unit (globe radius) in world px at the overview
+const U14 = 210;            // mark unit at the close
+
+// ---------------------------------------------------------------- B1–B3: applications into silence
+const JOBS = [['Customer Support Consultant', 'Remote · Brazil', 'CS'], ['QA CMS Engineer', 'Remote · Egypt', 'QA'], ['Digital Marketing Specialist', 'Hybrid · Lagos', 'DM'], ['AI Software Engineer', 'Remote · Nigeria', 'AI']];
+const applyCard = (parent, j) => el('div', 'apply', parent, `<div class="co">${j[2]}</div><div><div class="tt">${j[0]}</div><div class="sb">${j[1]}</div></div><div class="bt">Apply</div>`);
+const g1 = group(...P1);
+const ap1 = applyCard(g1, JOBS[0]); Object.assign(ap1.style, { left: '-490px', top: '-260px' });
+const L1 = line(g1, 250, [['You', 0.3], ['send', 0.45], ['the', 0.7], ['application.', 0.86]], '', '600 84px/1.15 P');
+const cur1 = cursor(g1, true);
+const plane = `<svg viewBox="0 0 120 120" width="150" height="150"><path d="M8 58 L112 12 L82 110 L58 72 Z" fill="#fff"/><path d="M58 72 L112 12 L46 66 Z" fill="#c9d0dc"/></svg>`;
+const g2 = group(...P2);
+const ap2 = [0, 1, 2].map(i => { const w = el('div', 'g', g2); const e = applyCard(w, JOBS[i + 1]); Object.assign(e.style, { left: '-490px', top: '-150px' }); w._x = (i - 1) * 640; return w; });
+const counter = el('div', 'counter', g2, `<span>Applications sent</span><b>3</b>`); const cnum = counter.querySelector('b');
+const L2 = line(g2, 330, [['Then', 3.05], ['another.', 3.2], ['And', 3.5], ['another.', 3.96]], '', '600 84px/1.15 P');
+const cur2 = cursor(g2, true);
+// planes: [group, takeoff time, start x, start y, end x, end y]
+const PLANES = [[g1, 0.95, 348, -110, 1500, -1200], [g2, 3.22, -640 + 216, 0, 200, -1300], [g2, 3.55, 216, 0, 1100, -1250], [g2, 4.0, 640 + 216, 0, 1700, -1100]]
+  .map(([g, t0, x0, y0, x1, y1]) => { const e = el('div', 'a', g, plane); e.style.left = '-75px'; e.style.top = '-75px'; e.style.zIndex = 30;
+    const tr = el('div', 'a', g, `<svg width="4000" height="3000" viewBox="-2000 -1500 4000 3000" style="overflow:visible"><path d="" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="7" stroke-linecap="round" stroke-dasharray="4 22"/></svg>`);
+    tr.style.left = '-2000px'; tr.style.top = '-1500px'; const path = tr.querySelector('path');
+    const cx = (x0 + x1) / 2 - 300, cy = y0 - 80; path.setAttribute('d', `M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1}`);
+    return { e, path, tr, t0, x0, y0, x1, y1, cx, cy, len: 0 }; });
+const g3 = group(...P3);
+const inbox = el('div', 'inbox', g3, `<h3>Inbox <i>0 new</i></h3><div class="em"><svg width="150" height="120" viewBox="0 0 150 120" fill="none" stroke="#8a93a5" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M10 64 L32 14 H118 L140 64 V106 H10 Z"/><path d="M10 64 H50 L58 80 H92 L100 64 H140"/></svg>No replies yet</div>`);
+Object.assign(inbox.style, { left: '-470px', top: '-235px' });
+const L3 = line(g3, -360, [['Fifty', 5.65], ['applications.', 5.95]], '', '600 84px/1.15 P');
+const slam3 = el('div', 'slam', g3, 'No reply.'); slam3.style.top = '300px';
+
+// ---------------------------------------------------------------- B4–B9: the people, buried, then seen
+const PEOPLE = [
+  { p: PK, img: 'barber-ghana', pos: '45% 30%', nm: 'Kwame', ln: 'Sharpest fade in Accra.', tag: 'Barber · Accra', t: 7.8, city: 'accra' },
+  { p: PT, img: 'mechanic-lagos', pos: '50% 35%', nm: 'Tunde', ln: 'Fixes any car in Lagos.', tag: 'Mechanic · Lagos', t: 11.0, city: 'lagos' },
+  { p: PA, img: 'designer-laptop', pos: '50% 30%', nm: 'Anna', ln: 'Designs brands from Berlin.', tag: 'Designer · Berlin', t: 13.16, city: 'berlin' },
+].map(o => {
+  o.g = group(...o.p);
+  o.ph = el('div', 'photo', o.g, `<img src="${PE}${o.img}_g.jpg" style="object-position:${o.pos}"><img class="c" src="${PE}${o.img}_c.jpg" style="object-position:${o.pos}">`);
+  Object.assign(o.ph.style, { left: '-680px', top: '-430px' }); o.col = o.ph.querySelector('img.c');
+  o.who = el('div', 'who', o.g, `<div class="nm">${o.nm}</div><div class="ln">${o.ln}</div><div class="tag">${o.tag}</div>`); o.who.style.left = '100px'; o.who.style.top = '-170px';
+  o.whoParts = [...o.who.children];
+  return o;
+});
+// the clutter: sponsored posts and follower counts that bury the people
+const rnd = M.mulberry32(11);
+const ADS = [];
+const adSpec = [['Sponsored', 520, 300], ['Promoted', 460, 260], ['Sponsored', 560, 340], ['Ad', 420, 240], ['Promoted', 500, 280], ['Sponsored', 480, 300]];
+for (let i = 0; i < 21; i++) {
+  const hostX = [PK, PT, PA][i % 3][0], gx = hostX - 330 + (rnd() - 0.5) * 900, gy = PT[1] + (rnd() - 0.5) * 900;
+  let e;
+  if (i % 3 === 2) { const labels = [['98.4k', 'followers'], ['1.2M', 'views'], ['#1', 'trending'], ['250k', 'followers'], ['Boosted', 'post']]; const l = labels[i % 5];
+    e = el('div', 'pill', $('world'), `${l[0]} <small>${l[1]}</small>`); e._w = 380; e._h = 104; }
+  else { const s = adSpec[i % adSpec.length]; e = el('div', 'ad', $('world'), `<div class="hd"><i></i>Brand<s>${s[0]}</s></div><div class="im" style="height:${s[2] - 140}px"></div>`); e.style.width = s[1] + 'px'; e.style.height = s[2] + 'px'; e._w = s[1]; e._h = s[2]; }
+  e.style.left = '0'; e.style.top = '0'; e.style.zIndex = 20 + i;
+  ADS.push({ e, x: gx, y: gy, t0: 15.3 + i * 0.04, dir: Math.atan2(gy - PT[1], gx - PT[0] + 1) });
+}
+const LB = line($('world'), 0, [['But', 15.24], ['no', 15.42], ['one', 15.64], ['sees', 15.9], ['them.', 16.14]], '', '700 200px/1.15 P');
+LB.l.style.top = (PT[1] - 1060) + 'px'; LB.l.style.left = (PT[0] - 1800) + 'px'; LB.l.style.height = '240px'; LB.l.style.zIndex = 200;
+const LQ = line($('world'), 0, [['What', 16.88], ['if', 17.06], ['great', 17.2, 'acc'], ['work', 17.42, 'acc'], ['came', 17.66], ['first?', 17.92]], '', '700 200px/1.15 P');
+LQ.l.style.top = (PT[1] - 1060) + 'px'; LQ.l.style.left = (PT[0] - 1800) + 'px'; LQ.l.style.height = '240px'; LQ.l.style.zIndex = 200;
+// the light line: one stroke through the three people
+const LX0 = PK[0] - 2300, LX1 = PA[0] + 2300;
+const beam = el('div', 'a', $('world'), `<svg width="10000" height="3000" viewBox="0 0 10000 3000" style="overflow:visible"><path id="bm" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round"/><path id="bm2" fill="none" stroke="#8fbaff" stroke-width="70" stroke-linecap="round" opacity=".35"/></svg>`);
+beam.style.left = (LX0) + 'px'; beam.style.top = (PT[1] - 1500) + 'px'; beam.style.zIndex = 150;
+const bmY = x => 1500 + 260 * Math.sin((x - 0) / 1800 * Math.PI);   // a gentle wave in beam-local coords
+let bmD = 'M0 ' + bmY(0); for (let x = 60; x <= LX1 - LX0; x += 60) bmD += ` L${x} ${bmY(x).toFixed(1)}`;
+const bm = beam.querySelector('#bm'), bm2 = beam.querySelector('#bm2'); bm.setAttribute('d', bmD); bm2.setAttribute('d', bmD);
+let BML = 1; const BT0 = 16.9, BT1 = 18.0;                      // the beam crosses the space between these times
+const beamHeadX = t => LX0 + (LX1 - LX0) * camMove(t, (BT0 + BT1) / 2, 0.22);
+// the lockup word (overview scale)
+const gM = group(...PT);
+const wordM = el('div', 'word', gM, [..."i'llTip"].map(c => `<span>${c}</span>`).join('')); wordM.style.font = `700 ${Math.round(UM * 0.72)}px/1 P`;
+
+// ---------------------------------------------------------------- B10–B13: the concept app
+const src = await (await fetch('../ui/screens.html')).text();
+const doc = new DOMParser().parseFromString(src, 'text/html');
+{ // scope the screens' CSS under .ui
+  const sh = new CSSStyleSheet(); sh.replaceSync([...doc.querySelectorAll('style')].map(s => s.textContent).join('\n'));
+  let out = '';
+  for (const r of sh.cssRules) {
+    if (r instanceof CSSStyleRule) { const sel = r.selectorText.split(',').map(s => s.trim()).filter(s => s !== 'body' && s !== '*').map(s => s === ':root' ? '.ui' : '.ui ' + s).join(',');
+      if (sel) out += sel + '{' + r.style.cssText + '}\n'; }
+  }
+  el('style', null, document.head, out + '.ui *{box-sizing:border-box;margin:0;padding:0}');
+  document.body.appendChild(doc.querySelector('body > svg'));
+}
+const sbT = doc.getElementById('sb');
+function phone(id, P, dx = -460) {
+  const g = group(P[0] + dx, P[1]); g.style.transform += ` scale(${PS})`; const sh = el('div', 'pshell ui', g); const ph = doc.getElementById(id).cloneNode(true); ph.removeAttribute('id'); sh.appendChild(ph);
+  ph.querySelectorAll('.sbx').forEach(n => n.replaceWith(sbT.content.cloneNode(true)));
+  return { g, sh, ph, P, dx, q: s => ph.querySelector(s), qa: s => [...ph.querySelectorAll(s)] };
+}
+// position of an element inside a phone, in the phone group's coordinates (static layout)
+function local(e, root) { let x = 0, y = 0; while (e && e !== root) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; }
+const ph1 = phone('s1', P10), ph2 = phone('s2', P10), ph3 = phone('s3', P11), ph5 = phone('s5', P12), ph4 = phone('s4', P13);
+const typeEl = ph1.q('.field .t'), typeCaret = ph1.q('.field .caret'); const TYPED = "My car's AC blows warm air. Need it fixed this Saturday";
+const offers = ph2.qa('.offer'), jobs = ph3.qa('.job'), likeNum = ph5.q('.act .num'), heart = ph5.q('.act .heart'), heartBox = heart.parentNode;
+const sheet = ph4.q('.sheet'), amts = ph4.qa('.amt'), pts = ph4.q('.pts'), sendBtn = ph4.q('.btn.gold'), postBtn = ph1.q('.btn');
+amts[1].classList.remove('on');
+const cur10 = cursor(ph1.g, false), cur13 = cursor(ph4.g, false);
+const capL = (P, y, items, font = '600 84px/1.15 P') => { const g = group(P[0] - 20, P[1]); const L = line(g, y, items, 'l ink', font); return { g, L }; };
+const C10a = capL(P10, -70, [['Post', 21.05], ['what', 21.26], ['you', 21.48], ['need.', 21.64, 'blue']]);
+const C10b = capL(P10, 60, [['Pros', 22.36], ['nearby', 22.5], ['answer.', 22.86, 'blue']]);
+const C11a = capL(P11, -70, [['Find', 23.88], ['remote', 24.16], ['and', 24.6], ['local', 24.82], ['jobs,', 25.04]]);
+const C11b = capL(P11, 60, [['updated', 25.96, 'blue'], ['daily.', 26.3, 'blue']]);
+const C12a = capL(P12, -70, [['Share', 27.14], ['your', 27.26], ['work.', 27.42]]);
+const C12b = capL(P12, 60, [['Get', 27.86], ['seen.', 27.96, 'blue']]);
+const C13a = capL(P13, -70, [['And', 28.88], ['when', 29.0], ["it's", 29.14], ['great,', 29.32]]);
+const C13b = capL(P13, 60, [['get', 29.86], ['tipped.', 29.96, 'hlg']]);
+// city chips: one place for many cities (a living slot)
+const gCity = group(P11[0] + 40, P11[1] + 210);
+const CITIES = [['Lagos', '#1fbf55', '9:41'], ['São Paulo', '#ffd21a', '5:41'], ['Cairo', '#f0001f', '10:41'], ['Berlin', '#1f78c8', '9:41'], ['London', '#3f4ff5', '8:41']];
+const chips = CITIES.map(([n, c, tm]) => el('div', 'city', gCity, `<i style="background:${c}"></i>${n} <small>${tm}</small>`));
+// the coin that carries the like into the tip
+const coin = el('div', 'coin', $('world'), '$'); coin.style.zIndex = 300;
+
+// ---------------------------------------------------------------- B14–B15: the close
+const g14 = group(...P14);
+const S14 = [['Find work.', 30.82], ['Get seen.', 31.62], ['Get <span class="hlg">tipped.</span>', 32.5]].map(([h, t0], i) => { const e = el('div', 'slam', g14, h); e.style.top = (-300 + i * 200) + 'px'; e.style.color = '#0f1b2d'; e.style.font = '700 170px/1 P'; e._t = t0; return e; });
+const wordE = el('div', 'word', g14, [..."i'llTip"].map(c => `<span>${c}</span>`).join('')); wordE.style.font = `700 ${Math.round(U14 * 0.78)}px/1 P`;
+const getE = el('div', 'get', g14, 'Free on iPhone and Android'); getE.style.top = (U14 * 1.75) + 'px';
+
+// ---------------------------------------------------------------- camera
+let CAM = [];
+function buildCam() {
+  const dive = [PT[0] - MXO + 0.094 * UM, PT[1] + 0.13 * UM];
+  CAM = [
+    { t: 0, x: 0, y: 40, z: 1.06 },
+    { t: 0.95, x: 140, y: -20, z: 1.12, tau: 0.06 },          // punch on the click
+    { t: 1.35, x: 220, y: -60, z: 1.1, tau: 0.3 },           // follow the plane out
+    { t: 3.0, x: P2[0] - 110, y: P2[1] + 40, z: 1.0, tau: 0.11 },   // whip right
+    { t: 3.72, x: P2[0] + 110, y: P2[1] + 40, z: 1.0, tau: 0.16 },
+    { t: 5.3, x: P3[0], y: P3[1], z: 1.0, tau: 0.11 },          // tilt down to the inbox
+    { t: 6.95, x: P3[0], y: P3[1] + 150, z: 1.12, tau: 0.25 },  // push towards "No reply."
+    { t: 7.72, x: PK[0], y: PK[1], z: 1.0, tau: 0.13 },         // fall through the inbox into the street
+    { t: 10.95, x: PT[0], y: PT[1], z: 1.0, tau: 0.11 },        // pan right
+    { t: 13.1, x: PA[0], y: PA[1], z: 1.0, tau: 0.11 },         // pan right
+    { t: 15.18, x: PT[0], y: PT[1] - 120, z: ZO, tau: 0.2 },    // pull out: all three, then buried
+    { t: 17.4, x: PT[0], y: PT[1] - 60, z: ZO * 1.05, tau: 0.6 },
+    { t: 18.85, x: PT[0], y: PT[1], z: ZO * 1.1, tau: 0.35 },   // settle on the mark (true centre)
+    { t: 20.62, x: dive[0], y: dive[1], z: 4.0, tau: 0.1 },     // dive into the Lagos node
+    { t: 20.98, x: P10[0] + 90, y: P10[1], z: 1.0, tau: 0.001 },     // hard cut 1, under the light carrier
+    { t: 23.78, x: P11[0] + 90, y: P11[1], z: 1.0, tau: 0.11 },      // whip right
+    { t: 26.95, x: P12[0] + 90, y: P12[1], z: 1.0, tau: 0.11 },      // tilt down
+    { t: 28.78, x: P13[0] + 90, y: P13[1], z: 1.0, tau: 0.11 },      // whip right, riding with the coin
+    { t: 30.72, x: P14[0], y: P14[1], z: 1.0, tau: 0.11 },      // tilt down to the close
+    { t: 33.45, x: P14[0], y: P14[1], z: 1.0, tau: 0.3 },
+    { t: 34.6, x: P14[0], y: P14[1], z: 1.08, tau: 0.8 },       // slow push on the logo
+  ];
+}
+function cam(t) {
+  let x = CAM[0].x, y = CAM[0].y, lz = Math.log(CAM[0].z);
+  for (let i = 1; i < CAM.length; i++) { const k = CAM[i], p = CAM[i - 1], m = camMove(t, k.t, k.tau); x += (k.x - p.x) * m; y += (k.y - p.y) * m; lz += (Math.log(k.z) - Math.log(p.z)) * m; }
+  const z = Math.exp(lz + 0.012 * Math.sin(t * 0.55));
+  return { x: x + (9 * Math.sin(t * 0.42) + 4 * Math.sin(t * 1.13)) / z, y: y + (6 * Math.sin(t * 0.61 + 1) + 3 * Math.sin(t * 1.37)) / z, z };
+}
+const toScreen = (c, wx, wy) => [W / 2 + (wx - c.x) * c.z, H / 2 + (wy - c.y) * c.z];
+
+// ---------------------------------------------------------------- grounds (flood from a point; never an edge)
+const off = document.createElement('canvas'); off.width = W; off.height = H; const ox = off.getContext('2d');
+function blob(c, x, y, r, col, a = 1) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, col + '00'); c.globalAlpha = a; c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.globalAlpha = 1; }
+const KINDS = {
+  slate(c, t) { c.fillStyle = '#262c37'; c.fillRect(0, 0, W, H); blob(c, 300 + 80 * Math.sin(t * .4), 200, 900, '#3b4455', .8); blob(c, 1650, 900 + 60 * Math.sin(t * .5), 800, '#1b2029', .9); blob(c, 1500 + 70 * Math.sin(t * .3), 160, 600, '#343c4b', .7); },
+  light(c, t) { c.fillStyle = '#f5f6fa'; c.fillRect(0, 0, W, H);
+    blob(c, 220 + 90 * Math.sin(t * .4), 160, 760, '#ffb3bf', .35); blob(c, 1720, 140 + 60 * Math.sin(t * .5), 700, '#ffe38a', .4);
+    blob(c, 260, 980 + 50 * Math.sin(t * .6), 720, '#9fe8b8', .38); blob(c, 1680 + 80 * Math.sin(t * .35), 960, 780, '#a9cff5', .45); },
+};
+const FLOODS = [
+  { t: -9, kind: 'slate', cx: 960, cy: 540, sp: SN },
+  { t: 19.0, kind: 'light', at: 'mark', sp: { k: 55, c: 14 } },                         // the world turns from grey to colour from the globe
+  { t: 20.5, kind: 'light', at: 'node', sp: { k: 160, c: 24 }, over: true, end: 20.98 },  // the node opens into the light (covers the cut)
+];
+const FEATHER = 520;
+function floodR(f, t, cx, cy) { const far = Math.max(Math.hypot(cx, cy), Math.hypot(W - cx, cy), Math.hypot(cx, H - cy), Math.hypot(W - cx, H - cy)) + FEATHER; return { r: S(t - f.t, f.sp) * far, far }; }
+function paintFlood(ctx, f, t, cx, cy) {
+  const { r, far } = floodR(f, t, cx, cy); if (r <= 2) return false;
+  if (r >= far - 2) { KINDS[f.kind](ctx, t); return true; }
+  ox.globalCompositeOperation = 'source-over'; ox.clearRect(0, 0, W, H); KINDS[f.kind](ox, t);
+  ox.globalCompositeOperation = 'destination-in'; const g = ox.createRadialGradient(cx, cy, Math.max(0, r - FEATHER), cx, cy, r);
+  g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); ox.fillStyle = g; ox.fillRect(0, 0, W, H); ox.globalCompositeOperation = 'source-over';
+  ctx.drawImage(off, 0, 0); return false;
+}
+
+// ---------------------------------------------------------------- three.js: the mark
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping; renderer.setClearColor(0x000000, 0);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+const scene = new THREE.Scene(); { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; } scene.environmentIntensity = 0.55;
+const camera = new THREE.PerspectiveCamera(20, W / H, 0.1, 200); camera.position.set(0, 0, 16); camera.lookAt(0, 0, 0);
+const PPU = 1080 / (2 * 16 * Math.tan(10 * Math.PI / 180));   // screen px per unit at z = 0
+const key = new THREE.DirectionalLight('#ffffff', 2.2); key.position.set(-2.5, 5, 10); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 14; key.shadow.blurSamples = 16;
+Object.assign(key.shadow.camera, { left: -9, right: 9, top: 6, bottom: -6, near: 1, far: 30 }); key.shadow.bias = -0.0005; scene.add(key);
+const rim = new THREE.DirectionalLight('#cfe0ff', 1.4); rim.position.set(5, 3, -4); scene.add(rim);
+const pass = new THREE.PointLight('#ffffff', 0, 10, 2); scene.add(pass);
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(80, 50), new THREE.ShadowMaterial({ opacity: 0.1 })); wall.position.z = -0.9; wall.receiveShadow = true; scene.add(wall);
+const tl = new THREE.TextureLoader();
+const [cmap, bmap] = await Promise.all([tl.loadAsync('../logo3d/tex/globe_color.jpg'), tl.loadAsync('../logo3d/tex/globe_bump.png')]); cmap.colorSpace = THREE.SRGBColorSpace; cmap.anisotropy = 8;
+const MK = makeMark(THREE, cmap, bmap); scene.add(MK.group);
+MK.group.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+const tmpV = new THREE.Vector3();
+function nodeScreen(name) { MK.group.updateMatrixWorld(true); MK.nodes[name].getWorldPosition(tmpV); tmpV.project(camera); return [(tmpV.x + 1) / 2 * W, (1 - tmpV.y) / 2 * H]; }
+// place the mark: world point (wx, wy), unit u in world px, through the flat camera
+function placeMark(c, wx, wy, uWorld) { const [sx, sy] = toScreen(c, wx, wy); const k = uWorld * c.z / PPU; MK.group.position.set((sx - W / 2) / PPU, -(sy - H / 2) / PPU, 0); MK.group.scale.setScalar(k); return [sx, sy]; }
+
+// ---------------------------------------------------------------- texture: stepped trails, foreground shapes
+const tctx = $('trail').getContext('2d');
+function trailRects(t, c) {
+  const R = []; const add = (wx, wy, w, h, col, a) => { const [sx, sy] = toScreen(c, wx, wy); R.push([sx - w * c.z / 2, sy - h * c.z / 2, w * c.z, h * c.z, col, a]); };
+  PLANES.forEach(p => { const u = S(t - p.t0, { k: 30, c: 9 }); if (u > 0.02 && u < 0.98) { const q = qbez(p, u); add(q[0] + (p === PLANES[0] ? P1[0] : P2[0]), q[1] + (p === PLANES[0] ? P1[1] : P2[1]), 110, 110, '#ffffff', 0.35); } });
+  if (t > 20.9 && t < 21.8) { const s = S(t - 21.0, CARD); add(P10[0] - 460, P10[1] + (1 - s) * 300, 418 * (0.3 + 0.7 * s), 872 * (0.3 + 0.7 * s), '#3f4ff5', 0.5); }
+  if (t > 28.5 && t < 29.6) { const p = coinPos(t); add(p[0], p[1], 120, 120, '#f5b301', 0.7); }
+  return R;
+}
+function drawTrails(t) {
+  tctx.clearRect(0, 0, W, H); const G = 20, cn = cam(t), now = trailRects(t, cn);
+  for (let k = 9; k >= 1; k--) { const past = trailRects(t - k * 0.045, cn);
+    past.forEach((r, i) => { const n = now[i]; if (!n || Math.hypot(r[0] - n[0], r[1] - n[1]) + Math.abs(r[2] - n[2]) < 6) return;
+      const q = v => Math.round(v / G) * G; tctx.globalAlpha = r[5] * 0.5 * (1 - k / 10); tctx.fillStyle = r[4];
+      tctx.beginPath(); tctx.roundRect(q(r[0]), q(r[1]), q(r[2]), q(r[3]), 18); tctx.fill(); }); }
+  tctx.globalAlpha = 1;
+}
+const FGD = [[P1, -950, 400, 380, '#4a5466'], [P2, 1000, -430, 320, '#3b4455'], [P3, -1000, 380, 360, '#4a5466'], [PK, -950, -450, 420, '#3b4455'], [PA, 950, 470, 400, '#4a5466']];
+const FGL = [[P10, -1000, 430, 380, '#ffb3bf'], [P10, 1050, -420, 320, '#a9cff5'], [P11, 1000, 450, 360, '#ffe38a'], [P12, -1000, -430, 380, '#9fe8b8'], [P13, 1000, -420, 360, '#ffb3bf'], [P14, -1000, 430, 400, '#a9cff5']];
+const FG = [...FGD, ...FGL].map(([p, dx, dy, w, col]) => { const e = el('div', 'fgs', $('fg')); Object.assign(e.style, { width: w + 'px', height: w + 'px', marginLeft: (-w / 2) + 'px', marginTop: (-w / 2) + 'px',
+  background: `radial-gradient(circle at 35% 30%, ${col}, ${col}66)`, filter: 'blur(10px)' }); return { e, p, dx, dy }; });
+function drawFG(t, c) {
+  FG.forEach(f => { const k = 1.6, sx = W / 2 + (f.p[0] + f.dx - c.x) * c.z * k, sy = H / 2 + (f.p[1] + f.dy - c.y) * c.z * k + 10 * Math.sin(t * 1.3 + f.dx);
+    const on = sx > -600 && sx < W + 600 && sy > -600 && sy < H + 600 && c.z > 0.6 && c.z < 1.6;
+    f.e.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) scale(${(c.z * 1.2).toFixed(3)})`; vis(f.e, on); });
+}
+
+// ---------------------------------------------------------------- moving parts as functions of t
+function qbez(p, u) { const a = (1 - u) * (1 - u), b = 2 * u * (1 - u), d = u * u; return [a * p.x0 + b * p.cx + d * p.x1, a * p.y0 + b * p.cy + d * p.y1]; }
+let HEART = [0, 0], TILE = [0, 0];
+function coinPos(t) { const u = S(t - 28.62, { k: 40, c: 11 }); const x = lerp(HEART[0], TILE[0], u), y = lerp(HEART[1], TILE[1], u) - 380 * Math.sin(Math.PI * clamp(u)); return [x, y, u]; }
+let MXO = 0;   // how far the mark sits left of the group centre in the lockup (measured from the word)
+
+function layout() {
+  // overview lockup: mark (half width 1.42 U) + gap 0.32 U + word, centred on PT
+  const ww = wordM.offsetWidth, half = (2 * 1.42 * UM + 0.32 * UM + ww) / 2; MXO = half - 1.42 * UM;
+  wordM.style.left = (-half + 2 * 1.42 * UM + 0.32 * UM) + 'px'; wordM.style.top = (-UM * 0.5) + 'px';
+  const we = wordE.offsetWidth, h2 = (2 * 1.42 * U14 + 0.32 * U14 + we) / 2; wordE._mx = h2 - 1.42 * U14;
+  wordE.style.left = (-h2 + 2 * 1.42 * U14 + 0.32 * U14) + 'px'; wordE.style.top = (-U14 * 0.55) + 'px';
+  PLANES.forEach(p => { p.len = p.path.getTotalLength(); p.path.style.strokeDasharray = `4 22`; });
+  BML = bm.getTotalLength();
+  const hp = local(heartBox, ph5.sh), tp = local(amts[1], ph4.sh);
+  HEART = [P12[0] - 460 + (-209 + hp[0] + 12) * PS, P12[1] + (-436 + hp[1] + 12) * PS];
+  TILE = [P13[0] - 460 + (-209 + tp[0] + amts[1].offsetWidth / 2) * PS, P13[1] + (-436 + tp[1] + 30) * PS];
+  chips.forEach(ch => { ch.style.left = '0px'; ch.style.top = '-48px'; });
+  buildCam();
+}
+
+// ---------------------------------------------------------------- the frame
+const gctx = $('ground').getContext('2d'), octx = $('over').getContext('2d');
+function frame(t) {
+  const c = cam(t), tq = tqf(t);
+  $('world').style.transform = `translate(${W / 2}px,${H / 2}px) scale(${c.z}) translate(${-c.x}px,${-c.y}px)`;
+
+  // ---- the mark (3D) and its screen anchors
+  const showM1 = t > 18.6 && t < 21.0, showM2 = t > 33.2;
+  const glOn = showM1 || showM2; vis($('gl'), glOn);
+  let markScr = [W / 2, H / 2], nodeScr = [W / 2, H / 2];
+  if (showM1) {
+    const u = S(t - 18.7, 'heavy'), d = clamp((t - 19.0) / 0.9), lk = S(t - 19.15, 'heavy');
+    MK.pose(t, u, d, -2.2 * (1 - S(t - 18.7, { k: 14, c: 7.5 })));
+    markScr = placeMark(c, PT[0] - MXO * lk, PT[1], UM);
+    MK.group.rotation.set(0.3 * (1 - u) + 0.02 * Math.sin(t * 0.8), -0.45 * (1 - u) + 0.03 * Math.sin(t * 0.55), 0);
+    const pw = clamp((t - 19.5) / 1.2); pass.position.set(MK.group.position.x - 3 * MK.group.scale.x + 6 * MK.group.scale.x * pw, 1.6, 2.2); pass.intensity = 20 * Math.sin(Math.PI * pw);
+    nodeScr = nodeScreen('lagos');
+  }
+  if (showM2) {
+    const u = S(t - 33.25, 'heavy'), d = clamp((t - 33.4) / 0.9), lk = S(t - 33.6, 'heavy');
+    MK.pose(t, u, d, -1.6 * (1 - S(t - 33.25, { k: 14, c: 7.5 })));
+    markScr = placeMark(c, P14[0] - wordE._mx * lk, P14[1] - 40, U14);
+    MK.group.rotation.set(0.3 * (1 - u) + 0.02 * Math.sin(t * 0.8), -0.45 * (1 - u) + 0.03 * Math.sin(t * 0.55), 0);
+    const pw = clamp((t - 34.2) / 1.2); pass.position.set(MK.group.position.x - 3 * MK.group.scale.x + 6 * MK.group.scale.x * pw, 1.6, 2.2); pass.intensity = 20 * Math.sin(Math.PI * pw);
+  }
+  if (glOn) renderer.render(scene, camera);
+
+  // ---- grounds
+  const AT = { mark: markScr, node: nodeScr };
+  const centre = f => f.cx != null ? [f.cx, f.cy] : AT[f.at];
+  let base = 0;
+  FLOODS.forEach((f, i) => { if (!f.over && t >= f.t) { const [cx, cy] = centre(f); const q = floodR(f, t, cx, cy); if (q.r >= q.far - 2 || t > 21) base = i; } });
+  KINDS[FLOODS[base].kind](gctx, t);
+  for (let i = base + 1; i < FLOODS.length; i++) { const f = FLOODS[i]; if (f.over || t < f.t) continue; const [cx, cy] = centre(f); paintFlood(gctx, f, t, cx, cy); }
+  octx.clearRect(0, 0, W, H);
+  for (const f of FLOODS) if (f.over && t >= f.t && t < f.end) { const [cx, cy] = centre(f); paintFlood(octx, f, t, cx, cy); }
+  drawTrails(t); drawFG(t, c);
+
+  // ---- B1: the first application
+  const s1 = t < 3.3; gshow(g1, s1);
+  if (s1) {
+    const fold = S(t - 0.95, { k: 200, c: 22 });
+    tf(ap1, 0, 0, press(t, 0.92)); ap1.style.transformOrigin = '780px 150px';
+    ap1.style.clipPath = t > 0.95 ? `inset(${(fold * 50).toFixed(1)}% ${(fold * 21).toFixed(1)}% ${(fold * 50).toFixed(1)}% ${(fold * 79).toFixed(1)}% round 40px)` : 'none';   // the card folds into its button
+    vis(ap1, fold < 0.97);
+    runLine(L1, t, 2.9);
+    moveCursor(cur1, t, [{ t: 0, x: 620, y: 260 }, { t: 0.15, x: 300, y: -90 }, { t: 1.2, x: 520, y: 160 }], [0.9], [0, 2.4]);
+  }
+  // planes and their dashed trails
+  PLANES.forEach((p, i) => { const u = S(t - p.t0, { k: 30, c: 9 }); const on = t > p.t0 && t < p.t0 + 2.6; vis(p.e, on && u < 0.985); vis(p.tr, t > p.t0 && t < 5.5);
+    if (!on && !(t > p.t0)) return; const q = qbez(p, u), q2 = qbez(p, Math.min(1, u + 0.01)); const ang = Math.atan2(q2[1] - q[1], q2[0] - q[0]) * 180 / Math.PI + 24;
+    p.e.style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) rotate(${ang.toFixed(1)}deg) scale(${(0.5 + 0.5 * S(t - p.t0, POP)).toFixed(3)})`;
+    p.path.style.stroke = t > 4.6 ? '#6f788a' : 'rgba(255,255,255,.6)';   // the trails go dead grey (a colour change, not an exit)
+    p.path.style.strokeDasharray = dashes(u * p.len, p.len);
+  });
+  // ---- B2: another, and another
+  const s2 = t > 2.5 && t < 5.9; gshow(g2, s2);
+  if (s2) {
+    ap2.forEach((w, i) => { const pt = [3.22, 3.55, 4.0][i], a = S(t - 2.85 - i * 0.08, CARD), fold = S(t - pt - 0.03, { k: 200, c: 22 });
+      tf(w, w._x, (1 - a) * 160, 0.62 * press(t, pt - 0.03)); const card = w.firstChild; card.style.transformOrigin = '780px 150px';
+      card.style.clipPath = t > pt ? `inset(${(fold * 50).toFixed(1)}% ${(fold * 21).toFixed(1)}% ${(fold * 50).toFixed(1)}% ${(fold * 79).toFixed(1)}% round 40px)` : 'none'; vis(w, a > 0.01 && fold < 0.97); });
+    const cn = Math.round(lerp(3, 50, clamp((t - 3.3) / 2.1) ** 1.6)); cnum.textContent = cn; tf(counter, -400, -360 + (1 - S(t - 3.1, CARD)) * -80, 1); vis(counter, t > 3.1);
+    runLine(L2, t, 5.2);
+    moveCursor(cur2, t, [{ t: 2.9, x: -500, y: 300 }, { t: 3.0, x: -640 + 180, y: 30 }, { t: 3.33, x: 180, y: 30, sp: { k: 260, c: 28 } }, { t: 3.75, x: 640 + 180, y: 30, sp: { k: 260, c: 28 } }, { t: 4.3, x: 900, y: 280 }], [3.19, 3.52, 3.97], [2.95, 4.8]);
+  }
+  // ---- B3: fifty, no reply
+  const s3 = t > 4.9 && t < 8.3; gshow(g3, s3);
+  if (s3) {
+    const a = S(t - 5.25, CARD); tf(inbox, 0, (1 - a) * 200, 0.9 + 0.1 * a); vis(inbox, a > 0.01);
+    const fall = S(t - 7.62, { k: 90, c: 16 }); if (t > 7.62) { inbox.style.transformOrigin = '470px 235px'; tf(inbox, 0, fall * 600, 1 + fall * 1.6); inbox.style.filter = `blur(${(fall * 12).toFixed(1)}px)`; inbox.style.opacity = 1 - clamp(fall * 1.4); } else { inbox.style.filter = 'none'; inbox.style.opacity = 1; }
+    runLine(L3, t, 7.55);
+    const sl = S(t - 7.0, { k: 300, c: 26 }), so = S(t - 7.62, SN);
+    slam3.style.transform = `scale(${(1.3 - 0.3 * sl - 0.06 * clamp(t - 7.1)).toFixed(4)}) translateY(${(so * 80).toFixed(1)}px)`; slam3.style.filter = `blur(${((1 - sl) * 18 + so * 14).toFixed(1)}px)`; slam3.style.opacity = clamp(sl * 1.6) * (1 - clamp(so * 1.3)); vis(slam3, t > 7.0);
+  }
+  // ---- B4–B8: the people
+  const sP = t > 7.4 && t < 19.6;
+  PEOPLE.forEach((o, i) => { gshow(o.g, sP);
+    if (!sP) return;
+    const a = S(t - (i === 0 ? 7.55 : o.t - 0.55), CARD);
+    // colour returns when the light passes (a growing circle from the beam's contact point), never a fade
+    const hit = beamHeadX(t) - o.p[0]; const r = clamp((hit + 500) / 1300);
+    o.col.style.clipPath = `circle(${(r * 140).toFixed(1)}% at 50% 50%)`; vis(o.col, r > 0);
+    // the photo becomes a node: rounds off, shrinks, and flies to its city on the globe
+    const nd = S(t - 18.66 - i * 0.05, { k: 70, c: 14 });
+    let tx = 0, ty = 0;
+    if (t > 18.66) { const ns = nodeScreenWorld(o.city, c); tx = (ns[0] - o.p[0] + 330) * nd; ty = (ns[1] - o.p[1]) * nd; }
+    const sz = lerp(1, 0.04, nd);
+    tf(o.ph, tx, (1 - a) * 240 + ty, (0.92 + 0.08 * a) * sz); o.ph.style.transformOrigin = '350px 430px';
+    o.ph.style.borderRadius = lerp(44, 430, nd) + 'px'; vis(o.ph, a > 0.01 && nd < 0.97);
+    o.whoParts.forEach((p, j) => word(p, t, o.t + 0.12 + j * 0.12, 18.4, 40));
+  });
+  // the clutter buries them, then the light blows it away
+  const sA = t > 15.2 && t < 19.4;
+  ADS.forEach((d, i) => { vis(d.e, sA && t > d.t0); if (!sA || t < d.t0) return;
+    const a = S(t - d.t0, { k: 420, c: 30 }); const hit = S(t - (BT0 + 0.04 + 0.9 * clamp((d.x - LX0) / (LX1 - LX0))), { k: 60, c: 12 });
+    const fx = Math.cos(d.dir) * 5200 * hit, fy = (Math.sin(d.dir) - 0.6) * 4200 * hit;
+    d.e.style.transform = `translate(${(d.x - d.e._w / 2 + fx).toFixed(1)}px,${(d.y - d.e._h / 2 + fy).toFixed(1)}px) scale(${(1.7 * (1.35 - 0.35 * a)).toFixed(3)})`;
+    d.e.style.filter = hit > 0.02 ? `blur(${(hit * 16).toFixed(1)}px)` : (a < 0.95 ? `blur(${((1 - a) * 8).toFixed(1)}px)` : 'none'); });
+  runLine(LB, t, 16.75); runLine(LQ, t, 18.5);
+  // the beam: draws across, then retracts from its tail into the globe's network
+  vis(beam, t > BT0 - 0.05 && t < 19.0);
+  if (t > BT0 - 0.05 && t < 19.0) { const head = camMove(t, (BT0 + BT1) / 2, 0.22) * BML, tail = S(t - 18.45, { k: 60, c: 14 }) * BML;
+    [bm, bm2].forEach(p => { p.style.strokeDasharray = `0 ${tail.toFixed(1)} ${(head - tail).toFixed(1)} ${BML * 2}`; }); }
+  // the overview lockup word
+  gshow(gM, t > 18.9 && t < 21.0);
+  if (t > 18.9 && t < 21.0) wordM.querySelectorAll('span').forEach((s, i) => { const a = S(t - 19.2 - i * 0.05, 'heavy'); s.style.transform = `translateY(${((1 - a) * 0.4 * UM).toFixed(1)}px)`; s.style.clipPath = `inset(-20% -10% ${((1 - a) * 100).toFixed(1)}% -10%)`; });
+
+  // ---- B10: post a request, pros answer
+  const s10 = t > 20.9 && t < 24.6; gshow(ph1.g, s10); gshow(ph2.g, s10); gshow(C10a.g, s10); gshow(C10b.g, s10);
+  if (s10) {
+    const a = S(t - 21.0, CARD), sw = S(t - 22.2, { k: 220, c: 24 });
+    tf(ph1.sh, 0, (1 - a) * 300 - sw * 0, (0.3 + 0.7 * a) * (1 - 0.0 * sw)); ph1.sh.style.transformOrigin = '209px 436px';
+    // the composer slides up out of the screen and the offers screen rises into the same phone (a morph inside a fixed box)
+    ph1.ph.style.transform = `translateY(${(-sw * 880).toFixed(1)}px)`;
+    tf(ph2.sh, 0, (1 - a) * 300, (0.3 + 0.7 * a)); ph2.sh.style.transformOrigin = '209px 436px'; ph2.sh.style.clipPath = `inset(${((1 - sw) * 100).toFixed(1)}% 0 0 0 round 64px)`;
+    ph2.sh.style.background = 'transparent'; ph2.sh.style.boxShadow = 'none'; ph2.ph.style.transform = `translateY(${((1 - sw) * 880).toFixed(1)}px)`; vis(ph2.sh, sw > 0.001);
+    const n = Math.round(clamp((tq - 21.15) / 0.85) * TYPED.length); typeEl.firstChild.textContent = TYPED.slice(0, n);
+    typeCaret.style.opacity = Math.floor(t * 3) % 2 ? 1 : 0;
+    postBtn.style.transform = `scale(${press(t, 22.05).toFixed(4)})`;
+    offers.forEach((o, i) => { const p = S(t - 22.45 - i * 0.16, POP); o.style.transform = `translateY(${((1 - p) * 60).toFixed(1)}px) scale(${(0.9 + 0.1 * p).toFixed(3)})`; o.style.opacity = clamp(p * 1.8) * (i === 3 ? 0.55 : 1); });
+    const bp = local(postBtn, ph1.sh);
+    moveCursor(cur10, t, [{ t: 21.0, x: 500, y: 400 }, { t: 21.7, x: -209 + bp[0] + 230, y: -436 + bp[1] + 30 }, { t: 22.4, x: 360, y: 300 }], [22.02], [21.6, 22.9]);
+    runLine(C10a.L, t, 23.7); runLine(C10b.L, t, 23.7);
+  }
+  // ---- B11: jobs everywhere
+  const s11 = t > 23.3 && t < 27.6; gshow(ph3.g, s11); gshow(C11a.g, s11); gshow(C11b.g, s11); gshow(gCity, s11);
+  if (s11) {
+    const a = S(t - 23.7, CARD); tf(ph3.sh, 0, (1 - a) * 240, 0.85 + 0.15 * a);
+    jobs.forEach((j, i) => { const p = S(t - 24.0 - i * 0.12, POP); j.style.transform = `translateY(${((1 - p) * 60).toFixed(1)}px)`; j.style.opacity = clamp(p * 1.8); });
+    runLine(C11a.L, t, 26.85); runLine(C11b.L, t, 26.85);
+    // one chip place, many cities: swaps every 0.25 s (on the drawing), rises in on its own spring
+    const ci = clamp(Math.floor((tq - 24.9) / 0.25), 0, CITIES.length - 1), cin = S(t - 24.9, POP);
+    chips.forEach((ch, i) => { vis(ch, t > 24.9 && i === ci && t < 26.85); ch.style.transform = `translateY(${((1 - cin) * 40).toFixed(1)}px)`; });
+  }
+  // ---- B12: share your work, get seen
+  const s12 = t > 26.5 && t < 29.4; gshow(ph5.g, s12); gshow(C12a.g, s12); gshow(C12b.g, s12);
+  if (s12) {
+    const a = S(t - 26.9, CARD); tf(ph5.sh, 0, (1 - a) * -240, 0.85 + 0.15 * a);
+    likeNum.textContent = Math.round(lerp(1204, 2418, clamp((t - 27.3) / 1.0) ** 0.7)).toLocaleString('en-US');
+    const hp = S(t - 27.9, POP); heart.style.transform = `scale(${(1 + 0.5 * (hp - S(t - 28.05, POP))).toFixed(3)})`;
+    runLine(C12a.L, t, 28.7); runLine(C12b.L, t, 28.7);
+  }
+  // the heart turns into a gold coin and rides the whip to the tip
+  vis(coin, t > 28.5 && t < 29.7);
+  if (t > 28.5 && t < 29.7) { const [x, y, u] = coinPos(t); const g = S(t - 28.5, POP); coin.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(0.3 + 0.7 * g - 0.4 * S(t - 29.45, SN)).toFixed(3)}) rotate(${(u * 360).toFixed(1)}deg)`; }
+  // ---- B13: and when it's great, get tipped
+  const s13 = t > 28.3 && t < 31.3; gshow(ph4.g, s13); gshow(C13a.g, s13); gshow(C13b.g, s13);
+  if (s13) {
+    const a = S(t - 28.75, CARD); tf(ph4.sh, 0, (1 - a) * 240, 0.85 + 0.15 * a);
+    const up = S(t - 28.95, CARD); sheet.style.transform = `translateY(${((1 - up) * 470).toFixed(1)}px)`;
+    amts[1].classList.toggle('on', t > 29.45); amts[1].style.transform = `scale(${(1 + 0.08 * (S(t - 29.45, POP) - S(t - 29.6, POP))).toFixed(3)})`;
+    const pp = S(t - 29.96, POP); pts.style.transform = `translateY(${((1 - pp) * 30).toFixed(1)}px) scale(${(0.9 + 0.1 * pp).toFixed(3)})`; pts.style.opacity = clamp(pp * 1.8);
+    sendBtn.style.transform = `scale(${press(t, 30.35).toFixed(4)})`;
+    const sp = local(sendBtn, ph4.sh);
+    moveCursor(cur13, t, [{ t: 29.2, x: 520, y: 480 }, { t: 29.8, x: -209 + sp[0] + 240, y: -436 + sp[1] + 30 }, { t: 30.6, x: 420, y: 420 }], [30.32], [29.6, 30.9]);
+    runLine(C13a.L, t, 30.65); runLine(C13b.L, t, 30.65);
+  }
+  // ---- B14–B15: three slams, then the mark and the word
+  const s14 = t > 30.5; gshow(g14, s14);
+  if (s14) {
+    const col = S(t - 33.05, { k: 140, c: 20 });   // the three lines gather into the centre as the mark is born there
+    S14.forEach((e, i) => { const a = S(t - e._t, { k: 300, c: 26 });
+      const y = (1 - col) * 0 + col * (300 - i * 200);
+      e.style.transform = `translateY(${y.toFixed(1)}px) scale(${((1.25 - 0.25 * a) * (1 - 0.92 * col)).toFixed(4)})`; e.style.filter = `blur(${((1 - a) * 16 + col * 14).toFixed(1)}px)`;
+      e.style.opacity = clamp(a * 1.6) * (1 - clamp((col - 0.5) * 2.2)); vis(e, t > e._t && col < 0.95); });
+    wordE.querySelectorAll('span').forEach((s, i) => { const a = S(t - 33.6 - i * 0.05, 'heavy'); s.style.transform = `translateY(${((1 - a) * 70).toFixed(1)}px)`; s.style.clipPath = `inset(-20% -10% ${((1 - a) * 100).toFixed(1)}% -10%)`; });
+    vis(wordE, t > 33.55); wordE.style.translate = `${((1 - S(t - 33.6, 'heavy')) * -0).toFixed(1)}px 0`;
+    const gp = S(t - 34.1, CARD); getE.style.transform = `translateY(${((1 - gp) * 40).toFixed(1)}px)`; getE.style.filter = `blur(${((1 - gp) * 3).toFixed(1)}px)`; getE.style.opacity = clamp(gp * 1.6); vis(getE, t > 34.1);
+  }
+}
+// a city node's position in world coordinates (for photos flying into the globe)
+function nodeScreenWorld(city, c) { const [sx, sy] = nodeScreen(city); return [c.x + (sx - W / 2) / c.z, c.y + (sy - H / 2) / c.z]; }
+const dashes = (drawn, len) => { let s = '', d = 0; while (d + 26 < drawn) { s += '4 22 '; d += 26; } return s + `0 ${len * 2}`; };
+
+await document.fonts.ready;
+await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+layout();
+window.seek = t => { frame(Math.min(DUR, Math.max(0, t))); };
+window.__dur = DUR;
+window.seek(0);
+window.__ready = true;
+</script>

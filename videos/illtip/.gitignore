@@ -1,0 +1,5 @@
+sound/*.wav
+sound/vo/
+sound/music/*.mp3
+sound/music/*.json
+film/renders/
