@@ -37,6 +37,20 @@ WH = fade(seg(drm + oth * 0, 3.2, 3.62), .05, .12)
 KICK = fade(seg(drm, 5.365, 5.66), .002, .05)
 HP = lambda x, f: np.stack([sosfilt(butter(2, f, 'high', fs=SR, output='sos'), x[:, c]) for c in range(2)], 1)
 TICK = HP(TH[0], 2500) * 3
+# ---- round 3 (the user's second reference, ref3): its sound effects replace the kit above when its stems are given
+LOGOHIT = None
+if len(sys.argv) > 2:
+    D3 = sys.argv[2]; d3 = sf.read(f'{D3}/drums.wav')[0]; m3 = d3 + sf.read(f'{D3}/bass.wav')[0] + sf.read(f'{D3}/other.wav')[0]
+    nz = lambda x, p=.5: x * (p / np.abs(x).max())
+    cut = lambda x, a, b, fi=.002, fo=.04: nz(fade(seg(x, a, b), fi, fo))
+    POPA, POPB = cut(d3, 4.115, 4.30), cut(d3, 3.775, 3.95)            # its word pops: a sharp pop with a low body, a soft one
+    TICKA, TICKB = cut(d3, 7.198, 7.30, .001, .03), cut(d3, 27.775, 27.90, .001, .04)   # its clicks
+    TH = [POPA, POPB, POPA * .85, POPB * 1.1]
+    WH = cut(d3, 20.72, 21.15, .08, .12)                                 # its air whoosh
+    SUB = cut(d3, 14.65, 14.86, .002, .06); KICK = SUB.copy(); KICK[:len(POPA)] += .6 * POPA[:len(SUB)]
+    TICK = TICKA * 1.4
+    LOGOHIT = nz(fade(seg(m3, 44.70, 46.6), .002, .6), .9)              # its closing logo hit
+    print('sfx kit: ref3')
 sfx = np.zeros((N, 2)); k = [0]
 def thock(t, g=1.0): put(sfx, TH[k[0] % 4], t - .004, g); k[0] += 1
 def whoosh(t, dur=.42, g=1.0): x = WH if abs(dur - .42) < .01 else resample(WH, int(dur * SR)); put(sfx, x, t - dur / 2, g)
@@ -62,4 +76,6 @@ for t, g in [(1.15, .8), (1.6, .55), (2.05, .5), (3.0, .35), (5.3, .7), (7.62, .
 for t in [7.0, 30.82, 31.62, 32.5]: put(sfx, KICK, t - .004, .9); thock(t, .8)                        # slams
 for t0, n in [(20.9, 6), (23.7, 6), (26.85, 6), (28.7, 6), (30.6, 4)]:
     for j in range(n): thock(t0 + j * .07 + .05, .25)
+if LOGOHIT is not None: put(sfx, LOGOHIT, 33.22, .8)
+for t in [5.25, 7.55]: put(sfx, TICK, t, .6)
 sfx *= 1.4 / np.abs(sfx).max(); sf.write('sfx.wav', sfx.astype(np.float32), SR, subtype='FLOAT'); print('sfx ok')

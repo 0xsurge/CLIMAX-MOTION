@@ -10,15 +10,19 @@
 @font-face{font-family:P;src:url(../assets/fonts/Poppins-Medium.ttf);font-weight:500}
 @font-face{font-family:P;src:url(../assets/fonts/Poppins-SemiBold.ttf);font-weight:600}
 @font-face{font-family:P;src:url(../assets/fonts/Poppins-Bold.ttf);font-weight:700}
+/* display face (from the user's reference): Inter Display, OFL */
+@font-face{font-family:D;src:url(../assets/fonts/InterDisplay-Medium.otf);font-weight:500}
+@font-face{font-family:D;src:url(../assets/fonts/InterDisplay-SemiBold.otf);font-weight:600}
+@font-face{font-family:D;src:url(../assets/fonts/InterDisplay-Bold.otf);font-weight:700}
 *{box-sizing:border-box;margin:0}
 html,body{background:#000;overflow:hidden}
-#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:P,sans-serif;background:#262c37}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:D,sans-serif;background:#262c37}
 canvas.full,div.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
 #halftone{pointer-events:none;mix-blend-mode:overlay;opacity:.42;background:radial-gradient(circle,rgba(0,0,0,.55) 0 38%,rgba(255,255,255,.25) 44%) 0 0/4px 4px}
 #world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
 .g{position:absolute;left:0;top:0;width:0;height:0}
 .a{position:absolute}
-.line{position:absolute;left:-1800px;width:3600px;display:flex;justify-content:center;align-items:center;gap:0 .26em;white-space:nowrap;font:600 76px/1.15 P;letter-spacing:-.02em;color:#fff}
+.line{position:absolute;left:-1800px;width:3600px;display:flex;justify-content:center;align-items:center;gap:0 .26em;white-space:nowrap;font:600 76px/1.15 D;letter-spacing:-.03em;color:#fff}
 .line.l{justify-content:flex-start;left:0}
 .line > span{display:inline-block}
 .ink{color:#0f1b2d}
@@ -29,37 +33,37 @@ canvas.full,div.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .cur{position:absolute;left:0;top:0;width:110px;height:110px;transform-origin:8px 8px}
 /* problem UI (desaturated) */
 .apply{position:absolute;width:980px;height:300px;border-radius:40px;background:#e6e9ef;box-shadow:0 30px 70px rgba(0,0,0,.35);display:flex;align-items:center;gap:34px;padding:0 44px;color:#1d2330}
-.apply .co{width:116px;height:116px;border-radius:30px;background:#8a93a5;color:#fff;font:700 46px/116px P;text-align:center;flex:none}
-.apply .tt{font:600 50px/1.15 P;letter-spacing:-.02em}
-.apply .sb{font:500 34px/1 P;color:#5d6678;margin-top:12px}
-.apply .bt{margin-left:auto;height:104px;padding:0 48px;border-radius:28px;background:#56627a;color:#fff;font:600 44px/104px P;flex:none}
-.counter{position:absolute;display:flex;align-items:center;gap:26px;height:120px;padding:0 44px;border-radius:60px;background:rgba(255,255,255,.1);color:#fff;font:500 44px/1 P;white-space:nowrap}
-.counter b{font:700 70px/1 P;font-variant-numeric:tabular-nums;min-width:96px;text-align:right}
+.apply .co{width:116px;height:116px;border-radius:30px;background:#8a93a5;color:#fff;font:700 46px/116px D;text-align:center;flex:none}
+.apply .tt{font:600 50px/1.15 D;letter-spacing:-.02em}
+.apply .sb{font:500 34px/1 D;color:#5d6678;margin-top:12px}
+.apply .bt{margin-left:auto;height:104px;padding:0 48px;border-radius:28px;background:#56627a;color:#fff;font:600 44px/104px D;flex:none}
+.counter{position:absolute;display:flex;align-items:center;gap:26px;height:120px;padding:0 44px;border-radius:60px;background:rgba(255,255,255,.1);color:#fff;font:500 44px/1 D;white-space:nowrap}
+.counter b{font:700 70px/1 D;font-variant-numeric:tabular-nums;min-width:96px;text-align:right}
 .inbox{position:absolute;width:940px;height:470px;border-radius:44px;background:#e6e9ef;box-shadow:0 30px 70px rgba(0,0,0,.35);color:#1d2330;padding:44px 52px}
-.inbox h3{font:600 56px/1 P;letter-spacing:-.02em;display:flex;align-items:center;gap:22px}
-.inbox h3 i{font:600 34px/1 P;font-style:normal;color:#5d6678;background:#d3d8e1;border-radius:24px;padding:10px 22px}
-.inbox .em{display:flex;flex-direction:column;align-items:center;margin-top:48px;color:#5d6678;font:500 44px/1 P;gap:28px}
-.slam{position:absolute;left:-1800px;width:3600px;text-align:center;font:700 190px/1 P;letter-spacing:-.04em;color:#fff;white-space:nowrap}
+.inbox h3{font:600 56px/1 D;letter-spacing:-.02em;display:flex;align-items:center;gap:22px}
+.inbox h3 i{font:600 34px/1 D;font-style:normal;color:#5d6678;background:#d3d8e1;border-radius:24px;padding:10px 22px}
+.inbox .em{display:flex;flex-direction:column;align-items:center;margin-top:48px;color:#5d6678;font:500 44px/1 D;gap:28px}
+.slam{position:absolute;left:-1800px;width:3600px;text-align:center;font:700 190px/1 D;letter-spacing:-.04em;color:#fff;white-space:nowrap}
 .photo{position:absolute;width:700px;height:860px;border-radius:44px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.45);background:#333}
 .photo img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
 .who{position:absolute;color:#fff;white-space:nowrap}
-.who .nm{font:700 112px/1 P;letter-spacing:-.035em}
-.who .ln{font:600 52px/1.2 P;letter-spacing:-.02em;margin-top:22px}
-.who .tag{display:inline-block;margin-top:30px;font:600 40px/1 P;padding:16px 28px;border-radius:30px;background:rgba(255,255,255,.12)}
+.who .nm{font:700 112px/1 D;letter-spacing:-.035em}
+.who .ln{font:600 52px/1.2 D;letter-spacing:-.02em;margin-top:22px}
+.who .tag{display:inline-block;margin-top:30px;font:600 40px/1 D;padding:16px 28px;border-radius:30px;background:rgba(255,255,255,.12)}
 .ad{position:absolute;border-radius:34px;background:#dfe3ea;box-shadow:0 26px 60px rgba(0,0,0,.4);color:#1d2330;overflow:hidden}
-.ad .hd{display:flex;align-items:center;gap:18px;padding:26px 30px;font:600 38px/1 P}
+.ad .hd{display:flex;align-items:center;gap:18px;padding:26px 30px;font:600 38px/1 D}
 .ad .hd i{width:60px;height:60px;border-radius:30px;background:#a9b1bf;flex:none}
-.ad .hd s{text-decoration:none;font:500 30px/1 P;color:#6b7486;margin-left:auto}
+.ad .hd s{text-decoration:none;font:500 30px/1 D;color:#6b7486;margin-left:auto}
 .ad .im{margin:0 30px;border-radius:22px;background:linear-gradient(135deg,#b7bfcc,#cdd3dd)}
 .srow{position:absolute;left:-490px;top:-65px;width:980px;height:130px;border-radius:32px;background:#e6e9ef;box-shadow:0 24px 56px rgba(0,0,0,.32);display:flex;align-items:center;gap:26px;padding:0 30px;color:#1d2330;transform-origin:50% 100%}
-.srow .co{width:84px;height:84px;border-radius:22px;background:#8a93a5;color:#fff;font:700 32px/84px P;text-align:center;flex:none}
-.srow .tt{font:600 40px/1.1 P;white-space:nowrap;letter-spacing:-.02em}
-.srow .sb{font:500 28px/1 P;color:#5d6678;margin-top:8px}
-.sbadge{display:flex;align-items:center;justify-content:flex-end;gap:14px;height:84px;padding:0 26px 0 12px;border-radius:42px;font:600 38px/1 P;color:#2e3646;white-space:nowrap}
+.srow .co{width:84px;height:84px;border-radius:22px;background:#8a93a5;color:#fff;font:700 32px/84px D;text-align:center;flex:none}
+.srow .tt{font:600 40px/1.1 D;white-space:nowrap;letter-spacing:-.02em}
+.srow .sb{font:500 28px/1 D;color:#5d6678;margin-top:8px}
+.sbadge{display:flex;align-items:center;justify-content:flex-end;gap:14px;height:84px;padding:0 26px 0 12px;border-radius:42px;font:600 38px/1 D;color:#2e3646;white-space:nowrap}
 .srow .sbadge{margin-left:auto}
 .spill{position:absolute;left:0;top:0;background:#e6e9ef;box-shadow:0 24px 56px rgba(0,0,0,.32);z-index:40}
-.pill{position:absolute;display:flex;align-items:center;gap:16px;height:104px;padding:0 38px;border-radius:52px;background:#dfe3ea;color:#1d2330;font:700 46px/1 P;white-space:nowrap;box-shadow:0 22px 50px rgba(0,0,0,.4)}
-.pill small{font:500 34px/1 P;color:#5d6678}
+.pill{position:absolute;display:flex;align-items:center;gap:16px;height:104px;padding:0 38px;border-radius:52px;background:#dfe3ea;color:#1d2330;font:700 46px/1 D;white-space:nowrap;box-shadow:0 22px 50px rgba(0,0,0,.4)}
+.pill small{font:500 34px/1 D;color:#5d6678}
 /* phones */
 .pshell{position:absolute;overflow:hidden;width:418px;height:872px;left:-209px;top:-436px;border-radius:64px;background:#0f1b2d;padding:14px;box-shadow:0 50px 110px rgba(15,27,45,.28),0 12px 30px rgba(15,27,45,.18)}
 .ui .phone{border-radius:50px!important}
@@ -75,17 +79,17 @@ canvas.full,div.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .tap{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:28px;background:rgba(15,27,45,.2);box-shadow:0 0 0 3px rgba(255,255,255,.9);z-index:20}
 .word{position:absolute;font:700 168px/1 P;letter-spacing:-.035em;color:#0f1b2d;white-space:nowrap}
 .word span{display:inline-block}
-.city{position:absolute;display:flex;align-items:center;gap:18px;height:96px;padding:0 34px 0 22px;border-radius:48px;background:#fff;color:#0f1b2d;font:600 42px/1 P;white-space:nowrap;box-shadow:0 18px 44px rgba(15,27,45,.16)}
+.city{position:absolute;display:flex;align-items:center;gap:18px;height:96px;padding:0 34px 0 22px;border-radius:48px;background:#fff;color:#0f1b2d;font:600 42px/1 D;white-space:nowrap;box-shadow:0 18px 44px rgba(15,27,45,.16)}
 .city i{width:52px;height:52px;border-radius:26px;flex:none}
-.city small{font:500 34px/1 P;color:#4a5874}
-.coin{position:absolute;width:120px;height:120px;left:-60px;top:-60px;border-radius:60px;background:radial-gradient(circle at 35% 30%,#ffe486,#f5b301 55%,#d99a00);box-shadow:inset 0 -6px 0 rgba(140,90,0,.35),0 16px 34px rgba(170,110,0,.4);color:#5a3f00;font:700 60px/120px P;text-align:center}
-.chip2{position:absolute;display:flex;align-items:center;gap:18px;height:92px;padding:0 34px 0 14px;border-radius:46px;background:#fff;color:#0f1b2d;font:600 40px/1 P;white-space:nowrap;box-shadow:0 20px 46px rgba(15,27,45,.16);z-index:-1}
+.city small{font:500 34px/1 D;color:#4a5874}
+.coin{position:absolute;width:120px;height:120px;left:-60px;top:-60px;border-radius:60px;background:radial-gradient(circle at 35% 30%,#ffe486,#f5b301 55%,#d99a00);box-shadow:inset 0 -6px 0 rgba(140,90,0,.35),0 16px 34px rgba(170,110,0,.4);color:#5a3f00;font:700 60px/120px D;text-align:center}
+.chip2{position:absolute;display:flex;align-items:center;gap:18px;height:92px;padding:0 34px 0 14px;border-radius:46px;background:#fff;color:#0f1b2d;font:600 40px/1 D;white-space:nowrap;box-shadow:0 20px 46px rgba(15,27,45,.16);z-index:-1}
 .chip2 img{width:64px;height:64px;border-radius:32px;object-fit:cover;flex:none}
 .chip2 i{width:22px;height:22px;border-radius:11px;flex:none;margin-left:20px}
 .chip2 b{color:#3f4ff5}
 .crowd{position:absolute;width:540px;height:640px;border-radius:40px;overflow:hidden;box-shadow:0 36px 80px rgba(0,0,0,.45);background:#333;z-index:10}
 .crowd img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
-.get{position:absolute;left:-1000px;width:2000px;text-align:center;font:500 40px/1 P;color:#4a5874}
+.get{position:absolute;left:-1000px;width:2000px;text-align:center;font:500 40px/1 D;color:#4a5874}
 </style>
 <div id="stage">
   <canvas id="ground" class="full" width="1920" height="1080" style="z-index:1"></canvas>
@@ -156,7 +160,7 @@ const JOBS = [['Customer Support Consultant', 'Remote · Brazil', 'CS'], ['QA CM
 const applyCard = (parent, j) => el('div', 'apply', parent, `<div class="co">${j[2]}</div><div><div class="tt">${j[0]}</div><div class="sb">${j[1]}</div></div><div class="bt">Apply</div>`);
 const g1 = group(...P1);
 const ap1 = applyCard(g1, JOBS[0]); Object.assign(ap1.style, { left: '-490px', top: '-260px' });
-const L1 = line(g1, 250, [['You', 0.3], ['send', 0.45], ['the', 0.7], ['application.', 0.86]], '', '600 84px/1.15 P');
+const L1 = line(g1, 250, [['You', 0.3], ['send', 0.45], ['the', 0.7], ['application.', 0.86]], '', '600 84px/1.15 D');
 const cur1 = cursor(g1, true);
 const plane = `<svg viewBox="0 0 120 120" width="150" height="150"><path d="M8 58 L112 12 L82 110 L58 72 Z" fill="#fff"/><path d="M58 72 L112 12 L46 66 Z" fill="#c9d0dc"/></svg>`;
 const g2 = group(...P2);
@@ -171,13 +175,13 @@ const ROWS = SJOBS.map((j, k) => { const e = el('div', 'srow', g2, `<div class="
   e.style.zIndex = k + 1; return { e, t0: RT[k], st: e.querySelector('.sbadge'), ck: e.querySelector('path') }; });
 const spill = el('div', 'sbadge spill', g2, `${CHK}<span>Sent</span>`); const spillCk = spill.querySelector('path'), spillW = spill.querySelector('span');
 const counter = el('div', 'counter', g2, `<span>Applications sent</span><b>1</b>`); const cnum = counter.querySelector('b');
-const L2 = line(g2, 480, [['Then', 3.05], ['another.', 3.2], ['And', 3.5], ['another.', 3.96]], '', '600 84px/1.15 P');
+const L2 = line(g2, 480, [['Then', 3.05], ['another.', 3.2], ['And', 3.5], ['another.', 3.96]], '', '600 84px/1.15 D');
 const rowY = n => n <= 3 ? -300 + n * 150 : 150 + (n - 3) * 16;          // newest rows on top; older ones compress into a stack
 const rowS = n => n <= 3 ? 1 : Math.max(0.72, 1 - 0.035 * (n - 3));
 const g3 = group(...P3);
 const inbox = el('div', 'inbox', g3, `<h3>Inbox <i>0 new</i></h3><div class="em"><svg width="150" height="120" viewBox="0 0 150 120" fill="none" stroke="#8a93a5" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M10 64 L32 14 H118 L140 64 V106 H10 Z"/><path d="M10 64 H50 L58 80 H92 L100 64 H140"/></svg>No replies yet</div>`);
 Object.assign(inbox.style, { left: '-470px', top: '-235px' });
-const L3 = line(g3, -360, [['Fifty', 5.65], ['applications.', 5.95]], '', '600 84px/1.15 P');
+const L3 = line(g3, -360, [['Fifty', 5.65], ['applications.', 5.95]], '', '600 84px/1.15 D');
 const slam3 = el('div', 'slam', g3, 'No reply.'); slam3.style.top = '300px';
 
 // ---------------------------------------------------------------- B4–B9: the people, buried, then seen
@@ -213,11 +217,11 @@ const CROWDP = [...[0, 1, 2, 3, 4, 5, 6, 7].map(k => [PT[0] + (k - 3.5) * 640, P
 const CITYK = ['london', 'berlin', 'lagos', 'cairo', 'toronto', 'sao', 'nairobi', 'accra'];
 const CR = CROWD.map(([img, pos], k) => { const e = el('div', 'crowd', $('world'), `<img src="${PE}${img}.jpg" style="object-position:${pos};filter:grayscale(1) brightness(.85)"><img class="c" src="${PE}${img}.jpg" style="object-position:${pos}">`);
   const [x, y] = CROWDP[k]; Object.assign(e.style, { left: (x - 270) + 'px', top: (y - 320) + 'px', transformOrigin: '270px 320px' }); return { e, x, y, col: e.querySelector('img.c'), city: CITYK[k % CITYK.length], t0: 14.95 + k * 0.045 }; });
-const LB = line($('world'), 0, [['But', 15.24], ['no', 15.42], ['one', 15.64], ['sees', 15.9], ['them.', 16.14]], '', '700 200px/1.15 P');
+const LB = line($('world'), 0, [['But', 15.24], ['no', 15.42], ['one', 15.64], ['sees', 15.9], ['them.', 16.14]], '', '700 200px/1.15 D');
 LB.l.style.top = (PT[1] - 1060) + 'px'; LB.l.style.left = (PT[0] - 1800) + 'px'; LB.l.style.height = '240px'; LB.l.style.zIndex = 200;
-const LN = line($('world'), 0, [['Now,', 18.9], ["there's", 19.18], ['an', 19.52], ['app', 19.64, 'blue'], ['for', 19.82], ['that.', 19.98]], 'ink', '700 200px/1.15 P');
+const LN = line($('world'), 0, [['Now,', 18.9], ["there's", 19.18], ['an', 19.52], ['app', 19.64, 'blue'], ['for', 19.82], ['that.', 19.98]], 'ink', '700 200px/1.15 D');
 LN.l.style.top = (PT[1] - 120) + 'px'; LN.l.style.left = (PT[0] - 1800) + 'px'; LN.l.style.height = '240px'; LN.l.style.zIndex = 200;
-const LQ = line($('world'), 0, [['What', 16.88], ['if', 17.06], ['great', 17.2, 'acc'], ['work', 17.42, 'acc'], ['came', 17.66], ['first?', 17.92]], '', '700 200px/1.15 P');
+const LQ = line($('world'), 0, [['What', 16.88], ['if', 17.06], ['great', 17.2, 'acc'], ['work', 17.42, 'acc'], ['came', 17.66], ['first?', 17.92]], '', '700 200px/1.15 D');
 LQ.l.style.top = (PT[1] - 1060) + 'px'; LQ.l.style.left = (PT[0] - 1800) + 'px'; LQ.l.style.height = '240px'; LQ.l.style.zIndex = 200;
 // the light line: one stroke through the three people
 const LX0 = PK[0] - 2300, LX1 = PA[0] + 2300;
@@ -286,7 +290,7 @@ const typeEl = ph1.q('.field .t'), typeCaret = ph1.q('.field .caret'); const TYP
 const offers = ph2.qa('.offer'), jobs = ph3.qa('.job'), likeNum = ph5.q('.act .num'), heart = ph5.q('.act .heart'), heartBox = heart.parentNode;
 const sheet = ph4.q('.sheet'), amts = ph4.qa('.amt'), pts = ph4.q('.pts'), sendBtn = ph4.q('.btn.gold'), postBtn = ph1.q('.btn');
 amts[1].classList.remove('on');
-const capL = (P, y, items, font = '600 84px/1.15 P') => { const g = group(P[0] - 30, P[1]); const L = line(g, y, items, 'l ink', font); return { g, L }; };
+const capL = (P, y, items, font = '600 84px/1.15 D') => { const g = group(P[0] - 30, P[1]); const L = line(g, y, items, 'l ink', font); return { g, L }; };
 const C10a = capL(P10, -70, [['Post', 21.28], ['what', 21.4], ['you', 21.52], ['need.', 21.66, 'blue']]);
 const C10b = capL(P10, 60, [['Pros', 22.34], ['answer', 22.48], ['fast.', 22.9, 'blue']]);
 const C11a = capL(P11, -130, [['Find', 23.88], ['remote', 24.16]]);
@@ -320,7 +324,7 @@ function drawBG(t) { BGX.forEach(b => { const v = t > b.on[0] && t < b.on[1]; vi
 
 // ---------------------------------------------------------------- B14–B15: the close
 const g14 = group(...P14);
-const S14 = [['Find work.', 30.82], ['Get seen.', 31.62], ['Get <span class="hlg">tipped.</span>', 32.5]].map(([h, t0], i) => { const e = el('div', 'slam', g14, h); e.style.top = (-300 + i * 200) + 'px'; e.style.color = '#0f1b2d'; e.style.font = '700 170px/1 P'; e._t = t0; return e; });
+const S14 = [['Find work.', 30.82], ['Get seen.', 31.62], ['Get <span class="hlg">tipped.</span>', 32.5]].map(([h, t0], i) => { const e = el('div', 'slam', g14, h); e.style.top = (-300 + i * 200) + 'px'; e.style.color = '#0f1b2d'; e.style.font = '700 170px/1 D'; e._t = t0; return e; });
 const wordE = el('div', 'word', g14, [..."i'llTip"].map(c => `<span>${c}</span>`).join('')); wordE.style.font = `700 ${Math.round(U14 * 0.78)}px/1 P`;
 const getE = el('div', 'get', g14, 'Free on iPhone and Android'); getE.style.top = (U14 * 1.75) + 'px';
 
@@ -549,7 +553,7 @@ function frame(t) {
     const nOf = k => { let n = 0; for (let j = k + 1; j < ROWS.length; j++) n += S(t - ROWS[j].t0, CARD); return n; };
     ROWS.forEach((r, k) => { const n = nOf(k), a = k ? S(t - r.t0, { k: 260, c: 26 }) : 1, y = rowY(n) + 6 * Math.sin(t * 1.4 + k);
       r.e.style.transform = `translate(0px,${(y - (1 - a) * 50).toFixed(1)}px) scale(${(rowS(n) * (0.82 + 0.18 * a)).toFixed(4)})`;
-      r.e.style.opacity = clamp(a * 1.6).toFixed(3); vis(r.e, t > r.t0);
+      r.e.style.opacity = clamp(a * 3.2).toFixed(3); vis(r.e, t > r.t0);
       { const fo = (1 - clamp((n - 3) * 1.5)).toFixed(3); for (const ch of r.e.children) ch.style.opacity = fo; }
       r.ck.style.strokeDashoffset = k ? (1 - S(t - r.t0 - 0.1, { k: 220, c: 24 })).toFixed(3) : '0';
       if (k === 0) { const c = S(t - 3.16, { k: 200, c: 22 }), i = v => (v * (1 - c)).toFixed(1) + 'px';   // the card opens out of its badge
