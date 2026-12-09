@@ -138,7 +138,7 @@ const press = (t, at) => 1 - 0.06 * (S(t - at, SN) - S(t - at - 0.1, SN));
 // ---------------------------------------------------------------- world places
 const P1 = [0, 0], P2 = [2200, 0], P3 = [2200, 1350];
 const PK = [1100, 2950], PT = [2900, 2950], PA = [4700, 2950];
-const P10 = [0, 6000], P11 = [2700, 6000], P12 = [2700, 7500], P13 = [5300, 7500], P14 = [5300, 9000];
+const P10 = [0, 6000], P11 = [2700, 6000], P12 = [2700, 7500], P13 = [5300, 7500], P14 = [5300, 6000];   // the close sits above: the camera tilts up, so the hand and the world fall away downwards
 const ZO = 0.37;
 const PS = 1.14;            // phone scale            // overview zoom over the three people
 const UM = 560;             // mark unit (globe radius) in world px at the overview
@@ -265,7 +265,7 @@ function heldPose(t) {
   const c0 = cam(t), c1 = cam(t - 0.08), lagX = clamp(-(c0.x - c1.x) * c0.z * 0.22, -160, 160), lagY = clamp(-(c0.y - c1.y) * c0.z * 0.22, -160, 160);
   const ex = camMove(t, HT1, 0.12);
   const k = HK * (1 + 0.95 * (1 - e)) * (1 + 0.004 * Math.sin(t * 0.7));
-  const cx = lerp(960, 470, e) + lagX, cy = lerp(1240, 610, e) + lagY + 6 * Math.sin(t * 1.1) - 1500 * ex;
+  const cx = lerp(960, 470, e) + lagX, cy = lerp(1240, 610, e) + lagY + 6 * Math.sin(t * 1.1) + 1700 * ex;
   return { k, x: cx - HB[0] * k, y: cy - HB[1] * k };
 }
 // a UI point (screen-local px) to stage px, for a screen shifted by (ox, oy) inside the phone
@@ -337,7 +337,7 @@ function buildCam() {
     { t: 23.78, x: P11[0] + 90, y: P11[1], z: 1.0, tau: 0.11 },      // whip right
     { t: 26.95, x: P12[0] + 90, y: P12[1], z: 1.0, tau: 0.11 },      // tilt down
     { t: 28.78, x: P13[0] + 90, y: P13[1], z: 1.0, tau: 0.11 },      // whip right, riding with the coin
-    { t: 30.72, x: P14[0], y: P14[1], z: 1.0, tau: 0.11 },      // tilt down to the close
+    { t: 30.72, x: P14[0], y: P14[1], z: 1.0, tau: 0.11 },      // tilt up to the close (the hand drops away)
     { t: 33.45, x: P14[0], y: P14[1], z: 1.0, tau: 0.3 },
     { t: 34.6, x: P14[0], y: P14[1], z: 1.08, tau: 0.8 },       // slow push on the logo
   ];
