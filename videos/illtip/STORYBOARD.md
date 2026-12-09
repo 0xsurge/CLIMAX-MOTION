@@ -24,15 +24,15 @@ job, like and tip. At the end it draws the logo.
 | 3 | 5.6–7.6 | "Fifty applications. No reply." | The inbox stays empty: "0 replies". The trails go dead grey and drop away. | camera falls through the empty inbox into the street below |
 | **PEOPLE** |||||
 | 4 | 7.6–10.6 | "Meanwhile, Kwame gives the sharpest fade in Accra." | Real photos, still grey: the barber at work, a name label written beside him. | camera pans along the street |
-| 5 | 10.6–13.0 | "Tunde can fix any car in Lagos." | The mechanic under a car, grey; a second label. | the pan reaches a wall of ads |
+| 5 | 10.6–13.0 | "Tunde can fix any car in Lagos. Anna designs brands from Berlin." | Tunde in his workshop, then Anna at her desk, both grey; a label beside each. | the pan reaches a wall of ads |
 | 6 | 13.0–15.6 | "But no one sees them." | Sponsored-ad cards and follower counts (12.4k, 98k) pile up and bury both photos. | one thin line of light cuts through the pile |
 | **TURN** |||||
-| 7 | 15.6–18.4 | "What if great work came first?" | The light line clears the ads, finds Kwame and Tunde, and lights them in colour. The two become nodes, the line arcs between them. | the line bends into a great circle |
+| 7 | 15.6–18.4 | "What if great work came first?" | The light line clears the ads, finds Kwame, Tunde and Anna, and lights them in colour. The three become nodes, the line arcs between them. | the line bends into a great circle |
 | 8 | 18.4–21.0 | "Meet i'llTip." | Camera pulls out: the arcs are the network on a 3D globe. The pearl ring and the four petals slide out (the 3D mark). Colour floods the whole world. | camera dives into one glowing node |
 | **SOLUTION** (our concept UI) |||||
 | 9 | 21.0–23.6 | "Post what you need. Pros nearby answer." | Request composer: "My car's AC blows warm air…" → Post. The pulse runs along the network; four offers pop in, Tunde first. | Tunde's pin drops onto a map |
 | 10 | 23.6–26.0 | "Find remote and local jobs, updated daily." | Fast city whips (Lagos → Cairo → London → São Paulo), each popping a real job card from jobs.illtip.com. | the last card flips into the feed |
-| 11 | 26.0–28.4 | "Share your work. Get seen." | Amara's post in the feed; likes count up to 2,418. | the heart turns gold |
+| 11 | 26.0–28.4 | "Share your work. Get seen." | Anna's post in the feed (a Berlin designer's identity for a Lagos coffee roaster); likes count up to 2,418. | the heart turns gold |
 | 12 | 28.4–30.6 | "And when it's great, get tipped." | Kwame's profile: the tip sheet, $10 selected, a gold coin lands, +50 credit points. | the coin rolls back to the globe |
 | **CLOSE** |||||
 | 13 | 30.6–34.0 | "Find work. Get seen. Get tipped. i'llTip." | Three words slam on the beat, then the 3D mark lands front-on with the Poppins wordmark, centred. App Store and Google Play below. | end |
@@ -53,4 +53,6 @@ quiet and sparse before it, full after.
 ## Notes
 - The UI is our concept in i'llTip's brand (Poppins, their blues, petal colours), not their shipped app. The client
   needs to approve it.
-- People photos are free Unsplash stand-ins (assets/people/CREDITS.md); the names are placeholders.
+- Cast: global with African roots (approved). Kwame (barber, Accra) and Tunde (mechanic, Lagos) lead; Anna (designer,
+  Berlin) shows the reach. The network starts from Lagos and Accra and reaches out to Cairo, London, Berlin, São Paulo.
+- People photos are free Unsplash/Pexels stand-ins (assets/people/CREDITS.md); the names are placeholders.
