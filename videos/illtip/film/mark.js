@@ -1,7 +1,7 @@
 // The i'llTip mark in 3D (same build as ../logo3d): glossy petals, pearl ring, lit globe, the city network.
 // makeMark(THREE, tex) returns { group, pose(t, u) } where u = 0..1 assembly progress driven by the film's springs.
-export const CITY = { lagos: [6.5, 3.4], accra: [5.6, -0.2], london: [51.5, -0.1], cairo: [30.0, 31.2], berlin: [52.5, 13.4], sao: [-23.5, -46.6], nairobi: [-1.3, 36.8] };
-const LINKS = [['accra', 'lagos'], ['lagos', 'berlin'], ['accra', 'berlin'], ['london', 'lagos'], ['lagos', 'sao'], ['lagos', 'cairo'], ['cairo', 'berlin'], ['lagos', 'nairobi']];
+export const CITY = { lagos: [6.5, 3.4], accra: [5.6, -0.2], london: [51.5, -0.1], cairo: [30.0, 31.2], berlin: [52.5, 13.4], sao: [-23.5, -46.6], nairobi: [-1.3, 36.8], toronto: [43.7, -79.4] };
+const LINKS = [['accra', 'lagos'], ['lagos', 'berlin'], ['accra', 'berlin'], ['london', 'lagos'], ['lagos', 'sao'], ['lagos', 'cairo'], ['cairo', 'berlin'], ['lagos', 'nairobi'], ['london', 'toronto']];
 export function makeMark(THREE, cmap, bmap) {
   const group = new THREE.Group();
   const PET = [{ c: '#f0001f', x: -1, y: 1 }, { c: '#ffd21a', x: 1, y: 1 }, { c: '#1fbf55', x: -1, y: -1 }, { c: '#1f78c8', x: 1, y: -1 }];

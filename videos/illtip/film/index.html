@@ -43,8 +43,8 @@ canvas.full,div.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .photo{position:absolute;width:700px;height:860px;border-radius:44px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.45);background:#333}
 .photo img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
 .who{position:absolute;color:#fff;white-space:nowrap}
-.who .nm{font:700 120px/1 P;letter-spacing:-.035em}
-.who .ln{font:600 64px/1.2 P;letter-spacing:-.02em;margin-top:22px}
+.who .nm{font:700 112px/1 P;letter-spacing:-.035em}
+.who .ln{font:600 52px/1.2 P;letter-spacing:-.02em;margin-top:22px}
 .who .tag{display:inline-block;margin-top:30px;font:600 40px/1 P;padding:16px 28px;border-radius:30px;background:rgba(255,255,255,.12)}
 .ad{position:absolute;border-radius:34px;background:#dfe3ea;box-shadow:0 26px 60px rgba(0,0,0,.4);color:#1d2330;overflow:hidden}
 .ad .hd{display:flex;align-items:center;gap:18px;padding:26px 30px;font:600 38px/1 P}
@@ -72,6 +72,12 @@ canvas.full,div.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .city i{width:52px;height:52px;border-radius:26px;flex:none}
 .city small{font:500 34px/1 P;color:#4a5874}
 .coin{position:absolute;width:120px;height:120px;left:-60px;top:-60px;border-radius:60px;background:radial-gradient(circle at 35% 30%,#ffe486,#f5b301 55%,#d99a00);box-shadow:inset 0 -6px 0 rgba(140,90,0,.35),0 16px 34px rgba(170,110,0,.4);color:#5a3f00;font:700 60px/120px P;text-align:center}
+.chip2{position:absolute;display:flex;align-items:center;gap:18px;height:92px;padding:0 34px 0 14px;border-radius:46px;background:#fff;color:#0f1b2d;font:600 40px/1 P;white-space:nowrap;box-shadow:0 20px 46px rgba(15,27,45,.16);z-index:-1}
+.chip2 img{width:64px;height:64px;border-radius:32px;object-fit:cover;flex:none}
+.chip2 i{width:22px;height:22px;border-radius:11px;flex:none;margin-left:20px}
+.chip2 b{color:#3f4ff5}
+.crowd{position:absolute;width:540px;height:640px;border-radius:40px;overflow:hidden;box-shadow:0 36px 80px rgba(0,0,0,.45);background:#333;z-index:10}
+.crowd img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
 .get{position:absolute;left:-1000px;width:2000px;text-align:center;font:500 40px/1 P;color:#4a5874}
 </style>
 <div id="stage">
@@ -98,7 +104,7 @@ const camMove = (t, tc, tau) => t < tc ? 0.5 * Math.exp((t - tc) / tau) : 1 - 0.
 const SN = 'snappy', POP = { k: 380, c: 30 }, CARD = { k: 160, c: 22 };
 const W = 1920, H = 1080, DUR = 35.6;
 const PE = '../assets/people/';
-const tqf = t => Math.round(t * 12) / 12;
+const tqf = t => Math.round(t * 24) / 24;
 
 // ---------------------------------------------------------------- helpers
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
@@ -109,7 +115,7 @@ const gshow = (g, on) => { g.style.display = on ? 'block' : 'none'; };
 // a word enters from blur + motion on its spoken onset and leaves with blur + motion (never a pure fade)
 function word(e, t, on, off = 1e9, dx = 34) {
   const a = S(t - on + 0.04, SN), o = S(t - off, SN);
-  const x = (1 - a) * dx - o * 44, b = (1 - a) * 3 + o * 10, op = clamp(a * 1.6) * (1 - clamp(o * 1.2));
+  const x = (1 - a) * dx - o * 44, b = 0, op = clamp(a * 1.6) * (1 - clamp(o * 1.2));
   e.style.transform = `translate(${x.toFixed(1)}px,0)`; e.style.filter = b > 0.3 ? `blur(${b.toFixed(1)}px)` : 'none'; e.style.opacity = op; vis(e, op > 0.004);
 }
 function line(parent, y, items, cls = '', font) {
@@ -166,14 +172,14 @@ const slam3 = el('div', 'slam', g3, 'No reply.'); slam3.style.top = '300px';
 
 // ---------------------------------------------------------------- B4–B9: the people, buried, then seen
 const PEOPLE = [
-  { p: PK, img: 'barber-ghana', pos: '45% 30%', nm: 'Kwame', ln: 'Sharpest fade in Accra.', tag: 'Barber · Accra', t: 7.8, city: 'accra' },
-  { p: PT, img: 'mechanic-lagos', pos: '50% 35%', nm: 'Tunde', ln: 'Fixes any car in Lagos.', tag: 'Mechanic · Lagos', t: 11.0, city: 'lagos' },
-  { p: PA, img: 'designer-laptop', pos: '50% 30%', nm: 'Anna', ln: 'Designs brands from Berlin.', tag: 'Designer · Berlin', t: 13.16, city: 'berlin' },
+  { p: PK, img: 'engineer-london', pos: '50% 30%', nm: 'Emma', ln: 'Ships clean code from London.', tag: 'Software engineer · London', t: 8.5, city: 'london', bg: 'engineer-london' },
+  { p: PT, img: 'auditor-toronto', pos: '50% 30%', nm: 'Daniel', ln: 'Audits accounts in Toronto.', tag: 'Auditor · Toronto', t: 10.94, city: 'toronto', bg: 'auditor-toronto' },
+  { p: PA, img: 'designer-laptop', pos: '50% 30%', nm: 'Anna', ln: 'Designs brands from Berlin.', tag: 'Designer · Berlin', t: 13.16, city: 'berlin', bg: 'designer-laptop' },
 ].map(o => {
   o.g = group(...o.p);
   o.ph = el('div', 'photo', o.g, `<img src="${PE}${o.img}_g.jpg" style="object-position:${o.pos}"><img class="c" src="${PE}${o.img}_c.jpg" style="object-position:${o.pos}">`);
   Object.assign(o.ph.style, { left: '-680px', top: '-430px' }); o.col = o.ph.querySelector('img.c');
-  o.who = el('div', 'who', o.g, `<div class="nm">${o.nm}</div><div class="ln">${o.ln}</div><div class="tag">${o.tag}</div>`); o.who.style.left = '100px'; o.who.style.top = '-170px';
+  o.who = el('div', 'who', o.g, `<div class="nm">${o.nm}</div><div class="ln">${o.ln}</div><div class="tag">${o.tag}</div>`); o.who.style.left = '70px'; o.who.style.top = '-170px';
   o.whoParts = [...o.who.children];
   return o;
 });
@@ -181,8 +187,8 @@ const PEOPLE = [
 const rnd = M.mulberry32(11);
 const ADS = [];
 const adSpec = [['Sponsored', 520, 300], ['Promoted', 460, 260], ['Sponsored', 560, 340], ['Ad', 420, 240], ['Promoted', 500, 280], ['Sponsored', 480, 300]];
-for (let i = 0; i < 21; i++) {
-  const hostX = [PK, PT, PA][i % 3][0], gx = hostX - 330 + (rnd() - 0.5) * 900, gy = PT[1] + (rnd() - 0.5) * 900;
+for (let i = 0; i < 27; i++) {
+  const hostX = [PK, PT, PA][i % 3][0], gx = hostX - 330 + (rnd() - 0.5) * 1100, gy = PT[1] + 150 + (rnd() - 0.5) * 1500;
   let e;
   if (i % 3 === 2) { const labels = [['98.4k', 'followers'], ['1.2M', 'views'], ['#1', 'trending'], ['250k', 'followers'], ['Boosted', 'post']]; const l = labels[i % 5];
     e = el('div', 'pill', $('world'), `${l[0]} <small>${l[1]}</small>`); e._w = 380; e._h = 104; }
@@ -190,6 +196,13 @@ for (let i = 0; i < 21; i++) {
   e.style.left = '0'; e.style.top = '0'; e.style.zIndex = 20 + i;
   ADS.push({ e, x: gx, y: gy, t0: 15.3 + i * 0.04, dir: Math.atan2(gy - PT[1], gx - PT[0] + 1) });
 }
+// the crowd: many more people doing skilled work (software, audit, projects, support), all unseen until the light passes
+const CROWD = [['pm-whiteboard', '50% 40%'], ['va-headset', '80% 40%'], ['dev-ginger', '85% 40%'], ['consultant-meeting', '62% 50%'], ['dev-laptop', '40% 40%'], ['founder-plants', '52% 40%'],
+  ['eng-macbook', '30% 35%'], ['support-team', '85% 35%'], ['audit-docs', '50% 50%'], ['desk-plants', '48% 30%'], ['dev-monitors', '60% 50%']];
+const CROWDP = [...[0, 1, 2, 3, 4, 5, 6, 7].map(k => [PT[0] + (k - 3.5) * 640, PT[1] + 930 + (k % 2) * 60]), [PK[0] - 1180, PT[1] - 260], [PA[0] + 1180, PT[1] - 260], [PA[0] + 1180, PT[1] + 470]];
+const CITYK = ['london', 'berlin', 'lagos', 'cairo', 'toronto', 'sao', 'nairobi', 'accra'];
+const CR = CROWD.map(([img, pos], k) => { const e = el('div', 'crowd', $('world'), `<img src="${PE}${img}.jpg" style="object-position:${pos};filter:grayscale(1) brightness(.85)"><img class="c" src="${PE}${img}.jpg" style="object-position:${pos}">`);
+  const [x, y] = CROWDP[k]; Object.assign(e.style, { left: (x - 270) + 'px', top: (y - 320) + 'px', transformOrigin: '270px 320px' }); return { e, x, y, col: e.querySelector('img.c'), city: CITYK[k % CITYK.length], t0: 14.95 + k * 0.045 }; });
 const LB = line($('world'), 0, [['But', 15.24], ['no', 15.42], ['one', 15.64], ['sees', 15.9], ['them.', 16.14]], '', '700 200px/1.15 P');
 LB.l.style.top = (PT[1] - 1060) + 'px'; LB.l.style.left = (PT[0] - 1800) + 'px'; LB.l.style.height = '240px'; LB.l.style.zIndex = 200;
 const LQ = line($('world'), 0, [['What', 16.88], ['if', 17.06], ['great', 17.2, 'acc'], ['work', 17.42, 'acc'], ['came', 17.66], ['first?', 17.92]], '', '700 200px/1.15 P');
@@ -257,13 +270,13 @@ function heldPose(t) {
 const uiToStage = (p, ux, uy) => [p.x + (HJ.screen[0] + (ux) * UIK) * p.k, p.y + (HJ.screen[1] + (uy) * UIK) * p.k];
 function tap(t, t0, xy) { const a = S(t - (t0 - 0.14), POP), o = S(t - (t0 + 0.16), SN), r = clamp((t - t0) / 0.4);
   return { on: t > t0 - 0.14 && o < 0.98, s: (0.6 + 0.4 * a) * (1 - 0.18 * (S(t - t0, SN) - S(t - t0 - 0.1, SN))) * (1 - o), xy, r }; }
-const typeEl = ph1.q('.field .t'), typeCaret = ph1.q('.field .caret'); const TYPED = "My car's AC blows warm air. Need it fixed this Saturday";
+const typeEl = ph1.q('.field .t'), typeCaret = ph1.q('.field .caret'); const TYPED = "Need a React developer to fix our checkout page by Friday";
 const offers = ph2.qa('.offer'), jobs = ph3.qa('.job'), likeNum = ph5.q('.act .num'), heart = ph5.q('.act .heart'), heartBox = heart.parentNode;
 const sheet = ph4.q('.sheet'), amts = ph4.qa('.amt'), pts = ph4.q('.pts'), sendBtn = ph4.q('.btn.gold'), postBtn = ph1.q('.btn');
 amts[1].classList.remove('on');
 const capL = (P, y, items, font = '600 84px/1.15 P') => { const g = group(P[0] - 30, P[1]); const L = line(g, y, items, 'l ink', font); return { g, L }; };
 const C10a = capL(P10, -70, [['Post', 21.28], ['what', 21.4], ['you', 21.52], ['need.', 21.66, 'blue']]);
-const C10b = capL(P10, 60, [['Pros', 22.36], ['nearby', 22.5], ['answer.', 22.86, 'blue']]);
+const C10b = capL(P10, 60, [['Pros', 22.34], ['answer', 22.48], ['fast.', 22.9, 'blue']]);
 const C11a = capL(P11, -130, [['Find', 23.88], ['remote', 24.16]]);
 const C11c = capL(P11, -10, [['and', 24.6], ['local', 24.82], ['jobs,', 25.04]]);
 const C11b = capL(P11, 110, [['updated', 25.96, 'blue'], ['daily.', 26.3, 'blue']]);
@@ -275,6 +288,23 @@ const C13b = capL(P13, 60, [['get', 29.86], ['tipped.', 29.96, 'hlg']]);
 const gCity = group(P11[0] - 30, P11[1] + 250);
 const CITIES = [['Lagos', '#1fbf55', '9:41'], ['São Paulo', '#ffd21a', '5:41'], ['Cairo', '#f0001f', '10:41'], ['Berlin', '#1f78c8', '9:41'], ['London', '#3f4ff5', '8:41']];
 const chips = CITIES.map(([n, c, tm]) => el('div', 'city', gCity, `<i style="background:${c}"></i>${n} <small>${tm}</small>`));
+
+// background graphics in the light half: the people and the moments of the app, floating behind the captions
+const ROLES = [['engineer-london', 'Software engineer'], ['va-headset', 'Virtual assistant'], ['pm-whiteboard', 'Project manager'], ['auditor-toronto', 'Auditor'],
+  ['designer-laptop', 'Brand designer'], ['dev-ginger', 'Developer'], ['founder-plants', 'Founder'], ['consultant-meeting', 'Consultant'], ['support-team', 'Support lead'], ['dev-laptop', 'QA engineer']];
+const NOTES = [['New offer · <b>$420</b>', '#3f4ff5'], ['<b>+$10</b> tip', '#f5b301'], ['♥ 2,418 likes', '#fd002c'], ['Hired', '#3ccd68'], ['4 pros answered', '#3f4ff5'], ['Remote · Full-time', '#2392e3'], ['★ 4.9 rating', '#fde348'], ['Bookkeeping · <b>$600</b>', '#3ccd68'], ['Shipped a day early', '#3ccd68'], ['Contract · 3 months', '#2392e3']];
+const BGSPOT = [[-1000, -430], [80, -440], [640, -400], [-980, 420], [160, 430], [720, 400]];
+const BGSPOT14 = [[-980, -460], [880, -430], [-900, 440], [900, 450]];
+const BGP = [[P10, 20.9], [P11, 23.7], [P12, 26.85], [P13, 28.7], [P14, 30.6]];
+let bgi = 0; const BGX = [];
+BGP.forEach(([P, t0], pi) => (pi === 4 ? BGSPOT14 : BGSPOT).forEach(([dx, dy], j) => { const k = bgi++;
+  const html = k % 2 ? `${NOTES[k % NOTES.length][0]}<i style="background:${NOTES[k % NOTES.length][1]}"></i>` : `<img src="${PE}${ROLES[k % ROLES.length][0]}.jpg">${ROLES[k % ROLES.length][1]}`;
+  const e = el('div', 'chip2', $('world'), html); Object.assign(e.style, { left: (P[0] + 90 + dx) + 'px', top: (P[1] + dy - 46) + 'px' });
+  BGX.push({ e, t0: t0 + j * 0.07, t1: pi === 4 ? 32.9 : 1e9, ph: k * 1.37, on: [t0 - 0.6, pi === 4 ? 33.6 : BGP[Math.min(4, pi + 1)][1] + 0.9] }); }));
+function drawBG(t) { BGX.forEach(b => { const v = t > b.on[0] && t < b.on[1]; vis(b.e, v); if (!v) return;
+  const a = S(t - b.t0, POP), o = S(t - b.t1, SN), sc = (0.55 + 0.45 * a) * (1 - 0.6 * o);
+  b.e.style.opacity = (clamp(a * 1.6) * (1 - clamp(o * 1.4))).toFixed(3);
+  b.e.style.transform = `translate(${(26 * Math.sin(t * 0.42 + b.ph)).toFixed(1)}px,${(14 * Math.sin(t * 0.9 + b.ph) + (1 - a) * 50).toFixed(1)}px) scale(${sc.toFixed(3)})`; }); }
 
 // ---------------------------------------------------------------- B14–B15: the close
 const g14 = group(...P14);
@@ -331,8 +361,8 @@ const WBL = [ // i'llTip's own colours: brand blue leads, the four logo petals a
   [[253, 227, 72], 1.0, 0.02, 0.36, 0.5], [[253, 0, 44], 0.0, 0.98, 0.3, 0.28], [[140, 165, 255], 0.55, 0.0, 0.4, 0.35]];
 let GCAM = { x: 0, y: 0, z: 1 };
 function watercolour(t) {
-  const d = WIMG.data, px = GCAM.x * 0.00003, py = GCAM.y * 0.00003, T = t * 0.09;
-  const B = WBL.map(([c, x, y, r, s], k) => [c, x + 0.07 * Math.sin(t * 0.31 + k * 1.7), y + 0.06 * Math.cos(t * 0.27 + k * 2.3), r * (1 + 0.06 * Math.sin(t * 0.5 + k)), s]);
+  const d = WIMG.data, px = GCAM.x * 0.00008, py = GCAM.y * 0.00008, T = t * 0.32;
+  const B = WBL.map(([c, x, y, r, s], k) => [c, x + 0.17 * Math.sin(t * 0.75 + k * 1.7), y + 0.14 * Math.cos(t * 0.62 + k * 2.3), r * (1 + 0.14 * Math.sin(t * 1.1 + k)), s]);
   for (let j = 0, i = 0; j < 180; j++) for (let q = 0; q < 320; q++, i += 4) {
     const u = q / 320 + px, v = j / 180 + py;
     const wx = u + 0.16 * (fbm(u * 2.1 + T, v * 2.1, 3) - 0.5), wy = v + 0.16 * (fbm(u * 2.1 + 7.3, v * 2.1 - T, 3) - 0.5);
@@ -343,14 +373,31 @@ function watercolour(t) {
     d[i] = R; d[i + 1] = G; d[i + 2] = Bc; d[i + 3] = 255; }
   wcx.putImageData(WIMG, 0, 0);
 }
+const IMG = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; });
+const [DESK, ...PBG] = await Promise.all(['desk-plants', 'engineer-london', 'auditor-toronto', 'designer-laptop'].map(n => IMG(PE + n + '.jpg')));
+const off2 = document.createElement('canvas'); off2.width = W; off2.height = H; const o2 = off2.getContext('2d');
 const off = document.createElement('canvas'); off.width = W; off.height = H; const ox = off.getContext('2d');
 function blob(c, x, y, r, col, a = 1) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, col + '00'); c.globalAlpha = a; c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.globalAlpha = 1; }
 const KINDS = {
   slate(c, t) { c.fillStyle = '#262c37'; c.fillRect(0, 0, W, H); blob(c, 300 + 80 * Math.sin(t * .4), 200, 900, '#3b4455', .8); blob(c, 1650, 900 + 60 * Math.sin(t * .5), 800, '#1b2029', .9); blob(c, 1500 + 70 * Math.sin(t * .3), 160, 600, '#343c4b', .7); },
+  // the opening: a real workspace (laptop, plants, a person at work), with slow parallax and push; a cool scrim keeps the type calm
+  desk(c, t) { const g = GCAM, s = (1.45 + 0.1 * (g.z - 1)) * (1 + 0.01 * t), w = W * s, h = w * DESK.height / DESK.width;
+    const ox = -(g.x - 1100) * 0.18, oy = -(g.y - 700) * 0.18; c.filter = 'saturate(.8)'; c.drawImage(DESK, (W - w) / 2 + ox, (H - h) / 2 + oy, w, h); c.filter = 'none';
+    c.fillStyle = 'rgba(16,22,34,.48)'; c.fillRect(0, 0, W, H);
+    const v = c.createLinearGradient(0, 0, 0, H); v.addColorStop(0, 'rgba(10,14,22,.25)'); v.addColorStop(0.55, 'rgba(10,14,22,0)'); v.addColorStop(1, 'rgba(10,14,22,.55)'); c.fillStyle = v; c.fillRect(0, 0, W, H); },
+  // the people: each one's own workplace behind them, soft-edged, sliding at half the camera's speed; colour returns after the light
+  people(c, t) { const g = GCAM; c.fillStyle = '#1b2029'; c.fillRect(0, 0, W, H); const gs = 0.85 * (1 - clamp((t - 17.1) / 0.9));
+    PEOPLE.forEach((o, i) => { const im = PBG[i], z = Math.max(g.z, 0.62), w = 2500 * z, h = w * im.height / im.width;
+      const sx = W / 2 + (o.p[0] - g.x) * g.z * 0.55, sy = H / 2 + (o.p[1] - g.y) * g.z * 0.55;
+      if (sx + w / 2 < 0 || sx - w / 2 > W) return;
+      o2.globalCompositeOperation = 'source-over'; o2.clearRect(0, 0, W, H); o2.filter = `grayscale(${gs.toFixed(2)}) brightness(.5)`; o2.drawImage(im, sx - w / 2, sy - h / 2, w, h); o2.filter = 'none';
+      o2.globalCompositeOperation = 'destination-in'; const m = o2.createRadialGradient(sx, sy, w * 0.22, sx, sy, w * 0.5); m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); o2.fillStyle = m; o2.fillRect(0, 0, W, H);
+      o2.globalCompositeOperation = 'source-over'; c.drawImage(off2, 0, 0); }); },
   light(c, t) { watercolour(t); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(WC, 0, 0, W, H); },
 };
 const FLOODS = [
-  { t: -9, kind: 'slate', cx: 960, cy: 540, sp: SN },
+  { t: -9, kind: 'desk', cx: 960, cy: 540, sp: SN },
+  { t: 7.62, kind: 'people', cx: 960, cy: 640, sp: { k: 120, c: 20 } },                 // falling through the inbox opens the people's world
   { t: 19.0, kind: 'light', at: 'mark', sp: { k: 55, c: 14 } },                         // the world turns from grey to colour from the globe
   { t: 20.5, kind: 'light', at: 'node', sp: { k: 160, c: 24 }, over: true, end: 20.98 },  // the node opens into the light (covers the cut)
 ];
@@ -404,7 +451,7 @@ function drawTrails(t) {
 const FGD = [[P1, -950, 400, 380, '#4a5466'], [P2, 1000, -430, 320, '#3b4455'], [P3, -1000, 380, 360, '#4a5466'], [PK, -950, -450, 420, '#3b4455'], [PA, 950, 470, 400, '#4a5466']];
 const FGL = [[P10, 1050, -420, 320, '#8c98ff'], [P11, 1000, 450, 360, '#7cc0f0'], [P12, -1000, -430, 380, '#8ee0a8'], [P13, 1000, -420, 360, '#fde97a'], [P14, -1000, 430, 400, '#8c98ff']];
 const FG = [...FGD, ...FGL].map(([p, dx, dy, w, col]) => { const e = el('div', 'fgs', $('fg')); Object.assign(e.style, { width: w + 'px', height: w + 'px', marginLeft: (-w / 2) + 'px', marginTop: (-w / 2) + 'px',
-  background: `radial-gradient(circle at 35% 30%, ${col}, ${col}66)`, filter: 'blur(10px)' }); return { e, p, dx, dy }; });
+  background: `radial-gradient(circle at 35% 30%, ${col}, ${col}00 70%)` }); return { e, p, dx, dy }; });
 function drawFG(t, c) {
   FG.forEach(f => { const k = 1.6, sx = W / 2 + (f.p[0] + f.dx - c.x) * c.z * k, sy = H / 2 + (f.p[1] + f.dy - c.y) * c.z * k + 10 * Math.sin(t * 1.3 + f.dx);
     const on = sx > -600 && sx < W + 600 && sy > -600 && sy < H + 600 && c.z > 0.6 && c.z < 1.6;
@@ -466,7 +513,7 @@ function frame(t) {
   for (let i = base + 1; i < FLOODS.length; i++) { const f = FLOODS[i]; if (f.over || t < f.t) continue; const [cx, cy] = centre(f); paintFlood(gctx, f, t, cx, cy); }
   octx.clearRect(0, 0, W, H);
   for (const f of FLOODS) if (f.over && t >= f.t && t < f.end) { const [cx, cy] = centre(f); paintFlood(octx, f, t, cx, cy); }
-  drawTrails(t); drawFG(t, c);
+  drawTrails(t); drawFG(t, c); if (t > 20.3) drawBG(t); else BGX.forEach(b => vis(b.e, false));
 
   // ---- B1: the first application
   const s1 = t < 3.3; gshow(g1, s1);
@@ -499,10 +546,10 @@ function frame(t) {
   const s3 = t > 4.9 && t < 8.3; gshow(g3, s3);
   if (s3) {
     const a = S(t - 5.25, CARD); tf(inbox, 0, (1 - a) * 200, 0.9 + 0.1 * a); vis(inbox, a > 0.01);
-    const fall = S(t - 7.62, { k: 90, c: 16 }); if (t > 7.62) { inbox.style.transformOrigin = '470px 235px'; tf(inbox, 0, fall * 600, 1 + fall * 1.6); inbox.style.filter = `blur(${(fall * 12).toFixed(1)}px)`; inbox.style.opacity = 1 - clamp(fall * 1.4); } else { inbox.style.filter = 'none'; inbox.style.opacity = 1; }
+    const fall = S(t - 7.62, { k: 90, c: 16 }); if (t > 7.62) { inbox.style.transformOrigin = '470px 235px'; tf(inbox, 0, fall * 600, 1 + fall * 1.6); inbox.style.filter = 'none'; inbox.style.opacity = 1 - clamp(fall * 1.4); } else { inbox.style.filter = 'none'; inbox.style.opacity = 1; }
     runLine(L3, t, 7.55);
     const sl = S(t - 7.0, { k: 300, c: 26 }), so = S(t - 7.62, SN);
-    slam3.style.transform = `scale(${(1.3 - 0.3 * sl - 0.06 * clamp(t - 7.1)).toFixed(4)}) translateY(${(so * 80).toFixed(1)}px)`; slam3.style.filter = `blur(${((1 - sl) * 18 + so * 14).toFixed(1)}px)`; slam3.style.opacity = clamp(sl * 1.6) * (1 - clamp(so * 1.3)); vis(slam3, t > 7.0);
+    slam3.style.transform = `scale(${(1.3 - 0.3 * sl - 0.06 * clamp(t - 7.1)).toFixed(4)}) translateY(${(so * 80).toFixed(1)}px)`; slam3.style.filter = 'none'; slam3.style.opacity = clamp(sl * 1.6) * (1 - clamp(so * 1.3)); vis(slam3, t > 7.0);
   }
   // ---- B4–B8: the people
   const sP = t > 7.4 && t < 19.6;
@@ -527,7 +574,13 @@ function frame(t) {
     const a = S(t - d.t0, { k: 420, c: 30 }); const hit = S(t - (BT0 + 0.04 + 0.9 * clamp((d.x - LX0) / (LX1 - LX0))), { k: 60, c: 12 });
     const fx = Math.cos(d.dir) * 5200 * hit, fy = (Math.sin(d.dir) - 0.6) * 4200 * hit;
     d.e.style.transform = `translate(${(d.x - d.e._w / 2 + fx).toFixed(1)}px,${(d.y - d.e._h / 2 + fy).toFixed(1)}px) scale(${(1.7 * (1.35 - 0.35 * a)).toFixed(3)})`;
-    d.e.style.filter = hit > 0.02 ? `blur(${(hit * 16).toFixed(1)}px)` : (a < 0.95 ? `blur(${((1 - a) * 8).toFixed(1)}px)` : 'none'); });
+    d.e.style.filter = 'none'; });
+  CR.forEach((r, k) => { const on = sP && t > r.t0; vis(r.e, on); if (!on) return;
+    const a = S(t - r.t0, CARD), hit = beamHeadX(t) - r.x, cr = clamp((hit + 500) / 1300);
+    r.col.style.clipPath = `circle(${(cr * 140).toFixed(1)}% at 50% 50%)`; vis(r.col, cr > 0);
+    const nd = S(t - 18.7 - k * 0.03, { k: 70, c: 14 }); let tx = 0, ty = 0;
+    if (t > 18.7) { const ns = nodeScreenWorld(r.city, c); tx = (ns[0] - r.x) * nd; ty = (ns[1] - r.y) * nd; }
+    tf(r.e, tx, (1 - a) * 220 + ty, (0.7 + 0.3 * a) * lerp(1, 0.04, nd)); r.e.style.borderRadius = lerp(40, 320, nd) + 'px'; vis(r.e, nd < 0.97); });
   runLine(LB, t, 16.75); runLine(LQ, t, 18.5);
   // the beam: draws across, then retracts from its tail into the globe's network
   vis(beam, t > BT0 - 0.05 && t < 19.0);
@@ -584,11 +637,11 @@ function frame(t) {
     const col = S(t - 33.05, { k: 140, c: 20 });   // the three lines gather into the centre as the mark is born there
     S14.forEach((e, i) => { const a = S(t - e._t, { k: 300, c: 26 });
       const y = (1 - col) * 0 + col * (300 - i * 200);
-      e.style.transform = `translateY(${y.toFixed(1)}px) scale(${((1.25 - 0.25 * a) * (1 - 0.92 * col)).toFixed(4)})`; e.style.filter = `blur(${((1 - a) * 16 + col * 14).toFixed(1)}px)`;
+      e.style.transform = `translateY(${y.toFixed(1)}px) scale(${((1.25 - 0.25 * a) * (1 - 0.92 * col)).toFixed(4)})`; e.style.filter = 'none';
       e.style.opacity = clamp(a * 1.6) * (1 - clamp((col - 0.5) * 2.2)); vis(e, t > e._t && col < 0.95); });
     wordE.querySelectorAll('span').forEach((s, i) => { const a = S(t - 33.6 - i * 0.05, 'heavy'); s.style.transform = `translateY(${((1 - a) * 70).toFixed(1)}px)`; s.style.clipPath = `inset(-20% -10% ${((1 - a) * 100).toFixed(1)}% -10%)`; });
     vis(wordE, t > 33.55); wordE.style.translate = `${((1 - S(t - 33.6, 'heavy')) * -0).toFixed(1)}px 0`;
-    const gp = S(t - 34.1, CARD); getE.style.transform = `translateY(${((1 - gp) * 40).toFixed(1)}px)`; getE.style.filter = `blur(${((1 - gp) * 3).toFixed(1)}px)`; getE.style.opacity = clamp(gp * 1.6); vis(getE, t > 34.1);
+    const gp = S(t - 34.1, CARD); getE.style.transform = `translateY(${((1 - gp) * 40).toFixed(1)}px)`; getE.style.filter = 'none'; getE.style.opacity = clamp(gp * 1.6); vis(getE, t > 34.1);
   }
 }
 // a city node's position in world coordinates (for photos flying into the globe)

@@ -56,3 +56,16 @@ quiet and sparse before it, full after.
 - Cast: global with African roots (approved). Kwame (barber, Accra) and Tunde (mechanic, Lagos) lead; Anna (designer,
   Berlin) shows the reach. The network starts from Lagos and Accra and reaches out to Cairo, London, Berlin, São Paulo.
 - People photos are free Unsplash/Pexels stand-ins (assets/people/CREDITS.md); the names are placeholders.
+
+## Round 2 changes (user feedback, 2026-12-09)
+- No music and no SFX: voiceover only.
+- Kwame (barber) and Tunde (mechanic) removed. The cast is skilled remote work: Emma (software engineer, London), Daniel
+  (auditor, Toronto), Anna (brand designer, Berlin), plus a crowd of eleven more (project manager, virtual assistant,
+  developers, consultant, support, bookkeeping) buried by the ads and lit by the light line. VO l04, l05, l10 rewritten.
+- Concept UI request is now "Need a React developer to fix our checkout page by Friday"; offers from Emma, Lukas, Ade,
+  Chloe; the tip goes to Emma.
+- No motion blur: rendered at true 24 fps with one sample per frame, and no blur on type, slams, ads or the inbox.
+- Real grounds: the opening sits on a real workspace (laptop, plants, a person at work) with parallax; each person sits
+  in front of their own workplace, grey until the light passes.
+- The watercolour ground after the logo moves about 3x faster, and floating chips (roles with faces, offers, tips,
+  likes) fill the space behind the captions.
