@@ -45,16 +45,18 @@ words = sorted({float(m) for m in re.findall(r"\['[^'\]]*?', (\d+\.\d+)", src) i
 for t in words: thock(t, .9)
 for t0 in [8.5, 10.94, 13.16]:
     for j in range(3): thock(t0 + .12 + j * .12, .7)
-for t in [.9, 3.19, 3.52, 3.97, 22.05, 29.45, 30.35]: thock(t, 1.0); put(sfx, TICK, t, .8)          # presses and taps
-for t in [2.85, 2.93, 3.01, 3.1, 5.25, 7.55, 10.39, 12.61, 27.9, 29.96, 34.1]: thock(t, .75)          # cards, inbox, photos, heart, points
+for t in [.9, 22.05, 29.45, 30.35]: thock(t, 1.0); put(sfx, TICK, t, .8)          # presses and taps
+for t in [5.25, 7.55, 10.39, 12.61, 27.9, 29.96, 34.1]: thock(t, .75)          # cards, inbox, photos, heart, points
 for i in range(4): thock(22.45 + i * .16, .6)
 for i in range(4): thock(24.0 + i * .12, .55)
 for i in range(11): thock(14.95 + i * .045, .35)
 for i in range(0, 27, 2): thock(15.3 + i * .04, .3)
-for t in np.arange(3.35, 5.35, .17): put(sfx, TICK, t, .35)
+thock(2.3, 1.0); put(sfx, KICK, 2.296, .45)                                                       # the plane lands: Sent
+for t in [3.2, 3.96] + [4.22 + j * .105 for j in range(9)]: thock(t, .75 if t < 4 else .45)       # sent rows land
+for t in np.arange(4.27, 5.3, .105): put(sfx, TICK, t, .25)
 for t in np.arange(21.17, 22.0, .09): put(sfx, TICK, t, .3)
 for t in np.arange(27.3, 28.3, .14): put(sfx, TICK, t, .3)
-for t, g in [(1.35, .4), (3.0, .8), (5.3, .7), (7.62, .8), (7.72, .6), (10.95, .8), (13.1, .8), (15.18, .9), (17.3, .7), (18.66, .8),
+for t, g in [(1.15, .8), (1.6, .55), (2.05, .5), (3.0, .35), (5.3, .7), (7.62, .8), (7.72, .6), (10.95, .8), (13.1, .8), (15.18, .9), (17.3, .7), (18.66, .8),
              (20.62, .9), (20.98, .7), (22.2, .6), (23.78, .8), (26.95, .7), (28.6, .6), (28.78, .8), (30.72, .9), (33.0, .6)]:
     whoosh(t, .42, g)
 for t in [7.0, 30.82, 31.62, 32.5]: put(sfx, KICK, t - .004, .9); thock(t, .8)                        # slams

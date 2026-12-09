@@ -51,6 +51,13 @@ canvas.full,div.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .ad .hd i{width:60px;height:60px;border-radius:30px;background:#a9b1bf;flex:none}
 .ad .hd s{text-decoration:none;font:500 30px/1 P;color:#6b7486;margin-left:auto}
 .ad .im{margin:0 30px;border-radius:22px;background:linear-gradient(135deg,#b7bfcc,#cdd3dd)}
+.srow{position:absolute;left:-490px;top:-65px;width:980px;height:130px;border-radius:32px;background:#e6e9ef;box-shadow:0 24px 56px rgba(0,0,0,.32);display:flex;align-items:center;gap:26px;padding:0 30px;color:#1d2330;transform-origin:50% 100%}
+.srow .co{width:84px;height:84px;border-radius:22px;background:#8a93a5;color:#fff;font:700 32px/84px P;text-align:center;flex:none}
+.srow .tt{font:600 40px/1.1 P;white-space:nowrap;letter-spacing:-.02em}
+.srow .sb{font:500 28px/1 P;color:#5d6678;margin-top:8px}
+.sbadge{display:flex;align-items:center;justify-content:flex-end;gap:14px;height:84px;padding:0 26px 0 12px;border-radius:42px;font:600 38px/1 P;color:#2e3646;white-space:nowrap}
+.srow .sbadge{margin-left:auto}
+.spill{position:absolute;left:0;top:0;background:#e6e9ef;box-shadow:0 24px 56px rgba(0,0,0,.32);z-index:40}
 .pill{position:absolute;display:flex;align-items:center;gap:16px;height:104px;padding:0 38px;border-radius:52px;background:#dfe3ea;color:#1d2330;font:700 46px/1 P;white-space:nowrap;box-shadow:0 22px 50px rgba(0,0,0,.4)}
 .pill small{font:500 34px/1 P;color:#5d6678}
 /* phones */
@@ -153,17 +160,20 @@ const L1 = line(g1, 250, [['You', 0.3], ['send', 0.45], ['the', 0.7], ['applicat
 const cur1 = cursor(g1, true);
 const plane = `<svg viewBox="0 0 120 120" width="150" height="150"><path d="M8 58 L112 12 L82 110 L58 72 Z" fill="#fff"/><path d="M58 72 L112 12 L46 66 Z" fill="#c9d0dc"/></svg>`;
 const g2 = group(...P2);
-const ap2 = [0, 1, 2].map(i => { const w = el('div', 'g', g2); const e = applyCard(w, JOBS[i + 1]); Object.assign(e.style, { left: '-490px', top: '-150px' }); w._x = (i - 1) * 640; return w; });
-const counter = el('div', 'counter', g2, `<span>Applications sent</span><b>3</b>`); const cnum = counter.querySelector('b');
-const L2 = line(g2, 330, [['Then', 3.05], ['another.', 3.2], ['And', 3.5], ['another.', 3.96]], '', '600 84px/1.15 P');
-const cur2 = cursor(g2, true);
-// planes: [group, takeoff time, start x, start y, end x, end y]
-const PLANES = [[g1, 0.95, 348, -110, 1500, -1200], [g2, 3.22, -640 + 216, 0, 200, -1300], [g2, 3.55, 216, 0, 1100, -1250], [g2, 4.0, 640 + 216, 0, 1700, -1100]]
-  .map(([g, t0, x0, y0, x1, y1]) => { const e = el('div', 'a', g, plane); e.style.left = '-75px'; e.style.top = '-75px'; e.style.zIndex = 30;
-    const tr = el('div', 'a', g, `<svg width="4000" height="3000" viewBox="-2000 -1500 4000 3000" style="overflow:visible"><path d="" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="7" stroke-linecap="round" stroke-dasharray="4 22"/></svg>`);
-    tr.style.left = '-2000px'; tr.style.top = '-1500px'; const path = tr.querySelector('path');
-    const cx = (x0 + x1) / 2 - 300, cy = y0 - 80; path.setAttribute('d', `M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1}`);
-    return { e, path, tr, t0, x0, y0, x1, y1, cx, cy, len: 0 }; });
+// the plane carries the application from the card to the next place, the camera riding with it; it lands and becomes "Sent"
+const planeE = el('div', 'a', $('world'), plane); Object.assign(planeE.style, { left: '-75px', top: '-75px', zIndex: 30 });
+const PL = { x0: P1[0] + 348, y0: P1[1] - 110, x1: P2[0], y1: P2[1] - 40 }; PL.cx = (PL.x0 + PL.x1) / 2; PL.cy = -820;
+const CHK = `<svg viewBox="0 0 64 64" width="64" height="64" style="flex:none"><circle cx="32" cy="32" r="32" fill="#56627a"/><path d="M18 33 L28 43 L47 22" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1"/></svg>`;
+const SJOBS = [JOBS[0], JOBS[1], JOBS[2], ['Project Manager', 'Remote · Kenya', 'PM'], ['Virtual Assistant', 'Remote · Ghana', 'VA'], ['Financial Auditor', 'Hybrid · Accra', 'FA'],
+  JOBS[3], ['Data Analyst', 'Remote · Lagos', 'DA'], ['Product Designer', 'Remote · Cairo', 'PD'], ['Backend Engineer', 'Remote · Abuja', 'BE'], ['Business Analyst', 'Hybrid · Lagos', 'BA'], ['Content Strategist', 'Remote · Nairobi', 'CS']];
+const RT = [3.05, 3.2, 3.96, ...Array.from({ length: 9 }, (_, j) => 4.22 + j * 0.105)];   // row 0 opens from the badge; the rest land on "another", "another", then a burst
+const ROWS = SJOBS.map((j, k) => { const e = el('div', 'srow', g2, `<div class="co">${j[2]}</div><div><div class="tt">${j[0]}</div><div class="sb">${j[1]}</div></div><div class="sbadge">${CHK}Sent</div>`);
+  e.style.zIndex = k + 1; return { e, t0: RT[k], st: e.querySelector('.sbadge'), ck: e.querySelector('path') }; });
+const spill = el('div', 'sbadge spill', g2, `${CHK}<span>Sent</span>`); const spillCk = spill.querySelector('path'), spillW = spill.querySelector('span');
+const counter = el('div', 'counter', g2, `<span>Applications sent</span><b>1</b>`); const cnum = counter.querySelector('b');
+const L2 = line(g2, 480, [['Then', 3.05], ['another.', 3.2], ['And', 3.5], ['another.', 3.96]], '', '600 84px/1.15 P');
+const rowY = n => n <= 3 ? -300 + n * 150 : 150 + (n - 3) * 16;          // newest rows on top; older ones compress into a stack
+const rowS = n => n <= 3 ? 1 : Math.max(0.72, 1 - 0.035 * (n - 3));
 const g3 = group(...P3);
 const inbox = el('div', 'inbox', g3, `<h3>Inbox <i>0 new</i></h3><div class="em"><svg width="150" height="120" viewBox="0 0 150 120" fill="none" stroke="#8a93a5" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M10 64 L32 14 H118 L140 64 V106 H10 Z"/><path d="M10 64 H50 L58 80 H92 L100 64 H140"/></svg>No replies yet</div>`);
 Object.assign(inbox.style, { left: '-470px', top: '-235px' });
@@ -322,9 +332,11 @@ function buildCam() {
     { t: 0, x: 120, y: -60, z: 2.5 },                          // opens zoomed in on the card and the woman...
     { t: 0.42, x: 0, y: 40, z: 1.06, tau: 0.2 },               // ...and pulls straight out to the frame
     { t: 0.95, x: 140, y: -20, z: 1.12, tau: 0.06 },          // punch on the click
-    { t: 1.35, x: 220, y: -60, z: 1.1, tau: 0.3 },           // follow the plane out
-    { t: 3.0, x: P2[0] - 110, y: P2[1] + 40, z: 1.0, tau: 0.11 },   // whip right
-    { t: 3.72, x: P2[0] + 110, y: P2[1] + 40, z: 1.0, tau: 0.16 },
+    { t: 1.25, x: 900, y: -420, z: 0.95, tau: 0.17 },         // ride with the plane...
+    { t: 1.6, x: 1850, y: -300, z: 0.95, tau: 0.2 },
+    { t: 2.05, x: P2[0], y: P2[1] - 40, z: 1.04, tau: 0.2 },  // ...and land where it lands
+    { t: 3.1, x: P2[0], y: P2[1] + 10, z: 0.9, tau: 0.3 },    // pull back as the sent stack builds
+    { t: 4.5, x: P2[0], y: P2[1] + 40, z: 0.86, tau: 0.5 },
     { t: 5.3, x: P3[0], y: P3[1], z: 1.0, tau: 0.11 },          // tilt down to the inbox
     { t: 6.95, x: P3[0], y: P3[1] + 150, z: 1.12, tau: 0.25 },  // push towards "No reply."
     { t: 7.72, x: PK[0], y: PK[1], z: 1.0, tau: 0.13 },         // fall through the inbox into the street
@@ -440,7 +452,6 @@ function placeMark(c, wx, wy, uWorld) { const [sx, sy] = toScreen(c, wx, wy); co
 const tctx = $('trail').getContext('2d');
 function trailRects(t, c) {
   const R = []; const add = (wx, wy, w, h, col, a) => { const [sx, sy] = toScreen(c, wx, wy); R.push([sx - w * c.z / 2, sy - h * c.z / 2, w * c.z, h * c.z, col, a]); };
-  PLANES.forEach(p => { const u = S(t - p.t0, { k: 30, c: 9 }); if (u > 0.02 && u < 0.98) { const q = qbez(p, u); add(q[0] + (p === PLANES[0] ? P1[0] : P2[0]), q[1] + (p === PLANES[0] ? P1[1] : P2[1]), 110, 110, '#ffffff', 0.35); } });
   return R;
 }
 function drawTrails(t) {
@@ -464,7 +475,7 @@ function drawFG(t, c) {
 // ---------------------------------------------------------------- moving parts as functions of t
 function qbez(p, u) { const a = (1 - u) * (1 - u), b = 2 * u * (1 - u), d = u * u; return [a * p.x0 + b * p.cx + d * p.x1, a * p.y0 + b * p.cy + d * p.y1]; }
 let HEARTU = [0, 0], TILEU = [0, 0];   // heart and tip tile, in screen-local UI px
-let MXO = 0;   // how far the mark sits left of the group centre in the lockup (measured from the word)
+let MXO = 0; let SB = { x: 0, y: 0, w: 200, h: 84 };   // how far the mark sits left of the group centre in the lockup (measured from the word)
 
 function layout() {
   // overview lockup: mark (half width 1.42 U) + gap 0.32 U + word, centred on PT
@@ -472,7 +483,7 @@ function layout() {
   wordM.style.left = (-half + 2 * 1.42 * UM + 0.32 * UM) + 'px'; wordM.style.top = (-UM * 0.5) + 'px';
   const we = wordE.offsetWidth, h2 = (2 * 1.42 * U14 + 0.32 * U14 + we) / 2; wordE._mx = h2 - 1.42 * U14;
   wordE.style.left = (-h2 + 2 * 1.42 * U14 + 0.32 * U14) + 'px'; wordE.style.top = (-U14 * 0.55) + 'px';
-  PLANES.forEach(p => { p.len = p.path.getTotalLength(); p.path.style.strokeDasharray = `4 22`; });
+  { const r0 = ROWS[0].e, b = ROWS[0].st; SB = { x: r0.offsetLeft + b.offsetLeft, y: r0.offsetTop + b.offsetTop, w: b.offsetWidth, h: b.offsetHeight }; spill.style.width = SB.w + 'px'; spill.style.left = (-SB.w / 2) + 'px'; spill.style.top = (-SB.h / 2) + 'px'; }
   BML = bm.getTotalLength();
   const hp = local(heartBox, ph5.sh), tp = local(amts[1], ph4.sh);
   HEARTU = [hp[0] + 12, hp[1] + 12]; TILEU = [tp[0] + amts[1].offsetWidth / 2, tp[1] + 30];
@@ -528,22 +539,29 @@ function frame(t) {
     runLine(L1, t, 2.9);
     moveCursor(cur1, t, [{ t: 0, x: 620, y: 260 }, { t: 0.15, x: 300, y: -90 }, { t: 1.2, x: 520, y: 160 }], [0.9], [0, 2.4]);
   }
-  // planes and their dashed trails
-  PLANES.forEach((p, i) => { const u = S(t - p.t0, { k: 30, c: 9 }); const on = t > p.t0 && t < p.t0 + 2.6; vis(p.e, on && u < 0.985); vis(p.tr, t > p.t0 && t < 5.5);
-    if (!on && !(t > p.t0)) return; const q = qbez(p, u), q2 = qbez(p, Math.min(1, u + 0.01)); const ang = Math.atan2(q2[1] - q[1], q2[0] - q[0]) * 180 / Math.PI + 24;
-    p.e.style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) rotate(${ang.toFixed(1)}deg) scale(${(0.5 + 0.5 * S(t - p.t0, POP)).toFixed(3)})`;
-    p.path.style.stroke = t > 4.6 ? '#6f788a' : 'rgba(255,255,255,.6)';   // the trails go dead grey (a colour change, not an exit)
-    p.path.style.strokeDasharray = dashes(u * p.len, p.len);
-  });
-  // ---- B2: another, and another
-  const s2 = t > 2.5 && t < 5.9; gshow(g2, s2);
+  // ---- the plane: takes off from the folded button, flies to the next place with the camera, lands and becomes "Sent"
+  { const u = S(t - 1.02, { k: 20, c: 8.94 }), mo = S(t - 2.28, SN), q = qbez(PL, u), q2 = qbez(PL, Math.min(1, u + 0.01));
+    const ang = Math.atan2(q2[1] - q[1], q2[0] - q[0]) * 180 / Math.PI + 24, sc = (0.5 + 0.9 * S(t - 1.0, POP)) * (1 - mo);
+    planeE.style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) rotate(${ang.toFixed(1)}deg) scale(${sc.toFixed(3)})`; vis(planeE, t > 1.0 && mo < 0.97); }
+  // ---- B2: sent, then another, and another: a stack of sent applications
+  const s2 = t > 2.2 && t < 5.9; gshow(g2, s2);
   if (s2) {
-    ap2.forEach((w, i) => { const pt = [3.22, 3.55, 4.0][i], a = S(t - 2.85 - i * 0.08, CARD), fold = S(t - pt - 0.03, { k: 200, c: 22 });
-      tf(w, w._x, (1 - a) * 160, 0.62 * press(t, pt - 0.03)); const card = w.firstChild; card.style.transformOrigin = '780px 150px';
-      card.style.clipPath = t > pt ? `inset(${(fold * 50).toFixed(1)}% ${(fold * 21).toFixed(1)}% ${(fold * 50).toFixed(1)}% ${(fold * 79).toFixed(1)}% round 40px)` : 'none'; vis(w, a > 0.01 && fold < 0.97); });
-    const cn = Math.round(lerp(3, 50, clamp((t - 3.3) / 2.1) ** 1.6)); cnum.textContent = cn; tf(counter, -400, -360 + (1 - S(t - 3.1, CARD)) * -80, 1); vis(counter, t > 3.1);
+    const nOf = k => { let n = 0; for (let j = k + 1; j < ROWS.length; j++) n += S(t - ROWS[j].t0, CARD); return n; };
+    ROWS.forEach((r, k) => { const n = nOf(k), a = k ? S(t - r.t0, { k: 260, c: 26 }) : 1, y = rowY(n) + 6 * Math.sin(t * 1.4 + k);
+      r.e.style.transform = `translate(0px,${(y - (1 - a) * 50).toFixed(1)}px) scale(${(rowS(n) * (0.82 + 0.18 * a)).toFixed(4)})`;
+      r.e.style.opacity = clamp(a * 1.6).toFixed(3); vis(r.e, t > r.t0);
+      { const fo = (1 - clamp((n - 3) * 1.5)).toFixed(3); for (const ch of r.e.children) ch.style.opacity = fo; }
+      r.ck.style.strokeDashoffset = k ? (1 - S(t - r.t0 - 0.1, { k: 220, c: 24 })).toFixed(3) : '0';
+      if (k === 0) { const c = S(t - 3.16, { k: 200, c: 22 }), i = v => (v * (1 - c)).toFixed(1) + 'px';   // the card opens out of its badge
+        r.e.style.clipPath = c > 0.995 ? 'none' : `inset(${i(SB.y)} ${i(980 - SB.x - SB.w)} ${i(130 - SB.y - SB.h)} ${i(SB.x)} round 32px)`; } });
+    // the badge: pops where the plane lands, then shrinks into row 0's status
+    const sp = S(t - 2.28, POP), m = S(t - 2.92, { k: 200, c: 28 }), n0 = nOf(0);
+    const tx = SB.x - 490 + SB.w / 2, ty = rowY(n0) - 65 + SB.y + SB.h / 2;
+    tf(spill, lerp(0, tx, m), lerp(-40, ty, m), (2.3 - 1.3 * m) * (0.4 + 0.6 * sp)); spill.style.opacity = clamp(sp * 1.8).toFixed(3); spill.style.display = t > 2.28 && m < 0.985 ? 'flex' : 'none';
+    spillCk.style.strokeDashoffset = (1 - S(t - 2.4, { k: 200, c: 24 })).toFixed(3); word(spillW, t, 2.46, 1e9, 24);
+    cnum.textContent = t < 4.22 ? (t < 3.2 ? 1 : t < 3.96 ? 2 : 3) : Math.round(lerp(3, 50, clamp((t - 4.22) / 1.1) ** 1.3));
+    tf(counter, -counter.offsetWidth / 2, -480 + (1 - S(t - 3.1, CARD)) * -80, 1); counter.style.opacity = clamp(S(t - 3.1, CARD) * 1.6).toFixed(3); vis(counter, t > 3.1);
     runLine(L2, t, 5.2);
-    moveCursor(cur2, t, [{ t: 2.9, x: -500, y: 300 }, { t: 3.0, x: -640 + 180, y: 30 }, { t: 3.33, x: 180, y: 30, sp: { k: 260, c: 28 } }, { t: 3.75, x: 640 + 180, y: 30, sp: { k: 260, c: 28 } }, { t: 4.3, x: 900, y: 280 }], [3.19, 3.52, 3.97], [2.95, 4.8]);
   }
   // ---- B3: fifty, no reply
   const s3 = t > 4.9 && t < 8.3; gshow(g3, s3);
@@ -649,7 +667,6 @@ function frame(t) {
 }
 // a city node's position in world coordinates (for photos flying into the globe)
 function nodeScreenWorld(city, c) { const [sx, sy] = nodeScreen(city); return [c.x + (sx - W / 2) / c.z, c.y + (sy - H / 2) / c.z]; }
-const dashes = (drawn, len) => { let s = '', d = 0; while (d + 26 < drawn) { s += '4 22 '; d += 26; } return s + `0 ${len * 2}`; };
 
 await document.fonts.ready;
 await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
