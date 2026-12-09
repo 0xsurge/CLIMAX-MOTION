@@ -1,49 +1,56 @@
-# i'llTip — launch film storyboard (draft 1, for approval)
+# i'llTip launch film: storyboard draft 2 (story first)
 
-16:9, about 30 s, female voice (Kokoro af_heart) speaking to the viewer, music picked by the user.
-Style: the Raenest v3 grammar (travelling flat camera through one borderless space, motion on twos with light blur,
-halftone, stepped trails), re-derived for i'llTip.
+16:9, about 34 s. Female voice (Kokoro af_heart) speaking to the viewer. Raenest v3 grammar: one borderless space,
+one travelling camera, texture on twos. Concept UI (videos/illtip/ui) in i'llTip's brand, 3D mark (videos/illtip/logo3d).
 
-## Spine
-- **Truth (brand's words):** a global marketplace where you find work, hire pros, get seen and get tipped —
-  "without the influence of paid ads or follower counts".
-- **Tension:** unseen → seen.
-- **Hero object:** the logo's own network globe. Its nodes are people; a request travels along its lines as light and
-  lights up every pro it reaches. The four logo petals (red, yellow, green, blue) are the colour carriers.
-- **Support object:** the tip — a gold coin (brand gold #f5b301) that lands and adds credit points.
-- **The space:** one dark-navy world map (the App Store's own backdrop), the camera flying city to city where the real
-  jobs are (São Paulo, Cairo, Lagos, Berlin, London), then out into a light, airy ground for the promise.
+## The arc: problem → people → turn → solution → close
+Like most strong product films, i'llTip is not on screen at the start. We open on a problem the viewer has lived,
+meet the people it hurts, then bring i'llTip in as the answer.
 
-## Colour (meaning)
-- **Unseen:** deep navy #1f2f47 → #2c4364, desaturated grey people.
-- **Seen:** the four petals switch on as light — red #E53935, yellow #F5C451, green #2EB872, blue #3f4ff5 / sky #5a99f4.
-  Triadic-plus: playful, many-sided, a marketplace of many services.
-- **Tip:** gold #f5b301, used only on tips and points.
-- **Light ground for the close:** #f5f6f8 with soft petal-colour fog. Type white on navy, #111827 on light.
-- **Type:** Poppins (the brand's UI face) for everything; one accent word per line.
+**Truth:** great work goes unseen. Job hunting is applications into silence, and good local pros get buried under
+ads and follower counts.
+**Tension:** unseen → seen. The colour story carries it: the world starts grey and cold, and i'llTip's four petal
+colours flood back in when the brand arrives.
+**Thread (what carries every transition):** one line of light. First it is the cursor line that sends applications
+into nothing. Then it finds the people. Then it becomes the network line on the globe. Then it carries every request,
+job, like and tip. At the end it draws the logo.
 
-## Beats (VO line · screen · device · carrier into the next)
-| time | VO | on screen | device / camera | carrier → next |
+## Script and picture
+| # | time | VO | what we see | carrier into the next beat |
 |---|---|---|---|---|
-| 0.0–2.6 | "You do great work." | "You do great work." builds word by word over the navy map; real pro photos in grey, tiny, far apart | A2 image between words (a pro's photo in the line); slow push | the photos dim |
-| 2.6–5.2 | "So why does no one see it?" | "Paid ads." / "Follower counts." chips stack and bury the photos, then strike through | G1 the problem as failure states; whip right | the strike line becomes a light line |
-| 5.2–7.4 | "Not here." | the line runs into a node; the network globe draws itself, petals bloom in colour (turn) | signature: the request-light lights the network; zoom pull-out | a node becomes the request button |
-| 7.4–11.0 | "Post one request. Pros answer." | real Service Requests screen (macro); cursor taps +; light pulses out along the globe lines; five pro avatars pop "I can do it" | D2 click becomes the world; dive | an answering avatar's pin drops onto the map |
-| 11.0–15.0 | "Find remote and local jobs, updated daily." | camera flies São Paulo → Cairo → Lagos → Berlin → London; each city pops a real job card from jobs.illtip.com | living slot (city swaps), fast whips | the last job card flips into a phone |
-| 15.0–18.6 | "Share your work. Get seen." | real social feed; likes count up; the feed scrolls; the post's photo opens out | rack focus between posts; vertical scroll | the like heart turns gold |
-| 18.6–22.2 | "And get tipped for doing it well." | a gold tip coin lands on the pro's card; credit points roll +50 | slam on "tipped."; punch-zoom | the coin rolls into the next field |
-| 22.2–25.4 | "Car care to code. Beauty to events." | the real Car Services grid bursts into every category (photos) in depth | B3 burst to many | the tiles fly to centre and form the globe |
-| 25.4–29.5 | "Find work. Get seen. Get tipped. Download i'llTip." | three words swap on the beat; the globe condenses into the logo; wordmark; App Store / Google Play pills | F1 reprise of the network; slow push-in | end |
+| **PROBLEM** |||||
+| 1 | 0.0–3.0 | "You send the application." | Grey, cool space. A cursor clicks **Apply**. The form folds into a paper plane and flies off into fog. | Another Apply button slides in |
+| 2 | 3.0–5.6 | "Then another. And another." | Apply, Apply, Apply. Dozens of plane trails fill the fog; a counter ticks to **50 sent**. | the counter flips |
+| 3 | 5.6–7.6 | "Fifty applications. No reply." | The inbox stays empty: "0 replies". The trails go dead grey and drop away. | camera falls through the empty inbox into the street below |
+| **PEOPLE** |||||
+| 4 | 7.6–10.6 | "Meanwhile, Kwame gives the sharpest fade in Accra." | Real photos, still grey: the barber at work, a name label written beside him. | camera pans along the street |
+| 5 | 10.6–13.0 | "Tunde can fix any car in Lagos." | The mechanic under a car, grey; a second label. | the pan reaches a wall of ads |
+| 6 | 13.0–15.6 | "But no one sees them." | Sponsored-ad cards and follower counts (12.4k, 98k) pile up and bury both photos. | one thin line of light cuts through the pile |
+| **TURN** |||||
+| 7 | 15.6–18.4 | "What if great work came first?" | The light line clears the ads, finds Kwame and Tunde, and lights them in colour. The two become nodes, the line arcs between them. | the line bends into a great circle |
+| 8 | 18.4–21.0 | "Meet i'llTip." | Camera pulls out: the arcs are the network on a 3D globe. The pearl ring and the four petals slide out (the 3D mark). Colour floods the whole world. | camera dives into one glowing node |
+| **SOLUTION** (our concept UI) |||||
+| 9 | 21.0–23.6 | "Post what you need. Pros nearby answer." | Request composer: "My car's AC blows warm air…" → Post. The pulse runs along the network; four offers pop in, Tunde first. | Tunde's pin drops onto a map |
+| 10 | 23.6–26.0 | "Find remote and local jobs, updated daily." | Fast city whips (Lagos → Cairo → London → São Paulo), each popping a real job card from jobs.illtip.com. | the last card flips into the feed |
+| 11 | 26.0–28.4 | "Share your work. Get seen." | Amara's post in the feed; likes count up to 2,418. | the heart turns gold |
+| 12 | 28.4–30.6 | "And when it's great, get tipped." | Kwame's profile: the tip sheet, $10 selected, a gold coin lands, +50 credit points. | the coin rolls back to the globe |
+| **CLOSE** |||||
+| 13 | 30.6–34.0 | "Find work. Get seen. Get tipped. i'llTip." | Three words slam on the beat, then the 3D mark lands front-on with the Poppins wordmark, centred. App Store and Google Play below. | end |
 
-Hard cuts: none planned (one allowed on the logo).
+## Colour
+- Problem and people: desaturated cool grey (#c9cfda → #8a96ad), people photos in black and white.
+- Turn: the light line is white with a soft blue core (#5a99f4).
+- After "Meet i'llTip": the four petals flood in (red #f0001f, yellow #ffd21a, green #1fbf55, blue #1f78c8), with the
+  UI ground #f4f6fb and brand blue #3f4ff5 for actions. Gold #f5b301 only ever means a tip.
+- Close: the light ground, or navy #16233a (both versions of the mark are rendered; you pick).
 
 ## Sound
-Word pops, a soft thump under "Not here." and "tipped.", the request-light as a soft rising air pass, a coin "tink"
-replaced by a sub-thump (no tonal SFX unless you want the Ridima pops again), a riser into the logo. Music: options cut
-to land the drop on "Not here." (5.2 s).
+Paper-plane air passes (soft, low-passed) on the applications, a dull empty "thunk" on "No reply", quiet street
+air under the people, a rising air pass on the light line, a sub-thump on "Meet i'llTip", word pops in the UI,
+a soft coin sub-thump on the tip, slams on the last three words. Music enters properly at the turn (15.6 s):
+quiet and sparse before it, full after.
 
-## Open questions for the user
-1. Is "v3" the Raenest v3 style (as assumed above), or a third version of an i'llTip film you already have?
-2. Script OK? (Lines can change to your own words.)
-3. Length 30 s and 16:9 — or 9:16 for social?
-4. Sound: the Ridima kit again, or the soft SaaS motion layer?
+## Notes
+- The UI is our concept in i'llTip's brand (Poppins, their blues, petal colours), not their shipped app. The client
+  needs to approve it.
+- People photos are free Unsplash stand-ins (assets/people/CREDITS.md); the names are placeholders.
