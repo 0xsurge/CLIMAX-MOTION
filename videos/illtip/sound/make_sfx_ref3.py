@@ -44,6 +44,6 @@ put(SUB, 2.296, .5)                                                          # t
 for t in [7.0, 30.82, 31.62, 32.5]: put(SUB, t - .004, .8); pop(t, .5, True) # slams
 # no whooshes: the user hears them as a harsh "dash". The big transitions get only a quiet low thump.
 for t in [7.62, 15.18, 20.62, 30.72]: put(SUB, t - .004, .35)
-put(HIT, 33.22, .8)                                                          # the logo
+# (no logo hit: the reference's closing hit was its TikTok end-card sound)
 sfx *= 1.0 / np.abs(sfx).max(); sf.write('sfx.wav', sfx.astype(np.float32), SR, subtype='FLOAT')
 print('sfx ok (ref3 only, soft)', len(firsts), 'line starts')
