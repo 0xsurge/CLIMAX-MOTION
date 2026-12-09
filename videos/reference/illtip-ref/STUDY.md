@@ -5,4 +5,3 @@ Five launch films picked to steer the i'llTip look; 1 fps contact sheets in shee
 - **Zora:** clean soft UI phone on a radiant colour burst, chips with logos. Used for: the colour flood at the turn.
 - **Mercury:** light, soft UI tables and an action pill with a cursor. Used for: the concept UI's restraint.
 - **OpenSea:** dark ground with glowing chips. Used for: the navy logo option.
-Story structure (problem → people → solution → brand) follows the pattern common to all five.
