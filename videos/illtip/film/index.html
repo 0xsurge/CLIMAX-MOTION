@@ -596,10 +596,11 @@ function frame(t) {
   // the clutter buries them, then the light blows it away
   const sA = t > 15.2 && t < 19.4;
   ADS.forEach((d, i) => { vis(d.e, sA && t > d.t0); if (!sA || t < d.t0) return;
-    const a = S(t - d.t0, { k: 420, c: 30 }); const hit = S(t - (BT0 + 0.04 + 0.9 * clamp((d.x - LX0) / (LX1 - LX0))), { k: 60, c: 12 });
-    const fx = Math.cos(d.dir) * 5200 * hit, fy = (Math.sin(d.dir) - 0.6) * 4200 * hit;
-    d.e.style.transform = `translate(${(d.x - d.e._w / 2 + fx).toFixed(1)}px,${(d.y - d.e._h / 2 + fy).toFixed(1)}px) scale(${(1.7 * (1.35 - 0.35 * a)).toFixed(3)})`;
-    d.e.style.filter = 'none'; });
+    const a = S(t - d.t0, { k: 420, c: 30 });
+    // the user's call: the boxes stay where they are and all fade out together over 1.5 s (one exit, so the eye isn't pulled apart)
+    const u = clamp((t - BT0) / 1.5), fo = u * u * (3 - 2 * u);
+    d.e.style.transform = `translate(${(d.x - d.e._w / 2).toFixed(1)}px,${(d.y - d.e._h / 2).toFixed(1)}px) scale(${(1.7 * (1.35 - 0.35 * a)).toFixed(3)})`;
+    d.e.style.opacity = (1 - fo).toFixed(3); d.e.style.filter = 'none'; if (fo > 0.995) vis(d.e, false); });
   CR.forEach((r, k) => { const on = sP && t > r.t0; r.e.style.display = on ? 'block' : 'none'; if (!on) return;
     const a = S(t - r.t0, CARD), hit = beamHeadX(t) - r.x, cr = clamp((hit + 500) / 1300);
     r.col.style.clipPath = `circle(${(cr * 140).toFixed(1)}% at 50% 50%)`; vis(r.col, cr > 0);
