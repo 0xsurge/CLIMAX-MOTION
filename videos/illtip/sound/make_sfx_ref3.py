@@ -42,9 +42,8 @@ for t, g in sorted(events): pop(t, g)
 for t in [.9, 22.05, 29.45, 30.35]: put(TAP, t - .002, .7)                   # real taps on buttons
 put(SUB, 2.296, .5)                                                          # the landing
 for t in [7.0, 30.82, 31.62, 32.5]: put(SUB, t - .004, .8); pop(t, .5, True) # slams
-for t, g in [(1.15, .7), (5.3, .6), (7.62, .7), (10.95, .6), (13.1, .6), (15.18, .7), (18.66, .6),
-             (20.62, .8), (22.2, .45), (23.78, .6), (26.95, .55), (28.78, .6), (30.72, .7)]:
-    put(WH, t - len(WH) / SR / 2, g)                                         # camera whips and transitions
+# no whooshes: the user hears them as a harsh "dash". The big transitions get only a quiet low thump.
+for t in [7.62, 15.18, 20.62, 30.72]: put(SUB, t - .004, .35)
 put(HIT, 33.22, .8)                                                          # the logo
 sfx *= 1.0 / np.abs(sfx).max(); sf.write('sfx.wav', sfx.astype(np.float32), SR, subtype='FLOAT')
 print('sfx ok (ref3 only, soft)', len(firsts), 'line starts')
