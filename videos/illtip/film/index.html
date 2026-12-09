@@ -56,6 +56,16 @@ canvas.full,div.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
 /* phones */
 .pshell{position:absolute;overflow:hidden;width:418px;height:872px;left:-209px;top:-436px;border-radius:64px;background:#0f1b2d;padding:14px;box-shadow:0 50px 110px rgba(15,27,45,.28),0 12px 30px rgba(15,27,45,.18)}
 .ui .phone{border-radius:50px!important}
+/* the held phone: a backlit hand (Pexels 6279105, assets/hand) holding our own black phone, in screen space */
+.hroot{position:absolute;left:0;top:0;transform-origin:0 0}
+.hroot img.hand{position:absolute;left:0;top:0}
+.hbody{position:absolute;border-radius:100px;background:#0b0b0d;box-shadow:inset 0 0 0 3px #3a3b40,inset 0 0 0 6px #121215,0 40px 90px rgba(40,25,10,.28)}
+.hscr{position:absolute;overflow:hidden;border-radius:76px;background:#f4f6fb}
+.hui{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0}
+.hs{position:absolute;left:0;top:0;width:390px;height:844px;overflow:hidden}
+.hs .phone{border-radius:0!important}
+.island{position:absolute;border-radius:40px;background:#050506}
+.tap{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:28px;background:rgba(15,27,45,.2);box-shadow:0 0 0 3px rgba(255,255,255,.9);z-index:20}
 .word{position:absolute;font:700 168px/1 P;letter-spacing:-.035em;color:#0f1b2d;white-space:nowrap}
 .word span{display:inline-block}
 .city{position:absolute;display:flex;align-items:center;gap:18px;height:96px;padding:0 34px 0 22px;border-radius:48px;background:#fff;color:#0f1b2d;font:600 42px/1 P;white-space:nowrap;box-shadow:0 18px 44px rgba(15,27,45,.16)}
@@ -69,6 +79,7 @@ canvas.full,div.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
   <canvas id="gl" class="full" width="1920" height="1080" style="z-index:2"></canvas>
   <canvas id="trail" class="full" width="1920" height="1080" style="z-index:5"></canvas>
   <div id="world" style="z-index:6"></div>
+  <div id="held" class="full" style="z-index:6;overflow:hidden"></div>
   <div id="fg" class="full" style="z-index:7;overflow:hidden"></div>
   <canvas id="over" class="full" width="1920" height="1080" style="z-index:8"></canvas>
   <div id="halftone" class="full" style="z-index:10"></div>
@@ -217,27 +228,53 @@ function phone(id, P, dx = -460) {
 }
 // position of an element inside a phone, in the phone group's coordinates (static layout)
 function local(e, root) { let x = 0, y = 0; while (e && e !== root) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; }
-const ph1 = phone('s1', P10), ph2 = phone('s2', P10), ph3 = phone('s3', P11), ph5 = phone('s5', P12), ph4 = phone('s4', P13);
+// the held phone: one hand, one phone, all the app beats happen inside it (the carrier through B10–B13)
+const HJ = await (await fetch('../assets/hand/phone.json')).json(), UIK = HJ.screen[2] / 390;
+const held = el('div', 'hroot', $('held')); held.style.width = HJ.w + 'px'; held.style.height = HJ.h + 'px';
+const handImg = el('img', 'hand', held); handImg.src = '../assets/hand/hand.webp'; await handImg.decode();
+const at = (e, [x, y, w, h]) => Object.assign(e.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+const hbody = el('div', 'hbody', held); at(hbody, [HJ.body[0] - 4, HJ.body[1] - 4, HJ.body[2] + 8, HJ.body[3] + 8]);
+const hscr = el('div', 'hscr ui', held); at(hscr, [HJ.screen[0] + 4, HJ.screen[1] + 2, HJ.screen[2] - 8, HJ.screen[3] - 4]);
+const hui = el('div', 'hui', hscr); hui.style.transform = `translate(-4px,-2px) scale(${UIK})`;
+const island = el('div', 'island', held); at(island, [HJ.screen[0] + HJ.screen[2] / 2 - 92, HJ.screen[1] + 20, 184, 54]);
+function heldScreen(id) { const sh = el('div', 'hs', hui); const ph = doc.getElementById(id).cloneNode(true); ph.removeAttribute('id'); sh.appendChild(ph);
+  ph.querySelectorAll('.sbx').forEach(n => n.replaceWith(sbT.content.cloneNode(true))); return { sh, ph, q: s => ph.querySelector(s), qa: s => [...ph.querySelectorAll(s)] }; }
+const ph1 = heldScreen('s1'), ph2 = heldScreen('s2'), ph3 = heldScreen('s3'), ph5 = heldScreen('s5'), ph4 = heldScreen('s4');
+const tapE = el('div', 'tap', hui), tapR = el('div', 'tap', hui); tapR.style.background = 'transparent';
+const coin = el('div', 'coin', $('held')); coin.textContent = '$'; coin.style.zIndex = 30;
+// where the held phone is: entrance (big and low in the middle -> eases out, up and smaller to the left), float, lag, exit
+const HB = [HJ.body[0] + HJ.body[2] / 2, HJ.body[1] + HJ.body[3] / 2], HK = 1040 / HJ.body[3];   // rest: the body 1040 px tall
+const HT0 = 20.98, HT1 = 30.72;
+function heldPose(t) {
+  const d = Math.max(0, t - HT0), e = 0.5 * (1 - Math.exp(-d / 0.06)) + 0.5 * (1 - Math.exp(-d / 0.22));   // starts at speed out of the cut, long glide
+  const c0 = cam(t), c1 = cam(t - 0.08), lagX = clamp(-(c0.x - c1.x) * c0.z * 0.22, -160, 160), lagY = clamp(-(c0.y - c1.y) * c0.z * 0.22, -160, 160);
+  const ex = camMove(t, HT1, 0.12);
+  const k = HK * (1 + 0.95 * (1 - e)) * (1 + 0.004 * Math.sin(t * 0.7));
+  const cx = lerp(960, 470, e) + lagX, cy = lerp(1240, 610, e) + lagY + 6 * Math.sin(t * 1.1) - 1500 * ex;
+  return { k, x: cx - HB[0] * k, y: cy - HB[1] * k };
+}
+// a UI point (screen-local px) to stage px, for a screen shifted by (ox, oy) inside the phone
+const uiToStage = (p, ux, uy) => [p.x + (HJ.screen[0] + (ux) * UIK) * p.k, p.y + (HJ.screen[1] + (uy) * UIK) * p.k];
+function tap(t, t0, xy) { const a = S(t - (t0 - 0.14), POP), o = S(t - (t0 + 0.16), SN), r = clamp((t - t0) / 0.4);
+  return { on: t > t0 - 0.14 && o < 0.98, s: (0.6 + 0.4 * a) * (1 - 0.18 * (S(t - t0, SN) - S(t - t0 - 0.1, SN))) * (1 - o), xy, r }; }
 const typeEl = ph1.q('.field .t'), typeCaret = ph1.q('.field .caret'); const TYPED = "My car's AC blows warm air. Need it fixed this Saturday";
 const offers = ph2.qa('.offer'), jobs = ph3.qa('.job'), likeNum = ph5.q('.act .num'), heart = ph5.q('.act .heart'), heartBox = heart.parentNode;
 const sheet = ph4.q('.sheet'), amts = ph4.qa('.amt'), pts = ph4.q('.pts'), sendBtn = ph4.q('.btn.gold'), postBtn = ph1.q('.btn');
 amts[1].classList.remove('on');
-const cur10 = cursor(ph1.g, false), cur13 = cursor(ph4.g, false);
-const capL = (P, y, items, font = '600 84px/1.15 P') => { const g = group(P[0] - 20, P[1]); const L = line(g, y, items, 'l ink', font); return { g, L }; };
-const C10a = capL(P10, -70, [['Post', 21.05], ['what', 21.26], ['you', 21.48], ['need.', 21.64, 'blue']]);
+const capL = (P, y, items, font = '600 84px/1.15 P') => { const g = group(P[0] - 30, P[1]); const L = line(g, y, items, 'l ink', font); return { g, L }; };
+const C10a = capL(P10, -70, [['Post', 21.28], ['what', 21.4], ['you', 21.52], ['need.', 21.66, 'blue']]);
 const C10b = capL(P10, 60, [['Pros', 22.36], ['nearby', 22.5], ['answer.', 22.86, 'blue']]);
-const C11a = capL(P11, -70, [['Find', 23.88], ['remote', 24.16], ['and', 24.6], ['local', 24.82], ['jobs,', 25.04]]);
-const C11b = capL(P11, 60, [['updated', 25.96, 'blue'], ['daily.', 26.3, 'blue']]);
+const C11a = capL(P11, -130, [['Find', 23.88], ['remote', 24.16]]);
+const C11c = capL(P11, -10, [['and', 24.6], ['local', 24.82], ['jobs,', 25.04]]);
+const C11b = capL(P11, 110, [['updated', 25.96, 'blue'], ['daily.', 26.3, 'blue']]);
 const C12a = capL(P12, -70, [['Share', 27.14], ['your', 27.26], ['work.', 27.42]]);
 const C12b = capL(P12, 60, [['Get', 27.86], ['seen.', 27.96, 'blue']]);
 const C13a = capL(P13, -70, [['And', 28.88], ['when', 29.0], ["it's", 29.14], ['great,', 29.32]]);
 const C13b = capL(P13, 60, [['get', 29.86], ['tipped.', 29.96, 'hlg']]);
 // city chips: one place for many cities (a living slot)
-const gCity = group(P11[0] + 40, P11[1] + 210);
+const gCity = group(P11[0] - 30, P11[1] + 250);
 const CITIES = [['Lagos', '#1fbf55', '9:41'], ['São Paulo', '#ffd21a', '5:41'], ['Cairo', '#f0001f', '10:41'], ['Berlin', '#1f78c8', '9:41'], ['London', '#3f4ff5', '8:41']];
 const chips = CITIES.map(([n, c, tm]) => el('div', 'city', gCity, `<i style="background:${c}"></i>${n} <small>${tm}</small>`));
-// the coin that carries the like into the tip
-const coin = el('div', 'coin', $('world'), '$'); coin.style.zIndex = 300;
 
 // ---------------------------------------------------------------- B14–B15: the close
 const g14 = group(...P14);
@@ -282,13 +319,35 @@ function cam(t) {
 const toScreen = (c, wx, wy) => [W / 2 + (wx - c.x) * c.z, H / 2 + (wy - c.y) * c.z];
 
 // ---------------------------------------------------------------- grounds (flood from a point; never an edge)
+// watercolour ground: soft clouds of colour with mottled edges that drift and breathe (domain-warped value noise, seeded)
+const WC = document.createElement('canvas'); WC.width = 320; WC.height = 180; const wcx = WC.getContext('2d'); const WIMG = wcx.createImageData(320, 180);
+const NP = (() => { const r = M.mulberry32(23), p = new Float32Array(512); for (let i = 0; i < 512; i++) p[i] = r(); return p; })();
+const hsh = (x, y) => NP[(x * 73 + y * 151) & 511];
+function vn(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hsh(xi, yi), b = hsh(xi + 1, yi), c = hsh(xi, yi + 1), d = hsh(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+const fbm = (x, y, o = 4) => { let s = 0, a = 0.5, f = 1; for (let i = 0; i < o; i++) { s += a * vn(x * f, y * f); a *= 0.5; f *= 2.03; } return s; };
+const WBL = [ // colour, home position (0-1), radius, strength
+  [[255, 184, 28], 0.82, 0.12, 0.62, 0.95], [[230, 244, 92], 0.14, 0.86, 0.66, 0.9], [[150, 238, 206], 0.56, 1.08, 0.6, 0.9],
+  [[246, 248, 168], 0.44, 0.5, 0.5, 0.55], [[255, 214, 90], 0.98, 0.7, 0.42, 0.6], [[205, 240, 120], 0.3, 0.12, 0.38, 0.45]];
+let GCAM = { x: 0, y: 0, z: 1 };
+function watercolour(t) {
+  const d = WIMG.data, px = GCAM.x * 0.00003, py = GCAM.y * 0.00003, T = t * 0.09;
+  const B = WBL.map(([c, x, y, r, s], k) => [c, x + 0.07 * Math.sin(t * 0.31 + k * 1.7), y + 0.06 * Math.cos(t * 0.27 + k * 2.3), r * (1 + 0.06 * Math.sin(t * 0.5 + k)), s]);
+  for (let j = 0, i = 0; j < 180; j++) for (let q = 0; q < 320; q++, i += 4) {
+    const u = q / 320 + px, v = j / 180 + py;
+    const wx = u + 0.16 * (fbm(u * 2.1 + T, v * 2.1, 3) - 0.5), wy = v + 0.16 * (fbm(u * 2.1 + 7.3, v * 2.1 - T, 3) - 0.5);
+    let R = 255, G = 255, Bc = 250;
+    for (let k = 0; k < B.length; k++) { const b = B[k]; const dx = (wx - b[1] - px) * 1.78, dy = wy - b[2] - py;
+      const e = Math.sqrt(dx * dx + dy * dy) / b[3] + 0.34 * (fbm(u * 5.5 + k * 3.1, v * 5.5 - T * 1.4, 3) - 0.5);
+      let m = clamp((1 - e) / 0.55); m = m * m * (3 - 2 * m) * b[4]; R += (b[0][0] - R) * m; G += (b[0][1] - G) * m; Bc += (b[0][2] - Bc) * m; }
+    d[i] = R; d[i + 1] = G; d[i + 2] = Bc; d[i + 3] = 255; }
+  wcx.putImageData(WIMG, 0, 0);
+}
 const off = document.createElement('canvas'); off.width = W; off.height = H; const ox = off.getContext('2d');
 function blob(c, x, y, r, col, a = 1) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, col + '00'); c.globalAlpha = a; c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.globalAlpha = 1; }
 const KINDS = {
   slate(c, t) { c.fillStyle = '#262c37'; c.fillRect(0, 0, W, H); blob(c, 300 + 80 * Math.sin(t * .4), 200, 900, '#3b4455', .8); blob(c, 1650, 900 + 60 * Math.sin(t * .5), 800, '#1b2029', .9); blob(c, 1500 + 70 * Math.sin(t * .3), 160, 600, '#343c4b', .7); },
-  light(c, t) { c.fillStyle = '#f5f6fa'; c.fillRect(0, 0, W, H);
-    blob(c, 220 + 90 * Math.sin(t * .4), 160, 760, '#ffb3bf', .35); blob(c, 1720, 140 + 60 * Math.sin(t * .5), 700, '#ffe38a', .4);
-    blob(c, 260, 980 + 50 * Math.sin(t * .6), 720, '#9fe8b8', .38); blob(c, 1680 + 80 * Math.sin(t * .35), 960, 780, '#a9cff5', .45); },
+  light(c, t) { watercolour(t); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(WC, 0, 0, W, H); },
 };
 const FLOODS = [
   { t: -9, kind: 'slate', cx: 960, cy: 540, sp: SN },
@@ -332,8 +391,6 @@ const tctx = $('trail').getContext('2d');
 function trailRects(t, c) {
   const R = []; const add = (wx, wy, w, h, col, a) => { const [sx, sy] = toScreen(c, wx, wy); R.push([sx - w * c.z / 2, sy - h * c.z / 2, w * c.z, h * c.z, col, a]); };
   PLANES.forEach(p => { const u = S(t - p.t0, { k: 30, c: 9 }); if (u > 0.02 && u < 0.98) { const q = qbez(p, u); add(q[0] + (p === PLANES[0] ? P1[0] : P2[0]), q[1] + (p === PLANES[0] ? P1[1] : P2[1]), 110, 110, '#ffffff', 0.35); } });
-  if (t > 20.9 && t < 21.8) { const s = S(t - 21.0, CARD); add(P10[0] - 460, P10[1] + (1 - s) * 300, 418 * (0.3 + 0.7 * s), 872 * (0.3 + 0.7 * s), '#3f4ff5', 0.5); }
-  if (t > 28.5 && t < 29.6) { const p = coinPos(t); add(p[0], p[1], 120, 120, '#f5b301', 0.7); }
   return R;
 }
 function drawTrails(t) {
@@ -345,7 +402,7 @@ function drawTrails(t) {
   tctx.globalAlpha = 1;
 }
 const FGD = [[P1, -950, 400, 380, '#4a5466'], [P2, 1000, -430, 320, '#3b4455'], [P3, -1000, 380, 360, '#4a5466'], [PK, -950, -450, 420, '#3b4455'], [PA, 950, 470, 400, '#4a5466']];
-const FGL = [[P10, -1000, 430, 380, '#ffb3bf'], [P10, 1050, -420, 320, '#a9cff5'], [P11, 1000, 450, 360, '#ffe38a'], [P12, -1000, -430, 380, '#9fe8b8'], [P13, 1000, -420, 360, '#ffb3bf'], [P14, -1000, 430, 400, '#a9cff5']];
+const FGL = [[P10, 1050, -420, 320, '#ffc94a'], [P11, 1000, 450, 360, '#e3f25c'], [P12, -1000, -430, 380, '#9eeecf'], [P13, 1000, -420, 360, '#ffc94a'], [P14, -1000, 430, 400, '#9eeecf']];
 const FG = [...FGD, ...FGL].map(([p, dx, dy, w, col]) => { const e = el('div', 'fgs', $('fg')); Object.assign(e.style, { width: w + 'px', height: w + 'px', marginLeft: (-w / 2) + 'px', marginTop: (-w / 2) + 'px',
   background: `radial-gradient(circle at 35% 30%, ${col}, ${col}66)`, filter: 'blur(10px)' }); return { e, p, dx, dy }; });
 function drawFG(t, c) {
@@ -356,8 +413,7 @@ function drawFG(t, c) {
 
 // ---------------------------------------------------------------- moving parts as functions of t
 function qbez(p, u) { const a = (1 - u) * (1 - u), b = 2 * u * (1 - u), d = u * u; return [a * p.x0 + b * p.cx + d * p.x1, a * p.y0 + b * p.cy + d * p.y1]; }
-let HEART = [0, 0], TILE = [0, 0];
-function coinPos(t) { const u = S(t - 28.62, { k: 40, c: 11 }); const x = lerp(HEART[0], TILE[0], u), y = lerp(HEART[1], TILE[1], u) - 380 * Math.sin(Math.PI * clamp(u)); return [x, y, u]; }
+let HEARTU = [0, 0], TILEU = [0, 0];   // heart and tip tile, in screen-local UI px
 let MXO = 0;   // how far the mark sits left of the group centre in the lockup (measured from the word)
 
 function layout() {
@@ -369,8 +425,7 @@ function layout() {
   PLANES.forEach(p => { p.len = p.path.getTotalLength(); p.path.style.strokeDasharray = `4 22`; });
   BML = bm.getTotalLength();
   const hp = local(heartBox, ph5.sh), tp = local(amts[1], ph4.sh);
-  HEART = [P12[0] - 460 + (-209 + hp[0] + 12) * PS, P12[1] + (-436 + hp[1] + 12) * PS];
-  TILE = [P13[0] - 460 + (-209 + tp[0] + amts[1].offsetWidth / 2) * PS, P13[1] + (-436 + tp[1] + 30) * PS];
+  HEARTU = [hp[0] + 12, hp[1] + 12]; TILEU = [tp[0] + amts[1].offsetWidth / 2, tp[1] + 30];
   chips.forEach(ch => { ch.style.left = '0px'; ch.style.top = '-48px'; });
   buildCam();
 }
@@ -378,7 +433,7 @@ function layout() {
 // ---------------------------------------------------------------- the frame
 const gctx = $('ground').getContext('2d'), octx = $('over').getContext('2d');
 function frame(t) {
-  const c = cam(t), tq = tqf(t);
+  const c = cam(t), tq = tqf(t); GCAM = c;
   $('world').style.transform = `translate(${W / 2}px,${H / 2}px) scale(${c.z}) translate(${-c.x}px,${-c.y}px)`;
 
   // ---- the mark (3D) and its screen anchors
@@ -482,56 +537,47 @@ function frame(t) {
   gshow(gM, t > 18.9 && t < 21.0);
   if (t > 18.9 && t < 21.0) wordM.querySelectorAll('span').forEach((s, i) => { const a = S(t - 19.2 - i * 0.05, 'heavy'); s.style.transform = `translateY(${((1 - a) * 0.4 * UM).toFixed(1)}px)`; s.style.clipPath = `inset(-20% -10% ${((1 - a) * 100).toFixed(1)}% -10%)`; });
 
-  // ---- B10: post a request, pros answer
-  const s10 = t > 20.9 && t < 24.6; gshow(ph1.g, s10); gshow(ph2.g, s10); gshow(C10a.g, s10); gshow(C10b.g, s10);
-  if (s10) {
-    const a = S(t - 21.0, CARD), sw = S(t - 22.2, { k: 220, c: 24 });
-    tf(ph1.sh, 0, (1 - a) * 300 - sw * 0, (0.3 + 0.7 * a) * (1 - 0.0 * sw)); ph1.sh.style.transformOrigin = '209px 436px';
-    // the composer slides up out of the screen and the offers screen rises into the same phone (a morph inside a fixed box)
-    ph1.ph.style.transform = `translateY(${(-sw * 880).toFixed(1)}px)`;
-    tf(ph2.sh, 0, (1 - a) * 300, (0.3 + 0.7 * a)); ph2.sh.style.transformOrigin = '209px 436px'; ph2.sh.style.clipPath = `inset(${((1 - sw) * 100).toFixed(1)}% 0 0 0 round 64px)`;
-    ph2.sh.style.background = 'transparent'; ph2.sh.style.boxShadow = 'none'; ph2.ph.style.transform = `translateY(${((1 - sw) * 880).toFixed(1)}px)`; vis(ph2.sh, sw > 0.001);
+  // ---- B10–B13: one held phone; its screens ride the camera (whips slide them sideways, the tilt scrolls them up)
+  const hOn = t >= HT0 && t < HT1 + 0.6; vis($('held'), hOn);
+  const s10 = t > 20.9 && t < 24.6, s11 = t > 23.3 && t < 27.6, s12 = t > 26.5 && t < 29.4, s13 = t > 28.3 && t < 31.3;
+  [C10a, C10b].forEach(g => gshow(g.g, s10)); [C11a, C11c, C11b].forEach(g => gshow(g.g, s11)); gshow(gCity, s11); [C12a, C12b].forEach(g => gshow(g.g, s12)); [C13a, C13b].forEach(g => gshow(g.g, s13));
+  if (hOn) {
+    const P = heldPose(t); held.style.transform = `translate(${P.x.toFixed(2)}px,${P.y.toFixed(2)}px) scale(${P.k.toFixed(5)})`;
+    const m2 = S(t - 22.2, { k: 220, c: 24 }), m3 = camMove(t, 23.78, 0.11), m5 = camMove(t, 26.95, 0.11), m4 = camMove(t, 28.78, 0.11);
+    const O = { 1: [0, -844 * m2], 2: [-390 * m3, 844 * (1 - m2)], 3: [390 * (1 - m3), -844 * m5], 5: [-390 * m4, 844 * (1 - m5)], 4: [390 * (1 - m4), 0] };
+    [[ph1, 1, m2 < 0.999], [ph2, 2, m2 > 0.001 && m3 < 0.999], [ph3, 3, m3 > 0.001 && m5 < 0.999], [ph5, 5, m5 > 0.001 && m4 < 0.999], [ph4, 4, m4 > 0.001]].forEach(([ph, n, on]) => { tf(ph.sh, O[n][0], O[n][1]); vis(ph.sh, on); });
+    // B10: the request types, Post is tapped, the offers rise in
     const n = Math.round(clamp((tq - 21.15) / 0.85) * TYPED.length); typeEl.firstChild.textContent = TYPED.slice(0, n);
     typeCaret.style.opacity = Math.floor(t * 3) % 2 ? 1 : 0;
     postBtn.style.transform = `scale(${press(t, 22.05).toFixed(4)})`;
     offers.forEach((o, i) => { const p = S(t - 22.45 - i * 0.16, POP); o.style.transform = `translateY(${((1 - p) * 60).toFixed(1)}px) scale(${(0.9 + 0.1 * p).toFixed(3)})`; o.style.opacity = clamp(p * 1.8) * (i === 3 ? 0.55 : 1); });
-    const bp = local(postBtn, ph1.sh);
-    moveCursor(cur10, t, [{ t: 21.0, x: 500, y: 400 }, { t: 21.7, x: -209 + bp[0] + 230, y: -436 + bp[1] + 30 }, { t: 22.4, x: 360, y: 300 }], [22.02], [21.6, 22.9]);
-    runLine(C10a.L, t, 23.7); runLine(C10b.L, t, 23.7);
-  }
-  // ---- B11: jobs everywhere
-  const s11 = t > 23.3 && t < 27.6; gshow(ph3.g, s11); gshow(C11a.g, s11); gshow(C11b.g, s11); gshow(gCity, s11);
-  if (s11) {
-    const a = S(t - 23.7, CARD); tf(ph3.sh, 0, (1 - a) * 240, 0.85 + 0.15 * a);
+    // B11: jobs pop in
     jobs.forEach((j, i) => { const p = S(t - 24.0 - i * 0.12, POP); j.style.transform = `translateY(${((1 - p) * 60).toFixed(1)}px)`; j.style.opacity = clamp(p * 1.8); });
-    runLine(C11a.L, t, 26.85); runLine(C11b.L, t, 26.85);
-    // one chip place, many cities: swaps every 0.25 s (on the drawing), rises in on its own spring
-    const ci = clamp(Math.floor((tq - 24.9) / 0.25), 0, CITIES.length - 1), cin = S(t - 24.9, POP);
-    chips.forEach((ch, i) => { vis(ch, t > 24.9 && i === ci && t < 26.85); ch.style.transform = `translateY(${((1 - cin) * 40).toFixed(1)}px)`; });
-  }
-  // ---- B12: share your work, get seen
-  const s12 = t > 26.5 && t < 29.4; gshow(ph5.g, s12); gshow(C12a.g, s12); gshow(C12b.g, s12);
-  if (s12) {
-    const a = S(t - 26.9, CARD); tf(ph5.sh, 0, (1 - a) * -240, 0.85 + 0.15 * a);
+    // B12: likes roll, the heart pops
     likeNum.textContent = Math.round(lerp(1204, 2418, clamp((t - 27.3) / 1.0) ** 0.7)).toLocaleString('en-US');
     const hp = S(t - 27.9, POP); heart.style.transform = `scale(${(1 + 0.5 * (hp - S(t - 28.05, POP))).toFixed(3)})`;
-    runLine(C12a.L, t, 28.7); runLine(C12b.L, t, 28.7);
-  }
-  // the heart turns into a gold coin and rides the whip to the tip
-  vis(coin, t > 28.5 && t < 29.7);
-  if (t > 28.5 && t < 29.7) { const [x, y, u] = coinPos(t); const g = S(t - 28.5, POP); coin.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(0.3 + 0.7 * g - 0.4 * S(t - 29.45, SN)).toFixed(3)}) rotate(${(u * 360).toFixed(1)}deg)`; }
-  // ---- B13: and when it's great, get tipped
-  const s13 = t > 28.3 && t < 31.3; gshow(ph4.g, s13); gshow(C13a.g, s13); gshow(C13b.g, s13);
-  if (s13) {
-    const a = S(t - 28.75, CARD); tf(ph4.sh, 0, (1 - a) * 240, 0.85 + 0.15 * a);
+    // B13: the tip sheet rises, $10 is tapped, points pop, Send is tapped
     const up = S(t - 28.95, CARD); sheet.style.transform = `translateY(${((1 - up) * 470).toFixed(1)}px)`;
     amts[1].classList.toggle('on', t > 29.45); amts[1].style.transform = `scale(${(1 + 0.08 * (S(t - 29.45, POP) - S(t - 29.6, POP))).toFixed(3)})`;
     const pp = S(t - 29.96, POP); pts.style.transform = `translateY(${((1 - pp) * 30).toFixed(1)}px) scale(${(0.9 + 0.1 * pp).toFixed(3)})`; pts.style.opacity = clamp(pp * 1.8);
     sendBtn.style.transform = `scale(${press(t, 30.35).toFixed(4)})`;
-    const sp = local(sendBtn, ph4.sh);
-    moveCursor(cur13, t, [{ t: 29.2, x: 520, y: 480 }, { t: 29.8, x: -209 + sp[0] + 240, y: -436 + sp[1] + 30 }, { t: 30.6, x: 420, y: 420 }], [30.32], [29.6, 30.9]);
-    runLine(C13a.L, t, 30.65); runLine(C13b.L, t, 30.65);
+    // touches (a thumb's tap, not a cursor): a soft dot that presses, then a ring that opens
+    const bp = local(postBtn, ph1.sh), sp = local(sendBtn, ph4.sh);
+    const T = [tap(t, 22.05, [bp[0] + postBtn.offsetWidth * 0.62 + O[1][0], bp[1] + 27 + O[1][1]]), tap(t, 29.45, [TILEU[0] + O[4][0], TILEU[1] + O[4][1]]), tap(t, 30.35, [sp[0] + sendBtn.offsetWidth * 0.6 + O[4][0], sp[1] + 27 + O[4][1]])].find(q => q.on);
+    vis(tapE, !!T); vis(tapR, !!T && T.r > 0 && T.r < 1);
+    if (T) { tf(tapE, T.xy[0], T.xy[1], T.s); tapR.style.transform = `translate(${T.xy[0].toFixed(1)}px,${T.xy[1].toFixed(1)}px) scale(${(1 + 1.6 * T.r).toFixed(3)})`; tapR.style.opacity = (1 - T.r).toFixed(3); }
+    // the heart becomes a gold coin, leaps out of the phone and drops into the tip tile on the next screen
+    const cOn = t > 28.5 && t < 29.62; vis(coin, cOn);
+    if (cOn) { const u = S(t - 28.62, { k: 40, c: 11 }), A = uiToStage(P, HEARTU[0] + O[5][0], HEARTU[1] + O[5][1]), B = uiToStage(P, TILEU[0] + O[4][0], TILEU[1] + O[4][1]);
+      const g = S(t - 28.5, POP), x = lerp(A[0], B[0], u), y = lerp(A[1], B[1], u) - 300 * Math.sin(Math.PI * clamp(u));
+      coin.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${((0.3 + 0.7 * g - 0.5 * S(t - 29.45, SN)) * 0.85).toFixed(3)}) rotate(${(u * 360).toFixed(1)}deg)`; }
   }
+  if (s10) { runLine(C10a.L, t, 23.7); runLine(C10b.L, t, 23.7); }
+  if (s11) { runLine(C11a.L, t, 26.85); runLine(C11c.L, t, 26.85); runLine(C11b.L, t, 26.85);
+    const ci = clamp(Math.floor((tq - 24.9) / 0.25), 0, CITIES.length - 1), cin = S(t - 24.9, POP);
+    chips.forEach((ch, i) => { vis(ch, t > 24.9 && i === ci && t < 26.85); ch.style.transform = `translateY(${((1 - cin) * 40).toFixed(1)}px)`; }); }
+  if (s12) { runLine(C12a.L, t, 28.7); runLine(C12b.L, t, 28.7); }
+  if (s13) { runLine(C13a.L, t, 30.65); runLine(C13b.L, t, 30.65); }
   // ---- B14–B15: three slams, then the mark and the word
   const s14 = t > 30.5; gshow(g14, s14);
   if (s14) {

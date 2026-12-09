@@ -21,6 +21,11 @@ def riser(dur):                        # filtered noise that opens and climbs, e
     n = int(dur * SR); x = rng.standard_normal(n); k = np.linspace(0, 1, n) ** 2
     y = np.concatenate([lp(x[i:i + 2205], 300 + 5000 * k[i]) for i in range(0, n, 2205)])[:n]
     return y * k / np.abs(y).max()
+def tss(dur=.26):                     # the reference's airy burst: noise high-passed at 3.5 kHz, flat to 7 kHz, rolled off above 9 kHz
+    n = int(dur * SR); x = rng.standard_normal(n)
+    x = sosfilt(butter(4, 3500, 'high', fs=SR, output='sos'), x); x = sosfilt(butter(2, 9000, 'low', fs=SR, output='sos'), x)
+    tt = np.arange(n) / SR; e = np.minimum(tt / .02, 1) * np.where(tt < .14, 1, np.exp(-(tt - .14) / .045))
+    return x * e / np.abs(x).max()
 def impact(): n = int(1.4 * SR); return lp(rng.standard_normal(n), 900) * env(n, .002, .25) * .6
 # B1-B3 the problem: the click, the paper planes take off, the counter rolls, "No reply." lands
 add(click(), .95, .5); add(pop(), .95, .07)
@@ -28,7 +33,10 @@ for t, p in [(.98, 0), (3.22, -.3), (3.55, .3), (4.0, 0)]: add(air(.6, 1800), t 
 for t in np.arange(4.6, 5.6, .14): add(click(), t, .12)
 add(riser(.9), 7.0 - .9, .05); add(thump(), 7.0, .11)
 # whips between places (soft air, only where the camera travels far)
-for t in [3.0, 5.3, 7.72, 10.95, 13.1, 23.78, 26.95, 28.78, 30.72]: add(air(.5, 1300), t - .25, .12)
+for t in [3.0, 5.3, 7.72, 10.95, 13.1]: add(air(.5, 1300), t - .25, .12)
+# the held phone (B10-B13): the reference's tss on its entrance and on every screen swap, a softer air under the whips
+for t, g, p in [(20.98, .16, 0), (22.2, .1, 0), (23.78, .12, .3), (26.95, .12, 0), (28.78, .12, .3), (30.72, .13, 0)]: add(tss(), t - .03, g, p)
+for t in [23.78, 26.95, 28.78, 30.72]: add(air(.5, 1300), t - .25, .06)
 # B4-B8 the people: each name lands
 for t in [7.85, 11.07, 13.22]: add(pop(700), t, .07); add(thump(), t + .02, .05)
 # the clutter piles in, the beam blows it away, the turn
