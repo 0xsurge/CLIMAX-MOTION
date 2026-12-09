@@ -3,6 +3,22 @@
 These rules were approved on the Obi Igwe reel, and they come from the Notion concept-ad study
 (`videos/reference/sfx-study/STUDY.md`). The build is `videos/obi-reel/sound/make_audio.py`.
 
+## BANNED SOUNDS (the user's permanent rule, i'llTip, 2026-12-09): never use these in any film
+The user listened to each sound on its own and banned these "in any motion design video I'm making, ever". The exact
+files are in `banned-sounds/`. Listen to them before choosing any effect, and never use anything that sounds like them:
+- **1-soft-pop:** a short, bright pop/click on words or captions (the "word pop").
+- **3-tap-click:** a short airy click on button taps.
+- **5-whoosh:** any air pass, swish or whoosh on camera moves or transitions, however soft or low-passed (the user hears
+  it as a harsh "dash"). This replaces every earlier rule that allowed soft air passes or whip whooshes.
+- **7-tiktok-end-sound:** platform logo or end-card sounds (TikTok, Instagram, CapCut). Never cut sound from the end of
+  a reference video; that is where platforms put their sign-off sound.
+- **film-v11-sfx-only:** the whole i'llTip v11 effects layer (pops on caption starts, tap clicks, thumps on slams and
+  scene changes, all in one layer). Effects layers like this are rejected.
+- Also from the same round: a fast hi-hat or tick running through the music (a hit every ~0.16 s) reads as "dash dash
+  dash"; never loop a short intro to fill time (the user hears the repeat).
+- Default from now on: **no sound effects at all** unless the user asks for a specific one and approves it by ear.
+  Music and voiceover carry the film.
+
 ## Layers, from the bottom up
 1. **Music.** It is always a licensed or royalty-free track. The user picks it by ear, and often supplies their own.
    - **Never** a copyrighted commercial song (a label artist such as Rihanna), and never music lifted from someone
@@ -13,7 +29,7 @@ These rules were approved on the Obi Igwe reel, and they come from the Notion co
    - Cut it so its lift lands on the hero moment (in the Obi reel, the name), with a 1.6–1.8 s fade-out.
 2. **Drone bed.** A low, sustained drone under the whole film, from the SFX pack. Fade it in over 2.5 s and out over
    2 s, at a low gain (about 0.22 in make_audio), so it is felt, not heard.
-3. **The motion layer, the SaaS sound.** "Most of the movements should have sound", softly:
+3. **The motion layer (SUPERSEDED by the banned list above: do not use word pops, air passes, whooshes or tap clicks).** Old notes, kept for history:
    - **A soft pop on every word that lands:** a short sine drop from about 850 Hz in 50 ms, plus a tiny noise tick, at
      about 0.07 gain. Pan it slightly per word.
    - **A soft air pass on every carrier transition:** a short sweep, low-passed at about 5.2 kHz and high-passed at

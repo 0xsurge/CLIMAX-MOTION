@@ -30,7 +30,7 @@ def put(x, t, g):
 k = [0]
 def pop(t, g=.7, force=False):
     if not force and t - last[0] < .22: return          # never a rapid run
-    put(POP if k[0] % 2 == 0 else POP2, t - .004, g); k[0] += 1; last[0] = t
+    put(POP2, t - .004, g); k[0] += 1; last[0] = t     # only the round pop (the user removed sound 1, the soft pop)
 src = open('../film/index.html').read()
 # a soft pop on the first word of each line (not every word), plus the plane landing, rows, cards and photos
 firsts = sorted({float(m.group(1)) for m in re.finditer(r"\[\['[^'\]]*?', (\d+\.\d+)", src)})
@@ -39,7 +39,7 @@ events += [(2.3, .8), (3.2, .6), (3.96, .6), (4.22, .5),                     # S
            (5.25, .55), (10.39, .5), (12.61, .5), (14.95, .5), (15.3, .45),  # inbox, photos colour in, the crowd, the ads
            (27.9, .55), (29.96, .5), (34.1, .45)]                           # heart, points, store line
 for t, g in sorted(events): pop(t, g)
-for t in [.9, 22.05, 29.45, 30.35]: put(TAP, t - .002, .7)                   # real taps on buttons
+# (no tap clicks: the user removed sound 3)
 put(SUB, 2.296, .5)                                                          # the landing
 for t in [7.0, 30.82, 31.62, 32.5]: put(SUB, t - .004, .8); pop(t, .5, True) # slams
 # no whooshes: the user hears them as a harsh "dash". The big transitions get only a quiet low thump.

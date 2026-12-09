@@ -167,11 +167,10 @@ Open on the problem or a provocation ("Designing buildings has always been hard"
   beats or half-beats, word entrances on 8ths/16ths. Use the track's energy dips (to ~25%) as breathers before
   a new chapter, and its lifts for the product reveal.
 - Voiceover is optional (V3, V6 use one; V1, V5 do not). Without one, the type carries everything.
-- SFX are few and physical: a soft tick for a cursor click, a key tap under big typing, a low thump under a
-  slam word, a short riser into the logo. Keep them under the music.
-- **Never** (the user hates these): loud "shh" swish sounds on every movement (soft low-passed air passes on camera whips and
-  transitions are wanted, see climax-launch/SOUND.md); tonal chimes, piano-like notes
-  or melodic SFX that follow motion (e.g. a note per light move). No sound for things that only move.
+- **SFX: banned by default.** The user banned word pops, tap clicks, every whoosh/swish/air pass and platform
+  end-card sounds in all films, forever (climax-launch/SOUND.md "BANNED SOUNDS", examples in
+  climax-launch/banned-sounds/). Use no sound effects unless the user asks for one and approves it by ear.
+- **Never** tonal chimes, piano-like notes or melodic SFX that follow motion (e.g. a note per light move).
 - Loudness: -14 LUFS for delivery (the references sit at -15 to -16; quiet pastel films like V5 at -24 are
   the exception).
 

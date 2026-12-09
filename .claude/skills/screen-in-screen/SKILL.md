@@ -52,7 +52,7 @@ readable holds, eased transitions, no jumps) still apply. Re-derive the world, w
   highlight swipe; 3–5 lines become **slam words** (huge, condensed, two colours) for the turns.
 - Typing is the beat: lines the narrator says are typed live into real UI (a chat box, a search field, the product's
   own input), one keystroke every 1–2 frames, caret visible.
-- Soft air passes on every whip, key ticks under typing, a thump on each prop landing, music bed under the voice
+- (Banned since: no air passes, whooshes, word pops or tap clicks; default no SFX, see climax-launch/SOUND.md BANNED SOUNDS.) Music bed under the voice
   (SOUND.md); mix to −14 LUFS.
 
 ## 6. The arc (the reference's, adapt per brand)

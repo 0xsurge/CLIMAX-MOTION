@@ -32,7 +32,7 @@ In `film.js`: one container, `window.seek(t)`, springs from `Motion` (`track`, `
 
 ## 6. Finals
 - Video: `node S/scripts/render.mjs <film> --fmt=16x9 --fps=60 --sub=4 --dur=<s> --out=renders/16x9.mp4` for each format (`16x9 1x1 4x5 9x16`). Re-block per format in `film.js` (it reads `FORMAT.w/h`); never just crop.
-- Sound: write `cues.json` from the shotlist (`click pop thump whoosh`, on measured hits, about 30-45 ms before the visual lands), `node S/scripts/sfx.mjs cues.json --dur <s>`.
+- Sound: **no SFX by default** (the user banned pops, clicks, whooshes and platform end-card sounds: climax-launch/SOUND.md BANNED SOUNDS). Only if the user asks for a specific effect: write `cues.json` from the shotlist ( on measured hits, about 30-45 ms before the visual lands), `node S/scripts/sfx.mjs cues.json --dur <s>`.
 - Mix: `python3 S/scripts/mix.py --video renders/16x9.mp4 --music audio/music.wav --sfx audio/sfx.wav [--vo audio/vo.wav] --out out/final_16x9.mp4` (-14 LUFS, true peak <= -1 dBTP; music ducks under a voice).
 - Deliver `out/final_*.mp4`, `out/loop_check.mp4`, `out/poster.png`, `out/contact.png`, and say what you could not verify.
 

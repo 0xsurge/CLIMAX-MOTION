@@ -23,8 +23,8 @@ The skill has two companion files, read alongside this one:
 - `TRANSITIONS.md`: the carrier law (the last element of a scene becomes the first of the next), 18 frame-by-frame
   transition patterns, how hierarchy reads, and the measured motion logic (camera holds, objects transform, 4-frame
   punch-zooms on morphs).
-- `SOUND.md`: the full sound design: music rules (royalty-free only; the user picks), drone bed, the SaaS motion layer (word pops,
-  air passes, camera-whip whooshes, landing sub-thumps), hits, female voiceover rules, and the SFX pack.
+- `SOUND.md`: the full sound design: music rules (royalty-free only; the user picks), drone bed, the BANNED SOUNDS list (no word pops,
+  tap clicks, whooshes or platform end-card sounds; default is no SFX), hits, female voiceover rules, and the SFX pack.
 - `CRAFT.md`: the craft rules approved on the Obi Igwe reel: pace, no tiny text or filler captions, Satoshi labels, highlight
   boxes, light grounds and the live meadow, real imagery in every frame, the split-second product swap, the CTA close.
 - `../borderless-space/SKILL.md`: the borderless rule for every film and storyboard (one open space the camera travels
@@ -60,7 +60,7 @@ The skill has two companion files, read alongside this one:
   - anything tilted or bent in 3D (type and UI stay square to the lens)
   - crossfade ghosting
   - garbled text transitions
-  - loud "shh" swishes on every movement (soft low-passed air passes on whips and transitions are wanted: SOUND.md)
+  - any whoosh, air pass, word pop or tap click, and platform end-card sounds (banned forever: SOUND.md BANNED SOUNDS)
   - chime, piano or melodic notes that follow motion or light
 - **How they work:**
   - They send references and expect them measured, not eyeballed.
@@ -252,7 +252,7 @@ The skill has two companion files, read alongside this one:
     the shape, not just the averages), then offer variants on top of the actual music and let the user pick by ear.
   - **Small physical hits.** A thump under slams, a click under presses, quiet taps under typing, a tick per checked
     item.
-  - **Never** loud swishes or melodic/tonal notes following motion; soft air passes, word pops and sub-thumps are the motion layer (SOUND.md).
+  - **Never** loud swishes or melodic/tonal notes following motion; no word pops, tap clicks, whooshes or air passes either (SOUND.md BANNED SOUNDS); default is no SFX.
 - **Test:** mute the music. Do the SFX only mark real events? With the music, are they felt more than heard?
 
 ### B12. Study, prove, then build

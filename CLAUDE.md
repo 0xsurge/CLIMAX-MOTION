@@ -78,7 +78,7 @@ built in HyperFrames. Run its CLI through .claude/skills/motion-reel/scripts/hyp
 no light leaks, glitches or film grain, real brand assets only.
 
 ## Launch style
-For any launch, promo or product film, read .claude/skills/launch-style/SKILL.md first (the look reverse-engineered from the six reference launches the user chose; study in videos/reference/launch-study/STUDY.md). Never use loud whoosh/swish sounds on every movement or tonal/melodic SFX that follow motion; soft low-passed air passes on camera whips and transitions, word pops and landing sub-thumps are wanted (climax-launch/SOUND.md).
+For any launch, promo or product film, read .claude/skills/launch-style/SKILL.md first (the look reverse-engineered from the six reference launches the user chose; study in videos/reference/launch-study/STUDY.md). Sound effects: the user banned word pops, tap clicks, whooshes/air passes and platform end-card sounds in every film, forever (climax-launch/SOUND.md "BANNED SOUNDS", examples in climax-launch/banned-sounds/). Default is no SFX at all; music and voiceover carry the film. Never use tonal/melodic SFX that follow motion.
 
 ## Camera
 For every film camera, follow .claude/skills/camera-style/SKILL.md (measured from the user's favourite camera reference, study in videos/reference/camera-study/STUDY.md): flat 2D camera with no roll and no perspective on type or UI, exponential ease-in-out moves (camMove), holds between moves, zoom dives. Camera moves are the one exception to springs-only.
