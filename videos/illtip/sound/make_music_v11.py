@@ -8,7 +8,7 @@ Form: intro keys once -> the groove's keys alone (from a later bar) -> 0.55 s br
 Usage: python3 make_music_v11.py <ref2 stems dir>"""
 import sys, numpy as np, soundfile as sf
 D = sys.argv[1]; SR = 44100; DUR = 35.6; N = int(DUR * SR)
-oth = sf.read(f'{D}/other.wav')[0]; bas = sf.read(f'{D}/bass.wav')[0]
+oth = sf.read(f'{D}/other.wav')[0]; bas = sf.read(f'{D}/bass.wav')[0]; drm = sf.read(f'{D}/drums.wav')[0]
 def seg(x, a, b): return x[int(a * SR):int(b * SR)].copy()
 def fade(x, fi, fo):
     n = len(x); e = np.ones(n); a, b = int(fi * SR), int(fo * SR)
@@ -24,6 +24,6 @@ A0 = G0 + BAR                                       # 2. the groove's keys alone
 put(fade(seg(oth, A0, A0 + (18.33 - 4.6)), .4, .25), 4.6)
 DROP = 18.88                                        # 3. break, then the drop: keys + bass from the first bar
 END = 21.2                                          #    stop before the reference's closing (TikTok) hit
-put(fade(seg(oth + bas, G0 - .01, END), .005, 1.4), DROP - .01)
+put(fade(seg(oth + bas + drm, G0 - .01, END), .005, 1.4), DROP - .01)   # the drums are back (user request, v14)
 out *= .89 / np.abs(out).max(); sf.write('music.wav', out.astype(np.float32), SR)
 print('music v11: drop', DROP, 'ends', round(DROP + END - G0, 2))
