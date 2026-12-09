@@ -319,7 +319,8 @@ let CAM = [];
 function buildCam() {
   const ap = LN.parts[3], dive = [PT[0] - 1800 + ap.offsetLeft + ap.offsetWidth / 2, PT[1]];   // dive into the word "app"
   CAM = [
-    { t: 0, x: 0, y: 40, z: 1.06 },
+    { t: 0, x: 120, y: -60, z: 2.5 },                          // opens zoomed in on the card and the woman...
+    { t: 0.42, x: 0, y: 40, z: 1.06, tau: 0.2 },               // ...and pulls straight out to the frame
     { t: 0.95, x: 140, y: -20, z: 1.12, tau: 0.06 },          // punch on the click
     { t: 1.35, x: 220, y: -60, z: 1.1, tau: 0.3 },           // follow the plane out
     { t: 3.0, x: P2[0] - 110, y: P2[1] + 40, z: 1.0, tau: 0.11 },   // whip right
@@ -383,7 +384,7 @@ function blob(c, x, y, r, col, a = 1) { const g = c.createRadialGradient(x, y, 0
 const KINDS = {
   slate(c, t) { c.fillStyle = '#262c37'; c.fillRect(0, 0, W, H); blob(c, 300 + 80 * Math.sin(t * .4), 200, 900, '#3b4455', .8); blob(c, 1650, 900 + 60 * Math.sin(t * .5), 800, '#1b2029', .9); blob(c, 1500 + 70 * Math.sin(t * .3), 160, 600, '#343c4b', .7); },
   // the opening: a real workspace (laptop, plants, a person at work), with slow parallax and push; a cool scrim keeps the type calm
-  desk(c, t) { const g = GCAM, s = (1.45 + 0.1 * (g.z - 1)) * (1 + 0.01 * t), w = W * s, h = w * DESK.height / DESK.width;
+  desk(c, t) { const g = GCAM, s = 1.45 * (1 + 0.7 * (g.z - 1.06)) * (1 + 0.01 * t), w = W * s, h = w * DESK.height / DESK.width;
     const ox = -(g.x - 1100) * 0.18, oy = -(g.y - 700) * 0.18; c.filter = 'saturate(.8)'; c.drawImage(DESK, (W - w) / 2 + ox, (H - h) / 2 + oy, w, h); c.filter = 'none';
     c.fillStyle = 'rgba(16,22,34,.48)'; c.fillRect(0, 0, W, H);
     const v = c.createLinearGradient(0, 0, 0, H); v.addColorStop(0, 'rgba(10,14,22,.25)'); v.addColorStop(0.55, 'rgba(10,14,22,0)'); v.addColorStop(1, 'rgba(10,14,22,.55)'); c.fillStyle = v; c.fillRect(0, 0, W, H); },
