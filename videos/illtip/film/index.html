@@ -205,6 +205,8 @@ const CR = CROWD.map(([img, pos], k) => { const e = el('div', 'crowd', $('world'
   const [x, y] = CROWDP[k]; Object.assign(e.style, { left: (x - 270) + 'px', top: (y - 320) + 'px', transformOrigin: '270px 320px' }); return { e, x, y, col: e.querySelector('img.c'), city: CITYK[k % CITYK.length], t0: 14.95 + k * 0.045 }; });
 const LB = line($('world'), 0, [['But', 15.24], ['no', 15.42], ['one', 15.64], ['sees', 15.9], ['them.', 16.14]], '', '700 200px/1.15 P');
 LB.l.style.top = (PT[1] - 1060) + 'px'; LB.l.style.left = (PT[0] - 1800) + 'px'; LB.l.style.height = '240px'; LB.l.style.zIndex = 200;
+const LN = line($('world'), 0, [['Now,', 18.9], ["there's", 19.18], ['an', 19.52], ['app', 19.64, 'blue'], ['for', 19.82], ['that.', 19.98]], 'ink', '700 200px/1.15 P');
+LN.l.style.top = (PT[1] - 120) + 'px'; LN.l.style.left = (PT[0] - 1800) + 'px'; LN.l.style.height = '240px'; LN.l.style.zIndex = 200;
 const LQ = line($('world'), 0, [['What', 16.88], ['if', 17.06], ['great', 17.2, 'acc'], ['work', 17.42, 'acc'], ['came', 17.66], ['first?', 17.92]], '', '700 200px/1.15 P');
 LQ.l.style.top = (PT[1] - 1060) + 'px'; LQ.l.style.left = (PT[0] - 1800) + 'px'; LQ.l.style.height = '240px'; LQ.l.style.zIndex = 200;
 // the light line: one stroke through the three people
@@ -315,7 +317,7 @@ const getE = el('div', 'get', g14, 'Free on iPhone and Android'); getE.style.top
 // ---------------------------------------------------------------- camera
 let CAM = [];
 function buildCam() {
-  const dive = [PT[0] - MXO + 0.094 * UM, PT[1] + 0.13 * UM];
+  const ap = LN.parts[3], dive = [PT[0] - 1800 + ap.offsetLeft + ap.offsetWidth / 2, PT[1]];   // dive into the word "app"
   CAM = [
     { t: 0, x: 0, y: 40, z: 1.06 },
     { t: 0.95, x: 140, y: -20, z: 1.12, tau: 0.06 },          // punch on the click
@@ -398,8 +400,8 @@ const KINDS = {
 const FLOODS = [
   { t: -9, kind: 'desk', cx: 960, cy: 540, sp: SN },
   { t: 7.62, kind: 'people', cx: 960, cy: 640, sp: { k: 120, c: 20 } },                 // falling through the inbox opens the people's world
-  { t: 19.0, kind: 'light', at: 'mark', sp: { k: 55, c: 14 } },                         // the world turns from grey to colour from the globe
-  { t: 20.5, kind: 'light', at: 'node', sp: { k: 160, c: 24 }, over: true, end: 20.98 },  // the node opens into the light (covers the cut)
+  { t: 18.95, kind: 'light', at: 'gather', sp: { k: 55, c: 14 } },                         // the world turns from grey to colour from the globe
+  { t: 20.74, kind: 'light', at: 'node', sp: { k: 200, c: 26 }, over: true, end: 20.98 },  // the node opens into the light (covers the cut)
 ];
 const FEATHER = 520;
 function floodR(f, t, cx, cy) { const far = Math.max(Math.hypot(cx, cy), Math.hypot(W - cx, cy), Math.hypot(cx, H - cy), Math.hypot(W - cx, H - cy)) + FEATHER; return { r: S(t - f.t, f.sp) * far, far }; }
@@ -484,7 +486,7 @@ function frame(t) {
   $('world').style.transform = `translate(${W / 2}px,${H / 2}px) scale(${c.z}) translate(${-c.x}px,${-c.y}px)`;
 
   // ---- the mark (3D) and its screen anchors
-  const showM1 = t > 18.6 && t < 21.0, showM2 = t > 33.2;
+  const showM1 = false, showM2 = t > 33.2;   // the mark is born only once, at the close
   const glOn = showM1 || showM2; vis($('gl'), glOn);
   let markScr = [W / 2, H / 2], nodeScr = [W / 2, H / 2];
   if (showM1) {
@@ -505,7 +507,7 @@ function frame(t) {
   if (glOn) renderer.render(scene, camera);
 
   // ---- grounds
-  const AT = { mark: markScr, node: nodeScr };
+  const AT = { mark: markScr, node: nodeScr, gather: [W / 2, H / 2 + 520 * c.z] };
   const centre = f => f.cx != null ? [f.cx, f.cy] : AT[f.at];
   let base = 0;
   FLOODS.forEach((f, i) => { if (!f.over && t >= f.t) { const [cx, cy] = centre(f); const q = floodR(f, t, cx, cy); if (q.r >= q.far - 2 || t > 21) base = i; } });
@@ -562,10 +564,10 @@ function frame(t) {
     // the photo becomes a node: rounds off, shrinks, and flies to its city on the globe
     const nd = S(t - 18.66 - i * 0.05, { k: 70, c: 14 });
     let tx = 0, ty = 0;
-    if (t > 18.66) { const ns = nodeScreenWorld(o.city, c); tx = (ns[0] - o.p[0] + 330) * nd; ty = (ns[1] - o.p[1]) * nd; }
-    const sz = lerp(1, 0.04, nd);
+    if (t > 18.66) { tx = (c.x - o.p[0] + 330) * nd; ty = (c.y + 520 - o.p[1]) * nd; }   // everyone gathers into one point of light
+    const sz = lerp(1, 0, nd);
     tf(o.ph, tx, (1 - a) * 240 + ty, (0.92 + 0.08 * a) * sz); o.ph.style.transformOrigin = '350px 430px';
-    o.ph.style.borderRadius = lerp(44, 430, nd) + 'px'; vis(o.ph, a > 0.01 && nd < 0.97);
+    o.ph.style.borderRadius = lerp(44, 430, nd) + 'px'; o.ph.style.display = a > 0.01 && nd < 0.9 ? 'block' : 'none';
     o.whoParts.forEach((p, j) => word(p, t, o.t + 0.12 + j * 0.12, 18.4, 40));
   });
   // the clutter buries them, then the light blows it away
@@ -575,20 +577,20 @@ function frame(t) {
     const fx = Math.cos(d.dir) * 5200 * hit, fy = (Math.sin(d.dir) - 0.6) * 4200 * hit;
     d.e.style.transform = `translate(${(d.x - d.e._w / 2 + fx).toFixed(1)}px,${(d.y - d.e._h / 2 + fy).toFixed(1)}px) scale(${(1.7 * (1.35 - 0.35 * a)).toFixed(3)})`;
     d.e.style.filter = 'none'; });
-  CR.forEach((r, k) => { const on = sP && t > r.t0; vis(r.e, on); if (!on) return;
+  CR.forEach((r, k) => { const on = sP && t > r.t0; r.e.style.display = on ? 'block' : 'none'; if (!on) return;
     const a = S(t - r.t0, CARD), hit = beamHeadX(t) - r.x, cr = clamp((hit + 500) / 1300);
     r.col.style.clipPath = `circle(${(cr * 140).toFixed(1)}% at 50% 50%)`; vis(r.col, cr > 0);
     const nd = S(t - 18.7 - k * 0.03, { k: 70, c: 14 }); let tx = 0, ty = 0;
-    if (t > 18.7) { const ns = nodeScreenWorld(r.city, c); tx = (ns[0] - r.x) * nd; ty = (ns[1] - r.y) * nd; }
-    tf(r.e, tx, (1 - a) * 220 + ty, (0.7 + 0.3 * a) * lerp(1, 0.04, nd)); r.e.style.borderRadius = lerp(40, 320, nd) + 'px'; vis(r.e, nd < 0.97); });
-  runLine(LB, t, 16.75); runLine(LQ, t, 18.5);
+    if (t > 18.7) { tx = (c.x - r.x) * nd; ty = (c.y + 520 - r.y) * nd; }
+    tf(r.e, tx, (1 - a) * 220 + ty, (0.7 + 0.3 * a) * lerp(1, 0, nd)); r.e.style.borderRadius = lerp(40, 320, nd) + 'px'; r.e.style.display = nd < 0.9 ? 'block' : 'none'; });
+  runLine(LB, t, 16.75); runLine(LQ, t, 18.5); runLine(LN, t, 20.86);
   // the beam: draws across, then retracts from its tail into the globe's network
   vis(beam, t > BT0 - 0.05 && t < 19.0);
   if (t > BT0 - 0.05 && t < 19.0) { const head = camMove(t, (BT0 + BT1) / 2, 0.22) * BML, tail = S(t - 18.45, { k: 60, c: 14 }) * BML;
     [bm, bm2].forEach(p => { p.style.strokeDasharray = `0 ${tail.toFixed(1)} ${(head - tail).toFixed(1)} ${BML * 2}`; }); }
   // the overview lockup word
-  gshow(gM, t > 18.9 && t < 21.0);
-  if (t > 18.9 && t < 21.0) wordM.querySelectorAll('span').forEach((s, i) => { const a = S(t - 19.2 - i * 0.05, 'heavy'); s.style.transform = `translateY(${((1 - a) * 0.4 * UM).toFixed(1)}px)`; s.style.clipPath = `inset(-20% -10% ${((1 - a) * 100).toFixed(1)}% -10%)`; });
+  gshow(gM, false);
+  if (false) wordM.querySelectorAll('span').forEach((s, i) => { const a = S(t - 19.2 - i * 0.05, 'heavy'); s.style.transform = `translateY(${((1 - a) * 0.4 * UM).toFixed(1)}px)`; s.style.clipPath = `inset(-20% -10% ${((1 - a) * 100).toFixed(1)}% -10%)`; });
 
   // ---- B10–B13: one held phone; its screens ride the camera (whips slide them sideways, the tilt scrolls them up)
   const hOn = t >= HT0 && t < HT1 + 0.6; $('held').style.display = hOn ? 'block' : 'none';
