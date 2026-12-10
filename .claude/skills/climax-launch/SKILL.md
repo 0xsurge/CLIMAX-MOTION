@@ -34,6 +34,10 @@ The skill has two companion files, read alongside this one:
 - `../texture-motion/SKILL.md`: the tactile, hand-edited style from the Krea Motion study (motion on twos with blur, halftone,
   stepped trails, focus-pull transitions, measured easing, eight type and card devices). Use it when a film should feel
   printed and edited, or when the user names that style.
+- `../rune-labs/SKILL.md`: the "Rune Labs" style from the Gains referrals study (living light: a four-lobe gradient that
+  turns inside objects, light beads along lines, a room tint per scene; one gradient carrier; typed bracket tags with a block
+  caret; pixel halo and flood flash; holds and beat-synced bursts). Use it for fintech, network, data or developer products,
+  or when the user names Rune Labs.
 - `STORYBOARD.md`: how to read a reference (frames, devices, measurements), how to build a storyboard for a new brand
   by giving each line the device whose meaning matches it, the uniqueness test, and what the storyboard and mood board
   page must show.
