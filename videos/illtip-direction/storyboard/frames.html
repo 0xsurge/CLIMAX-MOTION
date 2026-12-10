@@ -1,0 +1,200 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;src:url(assets/Poppins-Regular.ttf);font-weight:400}
+@font-face{font-family:P;src:url(assets/Poppins-Medium.ttf);font-weight:500}
+@font-face{font-family:P;src:url(assets/Poppins-SemiBold.ttf);font-weight:600}
+@font-face{font-family:P;src:url(assets/Poppins-Bold.ttf);font-weight:700}
+@font-face{font-family:P;src:url(assets/Poppins-ExtraBold.ttf);font-weight:800}
+@font-face{font-family:H;src:url(assets/HedvigLettersSerif.woff2)}
+:root{--navy:#1f2f47;--deep:#16233a;--red:#fd002c;--yel:#fde348;--grn:#3ccd68;--blu:#2e7ab4;--gold:#f5b301;--act:#3f4ff5;--ink:#111827}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0c1422;font-family:P,sans-serif;color:#fff}
+.f{width:1920px;height:1080px;position:relative;overflow:hidden;background:radial-gradient(120% 120% at 50% 45%,var(--navy) 0%,var(--deep) 75%);margin-bottom:20px}
+.glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
+.cap{position:absolute;font-weight:600;font-size:66px;line-height:1.12;letter-spacing:-.01em}
+.cap .k{color:var(--c)}
+.lab{position:absolute;font-weight:500;font-size:24px;letter-spacing:.02em;color:rgba(255,255,255,.6)}
+.card{position:absolute;background:#fff;color:var(--ink);border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.petal{position:absolute;border-radius:50%}
+.chip{display:inline-block;padding:8px 18px;border-radius:12px;font-weight:600;font-size:20px}
+.btn{display:inline-block;background:#1f2f47;color:#fff;border-radius:14px;padding:14px 34px;font-weight:600;font-size:24px}
+.caret{display:inline-block;width:4px;height:1em;background:currentColor;vertical-align:-.12em;margin-left:4px}
+.av{border-radius:50%;object-fit:cover}
+.note{position:absolute;right:28px;bottom:22px;font-size:18px;color:rgba(255,255,255,.38);font-weight:500}
+.ghost{filter:blur(6px);opacity:.35}
+.motion{position:absolute;border:3px dashed rgba(255,255,255,.28);border-radius:50%}
+.gold-t{background:linear-gradient(100deg,#ffd75a 0%,#f5b301 35%,#ff9e1b 60%,#ffe08a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style></head><body>
+
+<!-- 1 HOOK -->
+<section class="f" id="b1" style="--c:var(--red)">
+  <div class="glow" style="width:1300px;height:900px;left:-200px;top:380px;background:var(--red);opacity:.32"></div>
+  <div class="petal" style="width:900px;height:900px;left:1000px;top:120px;background:var(--red);opacity:.16"></div>
+  <div class="petal" style="width:700px;height:700px;left:1080px;top:200px;background:var(--red)"></div>
+  <div class="cap" style="left:190px;top:440px">You need it <span class="k">done.</span></div>
+  <div class="card" style="left:1130px;top:330px;width:620px;padding:40px 44px">
+    <div style="display:flex;gap:12px;margin-bottom:26px"><span class="chip" style="background:#1f2f47;color:#fff">IT Services</span><span class="chip" style="border:2px solid #1f2f47;color:#1f2f47">Remote</span></div>
+    <div style="font-size:20px;color:#6b7280;font-weight:500">New service request</div>
+    <div style="font-size:38px;font-weight:600;line-height:1.2;margin:8px 0 26px">Need a React developer by Friday<span class="caret" style="color:var(--act)"></span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:34px;font-weight:700;color:#1f2f47">$ 800</div><span class="btn">Post</span></div>
+  </div>
+  <div class="note">red petal lands ×3 → opens into the request card · card rebuilt in the app's request style</div>
+</section>
+
+<!-- 2 OFFERS -->
+<section class="f" id="b2" style="--c:#5aa8ff">
+  <div class="glow" style="width:1400px;height:900px;left:700px;top:400px;background:var(--blu);opacity:.5"></div>
+  <div class="cap" style="left:150px;top:200px">Someone great<br><span class="k">answers.</span></div>
+  <div id="offers"></div>
+  <div class="note">red pin → splits into four blue petals → four offers · cursor picks one</div>
+</section>
+
+<!-- 3 WORK SEEN -->
+<section class="f" id="b3" style="--c:var(--grn)">
+  <div class="glow" style="width:1300px;height:900px;left:-100px;top:420px;background:var(--grn);opacity:.32"></div>
+  <div class="cap" style="left:170px;top:400px">She does the work.<br><span class="k">You see it.</span></div>
+  <div class="card" style="left:1080px;top:130px;width:640px;overflow:hidden;padding:0">
+    <div style="display:flex;align-items:center;gap:16px;padding:24px 28px"><img class="av" src="assets/p_engineer-london.jpg" style="width:64px;height:64px"><div><div style="font-weight:600;font-size:24px">amara.codes</div><div style="font-size:18px;color:#6b7280">React developer · London</div></div></div>
+    <img src="assets/p_engineer-london.jpg" style="width:640px;height:420px;object-fit:cover;display:block">
+    <div style="padding:20px 28px 26px;font-size:21px"><div style="font-weight:600;margin-bottom:6px">♡ Liked by <b>craig_love</b> and 186 others</div><div style="color:#374151">Shipped the new checkout for a client today.</div>
+    <div style="margin-top:16px;border:2px solid #e5e7eb;border-radius:999px;padding:12px 20px;color:#9ca3af">Add a Comment…</div></div>
+  </div>
+  <div class="note">her photo folds into a green petal → opens as her post in the feed · post rebuilt in the feed's style</div>
+</section>
+
+<!-- 4 INVOICE -->
+<section class="f" id="b4" style="background:radial-gradient(120% 120% at 50% 45%,#2a3140 0%,#161b25 75%)">
+  <div class="card" style="left:660px;top:90px;width:600px;height:560px;overflow:hidden;filter:grayscale(1) blur(5px);opacity:.3"><img src="assets/p_engineer-london.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+  <div class="card" style="left:690px;top:230px;width:540px;padding:40px 46px;background:#eceef1;color:#4b5563">
+    <div style="display:flex;justify-content:space-between;font-size:20px;font-weight:500"><span>Invoice #0419</span><span>Fri</span></div>
+    <div style="font-size:30px;font-weight:600;color:#374151;margin:20px 0 4px">React checkout build</div>
+    <div style="font-size:52px;font-weight:700;color:#374151">$ 800.00</div>
+    <div style="margin-top:22px;display:inline-block;background:#d1d5db;color:#374151;border-radius:10px;padding:8px 18px;font-weight:600;font-size:22px">Paid ✓</div>
+  </div>
+  <div class="cap" style="left:0;width:1920px;text-align:center;top:760px;font-size:52px;color:#d1d5db">Usually, that's where it ends.<br><span style="color:#fff">Paid, and forgotten.</span></div>
+  <div style="position:absolute;left:956px;top:965px;width:4px;height:40px;background:#9ca3af"></div>
+  <div class="note">the room drains cold · one grey invoice drops (no bounce) · only a caret blinks</div>
+</section>
+
+<!-- 5 THE COMMENT -->
+<section class="f" id="b5" style="background:radial-gradient(120% 120% at 50% 50%,#22304a 0%,#141e30 75%)">
+  <div class="glow" style="width:1100px;height:700px;left:900px;top:-260px;background:var(--gold);opacity:.38"></div>
+  <div style="position:absolute;left:220px;top:420px;display:flex;align-items:center;gap:34px">
+    <img class="av" src="assets/p_founder-plants.jpg" style="width:120px;height:120px">
+    <div style="font-family:H;font-size:96px;line-height:1">This is perfect. <span class="gold-t">I'll tip.</span><span class="caret" style="background:#ffd75a;width:6px"></span></div>
+  </div>
+  <div class="lab" style="left:374px;top:580px">client · comment</div>
+  <div class="note">voice rests · the comment types in the brand serif · "I'll tip" turns gold, its light starts turning</div>
+</section>
+
+<!-- 6 THE NAME -->
+<section class="f" id="b6">
+  <div class="glow" style="width:900px;height:700px;left:120px;top:-100px;background:var(--red);opacity:.35"></div>
+  <div class="glow" style="width:900px;height:700px;left:1000px;top:-100px;background:var(--yel);opacity:.3"></div>
+  <div class="glow" style="width:900px;height:700px;left:120px;top:520px;background:var(--grn);opacity:.3"></div>
+  <div class="glow" style="width:900px;height:700px;left:1000px;top:520px;background:var(--blu);opacity:.45"></div>
+  <div style="position:absolute;left:0;top:0;width:1920px;height:1080px;display:flex;align-items:center;justify-content:center;gap:56px">
+    <img src="assets/logo.png" style="width:400px;height:400px">
+    <div style="font-weight:700;font-size:200px;letter-spacing:-.03em">i'll<span class="gold-t">Tip</span></div>
+  </div>
+  <div class="cap" style="left:0;width:1920px;text-align:center;top:860px;font-size:46px;font-weight:500">Here, great work gets <span style="color:var(--gold)">thanked.</span></div>
+  <div class="note">the drop · "I'll tip" closes into the name · the four quadrants fold into the four petals</div>
+</section>
+
+<!-- 7 RANGE: REQUESTS -->
+<section class="f" id="b7" style="--c:var(--red)">
+  <div class="glow" style="width:1600px;height:1000px;left:200px;top:200px;background:var(--red);opacity:.26"></div>
+  <div id="reqs"></div>
+  <div class="cap" style="left:150px;top:880px;font-size:60px">Post what you <span class="k">need.</span></div>
+  <div class="note">field · six requests type at once and bleed off frame · categories from the real app</div>
+</section>
+
+<!-- 8 RANGE: JOBS -->
+<section class="f" id="b8" style="--c:#6fb6ff">
+  <div class="glow" style="width:1400px;height:1000px;left:700px;top:100px;background:var(--blu);opacity:.5"></div>
+  <div class="cap" style="left:150px;top:300px;font-size:60px">Find remote and<br>local jobs,<br><span class="k">updated daily.</span></div>
+  <div style="position:absolute;left:150px;top:660px;font-weight:600;font-size:40px;display:flex;gap:18px;align-items:center">
+    <span style="color:rgba(255,255,255,.6)">Remote ·</span>
+    <span style="color:#fff;border-bottom:4px solid #6fb6ff;padding-bottom:2px">Lagos</span><span style="font-size:22px;color:rgba(255,255,255,.45)">→ Toronto → Cairo → London</span>
+  </div>
+  <div style="position:absolute;left:150px;top:760px;display:flex;align-items:center;gap:14px"><span class="chip" style="background:var(--gold);color:#111">New</span><span style="font-weight:600;font-size:34px">1,284 today</span></div>
+  <div style="position:absolute;left:960px;top:110px;width:860px;height:860px;border-radius:26px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4)"><img src="assets/ui_jobs.png" style="width:860px;display:block"></div>
+  <div class="note">real jobs.illtip.com listings · city slot swaps every 4–6 frames · counter on twos (number is a placeholder)</div>
+</section>
+
+<!-- 9 RANGE: SEEN -->
+<section class="f" id="b9" style="--c:var(--grn)">
+  <div class="glow" style="width:1500px;height:900px;left:200px;top:300px;background:var(--grn);opacity:.3"></div>
+  <div class="card ghost" style="left:380px;top:200px;width:460px;height:620px;overflow:hidden"><img src="assets/p_designer-laptop.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+  <div class="card ghost" style="left:1300px;top:240px;width:420px;height:580px;overflow:hidden"><img src="assets/p_auditor-toronto.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+  <div class="card" style="left:760px;top:120px;width:560px;overflow:hidden">
+    <div style="display:flex;align-items:center;gap:14px;padding:20px 24px"><img class="av" src="assets/p_engineer-london.jpg" style="width:56px;height:56px"><div style="font-weight:600;font-size:22px">amara.codes</div></div>
+    <img src="assets/p_engineer-london.jpg" style="width:560px;height:380px;object-fit:cover;display:block">
+    <div style="padding:20px 24px 24px;display:flex;align-items:center;justify-content:space-between"><div style="font-size:30px;font-weight:700">♥ 2,418</div><span class="chip" style="background:var(--gold);color:#111;font-size:24px">Hired</span></div>
+  </div>
+  <div class="cap" style="left:0;width:1920px;text-align:center;top:860px;font-size:60px">Show your work. <span class="k">Get seen.</span></div>
+  <div class="note">likes count to 2,418 · "Hired" chip pops and turns gold → carries into the tip</div>
+</section>
+
+<!-- 10 RANGE: TIP -->
+<section class="f" id="b10" style="--c:var(--gold)">
+  <div class="glow" style="width:1300px;height:900px;left:800px;top:-100px;background:var(--gold);opacity:.32"></div>
+  <div class="cap" style="left:150px;top:400px">And when it's great,<br><span class="k">they'll tip.</span></div>
+  <div class="card" style="left:1080px;top:250px;width:600px;padding:44px">
+    <div style="display:flex;align-items:center;gap:22px"><img class="av" src="assets/p_engineer-london.jpg" style="width:110px;height:110px"><div><div style="font-weight:700;font-size:32px">Amara O.</div><div style="font-size:20px;color:#6b7280">React developer · ★ 4.9</div></div></div>
+    <div style="margin-top:34px;font-size:20px;color:#6b7280;font-weight:500">Tips received</div>
+    <div style="font-size:72px;font-weight:800;color:#1f2f47">$ 1,240</div>
+  </div>
+  <div class="petal" style="left:1560px;top:150px;width:200px;height:200px;background:radial-gradient(circle at 30% 30%,#fff2c0 0,#ffd75a 18%,transparent 42%),radial-gradient(circle at 72% 30%,#ffb020 0,#f5b301 20%,transparent 44%),radial-gradient(circle at 30% 72%,#ff9e1b 0,#ff8a1b 20%,transparent 44%),radial-gradient(circle at 70% 70%,#ffe08a 0,#f5b301 22%,transparent 46%),#f5b301"></div>
+  <div class="note">the gold tip (the one gradient object) lands, light turning · total counts up</div>
+</section>
+
+<!-- 11 LOOP -->
+<section class="f" id="b11">
+  <div class="glow" style="width:1300px;height:900px;left:400px;top:200px;background:var(--red);opacity:.26"></div>
+  <div style="position:absolute;left:150px;top:180px;width:820px;height:600px;border-radius:30px;overflow:hidden"><img src="assets/p_mechanic-lagos.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+  <div class="lab" style="left:150px;top:800px;color:#fff;font-size:28px">Tunde · mechanic · Lagos</div>
+  <div style="position:absolute;left:1080px;top:200px;display:flex;flex-direction:column;gap:22px">
+    <div style="display:flex;align-items:center;gap:20px"><span class="petal" style="position:static;display:inline-block;width:52px;height:52px;background:var(--red)"></span><span style="font-size:36px;font-weight:600">Brake repair, today</span></div>
+    <div style="display:flex;align-items:center;gap:20px"><span class="petal" style="position:static;display:inline-block;width:52px;height:52px;background:var(--blu)"></span><span style="font-size:36px;font-weight:600">Offer accepted</span></div>
+    <div style="display:flex;align-items:center;gap:20px"><span class="petal" style="position:static;display:inline-block;width:52px;height:52px;background:var(--grn)"></span><span style="font-size:36px;font-weight:600">♥ 312</span></div>
+    <div style="display:flex;align-items:center;gap:20px"><span class="petal" style="position:static;display:inline-block;width:52px;height:52px;background:radial-gradient(circle at 30% 30%,#ffe9a0,#f5b301 50%,#ff8a1b)"></span><span style="font-size:36px;font-weight:600" class="gold-t">Tipped $ 20</span></div>
+  </div>
+  <div class="cap" style="left:1080px;top:720px;font-size:58px">Great work comes<br>back <span style="color:var(--gold)">around.</span></div>
+  <div class="note">four fast whips: Toronto auditor → Berlin designer → London engineer → Lagos mechanic (shown) · no blur</div>
+</section>
+
+<!-- 12 CLOSE -->
+<section class="f" id="b12">
+  <div class="glow" style="width:800px;height:600px;left:300px;top:0;background:var(--red);opacity:.28"></div>
+  <div class="glow" style="width:800px;height:600px;left:900px;top:0;background:var(--yel);opacity:.26"></div>
+  <div class="glow" style="width:800px;height:600px;left:300px;top:520px;background:var(--grn);opacity:.26"></div>
+  <div class="glow" style="width:800px;height:600px;left:900px;top:520px;background:var(--blu);opacity:.4"></div>
+  <div style="position:absolute;left:0;top:0;width:1920px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px">
+    <div style="display:flex;align-items:center;gap:40px"><img src="assets/logo.png" style="width:260px;height:260px"><div style="font-weight:700;font-size:140px;letter-spacing:-.03em">i'll<span class="gold-t">Tip</span></div></div>
+    <div style="font-weight:500;font-size:30px;letter-spacing:.06em;color:rgba(255,255,255,.75)">Find work · Hire pros · Get seen · Get tipped</div>
+    <div style="display:flex;gap:22px;margin-top:20px">
+      <div style="border:2px solid rgba(255,255,255,.6);border-radius:14px;padding:12px 30px;font-size:24px;font-weight:600">App Store</div>
+      <div style="border:2px solid rgba(255,255,255,.6);border-radius:14px;padding:12px 30px;font-size:24px;font-weight:600">Google Play</div></div>
+  </div>
+  <div class="note">"Get i'llTip. Free on iPhone and Android." · gold light freezes · slow push ×1.1 · badges = placeholders for the official ones</div>
+</section>
+
+<script>
+const offers=[['engineer-london','Amara O.','4.9','$780',1],['dev-ginger','Daniel K.','4.8','$850',0],['founder-plants','Priya S.','4.9','$900',0],['auditor-toronto','Marco R.','4.7','$820',0]];
+document.getElementById('offers').innerHTML=offers.map((o,i)=>{const x=880+(i%2)*500,y=170+Math.floor(i/2)*400;return `
+<div class="petal" style="left:${x-30}px;top:${y-30}px;width:180px;height:180px;background:var(--blu)"></div>
+<div class="card" style="left:${x}px;top:${y}px;width:440px;padding:30px;${o[4]?'outline:5px solid #6fb6ff;outline-offset:6px':''}">
+<div style="display:flex;gap:18px;align-items:center"><img class="av" src="assets/p_${o[0]}.jpg" style="width:88px;height:88px">
+<div><div style="font-weight:700;font-size:28px">${o[1]}</div><div style="font-size:20px;color:#6b7280">★ ${o[2]} · replies in 1h</div></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px"><div style="font-size:34px;font-weight:700;color:#1f2f47">${o[3]}</div><span class="btn" style="font-size:20px;padding:10px 24px;background:${o[4]?'#3f4ff5':'#1f2f47'}">Accept</span></div></div>
+${o[4]?`<svg style="position:absolute;left:${x+360}px;top:${y+210}px" width="44" height="56" viewBox="0 0 22 28"><path d="M2 2 L2 22 L7 17 L11 26 L14 24.5 L10 16 L17 16 Z" fill="#fff" stroke="#111" stroke-width="1.4"/></svg>`:''}`}).join('');
+const reqs=[['Car Services','Oil change at home, Saturday','$50'],['IT Services','Fix my Shopify checkout','$300'],['Health','Physio session this week','$90'],['Beauty','Barber, home visit tonight','$40'],['IT Services','Logo for my bakery','$150'],['Car Services','Brake repair, Lagos','$120']];
+document.getElementById('reqs').innerHTML=reqs.map((r,i)=>{const x=[-120,560,1240,100,780,1460][i],y=[90,40,110,430,480,410][i];const n=[28,18,22,14,26,9][i];return `
+<div class="card" style="left:${x}px;top:${y}px;width:600px;padding:30px 34px">
+<span class="chip" style="background:#1f2f47;color:#fff;font-size:18px">${r[0]}</span>
+<div style="font-size:30px;font-weight:600;margin:18px 0 14px">${r[1].slice(0,n)}<span class="caret" style="color:var(--act)"></span></div>
+<div style="display:flex;justify-content:space-between"><div style="font-size:28px;font-weight:700;color:#1f2f47">${r[2]}</div><span class="btn" style="font-size:18px;padding:8px 20px">Post</span></div></div>`}).join('');
+</script>
+</body></html>

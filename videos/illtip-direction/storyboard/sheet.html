@@ -1,0 +1,122 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;src:url(assets/Poppins-Regular.ttf);font-weight:400}
+@font-face{font-family:P;src:url(assets/Poppins-Medium.ttf);font-weight:500}
+@font-face{font-family:P;src:url(assets/Poppins-SemiBold.ttf);font-weight:600}
+@font-face{font-family:P;src:url(assets/Poppins-Bold.ttf);font-weight:700}
+@font-face{font-family:H;src:url(assets/HedvigLettersSerif.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0c1422;font-family:P,sans-serif;color:#fff}
+.pg{width:1920px;height:1080px;position:relative;overflow:hidden;background:#101a2b;margin-bottom:20px;padding:56px 70px}
+h1{font-weight:700;font-size:44px;letter-spacing:-.01em}
+h1 small{font-weight:500;font-size:22px;color:rgba(255,255,255,.5);margin-left:18px;letter-spacing:0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 26px;margin-top:34px}
+.cell img{width:100%;display:block;border-radius:10px}
+.cell .t{display:flex;gap:10px;align-items:baseline;margin-top:10px}
+.n{font-weight:700;font-size:20px;color:#fff;background:rgba(255,255,255,.12);border-radius:8px;padding:2px 10px}
+.tm{font-size:16px;color:rgba(255,255,255,.5);font-weight:500}
+.vo{font-size:19px;font-weight:500;margin-top:4px;line-height:1.3}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.row{display:flex;gap:44px;margin-top:34px;align-items:flex-start}
+.row img{width:1000px;border-radius:12px;display:block}
+.bc{flex:1}
+.bc .hd{display:flex;align-items:baseline;gap:14px}
+.bc .hd b{font-size:46px;font-weight:700}
+.bc .hd span{font-size:22px;color:rgba(255,255,255,.55);font-weight:500}
+.bc .q{font-size:32px;font-weight:600;margin:14px 0 18px;line-height:1.25}
+.bc dl{display:grid;grid-template-columns:150px 1fr;gap:9px 14px;font-size:18.5px;line-height:1.35}
+.bc dt{color:rgba(255,255,255,.45);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:14px;padding-top:3px}
+.bc dd{color:rgba(255,255,255,.88)}
+.strip{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:26px}
+.foot{position:absolute;left:70px;bottom:26px;font-size:16px;color:rgba(255,255,255,.38)}
+/* map */
+#map{padding:0;background:radial-gradient(120% 120% at 50% 50%,#1f2f47 0%,#16233a 75%)}
+.mg{position:absolute;border-radius:50%;filter:blur(110px)}
+.th{position:absolute;width:300px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.tag{position:absolute;font-weight:700;font-size:22px;background:#fff;color:#111;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.ml{position:absolute;font-weight:600;font-size:18px;letter-spacing:.08em;text-transform:uppercase}
+</style></head><body>
+
+<section class="pg" id="map">
+  <div class="mg" style="width:1100px;height:700px;left:-150px;top:-150px;background:#fd002c;opacity:.35"></div>
+  <div class="mg" style="width:1100px;height:700px;left:980px;top:-150px;background:#f5b301;opacity:.3"></div>
+  <div class="mg" style="width:1100px;height:700px;left:-150px;top:540px;background:#3ccd68;opacity:.28"></div>
+  <div class="mg" style="width:1100px;height:700px;left:980px;top:540px;background:#2e7ab4;opacity:.5"></div>
+  <div class="ml" style="left:60px;top:44px;color:#ff6b84">Need · red</div>
+  <div class="ml" style="right:60px;top:44px;color:#ffd75a;text-align:right">Thanks · gold</div>
+  <div class="ml" style="left:60px;bottom:44px;color:#7be39b">Seen · green</div>
+  <div class="ml" style="right:60px;bottom:44px;color:#8cc4ff;text-align:right">Work · blue</div>
+  <img src="assets/logo.png" style="position:absolute;left:870px;top:450px;width:180px;height:180px">
+  <svg id="route" style="position:absolute;left:0;top:0" width="1920" height="1080"></svg>
+  <div id="thumbs"></div>
+  <div style="position:absolute;left:60px;top:96px;font-size:30px;font-weight:700">One borderless map, laid out as the logo</div>
+  <div style="position:absolute;left:60px;top:140px;font-size:19px;color:rgba(255,255,255,.6);width:560px;line-height:1.4">Each thumbnail is what the camera sees at that spot. <b style="color:#fff">White:</b> the story, beats 1–6. <b style="color:#ffd75a">Gold dashed:</b> the range and loop, beats 7–12. Beats 6 and 12 are the whole map, pulled out until the four quadrants become the four petals.</div>
+</section>
+
+<section class="pg" id="overview" style="height:1290px">
+  <h1>i'llTip · "Four Petals" · storyboard <small>34 s · 16:9 · voice-led, music with drums, no SFX · drop on beat 6</small></h1>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="pg" id="p1"></section>
+<section class="pg" id="p2"></section>
+<section class="pg" id="p3"></section>
+<section class="pg" id="p4"></section>
+<section class="pg" id="p5"></section>
+<section class="pg" id="p6"></section>
+
+<script>
+const C={r:'#fd002c',b:'#2e7ab4',g:'#3ccd68',y:'#f5b301',k:'#8b93a1',a:'linear-gradient(90deg,#fd002c,#f5b301,#3ccd68,#2e7ab4)'};
+const B=[
+ [1,'0.0–2.6','You need it done.','Hook · need → ask','r','A huge red petal slams in (×3 → size, heavy spring) and opens into the request card. It types "Need a React developer by Friday".','Navy; the top-left red floor rises as the petal lands.','Island: words left, card right. Calm.','Typing, caret, the floor tint breathing.','Post is pressed → the card shrinks into a red pin.','Opens ×1.6 in, settles to ×1 by 1.5 s.'],
+ [2,'2.6–5.2','Someone great answers.','The pro · answer → find','b','The pin flies to the blue quadrant and splits into four blue petals; each opens into an offer (name, rating, price).','The tint turns blue.','Island of four. Medium.','Prices tick, the cursor hovers.','The cursor picks Amara; her avatar petal opens into her photo.','Diagonal whip, top-left → bottom-right, centred landing.'],
+ [3,'5.2–7.8','She does the work. You see it.','Proof of craft · craft → show','g','Her photo folds into a green petal, which opens as her post in the feed.','Green.','Words left, post right. Medium.','Likes counting.','The comment field focuses.','Slow pan left.'],
+ [4,'7.8–10.4','Usually, that\'s where it ends. Paid, and forgotten.','The old way · invoice → close','k','A plain grey invoice drops over the post: "Paid ✓". Default spring, no bounce.','The room drains to cold neutral: the only cold moment in the film.','Island, centred. Deliberately quiet.','Only the caret under it blinks.','The caret starts typing.','Slow push-in.'],
+ [5,'10.4–12.6','(voice rests · music breath)','The turn · thanks → thank','y','The client\'s comment types in the brand serif: "This is perfect. I\'ll tip." "I\'ll tip" turns gold and its light starts turning.','Gold returns from the words outward; the top-right floor goes gold.','One line, island. Calm.','The gold light turning.','"I\'ll tip" lifts out of the line.','Dive ×1.8 toward the words.'],
+ [6,'12.6–15.2','Here, great work gets thanked.','Reveal · the promise becomes the name','a','"I\'ll tip" closes into "i\'llTip". All four quadrants fold into their petals and lock around the globe: the logo. THE DROP.','The brightest so far, all four colours.','Logo centred. Calm.','The gold tip light still turning.','The camera picks the red petal.','Long pull-out ×0.25 to the whole map, centred landing.'],
+ [7,'15.2–17.6','Post what you need.','Range 1 · many needs → ask','r','Six requests from the app\'s real categories (Car Services, IT, Health, Beauty) type at once and bleed off the frame.','Red.','Field. Dense.','Parallel typing.','One card\'s Post becomes a blue pin.','Dive into the red petal.'],
+ [8,'17.6–20.0','Find remote and local jobs, updated daily.','Range 2 · work → find','b','Real jobs.illtip.com listings. A city slot swaps every 4–6 frames; a "New today" counter ticks on twos.','Blue.','Field, then island. Dense.','Counter, slot swaps.','A listing folds into a green petal.','Whip to blue.'],
+ [9,'20.0–22.4','Show your work. Get seen.','Range 3 · visibility → show','g','Her post, with two ghosted posts behind. Likes count to 2,418 and a "Hired" chip pops.','Green.','Island with depth. Medium.','Likes counter.','The Hired chip turns gold.','Pan.'],
+ [10,'22.4–25.0','And when it\'s great, they\'ll tip.','Range 4 · thanks → tip','y','The gold tip (the film\'s one gradient object) lands on her profile; the tip total counts up.','Gold.','Words left, profile right. Medium.','Total counting, the light turning.','The gold flows out along her profile into a new red request.','Dive into gold.'],
+ [11,'25.0–28.6','Great work comes back around.','The loop · it returns → again','a','Four fast whips, one stop per petal: auditor in Toronto, designer in Berlin, engineer in London, mechanic in Lagos. Each stop shows need → work → seen → tip in one frame.','Cycles red, blue, green, gold.','A field per stop. The densest beat.','The camera is the life.','The last whip ends on centre.','Four whips, no motion blur.'],
+ [12,'28.6–34.0','Get i\'llTip. Free on iPhone and Android.','Close · it lands → rest','a','Pull-out to the logo; the wordmark; one label line; App Store and Google Play badges.','All four on navy; ends lit, the gold light frozen.','Logo centred. Calm.','A slow push and a small float.','End.','Slow push ×1.1.']
+];
+const sw=c=>c==='a'?`<span class="dot" style="background:${C.a}"></span>`:`<span class="dot" style="background:${C[c]}"></span>`;
+document.getElementById('grid').innerHTML=B.map(b=>`<div class="cell"><img src="stills/b${b[0]}.png"><div class="t"><span class="n">${b[0]}</span>${sw(b[4])}<span class="tm">${b[1]} s · ${b[3].split(' · ')[0]}</span></div><div class="vo">${b[2]}</div></div>`).join('');
+for(let p=0;p<6;p++){
+  const rows=[B[p*2],B[p*2+1]];
+  document.getElementById('p'+(p+1)).innerHTML=`<h1>Beats ${p*2+1}–${p*2+2}<small>i'llTip · "Four Petals" · page ${p+1} of 6</small></h1>`+rows.map(b=>`
+  <div class="row" style="margin-top:${b===rows[0]?26:30}px"><img src="stills/b${b[0]}.png" style="width:700px">
+  <div class="bc"><div class="hd"><b>${b[0]}</b><span>${b[1]} s · ${b[3]}</span>${sw(b[4])}</div>
+  <div class="q">${b[2].startsWith("(")?b[2]:"“"+b[2]+"”"}</div>
+  <dl><dt>Object</dt><dd>${b[5]}</dd><dt>Room / light</dt><dd>${b[6]}</dd><dt>Layout</dt><dd>${b[7]}</dd><dt>Hold</dt><dd>${b[8]}</dd><dt>Exit → carrier</dt><dd>${b[9]}</dd><dt>Camera</dt><dd>${b[10]}</dd></dl></div></div>`).join('')+
+  `<div class="foot">Stills from real assets: logo, App Store screens, jobs.illtip.com, brand fonts. Request, offer, post, invoice and tip cards are rebuilt in the app's style until you pick the UI source. People are stand-ins; names are placeholders.</div>`;
+}
+// map
+const pos={1:[330,400],7:[910,170],2:[1450,760],8:[1700,905],3:[300,820],9:[600,930],4:[700,610],5:[1260,300],10:[1620,190]};
+document.getElementById('thumbs').innerHTML=Object.entries(pos).map(([n,[x,y]])=>`<img class="th" src="stills/b${n}.png" style="left:${x-150}px;top:${y-84}px"><div class="tag" style="left:${x-170}px;top:${y-104}px">${n}</div>`).join('')+
+ `<div class="tag" style="left:1000px;top:640px;background:#ffd75a">6</div><div class="tag" style="left:1050px;top:640px;background:#ffd75a">12</div>`;
+const svg=document.getElementById('route');
+const P=n=>pos[n];
+function arrow(pts,col,dash){const d='M'+pts.map(p=>p.join(' ')).join(' L ');svg.insertAdjacentHTML('beforeend',`<path d="${d}" fill="none" stroke="${col}" stroke-width="5" ${dash?'stroke-dasharray="16 12"':''} stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah${col==='#fff'?'w':'g'})"/>`);}
+svg.innerHTML=`<defs><marker id="ahw" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#fff"/></marker><marker id="ahg" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#ffd75a"/></marker></defs>`;
+const q=(a,b,c)=>{const d=`M${a[0]} ${a[1]} Q ${c[0]} ${c[1]} ${b[0]} ${b[1]}`;return d};
+function curve(a,b,c,col,dash){svg.insertAdjacentHTML('beforeend',`<path d="${q(a,b,c)}" fill="none" stroke="${col}" stroke-width="5" ${dash?'stroke-dasharray="16 12"':''} stroke-linecap="round" marker-end="url(#ah${col==='#fff'?'w':'g'})"/>`);}
+const W='#fff',G='#ffd75a';
+curve(P(1),[1330,690],[900,380],W);           // 1→2 whip
+curve(P(2),[430,800],[900,880],W);            // 2→3 pan
+curve(P(3),[640,560],[480,660],W);            // 3→4
+curve(P(4),[1180,330],[880,420],W);           // 4→5 dive
+curve(P(5),[1010,520],[1150,450],W);          // 5→6 pull-out to centre
+// pull-out rays
+[[960,540,760,380],[960,540,1160,380],[960,540,760,700],[960,540,1160,700]].forEach(r=>svg.insertAdjacentHTML('beforeend',`<path d="M${r[0]} ${r[1]} L ${r[2]} ${r[3]}" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-dasharray="6 8"/>`));
+curve([930,500],[930,265],[880,420],G,1);      // 6→7
+curve(P(7),[1580,830],[1350,380],G,1);         // 7→8
+curve(P(8),[720,920],[1150,1010],G,1);         // 8→9
+curve(P(9),[1500,260],[1200,700],G,1);         // 9→10
+// 11 loop circuit
+svg.insertAdjacentHTML('beforeend',`<ellipse cx="960" cy="540" rx="250" ry="170" fill="none" stroke="${G}" stroke-width="4" stroke-dasharray="4 10"/>`);
+svg.insertAdjacentHTML('beforeend',`<text x="1225" y="520" fill="${G}" font-family="P" font-weight="700" font-size="22">11 · loop: four whips</text>`);
+</script>
+</body></html>
