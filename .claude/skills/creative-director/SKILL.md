@@ -15,7 +15,7 @@ decisions, the questions to ask yourself, how to stay original, and what to hand
 ## 0. Before thinking: load everything (never work from memory)
 Read in full, in this order, and name the files in the first line of your reply:
 1. `CLAUDE.md` (render contract, motion, look, sound rules).
-2. `climax-launch/`: SKILL.md (the formula B1–B12), CRAFT.md, SOUND.md (BANNED SOUNDS: default no SFX), TRANSITIONS.md,
+2. `climax-launch/`: SKILL.md (the formula B1–B12), CRAFT.md, LUXURY.md (the luxury look: light-made shapes, one real 3D element, lit rooms, the light ending), SOUND.md (BANNED SOUNDS: default no SFX), TRANSITIONS.md,
    DEVICES.md, STORYBOARD.md.
 3. `rune-labs/SKILL.md` and `rune-labs/STORYBOARD.md` (the five families, the story spine, meaning → object, colour score,
    measured spacing and density, beat cards, self-check targets).
@@ -101,7 +101,10 @@ storyboard chapter as the method:
 4. **World:** grounds and materials; how grounds change (flood, light, carrier; borderless).
 5. **Colour score:** palette by colour theory with each colour's job; one gradient object; arrival → settled colour;
    a strip of room/tint per beat changing every 2–3 s; bright/dark rhythm.
-6. **Light:** what light does, what motivates every brightening; no leaks, no chrome glow.
+6. **Light and finish:** what light does, what motivates every brightening; no leaks, no chrome glow. Apply the luxury
+   look (climax-launch/LUXURY.md) by default: which shapes are drawn as light, the one small 3D element and how it is
+   lit, the room pools and bokeh, the type materials (deep gold, ink with depth), and whether the film ends in light.
+   Nothing hard-edged or flat-filled: the user calls that cheap.
 7. **Type:** display and UI faces (the brand's own where possible), three levels, how words enter and leave, the one
    macro moment, the copy exactly as given.
 8. **Layout and spacing:** islands vs fields per beat; margins, focal point, density curve (rune-labs STORYBOARD §5).
@@ -129,7 +132,9 @@ Then run the **self-check** (rune-labs STORYBOARD §11 + the uniqueness test on 
 - **Surprise once per chapter.** Each chapter gets one moment the viewer did not predict (a scale jump, a material
   change, a screen that becomes the world).
 - **Borrow grammar, never shots.** Reference films teach how; the brand decides what.
-- **Respect what the user approved and banned.** CLAUDE.md, CRAFT.md and SOUND.md beat any idea, however good.
+- **Respect what the user approved and banned.** CLAUDE.md, CRAFT.md, LUXURY.md and SOUND.md beat any idea, however good.
+- **Make it expensive.** Soft light over sharp vectors, one real 3D object, lit rooms, rich materials (LUXURY.md). If a
+  still looks flat or sharp, it is not finished.
 - **Be honest.** Say what cannot be done, what is a placeholder, and what licence an asset needs.
 
 ## 8. Hand-off

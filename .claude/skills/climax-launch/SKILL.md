@@ -27,6 +27,9 @@ The skill has two companion files, read alongside this one:
   tap clicks, whooshes or platform end-card sounds; default is no SFX), hits, female voiceover rules, and the SFX pack.
 - `CRAFT.md`: the craft rules approved on the Obi Igwe reel: pace, no tiny text or filler captions, Satoshi labels, highlight
   boxes, light grounds and the live meadow, real imagery in every frame, the split-second product swap, the CTA close.
+- `LUXURY.md`: the luxury look approved on the i'llTip film: shapes made of light (hot core, three-step glow, filmic
+  roll-off), one small real 3D element (the logo extruded from its real outlines), lit rooms with pools and bokeh, deep
+  gold and ink type, the light sky ending, one word never doubled. Default look for every launch film. Always load it.
 - `../borderless-space/SKILL.md`: the borderless rule for every film and storyboard (one open space the camera travels
   through; no frames, panels, ground edges or demarcation lines). Always load it.
 - `../screen-in-screen/SKILL.md`: the "director" reel style (a 3D camera flying from screen into screen, UI on tilted

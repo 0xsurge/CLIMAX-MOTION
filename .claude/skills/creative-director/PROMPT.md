@@ -7,9 +7,12 @@ what it is are required. Everything else, the director decides and explains.
 
 /creative-director
 
-Be my creative director for this project. Load every skill file first (climax-launch with all its chapters, rune-labs
+Be my creative director for this project. Load every skill file first (climax-launch with all its chapters including LUXURY.md, rune-labs
 with STORYBOARD.md, camera-style, launch-style, borderless-space, texture-motion, screen-in-screen, the reference
 studies and the direction ledger), and name them in your first line. Don't work from memory.
+
+Make it look expensive: the luxury look in climax-launch/LUXURY.md (shapes made of soft light, never sharp flat vectors;
+one small real 3D element; lit rooms with pools and bokeh; deep gold and ink type; a light ending when it suits the brand).
 
 Then think for yourself. Don't copy any earlier film or reference. Find what this brand means, ban the obvious ideas,
 give me three genuinely different directions, choose the strongest with your reasons, and write the full creative

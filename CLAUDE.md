@@ -94,7 +94,7 @@ scores and reasons, deliver the full creative direction and storyboard, and wait
 
 ## Full skill load (approved by the user)
 Before every film, and again before every new cut of it (never work from memory), read in full:
-- climax-launch: SKILL.md, TRANSITIONS.md, DEVICES.md, STORYBOARD.md, CRAFT.md, SOUND.md;
+- climax-launch: SKILL.md, TRANSITIONS.md, DEVICES.md, STORYBOARD.md, CRAFT.md, LUXURY.md, SOUND.md;
 - camera-style/SKILL.md and launch-style/SKILL.md;
 - borderless-space/SKILL.md (every film and every storyboard);
 - texture-motion/SKILL.md when the film uses that style (the Krea study: twos, halftone, focus pulls, caret carriers);

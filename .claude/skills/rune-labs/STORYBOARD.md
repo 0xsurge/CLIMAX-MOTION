@@ -235,6 +235,7 @@ What it means:
 | density | calm → dense on the click |
 
 ## 11. Self-check targets (from the measurements)
+- [ ] Luxury look planned per beat (../climax-launch/LUXURY.md): which shapes are light, the one 3D element, the room pools, the ending.
 - [ ] One carrier chain written; a vocabulary of 4–6 primitives; real assets listed.
 - [ ] Hook in the first 3 s is the product's own object or the viewer's pain; no logo on a gradient.
 - [ ] Logo lands before 40 % of a film over 30 s (or brand bookends).

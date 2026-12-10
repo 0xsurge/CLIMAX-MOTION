@@ -25,6 +25,14 @@ One continuous take through a near-black grid space. **One gradient object carri
 inside it never stops moving**. Labels type themselves in bracket tags. The camera holds still while light, carets and
 counters move, then whips or dives in short bursts on the beat.
 
+## The luxury finish (always)
+Every Rune Labs film is finished with the luxury look (`../climax-launch/LUXURY.md`, approved on i'llTip): hero shapes
+and carriers drawn as light (hot core, three-step glow, filmic roll-off) instead of sharp flat vectors, one small real
+3D element (usually the logo, from its real outlines, lit with a moving glint), rooms lit by tinted pools and far bokeh,
+deep gold and ink-with-depth type, and, where it suits the brand, a light ending that floods out from the logo. A
+word that becomes the logo stays the logo; never bring in a second copy. Marklo's editorial paper look is the one
+family that keeps its no-glow rule; it still takes the 3D element and the rich type materials.
+
 ## Directing the storyboard (read first)
 Before any beat is built, write the storyboard with `STORYBOARD.md` in this folder: the director's chapter learned
 from all five films. It sets the grammar family for the brand (living light, colour rooms, physical rooms, block-first,
@@ -890,6 +898,8 @@ It never cuts. The reference's arc:
 10. Close: back to the opening blob room; arrows → line → node → integrations wheel; logo builds; black.
 
 ## 8. Checklist
+- Luxury pass done (LUXURY.md L7): no hard-edged or flat-filled hero shapes, the 3D element lit and not blown out,
+  gold deep not yellow, one wordmark only.
 - Light pass done:
   - four-lobe gradient turning in surges on every hero object;
   - beads with tails that the targets react to;
