@@ -71,4 +71,5 @@ Never: [anything I don't want on this one]   (house bans always apply)
 
 Shortest version (when you are in a hurry):
 
-/creative-director Project: [name]. It is [what it is]. [URL]. Length [s], [aspect]. You choose everything else.
+/creative-director Project: [name]. It is [what it is]. [URL]. Length [s], [aspect]. Make it look expensive (the full
+luxury look in climax-launch/LUXURY.md). You choose everything else.
