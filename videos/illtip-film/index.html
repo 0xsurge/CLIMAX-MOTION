@@ -260,9 +260,9 @@ function layout() {
   G.a10 = mk($('c10'), A10, 72, {"they'll": 'gold', 'tip.': 'gold'});
   G.a11 = mk($('cap11'), A11, 66, {'around.': 'gold'});
   G.a11w = measure(A11.map(w => w[0]).join(' '), '600 66px P');
-  G.a12 = mk($('c12a'), A12, 64); G.a12w = measure(A12.map(w => w[0]).join(' '), '600 64px P');
+  G.a12 = mk($('c12a'), A12, 72); G.a12w = measure(A12.map(w => w[0]).join(' '), '600 72px P');
   $('c12b').style.fontWeight = 500; $('c12b').style.letterSpacing = '.06em'; $('c12b').style.color = 'rgba(255,255,255,.78)';
-  G.tag = mk($('c12b'), TAG, 34);
+  G.tag = mk($('c12b'), TAG, 44);
   G.tagw = $('c12b').getBoundingClientRect().width;     // world is at identity during layout
 
   // B2 offers: block-first photo tiles with labels (graphics, not app UI)
@@ -725,8 +725,8 @@ window.seek = function (t) {
   {
     const a = $('c12a'), b = $('c12b');
     a.style.display = t > 29.9 ? 'block' : 'none'; b.style.display = t > 31.5 ? 'block' : 'none';
-    a.style.transform = `translate(${L.x - G.a12w / 2}px,${L.y + 255}px)`;
-    b.style.transform = `translate(${L.x - G.tagw / 2}px,${L.y + 355}px)`;
+    a.style.transform = `translate(${L.x - G.a12w / 2}px,${L.y + 250}px)`;
+    b.style.transform = `translate(${L.x - G.tagw / 2}px,${L.y + 362}px)`;
     G.a12.forEach(w => word(w.s, w.t - .03, t)); G.tag.forEach(w => word(w.s, w.t, t));
   }
 };
