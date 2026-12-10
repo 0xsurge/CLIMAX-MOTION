@@ -5,8 +5,11 @@ Source: `ref.mp4` (user upload). 1280x720, 30 fps, 1862 frames, 62.07 s. The las
 **It is voice-led.** I separated the audio with demucs: the vocal stem sits 16 dB above the music for the whole film, so
 a narrator speaks throughout and the on-screen words follow the voice. The music sits under it at about 96 BPM.
 
-**There are no hard cuts.** Scene detection finds no cut even at a 0.12 threshold. The whole film is one take that
-changes scene by morphs, wipes, curtains, zooms and dives.
+**Correction (re-measured):** the first pass said "no hard cuts", but scene detection had run with its log silenced.
+Re-run at info level, it finds about 10 hard cuts: 5.87, 17.47, 22.13, 35.73, 39.33, 45.67, 46.63, 49.2, 52.07 and
+55.8 s. Most of them are the room snaps (black ↔ white ↔ green) at the end of a carrier move: the curtain, panel or
+bubble carries the eye, and the room then snaps on the cut. Between cuts the film changes scene by morphs, wipes,
+curtains, zooms and dives.
 
 ## How this was studied
 - `sheets/overview_1fps.jpg`: one frame per second.
