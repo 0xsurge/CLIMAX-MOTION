@@ -121,6 +121,78 @@ One continuous take through a near-black grid space. A single cyan-to-mint gradi
 - **Holds:** 1–1.5 s with the camera still, while something small moves (pulse, counter, caret).
 - **Sync:** every scene change lands within 2 frames of a beat (1.28, 3.51, 4.09, 7.15, 12.47, 13.63, 16.0, 18.34, 20.69, 28.93, 30.09).
 
+## Light and gradient (measured per frame; crops in `light/`)
+The first pass missed this. These were measured from every frame:
+- **gradient direction:** the axis of the mint lobes inside the shape;
+- **mint share:** how much of the object is mint;
+- **ambient tint:** the background pixels;
+- **floor glow:** the bottom 80 px;
+- **centre glow:** the dark pixels around the subject.
+
+### 1. The gradient is a four-lobe light, not a flat two-stop gradient
+- Inside every hero object (button, orb, disc) the colour is two mint lobes and two cyan lobes, opposite each other like a bow-tie or X. It reads as a satin or brushed surface catching light.
+- Mint #67ecb6 to cyan #1ab4ca, blended softly with no hard edge.
+
+### 2. The light rotates inside the object while the object stands still
+- **Copy link button (3.47–4.53):** the mint axis turns 53° → 99° → 129° → 172° → 218° → 275°. That is about 220° in 1.07 s, about 210°/s, clockwise. The button itself does not move.
+- **3D disc (7.13–9.13):** one full turn plus a bit, 372° in 2.0 s.
+  - It turns in surges, fast then slow, about every 0.8 s: 138, 268, 130, 330 and 110 °/s per 0.4 s.
+  - The light swirls with an ease-in-out pulse, not at a constant speed.
+- **Logo mark at the end:** the gradient is fixed (axis −53°, mint top-left, cyan bottom-right). The light stops when the film lands.
+
+### 3. A click brightens the light
+- The mint share goes up as the click lands: about 30 % → 57 % at 4.0 s, then back to about 30 % by 4.5 s.
+- A teal bloom spills off the button edges: centre glow (2,2,3) → (17,36,32) at 4.17. It dies in about 0.33 s.
+
+### 4. Light builds inside an icon
+- The lock goes from an outline to a dim fill to full mint over about 0.4 s (1.45–1.85).
+- The logo goes from a dark outline (30.0) to a dim teal fill (30.4) to full gradient (30.6), with the mint arriving from the top.
+- Nothing switches on in one frame. Light rises into the shape.
+
+### 5. Light travels along the lines
+- Connectors carry bright beads with comet tails: mint on L1 lines, blue/cyan on L2 (+5%) lines.
+- A bead climbs the line, turns the corner and runs into the money pill; the counter ticks as it arrives.
+- On the disc, the beads arrive on the spokes and the rim brightens where they hit.
+- The disc's halo breathes with these arrivals: centre glow 30 → 24 → 29 → 24 at about 1.1 s per cycle (7.3–9.0).
+
+### 6. Pills are lit from the side the light enters
+- L1/L2 pills are bright mint (or teal) at the left end, where the connector feeds them, and fade to black at the right end.
+- The body wipes in left to right, the same direction the light travels.
+
+### 7. The merged block is the light source
+- After the merge (18.5–20.2) the block is the brightest thing in the film: centre glow (14,50,50), cyan.
+- The vertical mint bar on its right edge is a hot light line. The rows are brightest at that bar and fall off to the left.
+
+### 8. The room takes the colour of the story (ambient tint per scene)
+| t | room | what happened |
+|---|---|---|
+| 0–1.4 | neutral grey, rising 0 → 4.5 over 0.8 s | lights come up from black |
+| 1.50 | (6,22,19) for about 5 frames | unlock flash |
+| 1.6–3.4 | green-tinted (5.5,7,6); green floor glow from the bottom (9,14,10) | the room stays green after the unlock |
+| 3.50 | (6,18,15) flash again | button born |
+| 4.17–4.33 | teal bloom at the centre | click |
+| 5.0–7.0 | neutral glow around the orb, breathing 10 → 13.6 → 10 | orb halo |
+| 7.17–9.17 | bright neutral disc glow (25–30), breathing with the beads | 3D disc |
+| 9.33 | black (about 1) | wipe out |
+| 9.5–10.5 | green floor glow rises from the bottom (5 → 15,26,19) over 1 s | new scene lit from below |
+| 11.6 → 13 | ambient shifts teal (g 13, b 11) | L2 (teal) arrives |
+| 13.17–13.67 | floor surge (28,54,38) | the giant L1 pill under the macro lights the bottom of frame |
+| 16.3–18.5 | teal/cyan ambient climbing (9,19,18) | the field multiplies |
+| 18.67–20.2 | strong cyan centre (14,50,50) | merged block glowing |
+| 20.5–26.9 | neutral, desaturated (6,7,7) | real dashboard; the film steps back and the UI's own green carries it |
+| 27.0–28.7 | slightly blue (6,6,7.5) | table with purple/blue L1/L2 badges |
+| 29.0 | black | exit |
+| 29.2–30.2 | neutral grey (4.5) | ghost logo |
+| 30.33–31.5 | teal glow comes up in 5 frames to (12,36,32), then keeps growing to (18,40,34) and holds | logo lit; the warmest, brightest room of the film, and it ends lit |
+
+### 9. Rim light on the 3D card
+- The dashboard card enters dark, with a thin green rim on its leading edges.
+- The rim slides along the edge as the card swings (20.2–20.9) and fades once the face is shown.
+
+### 10. Light never comes from nowhere
+- Every brightening has a cause: unlock, click, a bead arriving, the merge, the logo filling.
+- No leaks, no lens flares, no static glows.
+
 ## Devices worth keeping (candidates for the skills)
 1. **The one gradient object carries the whole film.** Caret → button → orb → disc → L1 pill → bar → logo fill. Each morph lasts 3–8 frames: the morphing-carrier rule, done with a single accent gradient.
 2. **Typed bracket tags.** Every statement is a small all-caps or sentence label in a box with only its four corners drawn, typed by a solid accent block caret. Our labels are usually static; here every label types.
