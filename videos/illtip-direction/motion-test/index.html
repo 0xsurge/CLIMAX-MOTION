@@ -33,8 +33,22 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#16233a}
 .slot b{position:absolute;left:0;top:0;font-weight:inherit;display:block;line-height:1.25}
 .serif{font-family:H;font-weight:400}
 .sans{font-family:P;font-weight:600}
+#pool{width:1100px;height:900px;left:-550px;top:-450px;border-radius:50%;filter:blur(90px);
+  background:conic-gradient(from var(--a,0deg),#fd002c,#fde348,#2e7ab4,#3ccd68,#fd002c);opacity:0}
+.lp{width:700px;height:700px;left:-350px;top:-350px;border-radius:50%;opacity:0}
+#lp_red{background:radial-gradient(circle,rgba(253,0,44,.55),rgba(253,0,44,0) 65%)}
+#lp_yel{background:radial-gradient(circle,rgba(253,227,72,.5),rgba(253,227,72,0) 65%)}
+#lp_grn{background:radial-gradient(circle,rgba(60,205,104,.5),rgba(60,205,104,0) 65%)}
+#lp_blu{background:radial-gradient(circle,rgba(46,122,180,.6),rgba(46,122,180,0) 65%)}
 .gold{background:conic-gradient(from var(--a,0deg) at 50% 50%,#ffe07a,#ff9a1b,#ffd54a,#ffb02a,#ffe07a);-webkit-background-clip:text;background-clip:text;color:transparent}
-#cB .gold{background:conic-gradient(from var(--a,0deg) at 50% 50%,#e8a100,#d9740a,#f0b000,#cf7d00,#e8a100);
+#cB #pool{width:1100px;height:900px;left:-550px;top:-450px;border-radius:50%;filter:blur(90px);
+  background:conic-gradient(from var(--a,0deg),#fd002c,#fde348,#2e7ab4,#3ccd68,#fd002c);opacity:0}
+.lp{width:700px;height:700px;left:-350px;top:-350px;border-radius:50%;opacity:0}
+#lp_red{background:radial-gradient(circle,rgba(253,0,44,.55),rgba(253,0,44,0) 65%)}
+#lp_yel{background:radial-gradient(circle,rgba(253,227,72,.5),rgba(253,227,72,0) 65%)}
+#lp_grn{background:radial-gradient(circle,rgba(60,205,104,.5),rgba(60,205,104,0) 65%)}
+#lp_blu{background:radial-gradient(circle,rgba(46,122,180,.6),rgba(46,122,180,0) 65%)}
+.gold{background:conic-gradient(from var(--a,0deg) at 50% 50%,#e8a100,#d9740a,#f0b000,#cf7d00,#e8a100);
   -webkit-background-clip:text;background-clip:text;color:transparent}
 </style></head><body>
 <div id="stage">
@@ -52,6 +66,8 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#16233a}
       <div class="abs" id="invoice"><div class="r"><span>Invoice #0419</span><span>Fri</span></div>
         <div class="t">React checkout build</div><div class="a">$ 800.00</div><div class="p">Paid ✓</div></div>
     </div>
+    <div class="abs" id="pool"></div>
+    <div class="abs lp" id="lp_red"></div><div class="abs lp" id="lp_yel"></div><div class="abs lp" id="lp_grn"></div><div class="abs lp" id="lp_blu"></div>
     <div class="glow" id="globe"><img src="assets/globe.png"></div>
     <div id="fly"></div>
     <div class="cap" id="cap1"></div>
@@ -171,7 +187,19 @@ window.seek = function (t) {
     const shift = -(PET[k][0] - 250) * LOGO / 500, shy = -(PET[k][1] - 250) * LOGO / 500;   // petal centroid on the point
     el.style.transform = `translate(${x}px,${y}px) scale(${sc}) translate(${shift}px,${shy}px)`;
     el.style.opacity = clamp(op); el.style.filter = blur > .05 ? `blur(${blur}px)` : 'none';
+    // light rises where the petal lands: a quick lift, then it settles to a steady glow (motivated by the landing)
+    const land = st + .28;
+    const lift = track(t, [{v: 0}, {t: land, v: 1, spring: 'snappy'}, {t: land + .25, v: .45, spring: 'heavy'}]);
+    const lp = $('lp_' + k), ox = (PET[k][0] - 250) * LOGO / 500 * 1.25, oy = (PET[k][1] - 250) * LOGO / 500 * 1.25;
+    lp.style.transform = `translate(${G.logo.x + ox}px,${G.logo.y + oy}px) scale(${0.7 + .5 * clamp(lift)})`;
+    lp.style.opacity = clamp(lift);
   }
+  // the logo is the brightest room of the film: a four-colour light pool blooms on the drop and keeps turning
+  const pu = spring(t - T.drop, 'heavy');
+  const pool = $('pool');
+  pool.style.transform = `translate(${G.logo.x + 120}px,${G.logo.y - 20}px) scale(${0.55 + 0.45 * pu})`;
+  pool.style.opacity = 0.3 * pu;
+  pool.style.setProperty('--a', (40 * t) + 'deg');
   // globe grows from a dot on the drop (heavy, no overshoot)
   const gu = spring(t - T.globe, 'heavy');
   const gs = gu * LOGO / 528;
@@ -239,6 +267,11 @@ window.seek = function (t) {
       sl.a.style.transform = `translate(0,${-ru * FS * 1.3}px)`; sl.a.style.filter = `blur(${Math.sin(Math.PI * clamp(ru)) * 3}px)`;
       sl.b.style.transform = `translate(0,${(1 - ru) * FS * 1.3}px)`; sl.b.style.filter = `blur(${Math.sin(Math.PI * clamp(ru)) * 3}px)`;
       sl.a.style.setProperty('--a', ang + 'deg'); sl.b.style.setProperty('--a', ang + 'deg');
+      // one light pass travels along the finished name, then dies away (rim-light pass, not a static glow)
+      const sw = camMove(t, 5.85, .16) * (G.sansW + FS) - FS * .5;   // sweep position in the word
+      const d = (nxx + FS * .25 - sw) / (FS * .45);
+      const hot = Math.exp(-d * d) * (t > 5.4 && t < 6.6 ? 1 : 0);
+      sl.b.style.filter += hot > .01 ? ` brightness(${1 + .9 * hot}) drop-shadow(0 0 ${10 * hot}px rgba(255,210,90,${.8 * hot}))` : '';
     });
   }
 
