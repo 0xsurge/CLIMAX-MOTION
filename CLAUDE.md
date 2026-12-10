@@ -86,6 +86,12 @@ For every film camera, follow .claude/skills/camera-style/SKILL.md (measured fro
 ## The proven method
 For every launch, promo or product film, start with .claude/skills/climax-launch/SKILL.md: the formula (fixed taste and quality bar, then idea, colour theory, world, light, transitions, type, camera, pace and sound derived fresh from each brand's meaning) behind the Sterling film the user called perfect. Each film must be unique to its brand: never reuse Sterling's palette, world or structure by default; Sterling (videos/sterling-v3) is only a worked example.
 
+## Creative director
+For any new project, direction, concept or treatment, start with .claude/skills/creative-director/SKILL.md: load all the skills, think from them
+without copying, ban the obvious ideas, check videos/DIRECTION-LEDGER.md so nothing repeats, write three directions from three lenses, choose with
+scores and reasons, deliver the full creative direction and storyboard, and wait for approval before building. The prompt to start it is
+.claude/skills/creative-director/PROMPT.md.
+
 ## Full skill load (approved by the user)
 Before every film, and again before every new cut of it (never work from memory), read in full:
 - climax-launch: SKILL.md, TRANSITIONS.md, DEVICES.md, STORYBOARD.md, CRAFT.md, SOUND.md;
