@@ -1,0 +1,441 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>i'llTip premium proof</title>
+<style>
+@font-face{font-family:P;src:url(../assets/Poppins-Medium.ttf);font-weight:500}
+@font-face{font-family:P;src:url(../assets/Poppins-SemiBold.ttf);font-weight:600}
+@font-face{font-family:P;src:url(../assets/Poppins-Bold.ttf);font-weight:700}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#06080e}
+#gl{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.abs{position:absolute;left:0;top:0;transform-origin:0 0}
+/* the request card: a lit white surface, developed by a light sweep */
+#card{width:640px;height:250px;border-radius:30px;overflow:hidden;
+  background:linear-gradient(180deg,#ffffff 0%,#f3f5f9 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 40px 90px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.35)}
+#card .in{position:absolute;inset:0;display:flex;align-items:center;gap:30px;padding:0 36px}
+#card .av{width:124px;height:124px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#ff7186 0%,#e8354f 60%,#c91f3a 100%);box-shadow:0 10px 24px rgba(232,53,79,.35)}
+#card .tt{font-family:P;font-weight:600;font-size:34px;color:#1d2330;white-space:pre;height:46px}
+#card .dt{font-family:P;font-weight:500;font-size:26px;color:#5b6475;margin-top:2px}
+#card .pr{font-family:P;font-weight:700;font-size:48px;color:#0a1a6b;margin-top:2px;letter-spacing:-.01em}
+#card .pen{position:absolute;right:30px;top:26px}
+#rcaret{display:inline-block;width:3px;height:36px;background:#3f4ff5;vertical-align:-6px;margin-left:2px}
+#dev{position:absolute;inset:0;background:#06080e}
+#sweep{position:absolute;top:-30%;height:160%;width:260px;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.85),rgba(255,255,255,0));mix-blend-mode:plus-lighter}
+#fab{width:104px;height:104px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 28%,#2b3d9e 0%,#0a1a6b 60%,#071252 100%);box-shadow:0 14px 30px rgba(10,26,107,.45),0 1px 0 rgba(255,255,255,.25) inset}
+/* type */
+.cap{position:absolute;left:0;top:0;font-family:P;font-weight:600;white-space:pre;color:#eef1f7;letter-spacing:-.015em}
+.cap span{display:inline-block}
+.redt{background:linear-gradient(180deg,#ff9aa8 0%,#ff4b63 70%,#e8263f 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* logo: the real petals and globe, each with a light bloom */
+.pet,.glo{position:absolute;left:0;top:0;width:500px;height:500px;transform-origin:0 0}
+.pet img,.glo img{position:absolute;left:0;top:0;width:500px;height:500px}
+.pet .b1,.glo .b1{filter:blur(10px);mix-blend-mode:plus-lighter}
+.pet .b2,.glo .b2{filter:blur(46px);mix-blend-mode:plus-lighter}
+#word{position:absolute;left:0;top:0;font-family:P;font-weight:600;color:#f4f6fb;text-shadow:0 18px 40px rgba(0,0,0,.55);white-space:pre;letter-spacing:-.025em;line-height:1}
+#word span{display:inline-block}
+#word span:not(.gold){background:linear-gradient(180deg,#ffffff 0%,#eef1f8 45%,#b9c1d3 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gold{background:linear-gradient(100deg,#7a4a0c 0%,#d8962a 14%,#ffd36b 24%,#fff4cf 30%,#ffcf5c 36%,#d48a1c 52%,#8a560f 62%,#e6a535 76%,#ffe39a 86%,#c58322 100%);
+  background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+#wglow{position:absolute;left:0;top:0;font-family:P;font-weight:600;white-space:pre;letter-spacing:-.025em;line-height:1;
+  color:#ffc14d;filter:blur(26px);mix-blend-mode:plus-lighter}
+</style></head><body>
+<canvas id="gl" width="1920" height="1080"></canvas>
+<div id="t3" style="position:absolute;left:0;top:0;width:1920px;height:1080px"></div>
+<div id="world">
+  <div class="abs" id="card"><div class="in">
+      <div class="av"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="15" height="15" rx="1.5"/><path d="M3 17l4.5-4.5 3.5 3.5 2.5-2.5L18 18"/><circle cx="8" cy="10" r="1.4"/><path d="M19.5 1.8v5M17 4.3h5"/></svg></div>
+      <div><div class="tt" id="rtt"></div><div class="dt" id="rdt">Date: Friday</div><div class="pr" id="rpr">$ 800</div></div>
+      <svg class="pen" id="rpen" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#19a7e0" stroke-width="2.2" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>
+    </div><div id="dev"></div><div id="sweep"></div></div>
+  <div class="abs" id="fabw"><div id="fab"><svg width="52" height="52" viewBox="0 0 24 24" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></div></div>
+  <div class="cap" id="c1"></div>
+  <div class="pet" id="p_red"><img class="b2" src="../assets/petal_red.png"><img class="b1" src="../assets/petal_red.png"><img src="../assets/petal_red.png"></div>
+  <div class="pet" id="p_yel"><img class="b2" src="../assets/petal_yel.png"><img class="b1" src="../assets/petal_yel.png"><img src="../assets/petal_yel.png"></div>
+  <div class="pet" id="p_grn"><img class="b2" src="../assets/petal_grn.png"><img class="b1" src="../assets/petal_grn.png"><img src="../assets/petal_grn.png"></div>
+  <div class="pet" id="p_blu"><img class="b2" src="../assets/petal_blu.png"><img class="b1" src="../assets/petal_blu.png"><img src="../assets/petal_blu.png"></div>
+  <div class="glo" id="globe"><img class="b2" src="../assets/globe.png"><img src="../assets/globe.png"></div>
+  <div id="wglow">i’ll<span>Tip</span></div>
+  <div id="word"></div>
+  <div class="cap" id="c2"></div>
+</div>
+
+<script type="importmap">{"imports":{"three":"../../../.claude/skills/motion-reel/engine/lib/three/three.module.js","three/addons/":"../../../.claude/skills/motion-reel/engine/lib/three/addons/"}}</script>
+<script>window.__L3wait = new Promise(r => window.__L3done = r);</script>
+<script type="module">
+// The logo as a real, soft 3D object: the brand's own petal outlines extruded with deep round bevels,
+// the globe as an inflated dome carrying the real globe artwork. Orthographic (no perspective), lit by a studio room.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const D = await (await fetch('../assets/logo3d.json')).json();
+const R = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true});
+R.setPixelRatio(1); R.setSize(1920, 1080, false); R.setClearColor(0x000000, 0);
+R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NoToneMapping;
+Object.assign(R.domElement.style, {position: 'absolute', left: 0, top: 0, width: '1920px', height: '1080px'});
+document.getElementById('t3').appendChild(R.domElement);
+const scene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(R); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .12;
+const cam = new THREE.OrthographicCamera(0, 1920, 0, -1080, -4000, 4000); cam.position.z = 2000;
+const key = new THREE.DirectionalLight('#fff3e6', .85); key.position.set(-.6, .8, 1); scene.add(key);
+const glint = new THREE.PointLight('#ffe2a8', 0, 0, 1); scene.add(glint);           // the moving light that rolls over the bevels
+const rimL = new THREE.DirectionalLight('#8fb0ff', .9); rimL.position.set(.9, -.3, -.4); scene.add(rimL); scene.add(new THREE.AmbientLight('#ffffff', .75));
+const load = src => new Promise(r => new THREE.TextureLoader().load(src, tx => { tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; r(tx); }));
+const logo = new THREE.Group(); scene.add(logo);
+const parts = {};
+for (const k of ['red', 'yel', 'grn', 'blu']) {
+  const tx = await load(`../assets/petal_${k}.png`); tx.repeat.set(1 / 500, 1 / 500); tx.offset.set(.5, .5);
+  const sh = new THREE.Shape(D[k].pts.map(([x, y]) => new THREE.Vector2(x - 250, 250 - y)));
+  const g = new THREE.ExtrudeGeometry(sh, {depth: 10, bevelEnabled: true, bevelThickness: 14, bevelSize: 6, bevelSegments: 16, curveSegments: 4});
+  g.translate(0, 0, -50);
+  const c = new THREE.Color().setRGB(...D[k].col, THREE.SRGBColorSpace);
+  const face = new THREE.MeshPhysicalMaterial({color: c, roughness: .42, clearcoat: .7, clearcoatRoughness: .3});
+  const side = new THREE.MeshPhysicalMaterial({color: c, roughness: .38, clearcoat: .8, clearcoatRoughness: .3});
+  const m = new THREE.Mesh(g, [face, side]); logo.add(m); parts[k] = m;
+}
+{ // the globe: an inflated dome, the real artwork projected straight on
+  const [gx, gy, gr] = D.globe; const tx = await load('../assets/globe.png');
+  const g = new THREE.SphereGeometry(gr, 96, 64, 0, Math.PI * 2, 0, Math.PI / 2); g.rotateX(Math.PI / 2);
+  const pos = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) { uv.setXY(i, (pos.getX(i) + gx) / 500, 1 - (gy - pos.getY(i)) / 500); pos.setZ(i, pos.getZ(i) * .42); }
+  g.translate(gx - 250, 250 - gy, 0); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({map: tx, roughness: .35, clearcoat: .8, clearcoatRoughness: .2, metalness: 0}));
+  logo.add(m); parts.globe = m;
+}
+window.__L3 = (o) => {
+  R.domElement.style.display = o.on ? 'block' : 'none'; if (!o.on) return;
+  logo.position.set(o.x, -o.y, 0); logo.scale.setScalar(o.s);
+  logo.rotation.set(o.rx, o.ry, 0);
+  for (const k of ['red', 'yel', 'grn', 'blu']) { parts[k].position.z = o.pz; }
+  parts.globe.scale.setScalar(o.gs); parts.globe.material.color.setScalar(o.gb);
+  glint.intensity = o.glint * 9e3; glint.position.set(o.gx, -o.gy, 420);
+  R.render(scene, cam);
+};
+window.__L3done();
+</script>
+<script src="../lib/motion.js"></script>
+<script>
+const {spring, track, clamp, lerp, swapAlpha} = Motion;
+const $ = id => document.getElementById(id);
+const camMove = (t, tc, tau) => t < tc ? 0.5 * Math.exp((t - tc) / tau) : 1 - 0.5 * Math.exp(-(t - tc) / tau);
+const camTrack = (t, keys) => keys.slice(1).reduce((v, k, i) => v + (k.v - keys[i].v) * camMove(t, k.t, k.tau), keys[0].v);
+const ss = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+
+// ---------- brand light ----------
+const COL = {red: [1.0, .16, .27], yel: [1.0, .80, .22], grn: [.22, .86, .45], blu: [.20, .55, 1.0]};
+const PET = {red: [134.8, 118.5], yel: [377.7, 127.1], grn: [115.1, 376.3], blu: [364.4, 381.2]};
+const CRES = {red: [189.5, 180.1, 124.5, 243.8, 244.5, 160.2], yel: [330.8, 172.3, 109.4, 258.7, 235.2, 163.3],
+              grn: [168.7, 326.6, 109.9, 223.3, 278.1, 142.3], blu: [310.3, 320.2, 124.3, 259.5, 261.1, 154.0]};
+const KEYS = ['red', 'yel', 'grn', 'blu'];
+const TIPS = {}; for (const k of KEYS) { const [ox, oy, r0, ix, iy, r1] = CRES[k]; const dx = ix - ox, dy = iy - oy, d = Math.hypot(dx, dy);
+  const a = (r0 * r0 - r1 * r1 + d * d) / (2 * d), h = Math.sqrt(Math.max(r0 * r0 - a * a, 0)), mx = ox + a * dx / d, my = oy + a * dy / d;
+  TIPS[k] = [mx + h * dy / d, my - h * dx / d, mx - h * dy / d, my + h * dx / d]; }
+
+// ---------- world ----------
+const Q = {x: 300, y: 0};                       // request card centre (part A)
+const CARD = {w: 640, h: 250};
+const L = {x: 3000, y: 260};                    // the logo lockup (part B)
+const LOGO = 380, FS = 180;
+const DROP = 5.2;                               // the music's hit
+const A1 = [["You", .49], ["need", .68], ["it", .87], ["done.", 1.0]];
+const W2 = [["Here,", 5.82], ["great", 6.05], ["work", 6.21], ["gets", 6.45], ["thanked.", 6.72]];
+
+// ---------- WebGL light ----------
+const N = 6;
+const FS_SRC = `precision highp float;
+uniform vec2 uRes; uniform float uT;
+uniform vec4 uPos[${N}];   // x, y (screen px), scale (px per logo px), circle radius px
+uniform vec4 uMix[${N}];   // a: circle->crescent, b: ->rect, fill, glow
+uniform vec4 uRect[${N}];  // half w, half h, corner radius, hot core
+uniform vec4 uCA[${N}];    // crescent outer circle cx, cy, r (logo px), unused
+uniform vec4 uCB[${N}];    // crescent inner circle cx, cy, r, unused
+uniform vec4 uOff[${N}];   // petal centroid (logo px), whiteness, ring light
+uniform vec3 uCol[${N}];
+uniform vec4 uTip[${N}];   // crescent tips (logo px)
+uniform vec4 uRC[${N}];    // rect centre x, y (screen px)
+uniform vec4 uRay;         // centre x, y, intensity, inner radius
+uniform vec4 uAmb;         // ambient tint rgb, floor glow
+uniform vec4 uBok;         // bokeh parallax x, y, intensity, -
+uniform vec4 uRing;        // rim-light pass: progress, intensity, -, -
+float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float sdRound(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+vec3 petalCol(float a){   // the four brand lights around a circle: red top-left, yellow top-right, blue bottom-right, green bottom-left
+  vec3 R = vec3(1.,.16,.27), Y = vec3(1.,.80,.22), B = vec3(.2,.55,1.), G = vec3(.22,.86,.45);
+  float u = fract((a + 3.14159 * .75) / 6.28318) * 4.;
+  vec3 c0 = u < 1. ? R : u < 2. ? Y : u < 3. ? B : G;
+  vec3 c1 = u < 1. ? Y : u < 2. ? B : u < 3. ? G : R;
+  return mix(c0, c1, smoothstep(.35, .65, fract(u)));
+}
+void main(){
+  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  vec2 uv = p / uRes;
+  // the room: near-black ink, a faint tint and a floor light rising from below
+  vec3 col = vec3(.022, .028, .048) + uAmb.rgb * .9 * exp(-pow(length((uv - vec2(.5, .55)) * vec2(1., 1.5)), 2.) * 1.6);
+  col += vec3(.16, .14, .32) * uAmb.a * exp(-pow((1. - uv.y) * 3.2, 2.)) * (0.7 + 0.3 * sin(uv.x * 3. + uT * .4));
+  // far bokeh: soft out-of-focus lights in depth (parallax with the camera)
+  for (int k = 0; k < 5; k++){
+    float fk = float(k);
+    vec2 c = vec2(fract(.17 + fk * .37) * 2200. - 140., fract(.61 + fk * .53) * 1200. - 60.) + uBok.xy * (.25 + .1 * fk);
+    c += vec2(sin(uT * .3 + fk), cos(uT * .25 + fk * 2.)) * 20.;
+    float d = length(p - c);
+    vec3 bc = fk < 1. ? vec3(1.,.3,.4) : fk < 2. ? vec3(.3,.6,1.) : fk < 3. ? vec3(1.,.8,.3) : fk < 4. ? vec3(.3,.9,.5) : vec3(.5,.6,1.);
+    col += bc * uBok.z * .018 * smoothstep(90. + 30. * fk, 20. + 10. * fk, d);
+  }
+  // rays: the four petal colours pour out from behind the logo
+  if (uRay.z > .001){
+    vec2 q = p - uRay.xy; float r = length(q), a = atan(q.y, q.x);
+    float s = .55 + .45 * sin(a * 7. + uT * .35) * sin(a * 4. - uT * .22 + 1.3);
+    s = .35 * s + .65 * pow(s, 2.5) + .12 * pow(.5 + .5 * sin(a * 19. + uT * .6), 4.);
+    float fall = smoothstep(uRay.w * .8, uRay.w * 1.4, r) * exp(-r / 520.);
+    col += petalCol(a) * s * fall * uRay.z * .55;
+    col += petalCol(a) * exp(-pow(r / (uRay.w * 1.1), 2.)) * uRay.z * .35;   // the pool right behind the mark
+  }
+  // shapes of light
+  for (int i = 0; i < ${N}; i++){
+    vec4 P = uPos[i], Mx = uMix[i];
+    if (Mx.z + Mx.w < .001) continue;
+    vec2 d0 = p - P.xy;
+    float dc = length(d0) - P.w;
+    vec2 q = d0 / max(P.z, 1e-4) + uOff[i].xy;
+    vec2 oc = uCA[i].xy, ic = uCB[i].xy; float orr = uCA[i].z, irr = uCB[i].z;
+    float dO = length(q - oc) - orr, dI = irr - length(q - ic);
+    float dcr;
+    if (dO < 0. && dI < 0.) dcr = max(dO, dI);
+    else {
+      float best = min(length(q - uTip[i].xy), length(q - uTip[i].zw));
+      vec2 npO = oc + orr * normalize(q - oc), npI = ic + irr * normalize(q - ic);
+      if (dO > 0. && length(npO - ic) > irr) best = min(best, dO);
+      if (dI > 0. && length(npI - oc) < orr) best = min(best, dI);
+      dcr = best;
+    }
+    dcr *= P.z;
+    float dr = sdRound(p - uRC[i].xy, uRect[i].xy, uRect[i].z);
+    float d = mix(mix(dc, dcr, Mx.x), dr, Mx.y);
+    vec3 c = uCol[i];
+    float inside = smoothstep(1.2, -1.2, d);
+    float core = smoothstep(0., -26., d) * uRect[i].w;                 // hot white core inside the light
+    vec3 fillc = mix(c * 1.25, vec3(1.), clamp(core + uOff[i].z, 0., 1.));
+    col = mix(col, fillc, inside * Mx.z);
+    float od = max(d, 0.);
+    col += c * Mx.w * (exp(-od / 10.) * .5 + exp(-od / 50.) * .3 + exp(-od / 220.) * .12);
+    // rim light: a hot line travelling once around the edge
+    if (uOff[i].w > .001){
+      float ang = atan(d0.y, d0.x);
+      float run = exp(-pow(mod(ang - uRing.x + 3.14159, 6.28318) - 3.14159, 2.) / .18);
+      col += (c * .6 + .4) * uOff[i].w * run * exp(-abs(d) / 3.) * 1.4;
+      col += c * uOff[i].w * run * exp(-od / 30.) * .5;
+    }
+  }
+  col = 1. - exp(-col * 1.15);                       // soft filmic roll-off: highlights bloom instead of clipping
+  col += (hash(p + fract(uT) * 37.) - .5) / 255.;    // dither: no banding in the gradients
+  gl_FragColor = vec4(col, 1.);
+}`;
+const gl = $('gl').getContext('webgl', {preserveDrawingBuffer: true, antialias: true});
+function mkProg() {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS_SRC)); gl.linkProgram(pr); gl.useProgram(pr);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = {}; ['uRes', 'uT', 'uRay', 'uAmb', 'uBok', 'uRing'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+  ['uPos', 'uMix', 'uRect', 'uCA', 'uCB', 'uOff', 'uCol', 'uTip', 'uRC'].forEach(n => U[n] = gl.getUniformLocation(pr, n + '[0]'));
+  return U;
+}
+const U = mkProg();
+
+// ---------- type ----------
+const ctx = document.createElement('canvas').getContext('2d');
+const measure = (txt, font) => { ctx.font = font; return ctx.measureText(txt).width; };
+const mk = (el, words, size, cls) => { el.innerHTML = ''; el.style.fontSize = size + 'px';
+  return words.map(([w, t]) => { const s = document.createElement('span'); s.textContent = w; if (cls && cls[w]) s.className = cls[w];
+    el.appendChild(s); el.appendChild(document.createTextNode(' ')); return {s, t}; }); };
+function word(sp, t0, t) {
+  const u = spring(t - t0, 'default');
+  sp.style.opacity = clamp(u * 1.3); sp.style.filter = u < .995 ? `blur(${(1 - clamp(u)) * 14}px)` : 'none';
+  sp.style.transform = `translate(0,${(1 - u) * 22}px)`;
+}
+let G = {};
+function layout() {
+  G.a1 = mk($('c1'), A1, 76, {'done.': 'redt'});
+  G.c2 = mk($('c2'), W2, 64, {'thanked.': 'gold'}); G.c2w = measure(W2.map(w => w[0]).join(' '), '600 64px P');
+  const wtxt = 'i’llTip', ww = measure(wtxt, `600 ${FS}px P`), gap = .1 * LOGO, gw = LOGO + gap + ww;
+  G.logo = {x: L.x - gw / 2 + LOGO / 2, y: L.y - 30};
+  G.word = {x: L.x - gw / 2 + LOGO + gap, y: L.y - 30 - FS * .58};
+  const w = $('word'); w.style.fontSize = FS + 'px'; w.innerHTML = '';
+  G.letters = [...wtxt].map((c, i) => { const s = document.createElement('span'); s.textContent = c; if (i >= 4) s.className = 'gold'; w.appendChild(s); return s; });
+  $('wglow').style.fontSize = FS + 'px';
+}
+
+// ---------- camera ----------
+function camera(t) {
+  const cx = camTrack(t, [{v: 150}, {t: 1.3, tau: .8, v: 40}, {t: 3.45, tau: .2, v: L.x}, {t: 6.5, tau: 1.2, v: L.x}]);
+  const cy = camTrack(t, [{v: 10}, {t: 1.3, tau: .8, v: 0}, {t: 3.45, tau: .2, v: L.y}]);
+  const z = camTrack(t, [{v: 1.32}, {t: 1.25, tau: .7, v: 1.0}, {t: 2.4, tau: .9, v: 1.05}, {t: 3.3, tau: .15, v: .62}, {t: 3.62, tau: .2, v: .9}, {t: 6.8, tau: 1.4, v: 1.0}]);
+  return {cx: cx + 4 * Math.sin(t * .6), cy, z: z * (1 + .004 * Math.sin(t * .9))};
+}
+
+window.seek = function (t) {
+  const cam = camera(t);
+  const S = (x, y) => [960 + (x - cam.cx) * cam.z, 540 + (y - cam.cy) * cam.z];
+  $('world').style.transform = `translate(${960 - cam.cx * cam.z}px,${540 - cam.cy * cam.z}px) scale(${cam.z})`;
+
+  // shape-light slots
+  const sh = []; const add = o => sh.push(o);
+
+  // ===== part A: a point of red light becomes the petal, the petal melts into the request card =====
+  const ign = spring(t + .05, 'snappy');                              // already alight on frame 0
+  const toCres = spring(t - .12, 'default');
+  const grow = spring(t - .1, 'heavy');
+  const melt = spring(t - .95, 'default');                             // petal -> card
+  const cool = ss((t - 1.3) / .32);                                    // red light cools into a white surface
+  const back = spring(t - 3.0, 'default');                             // card -> point again
+  const reheat = ss((t - 2.92) / .2);
+  const fly = clamp((camMove(t, 3.45, .2) - camMove(3.3, 3.45, .2)) / (1 - camMove(3.3, 3.45, .2)));
+  const px0 = Q.x, py0 = Q.y;
+  // after it closes, the point of light flies to the logo and becomes the red petal there
+  const tgt = {x: G.logo.x + (PET.red[0] - 250) * LOGO / 500, y: G.logo.y + (PET.red[1] - 250) * LOGO / 500};
+  const fX = lerp(px0, tgt.x, fly), fY = lerp(py0, tgt.y, fly) - 140 * Math.sin(Math.PI * fly);
+  const [sx, sy] = S(t < 3.3 ? px0 : fX, t < 3.3 ? py0 : fY);
+  const sc = lerp(.15, 1.05, grow) * cam.z;
+  const cardHalf = [CARD.w / 2 * cam.z, CARD.h / 2 * cam.z];
+  const press = clamp((t - 2.62) / .5), ring = t > 2.62 && t < 3.0 ? Math.sin(Math.PI * press) : 0;
+  // the outer circle of the petal, in screen space: the disc the crescent fills into
+  const oc = CRES.red, ocx = sx + (oc[0] - PET.red[0]) * sc, ocy = sy + (oc[1] - PET.red[1]) * sc, orr = oc[2] * sc;
+  const [cqx, cqy] = S(Q.x, Q.y);
+  const fillIn = spring(t - .9, 'default');                            // crescent -> full disc
+  const stretch = spring(t - 1.08, 'default');                         // disc -> card
+  const red = {key: 'red', x: sx, y: sy, s: sc, rad: lerp(3, 10, ign) * cam.z,
+    a: toCres, b: fillIn,
+    rcx: lerp(ocx, cqx, stretch), rcy: lerp(ocy, cqy, stretch),
+    hw: lerp(orr, cardHalf[0], stretch), hh: lerp(orr, cardHalf[1], stretch), r: lerp(orr, 30 * cam.z, stretch),
+    fill: 1, glow: lerp(1.15, .5, stretch) * (1 - .85 * cool) + .8 * ring,
+    hot: lerp(.9, .25, stretch), white: cool, ringA: 0, col: COL.red};
+  if (t > 2.9) {                                                       // the card closes back into a disc, then a point of light
+    const cl = spring(t - 2.92, 'default'), pt = spring(t - 3.12, 'default');
+    const rr = lerp(cardHalf[1], 26 * cam.z, cl);
+    red.b = 1; red.a = 0; red.rcx = cqx; red.rcy = cqy;
+    red.hw = lerp(lerp(cardHalf[0], rr, cl), 8 * cam.z, pt); red.hh = lerp(rr, 8 * cam.z, pt); red.r = lerp(lerp(30 * cam.z, rr, cl), 8 * cam.z, pt);
+    red.white = cool * (1 - ss((t - 2.92) / .2)); red.glow = lerp(.4, 1.2, cl); red.hot = .9;
+  }
+  if (t > 3.3) {                                                       // the closed card is a hot point that becomes the petal
+    const arrive = spring(t - 3.75, 'default');
+    red.a = arrive; red.b = 0; red.rad = 8 * cam.z; red.rcx = sx; red.rcy = sy; red.s = lerp(.1, LOGO / 500, arrive) * cam.z;
+    red.glow = 1.1; red.hot = .9; red.white = 0;
+  }
+  add(red);
+  // the card itself (DOM) is in place under the light once it has cooled to white
+  const cardOn = t > 1.42 && t < 2.95;
+  $('card').style.display = cardOn ? 'block' : 'none';
+  if (cardOn) {
+    const cin = ss((t - 1.42) / .08) * (1 - ss((t - 2.87) / .06));
+    $('card').style.opacity = cin;
+    $('card').style.transform = `translate(${Q.x - CARD.w / 2}px,${Q.y - CARD.h / 2 + 3 * Math.sin(t * 1.3)}px)`;
+    // the surface develops from dark as a light sweep crosses it (X Money style)
+    const sw = camMove(t, 1.72, .13);
+    $('sweep').style.transform = `translate(${-300 + 1250 * sw}px,0) skewX(-20deg)`;
+    $('sweep').style.opacity = t < 2.3 ? 1 : 0;
+    $('dev').style.opacity = 1 - ss((t - 1.42) / .05);
+    $('card').querySelector('.in').style.opacity = swapAlpha(t, 1.62, 2.84, .2, .06);
+    $('card').querySelector('.in').style.filter = `blur(${(1 - ss((t - 1.62) / .3)) * 8}px)`;
+    const title = 'React checkout build', n = clamp(Math.floor((t - 1.75) * 34), 0, title.length);
+    $('rtt').innerHTML = title.slice(0, n) + (t > 1.7 && t < 2.5 ? '<span id="rcaret"></span>' : '');
+    const du = spring(t - 1.95, 'snappy'), pr = spring(t - 2.12, 'snappy');
+    $('rdt').style.opacity = clamp(du * 1.3); $('rdt').style.transform = `translate(0,${(1 - du) * 14}px)`;
+    $('rpr').style.opacity = clamp(pr * 1.3); $('rpr').style.transform = `translate(0,${(1 - pr) * 18}px)`;
+  }
+  // the + button: arrives, is pressed; the press lights the card's rim once around
+  const fb = spring(t - 2.25, 'snappy') * (1 - spring(t - 2.92, 'snappy'));
+  const pressS = track(t, [{v: 1}, {t: 2.62, v: .86, spring: 'snappy'}, {t: 2.72, v: 1, spring: 'snappy'}]);
+  $('fabw').style.display = fb > .003 ? 'block' : 'none';
+  $('fabw').style.transform = `translate(${Q.x + 300}px,${Q.y + 110}px) scale(${fb * pressS}) translate(-52px,-52px)`;
+  if (t > 2.62 && t < 3.05) { red.ringA = 1 - press; }
+  const ringP = -2.4 + 6.28 * camMove(t, 2.8, .1);
+  if (t > 2.6 && t < 3.0) { const [bx, by] = S(Q.x + 300, Q.y + 110); add({key: 'red', x: bx, y: by, s: 1, rad: 52 * cam.z, a: 0, b: 0, fill: 0, glow: 1.2 * ring, hw: 1, hh: 1, r: 1, hot: 0, white: 0, ringA: 0, col: [1, .35, .45]}); }
+  // caption
+  const c1 = $('c1'), o1 = spring(t - 3.0, 'snappy');
+  c1.style.display = t > .3 && o1 < .995 ? 'block' : 'none';
+  c1.style.transform = `translate(${-800 - 40 * o1}px,${-56}px)`; c1.style.filter = o1 > .001 ? `blur(${o1 * 12}px)` : 'none'; c1.style.opacity = 1 - clamp(o1 * 1.2);
+  G.a1.forEach(w => word(w.s, w.t - .04, t));
+
+  // ===== part B: four lights arrive, lock into the petals on the drop; rays pour out; the name =====
+  const FROM = {yel: [L.x + 1300, L.y - 700], grn: [L.x - 1300, L.y + 760], blu: [L.x + 1200, L.y + 800]};
+  const lock = spring(t - DROP, 'snappy');
+  for (const k of ['yel', 'grn', 'blu']) {
+    const st = {yel: 3.7, grn: 3.85, blu: 4.0}[k];
+    const u = camMove(t, st + .45, .22);
+    const tx = G.logo.x + (PET[k][0] - 250) * LOGO / 500, ty = G.logo.y + (PET[k][1] - 250) * LOGO / 500;
+    const x = lerp(FROM[k][0], tx, u), y = lerp(FROM[k][1], ty, u);
+    const [qx, qy] = S(x, y);
+    const arrive = spring(t - (st + .5), 'default');
+    if (t > st - .3) add({key: k, x: qx, y: qy, s: lerp(.1, LOGO / 500, arrive) * cam.z, rad: 6 * cam.z, a: arrive, b: 0,
+      fill: 1 - ss((t - DROP - .06) / .18), glow: (1.1 - .5 * arrive + 1.4 * Math.exp(-Math.pow((t - DROP - .05) / .12, 2))) * (1 - .55 * lock),
+      hw: 1, hh: 1, r: 1, hot: .9, white: 0, ringA: 0, col: COL[k]});
+  }
+  if (t > 3.3) { red.fill = 1 - ss((t - DROP - .06) / .18); red.glow = (1.1 - .5 * spring(t - 3.75, 'default') + 1.4 * Math.exp(-Math.pow((t - DROP - .05) / .12, 2))) * (1 - .55 * lock); }
+  // the logo becomes a real soft 3D object under the flash: it arrives turned, settles face-on, keeps a slow float
+  for (const k of KEYS) $('p_' + k).style.display = 'none';
+  $('globe').style.display = 'none';
+  if (window.__L3) {
+    const turn = spring(t - DROP, 'heavy'), gu = spring(t - DROP - .02, 'heavy');
+    const [lx, ly] = S(G.logo.x, G.logo.y);
+    const gl3 = Math.exp(-Math.pow((t - 6.15) / .45, 2));
+    window.__L3({on: t > DROP, x: lx, y: ly, s: LOGO / 500 * cam.z * lerp(.94, 1, turn),
+      rx: .1 * (1 - turn) + .05 * Math.sin(t * .9), ry: -.55 * (1 - turn) + .09 * Math.sin(t * .7 + .4),
+      pz: lerp(-30, 0, turn), gs: lerp(.86, 1, gu), gb: lerp(.15, 1, gu),
+      glint: gl3, gx: lx + lerp(-420, 420, camMove(t, 6.15, .3)), gy: ly - 220});
+  }
+  // the wordmark rises letter by letter out of blur; the gold catches a moving highlight
+  G.letters.forEach((s, i) => {
+    const u = spring(t - (DROP + .18 + i * .035), 'heavy');
+    s.style.transform = `translate(0,${(1 - u) * 60}px)`; s.style.opacity = clamp(u * 1.25);
+    s.style.filter = u < .995 ? `blur(${(1 - clamp(u)) * 16}px)` : 'none';
+    if (i >= 4) s.style.backgroundPosition = `${lerp(100, 0, camMove(t, 6.1, .35)) + 8 * Math.sin(t * .8)}% 0`;
+  });
+  $('word').style.display = t > DROP ? 'block' : 'none';
+  $('word').style.transform = `translate(${G.word.x}px,${G.word.y}px)`;
+  const wg = $('wglow'); wg.style.display = t > DROP ? 'block' : 'none';
+  wg.style.transform = `translate(${G.word.x}px,${G.word.y}px)`;
+  wg.style.opacity = .22 * spring(t - DROP - .4, 'heavy') * (1 + .6 * Math.exp(-Math.pow((t - 6.1) / .3, 2)));
+  wg.firstChild.textContent = 'i’ll'; wg.style.color = 'transparent'; wg.querySelector('span').style.color = '#ffb43c';
+  // caption under the lockup
+  const c2 = $('c2'); c2.style.display = t > 5.6 ? 'block' : 'none';
+  c2.style.transform = `translate(${L.x - G.c2w / 2}px,${L.y + 210}px)`;
+  G.c2.forEach(w => word(w.s, w.t - .04, t));
+  G.c2.at(-1).s.style.backgroundPosition = `${lerp(100, 0, camMove(t, 7.0, .3))}% 0`;
+
+  // ----- light uniforms -----
+  const ray = spring(t - DROP, 'heavy'), raySettle = spring(t - DROP - .45, 'heavy');
+  const [rx, ry] = S(G.logo.x, G.logo.y);
+  const tint = t < 3.3 ? [.09, .012, .02] : [.03, .03, .06];
+  const tintMix = ss((t - 3.2) / .5);
+  const amb = [lerp(.09, .035, tintMix), lerp(.012, .03, tintMix), lerp(.02, .065, tintMix)];
+  const floorA = .5 + .5 * ray;
+  gl.viewport(0, 0, 1920, 1080);
+  gl.uniform2f(U.uRes, 1920, 1080); gl.uniform1f(U.uT, t);
+  gl.uniform4f(U.uRay, rx, ry, (1.0 * ray - .6 * raySettle) * 1, LOGO * .5 * cam.z);
+  gl.uniform4f(U.uAmb, amb[0], amb[1], amb[2], floorA);
+  gl.uniform4f(U.uBok, -cam.cx * cam.z, -cam.cy * cam.z, 1, 0);
+  gl.uniform4f(U.uRing, ringP, 1, 0, 0);
+  const A = n => new Float32Array(N * n);
+  const pos = A(4), mix = A(4), rect = A(4), ca = A(4), cb = A(4), off = A(4), col = A(3), tip = A(4), rc = A(4);
+  sh.slice(0, N).forEach((o, i) => {
+    const c = CRES[o.key];
+    pos.set([o.x, o.y, o.s, o.rad], i * 4); mix.set([o.a, o.b, o.fill, o.glow], i * 4);
+    rect.set([o.hw, o.hh, o.r, o.hot], i * 4); ca.set([c[0], c[1], c[2], 0], i * 4); cb.set([c[3], c[4], c[5], 0], i * 4);
+    off.set([PET[o.key][0], PET[o.key][1], o.white, o.ringA], i * 4); col.set(o.col, i * 3);
+    tip.set(TIPS[o.key], i * 4); rc.set([o.rcx ?? o.x, o.rcy ?? o.y, 0, 0], i * 4);
+  });
+  gl.uniform4fv(U.uPos, pos); gl.uniform4fv(U.uMix, mix); gl.uniform4fv(U.uRect, rect);
+  gl.uniform4fv(U.uCA, ca); gl.uniform4fv(U.uCB, cb); gl.uniform4fv(U.uOff, off); gl.uniform3fv(U.uCol, col); gl.uniform4fv(U.uTip, tip); gl.uniform4fv(U.uRC, rc);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+};
+document.fonts.load('600 76px P').then(() => document.fonts.load('700 20px P')).then(() => document.fonts.load('500 20px P'))
+  .then(() => document.fonts.ready).then(() => window.__L3wait).then(() => { layout(); window.seek(0); window.__ready = true; });
+</script>
+</body></html>
