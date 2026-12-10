@@ -36,10 +36,10 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#06080e}
 .pet img,.glo img{position:absolute;left:0;top:0;width:500px;height:500px}
 .pet .b1,.glo .b1{filter:blur(10px);mix-blend-mode:plus-lighter}
 .pet .b2,.glo .b2{filter:blur(46px);mix-blend-mode:plus-lighter}
-#word{position:absolute;left:0;top:0;font-family:P;font-weight:600;color:#f4f6fb;text-shadow:0 18px 40px rgba(0,0,0,.55);white-space:pre;letter-spacing:-.025em;line-height:1}
+#word{position:absolute;left:0;top:0;font-family:P;font-weight:600;color:#10182e;text-shadow:0 14px 30px rgba(30,70,130,.16);white-space:pre;letter-spacing:-.025em;line-height:1}
 #word span{display:inline-block}
-#word span:not(.gold){background:linear-gradient(180deg,#ffffff 0%,#eef1f8 45%,#b9c1d3 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.gold{background:linear-gradient(100deg,#7a4a0c 0%,#d8962a 14%,#ffd36b 24%,#fff4cf 30%,#ffcf5c 36%,#d48a1c 52%,#8a560f 62%,#e6a535 76%,#ffe39a 86%,#c58322 100%);
+#word span:not(.gold){background:linear-gradient(180deg,#2a3654 0%,#121a31 55%,#070b18 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gold{background:linear-gradient(100deg,#6e3f06 0%,#c07d14 14%,#e9a92c 24%,#fbe3a0 30%,#e7a62a 36%,#b8730f 52%,#7d4a08 62%,#cf8f1f 76%,#f2c860 86%,#ad6d12 100%);
   background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
 #wglow{position:absolute;left:0;top:0;font-family:P;font-weight:600;white-space:pre;letter-spacing:-.025em;line-height:1;
   color:#ffc14d;filter:blur(26px);mix-blend-mode:plus-lighter}
@@ -111,7 +111,7 @@ window.__L3 = (o) => {
   logo.rotation.set(o.rx, o.ry, 0);
   for (const k of ['red', 'yel', 'grn', 'blu']) { parts[k].position.z = o.pz; }
   parts.globe.scale.setScalar(o.gs); parts.globe.material.color.setScalar(o.gb);
-  glint.intensity = o.glint * 9e3; glint.position.set(o.gx, -o.gy, 420);
+  glint.intensity = o.glint * 4e3; glint.position.set(o.gx, -o.gy, 420);
   R.render(scene, cam);
 };
 window.__L3done();
@@ -160,6 +160,7 @@ uniform vec4 uRay;         // centre x, y, intensity, inner radius
 uniform vec4 uAmb;         // ambient tint rgb, floor glow
 uniform vec4 uBok;         // bokeh parallax x, y, intensity, -
 uniform vec4 uRing;        // rim-light pass: progress, intensity, -, -
+uniform vec4 uSky;         // the closing room: flood centre x, y, radius, logo px scale
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float sdRound(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 vec3 petalCol(float a){   // the four brand lights around a circle: red top-left, yellow top-right, blue bottom-right, green bottom-left
@@ -230,6 +231,17 @@ void main(){
     }
   }
   col = 1. - exp(-col * 1.15);                       // soft filmic roll-off: highlights bloom instead of clipping
+  // the closing room: a very light, whitish sky blue floods out from the logo on the drop
+  if (uSky.z > .5){
+    vec3 top = vec3(.905, .955, .992), low = vec3(.835, .918, .982);
+    vec3 sky = mix(top, low, smoothstep(.0, 1., uv.y));
+    vec2 lq = (p - uSky.xy) / uSky.w;
+    sky = mix(sky, vec3(.975, .988, 1.), exp(-dot(lq, lq) / 90000.) * .8);                         // a white pool behind the mark
+    sky += vec3(.012, .016, .02) * sin(uv.x * 2.4 + uT * .35) * sin(uv.y * 1.7 - uT * .27);         // the sky keeps breathing
+    sky *= 1. - .085 * exp(-pow((lq.x) / 230., 2.) - pow((lq.y - 235.) / 38., 2.));                  // soft contact shadow under the mark
+    float m = pow(smoothstep(uSky.z, uSky.z - 520., length(p - uSky.xy)), .6);
+    col = mix(col, sky, m) + vec3(.55, .78, 1.) * m * (1. - m) * 1.6;   // the flood's front is light, never grey
+  }
   col += (hash(p + fract(uT) * 37.) - .5) / 255.;    // dither: no banding in the gradients
   gl_FragColor = vec4(col, 1.);
 }`;
@@ -243,7 +255,7 @@ function mkProg() {
   const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const U = {}; ['uRes', 'uT', 'uRay', 'uAmb', 'uBok', 'uRing'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+  const U = {}; ['uRes', 'uT', 'uRay', 'uAmb', 'uBok', 'uRing', 'uSky'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
   ['uPos', 'uMix', 'uRect', 'uCA', 'uCB', 'uOff', 'uCol', 'uTip', 'uRC'].forEach(n => U[n] = gl.getUniformLocation(pr, n + '[0]'));
   return U;
 }
@@ -401,10 +413,10 @@ window.seek = function (t) {
   $('word').style.transform = `translate(${G.word.x}px,${G.word.y}px)`;
   const wg = $('wglow'); wg.style.display = t > DROP ? 'block' : 'none';
   wg.style.transform = `translate(${G.word.x}px,${G.word.y}px)`;
-  wg.style.opacity = .22 * spring(t - DROP - .4, 'heavy') * (1 + .6 * Math.exp(-Math.pow((t - 6.1) / .3, 2)));
+  wg.style.opacity = 0 * spring(t - DROP - .4, 'heavy') * (1 + .6 * Math.exp(-Math.pow((t - 6.1) / .3, 2)));
   wg.firstChild.textContent = 'i’ll'; wg.style.color = 'transparent'; wg.querySelector('span').style.color = '#ffb43c';
   // caption under the lockup
-  const c2 = $('c2'); c2.style.display = t > 5.6 ? 'block' : 'none';
+  const c2 = $('c2'); c2.style.display = t > 5.6 ? 'block' : 'none'; c2.style.color = '#1a2340';
   c2.style.transform = `translate(${L.x - G.c2w / 2}px,${L.y + 210}px)`;
   G.c2.forEach(w => word(w.s, w.t - .04, t));
   G.c2.at(-1).s.style.backgroundPosition = `${lerp(100, 0, camMove(t, 7.0, .3))}% 0`;
@@ -422,6 +434,8 @@ window.seek = function (t) {
   gl.uniform4f(U.uAmb, amb[0], amb[1], amb[2], floorA);
   gl.uniform4f(U.uBok, -cam.cx * cam.z, -cam.cy * cam.z, 1, 0);
   gl.uniform4f(U.uRing, ringP, 1, 0, 0);
+  const skyR = t > DROP - .02 ? 60 + 2900 * spring(t - DROP + .02, 'heavy') : 0;
+  gl.uniform4f(U.uSky, rx, ry, skyR, LOGO / 500 * cam.z);
   const A = n => new Float32Array(N * n);
   const pos = A(4), mix = A(4), rect = A(4), ca = A(4), cb = A(4), off = A(4), col = A(3), tip = A(4), rc = A(4);
   sh.slice(0, N).forEach((o, i) => {
