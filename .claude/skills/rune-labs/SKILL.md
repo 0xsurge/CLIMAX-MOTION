@@ -1,14 +1,16 @@
 ---
 name: rune-labs
-description: The "Rune Labs" style, reverse-engineered frame by frame from four launch films: the Gains Network "Referrals, now self-serve" film (videos/reference/gains-ref/STUDY.md), the Grainient v2 launch (videos/reference/grainient-ref/STUDY.md), the Vale $VALE token launch (videos/reference/vale-ref/STUDY.md) and the jusk AI-for-staff launch (videos/reference/jusk-ref/STUDY.md). Living light: a four-lobe accent gradient that turns inside every hero object in surges, light beads that run along connector lines into numbers, clicks and arrivals that brighten the light, light that rises into shapes, and a room whose ambient tint changes with the story. One gradient carrier becomes everything (caret → button → orb → disc → pills → bar → logo). Terminal type: labels in corner-bracket tags typed by a solid block caret. Focus devices: the stepped pixel halo and the 5-frame flood flash. Line-draws-into-pill enters and exits, label-first pills, merge by sweep, a flat-to-3D snap on the beat, a rim-lit card that swings in, a highlight block stepping through real UI, the ghost-outline logo. From Grainient: letters lit by a travelling gradient as they type, auroras that pour in and brighten through a scene, a colour flood as transition, one room colour per idea, a live hue sweep driven by real UI, colour that spins while a shape forms and locks when it lands, dot → orb → portal dives into the next room, dots → ring → concentric rings → logo badge, the coin-flip badge, letter rolls and word rolls, scramble-decode, backspace retypes, the caret that becomes a bar that wipes, soft-edged typing and erase, nested frames that swap, cards that snap into a ring, a dark-bright-dark rhythm. From Vale: about 10 hard cuts hidden at the ends of carrier moves, three rooms (black, white, brand colour) flipped by physical carriers (curtain, panel wipe, dive through a bubble, card to dot, orb at the lens), matter that becomes light (coins → light dots → point → god-ray burst → token), a radar beam that lights what it touches, a liquid drop, a colour-changing pill that carries the next room's hue, sticker type for benefit words, blur-to-sharp word pops, depth-of-field dives with focus pulls, a blob that becomes the logo, brand-shape bookends, a voice-led structure. From jusk: block-first everything (a flat brand-colour block arrives first and becomes the word, input, logo letter, glass card or tag; a block eats words to exit), photos that arrive as brand-colour duotones and develop into natural colour, room snaps per emotion (teal calm, pink pressure, yellow overload, cream answer), parallel typing chat inputs, live counters in glass cards, chat-bubble storms, stepped blocks into the logo, a reflowing glass grid over photography with one serif-italic word per shot, the split-word glass reveal, an inline photo that cycles as a word, a fixed sentence with a swapping keyword, words that cool from pale yellow, two-step panel wipes and bookends. Camera: still holds while the light keeps moving, then 0.25–0.5 s bursts and zoom dives, every change on the beat. Use with /climax-launch for fintech, network, data, referral, crypto and developer products, or whenever the user names Rune Labs.
+description: The "Rune Labs" style, reverse-engineered frame by frame from five launch films: the Gains Network "Referrals, now self-serve" film (videos/reference/gains-ref/STUDY.md), the Grainient v2 launch (videos/reference/grainient-ref/STUDY.md), the Vale $VALE token launch (videos/reference/vale-ref/STUDY.md) the jusk AI-for-staff launch (videos/reference/jusk-ref/STUDY.md) and the Marklo AI-marketing launch (videos/reference/marklo-ref/STUDY.md). Living light: a four-lobe accent gradient that turns inside every hero object in surges, light beads that run along connector lines into numbers, clicks and arrivals that brighten the light, light that rises into shapes, and a room whose ambient tint changes with the story. One gradient carrier becomes everything (caret → button → orb → disc → pills → bar → logo). Terminal type: labels in corner-bracket tags typed by a solid block caret. Focus devices: the stepped pixel halo and the 5-frame flood flash. Line-draws-into-pill enters and exits, label-first pills, merge by sweep, a flat-to-3D snap on the beat, a rim-lit card that swings in, a highlight block stepping through real UI, the ghost-outline logo. From Grainient: letters lit by a travelling gradient as they type, auroras that pour in and brighten through a scene, a colour flood as transition, one room colour per idea, a live hue sweep driven by real UI, colour that spins while a shape forms and locks when it lands, dot → orb → portal dives into the next room, dots → ring → concentric rings → logo badge, the coin-flip badge, letter rolls and word rolls, scramble-decode, backspace retypes, the caret that becomes a bar that wipes, soft-edged typing and erase, nested frames that swap, cards that snap into a ring, a dark-bright-dark rhythm. From Vale: about 10 hard cuts hidden at the ends of carrier moves, three rooms (black, white, brand colour) flipped by physical carriers (curtain, panel wipe, dive through a bubble, card to dot, orb at the lens), matter that becomes light (coins → light dots → point → god-ray burst → token), a radar beam that lights what it touches, a liquid drop, a colour-changing pill that carries the next room's hue, sticker type for benefit words, blur-to-sharp word pops, depth-of-field dives with focus pulls, a blob that becomes the logo, brand-shape bookends, a voice-led structure. From jusk: block-first everything (a flat brand-colour block arrives first and becomes the word, input, logo letter, glass card or tag; a block eats words to exit), photos that arrive as brand-colour duotones and develop into natural colour, room snaps per emotion (teal calm, pink pressure, yellow overload, cream answer), parallel typing chat inputs, live counters in glass cards, chat-bubble storms, stepped blocks into the logo, a reflowing glass grid over photography with one serif-italic word per shot, the split-word glass reveal, an inline photo that cycles as a word, a fixed sentence with a swapping keyword, words that cool from pale yellow, two-step panel wipes and bookends. From Marklo: an editorial magazine look (paper and chocolate-brown rooms, thin serif voice plus grotesque sans, hairline guides, hand-drawn squiggles and lassos), the develop rule applied to everything (photos, words, cards, logo arrive pastel and develop into true colour), mosaic reveals and pixel-tile dissolves as the main scene change, ghost cards that sharpen, a bending prompt pill, a send button that becomes the gradient carrier, selection-handle headings, an inline glyph that splits into photos, arrows that become a line to the logo node, a wheel carousel of integrations, an opening room that returns as the closing room. Camera: still holds while the light keeps moving, then 0.25–0.5 s bursts and zoom dives, every change on the beat. Use with /climax-launch for fintech, network, data, referral, crypto and developer products, or whenever the user names Rune Labs.
 ---
 
 # /rune-labs
 
 The user named this style after the Gains referrals study: `videos/reference/gains-ref/STUDY.md`. The user then added
 the Grainient v2 study (`videos/reference/grainient-ref/STUDY.md`) and the Vale $VALE study
-(`videos/reference/vale-ref/STUDY.md`) and the jusk study (`videos/reference/jusk-ref/STUDY.md`). Sections marked
-**(G)** come from Grainient, **(V)** from Vale, **(J)** from jusk; everything else comes from Gains. jusk is the most
+(`videos/reference/vale-ref/STUDY.md`) and the jusk study (`videos/reference/jusk-ref/STUDY.md`), and last the Marklo study
+(`videos/reference/marklo-ref/STUDY.md`). Sections marked **(G)** come from Grainient, **(V)** from Vale, **(J)** from
+jusk, **(M)** from Marklo; everything else comes from Gains. Marklo is the quietest of the five: no glow at all, light
+only as colour developing inside objects on paper and brown. jusk is the most
 advanced of the four: it stacks five materials in one frame (photography, mesh gradients, flat brand blocks, glass UI,
 two faces) and switches between them every 0.3–1.5 s, tied together by one grammar (§1.21, RL33). Every number comes from those studies (light crops in `light/`, frame strips in `f/`). It is a style chapter of /climax-launch: the formula,
 the user's taste, CLAUDE.md, borderless-space, camera-style and texture-motion Part 0 (sharp text, readable holds, no
@@ -220,6 +222,42 @@ It never cuts. The reference's arc:
 - New words arrive pale yellow (the brand's light colour) or as a ghost and settle to their final colour (white on the
   room, grey on cream) over 0.2–0.3 s, left to right. The reverse of Grainient's heat (§1.9). No glow, no bloom.
 
+### 1.26 (M) Everything develops: pastel first, true colour second
+- One rule for every object: it arrives in cool pastel (lavender-blue, hue ~216–224°; or pink, mint, butter, sky) and
+  develops into its true colour. Photos develop to their natural warm hue in **0.2–0.4 s** (measured at 9.7, 20.3 and
+  28.4 s: hue 224 → 29, 220 → 26, 217 → 30). Words arrive pale lavender and darken to ink; form values type pastel and
+  darken; cards arrive pink-tinted and desaturate to white; the logo mark builds in pastel bars and turns black last.
+- It is a colour change with geometry moving at the same time (drop, sharpen, mosaic), never an opacity fade.
+- Marklo's version of jusk's duotone develop (§1.22), generalised beyond photos. Derive the arrival tint from the
+  brand: cool pastel for a calm, editorial brand.
+
+### 1.27 (M) Paper and brown: the ground never glows
+- Three grounds only: warm off-white paper (L ~0.95, saturation 0.02, a 30° warm cast), chocolate brown (hue 23–30°,
+  constant), black for the end. White rooms hold 97–100 % white pixels with zero colour for whole seconds; all colour
+  lives in the objects.
+- Brown rooms are lit only by what sits in them: a white card landing lifts that quadrant's light from 0.20 to 0.54.
+- Thin light hairline guides rule the brown room like a magazine grid. They never animate. (Under borderless-space they
+  are part of the space, not scene borders: run them past the frame edge.)
+
+### 1.28 (M) Drifting pastel blobs on paper
+- The opening (and closing) room: defocused pastel blobs (grey-teal, butter, pink) bloom in over ~3 s (white share
+  1.00 → 0.76, peak saturation 0.08 → 0.25) and wander slowly (centroid moves ~10 % of the frame). Tiny white dots ring
+  the type; blurred pastel photo patches drift through. Never hard-edged.
+
+### 1.29 (M) Mosaic in, tiles out
+- Light arrives as a mosaic: grid cells fill with pastel tiles of several images (coloured share 0.03 → 0.14 → 0.32
+  over 0.8 s), which merge into one photo, which then develops.
+- Colour leaves as tiles flipping to white (coloured share 0.5 → 0 in ~0.4 s). Never a fade. Keep the tile steps clean
+  so it never reads as a glitch.
+
+### 1.30 (M) One gradient object
+- Only one object carries a full gradient (Marklo: the send button, pink → butter); it becomes the carrier into the
+  next room. Only the logo mark and one inline glyph are also pastel gradients.
+
+### 1.31 (M) Hand-drawn light marks
+- The only drawn strokes are hand-drawn: a squiggle under the key word, a dash, lassos around list items, always in
+  one accent pastel (pink) or cream on brown. They draw on (stroke reveal) in 0.3–0.5 s.
+
 ## 2. One carrier becomes everything (morphing)
 - One gradient object carries the story:
   - caret block (3 frames) → button (6-frame sideways stretch with motion blur) → orb;
@@ -246,6 +284,10 @@ It never cuts. The reference's arc:
   sentence → white input pill; pills → flat colour blocks → duotone photo; teal block → empty glass tile → counter card;
   brand squares → logo letters (twice: on white, then inside a photo); teal block eats a word → ghost of the next word;
   teal panel (half, then half) → the opening room.
+- **(M) Carrier chains from Marklo:** white rectangles → real UI cards; pastel tiles → one photo → developed photo;
+  photo → card that shrinks aside → type; scene → white tiles → "Introducing"; logo mark → backspaces the word → logo;
+  curved arc → prompt pill; send button → gradient tile → arrow → next room; pastel slabs → white cards; UI → pastel
+  tiles → type; inline glyph → squares → photos inside UI; arrows → line → logo node → integrations wheel.
 - Morph geometry runs on springs (snappy for UI, default for containers). Text inside a morphing box enters after the
   morph starts and leaves before the next one (swapAlpha).
 
@@ -319,6 +361,20 @@ It never cuts. The reference's arc:
 - **Focus dots:** four small white dots at the corners of the active line; they die when the line becomes an object.
 - **Fixed sentence, swapping keyword** (RL47) and **photo as a word** (RL46).
 - **Voice-led**: voice and music at equal loudness; the voice stops exactly where the picture resets.
+
+### 3.8 (M) Marklo type grammar (editorial)
+- **Two faces:** a thin high-contrast serif is the voice of the film (questions, promises, lists); a grotesque sans is
+  for product words and the logotype. Three levels still: serif line, sans product word, UI label.
+- **Drop-and-develop:** each serif word drops a few px from above, arriving pale lavender, and darkens to ink as it
+  lands; the rest of the sentence can wait as pale ghost words (green or lavender) that ink in as the voice reaches them.
+- **Italic flicker:** a letter flips italic ↔ roman for a few frames while its word builds (use once or twice).
+- **Small typographic jokes:** a tiny superscript word ("in"), a pink dash, a squiggle under the key word.
+- **Exits:** words scatter apart and cool to lavender; a line backspaces; tiles flip to white; a sentence slides out
+  while arrows run the other way.
+- **Selection-handle heading:** a pastel gradient heading with four black corner dots that expand outward, then it
+  darkens into the real UI heading.
+- **Voice-led:** the screen types the voiceover's own words in step with it; voice ~6 dB over the music until the logo,
+  then level; the voice rests only for the integrations wheel and the end card.
 
 ## 4. The devices (DEVICES.md card format)
 
@@ -607,6 +663,112 @@ It never cuts. The reference's arc:
 - **Make it:** a panel of the opening room covers the left half, then the right half 3 frames later; the last line
   cools from pale yellow to white left to right; end on the opening room with its light flowing.
 
+### RL49. (M) Drop-and-develop word
+- **Says:** a calm, considered voice.
+- **Make it:** each serif word springs down 6–10 px from above (default, no overshoot) arriving pale lavender; its
+  colour tracks to ink over 0.2–0.3 s as it lands. Words build left to right; the line stays a centred group.
+
+### RL50. (M) Italic flicker
+- **Says:** the word is alive / being decided.
+- **Make it:** 1–2 letters swap italic ↔ roman for 2–4 frames while the word builds; at most twice in a film.
+
+### RL51. (M) Hand-drawn underline
+- **Says:** this is the problem word.
+- **Make it:** a pink squiggle (or a short dash) draws under the key word in 0.3–0.5 s, left to right, as the word lands.
+
+### RL52. (M) Paper blobs
+- **Says:** soft, open, human.
+- **Make it:** §1.28. Defocused pastel blobs on paper, wandering; a ring of tiny white dots around the type.
+
+### RL53. (M) Scatter exit
+- **Says:** scattered, disorganised.
+- **Make it:** the sentence's words drift apart along their own spring vectors and cool to lavender before the room
+  changes.
+
+### RL54. (M) Rectangle-to-UI assembly
+- **Says:** the product is being put together.
+- **Make it:** plain white rectangles spring into place (snappy, tiny overshoot), then fill with the real UI card
+  content; images inside arrive pastel and develop (§1.26).
+
+### RL55. (M) Duotone develop (everything)
+- **Says:** it becomes real.
+- **Make it:** §1.26. Pastel duotone → natural colour in 0.2–0.4 s, on photos, cards, words and the logo.
+
+### RL56. (M) Logo pile and backspace
+- **Says:** too many tools.
+- **Make it:** real partner logos pop in one by one, overlapping, beside a typed word; then the whole line backspaces
+  them away from the right.
+
+### RL57. (M) Mosaic reveal
+- **Says:** many sources become one picture.
+- **Make it:** §1.29. Grid cells fill with pastel tiles of different images, merge into one photo, then it develops.
+
+### RL58. (M) Ghost words
+- **Says:** the thought is completing.
+- **Make it:** the rest of the sentence waits as pale ghost words; each inks in as the voice reaches it.
+
+### RL59. (M) Card shrinks to reveal type
+- **Says:** let's zoom out to the idea.
+- **Make it:** a full-frame photo springs down into a card and slides aside (default spring) making room for the next
+  words, which arrive with a small superscript word and a pink dash.
+
+### RL60. (M) Pixel dissolve to white
+- **Says:** clean slate, here's the answer.
+- **Make it:** the scene breaks into grid tiles that flip to white in a staggered sweep (~0.4 s), revealing the next
+  words. Clean steps, never glitchy.
+
+### RL61. (M) Backspace by logo
+- **Says:** this replaces that.
+- **Make it:** the logo mark arrives at the end of "Introducing" and backspaces it; the name types beside the mark
+  while the mark develops from pastel bars to black.
+
+### RL62. (M) Ghost card sharpens
+- **Says:** it comes into focus.
+- **Make it:** cards enter as soft, blurred pink rectangles and sharpen (blur 12 → 0 px) into the real UI as they land.
+
+### RL63. (M) Bending prompt pill
+- **Says:** just ask.
+- **Make it:** the input pill arrives as a curved white arc that straightens (spring on the bend), then the prompt
+  types inside it.
+
+### RL64. (M) Button becomes the carrier
+- **Says:** one click starts everything.
+- **Make it:** macro on the real send button; the cursor clicks; the button tints from black to the film's one
+  gradient, tilts, flies and becomes the arrow tile that opens the next room (§1.30).
+
+### RL65. (M) Selection-handle heading
+- **Says:** this is the document.
+- **Make it:** §3.8. A pastel gradient heading with four black corner dots that spring outward, then it darkens into the
+  real heading; fields appear; values type pastel then darken.
+
+### RL66. (M) Tinted slabs to cards
+- **Says:** everything is generated for you.
+- **Make it:** companion cards enter as flat pastel slabs (pink, mint, butter, sky) that desaturate into white cards;
+  their images develop.
+
+### RL67. (M) Inline glyph that splits
+- **Says:** the brand's building blocks.
+- **Make it:** a small glyph of three pastel gradient squares sits inside the sentence; when the words leave, it
+  splits into squares and dots; the squares become photos that land inside UI cards and develop.
+
+### RL68. (M) Lasso list
+- **Says:** the jobs it takes off your plate.
+- **Make it:** short serif commands, each looped by a hand-drawn cream lasso drawing on, staggered 0.3 s.
+
+### RL69. (M) Arrows to the node
+- **Says:** it connects to everything.
+- **Make it:** a run of four pastel arrows streams right while the sentence slides out left; the arrows stretch into a
+  thin line that ends in the logo node.
+
+### RL70. (M) Wheel carousel of integrations
+- **Says:** works with your stack.
+- **Make it:** the real integrations list rolls vertically like a wheel tied to the node by the line; the centre row
+  is white and bold, the rows above and below fade and shrink with distance.
+
+### RL71. (M) Counters on everything
+- **Says:** results.
+- **Make it:** every number counts up on the real dashboard ($41 → $9,592); gauges fill with it. Same as §3.4.
+
 ## 5. The ground
 - Near-black, never pure black after the open (about #060706 to #070d0c).
 - A faint 1 px grid with small dot nodes at the crossings.
@@ -620,6 +782,9 @@ It never cuts. The reference's arc:
 - **(J) Flat rooms and photos:** white, cream and emotion-coloured mesh gradients alternate with full-bleed photography.
   Under borderless-space, the grid and glass cells are lit UI inside the space, not scene frames; the half-screen
   panel wipe has a hard edge, so prefer a flood for it unless it is one of the 2–3 big beats.
+- **(M) Paper and brown:** warm off-white paper with drifting pastel blobs, and chocolate brown with hairline guides
+  (§1.27–1.28); black only at the very end. The reference slides a brown half-room in at 38 s: under borderless-space,
+  flood the brown in instead.
 - **No panels or edges** (borderless-space). Grounds change only through the room tint and the floor glow (§1.7).
 
 ## 6. Camera and timing
@@ -652,6 +817,12 @@ It never cuts. The reference's arc:
   rules: carry most of them with blocks (RL33, RL38, RL41) and keep 2–3 snaps.
 - **(J) Pace:** something new every 0.25–0.5 s (word, pill, bubble, tick); each idea 1.3–3.5 s; the voice stops at the
   picture resets; the music swells under the reveals. Steps on twos are deliberate for "many" beats only.
+- **(M) Marklo camera:** 47 % of frames still; holds while type speaks; decisive moves between scenes: pull-outs to
+  reveal (×0.8 per 2 s), deep push-ins that close a scene (×1.4 then cut), big lateral pans while sentences and lists
+  slide, vertical travel for the carousel. 12 hard cuts in 52 s, on music onsets (4–40 ms), not the beat; ~9 more
+  changes carried by mosaics, tile dissolves, a shrinking card, the button carrier and the arrows. Under house rules:
+  carry most cuts with those devices and keep 2–3.
+- **(M) Pace:** a new event every ~2 s; voice leads at ~117 BPM music, voice ~6 dB over the music until the logo.
 - **Pace:** something new every 0.5–1.5 s; transitions 3–8 frames; blackouts only between chapters (≤0.3 s); fade from
   black only on the first 6 frames.
 
@@ -699,6 +870,18 @@ It never cuts. The reference's arc:
 8. Who it serves: the photo as a word; the fixed sentence with swapping keywords and coloured tags.
 9. Close: "Instantly", the two-step wipe to the opening room, the last line cools; end on the promise.
 
+### Arc E (Marklo's; adapt per brand)
+1. The question on paper: drop-and-develop serif words, italic flicker, the squiggle; the words scatter.
+2. The pain: brown room, rectangles → real cards with developing images; partner logos pile up and backspace away.
+3. The turn: mosaic → one photo develops; "But what if…" with ghost words; the photo shrinks aside for "in one place?".
+4. The reveal: tiles flip to white; "Introducing"; the logo mark backspaces it; the name types; the mark turns black.
+5. Product: ghost cards sharpen into real UI; pull-out to the calendar; cursor click; counters.
+6. The action: the prompt pill bends in and types; the send button becomes the gradient carrier into the brief.
+7. Output: selection-handle heading; generate; brown room with tinted slabs becoming cards; dashboards counting up.
+8. The promise: UI breaks into tiles; the line with the inline glyph; the glyph splits into photos in UI.
+9. The jobs: the lasso list.
+10. Close: back to the opening blob room; arrows → line → node → integrations wheel; logo builds; black.
+
 ## 8. Checklist
 - Light pass done:
   - four-lobe gradient turning in surges on every hero object;
@@ -722,5 +905,9 @@ It never cuts. The reference's arc:
   colour per emotion, flowing light in the calm room? Shots brightening as they fill? Words cooling from pale to
   final? One serif-italic idea word per scene? Real UI in glass grid cells? Steps on twos only for "many" beats?
   Most cuts carried by blocks, 2–3 snaps kept?
+- (M) Every object arriving pastel and developing to true colour (0.2–0.4 s)? Ground without glow, colour only in
+  objects? Serif voice with drop-and-develop words, sans for product words? Hand-drawn marks in one pastel or cream?
+  Mosaic in, white tiles out, never glitchy? One gradient object as the carrier? Opening room returns at the close?
+  Most cuts carried by devices, 2–3 kept; brown flooded in, not slid in as a panel?
 - Camera: holds with moving light, bursts on camMove, dives towards a point, flat type, every change on a beat?
 - No SFX. Borderless. Then the house loop: contact sheet (look at the light too), critique, flow_check, −14 LUFS.
