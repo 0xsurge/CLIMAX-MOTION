@@ -325,22 +325,22 @@ const mix = (a, b, u) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i,
   return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], clamp(u)))).join(',')})`; };
 
 function camera(t) {
-  const cx = camTrack(t, [{v: C1.x - 80}, {t: 1.3, tau: .9, v: C1.x}, {t: 2.78, tau: .2, v: C2.x}, {t: 4.0, tau: .6, v: C2.x + 40},
-    {t: 4.7, tau: .28, v: C2.x + 120}, {t: 5.5, tau: .24, v: 905},
+  const cx = camTrack(t, [{v: C1.x - 80}, {t: 1.3, tau: .9, v: C1.x}, {t: 2.8, tau: .24, v: C2.x}, {t: 4.0, tau: .6, v: C2.x + 40},
+    {t: 4.55, tau: .3, v: C2.x + 30}, {t: 5.5, tau: .27, v: 905},
     {t: O + 1.4, tau: .7, v: 935}, {t: O + T.dive, tau: .17, v: FIELD.x + FIELD.w * .5}, {t: O + 5.12, tau: .22, v: L.x},
     {t: 15.35, tau: .2, v: C7.x}, {t: 16.6, tau: .8, v: C7.x + 70}, {t: 17.75, tau: .2, v: C8.x}, {t: 19.3, tau: .8, v: C8.x - 60},
     {t: 20.75, tau: .2, v: C9.x}, {t: 22.0, tau: .8, v: C9.x + 60}, {t: 23.15, tau: .22, v: C10.x}, {t: 24.4, tau: .7, v: C10.x - 50},
     {t: ST[0], tau: .14, v: S[0].x}, {t: ST[1], tau: .14, v: S[1].x}, {t: ST[2], tau: .14, v: S[2].x}, {t: ST[3], tau: .14, v: S[3].x},
     {t: 28.75, tau: .3, v: L.x}]);
-  const cy = camTrack(t, [{v: C1.y + 30}, {t: 1.3, tau: .9, v: C1.y}, {t: 2.78, tau: .2, v: C2.y}, {t: 4.0, tau: .6, v: C2.y - 20},
-    {t: 4.7, tau: .28, v: C2.y - 120}, {t: 5.5, tau: .24, v: 560},
+  const cy = camTrack(t, [{v: C1.y + 30}, {t: 1.3, tau: .9, v: C1.y}, {t: 2.8, tau: .24, v: C2.y}, {t: 4.0, tau: .6, v: C2.y - 20},
+    {t: 4.55, tau: .3, v: C2.y - 140}, {t: 5.5, tau: .27, v: 560},
     {t: O + 1.4, tau: .7, v: 548}, {t: O + T.dive, tau: .17, v: FIELD.y + FIELD.h / 2 - 20}, {t: O + 5.12, tau: .22, v: L.y},
     {t: 15.35, tau: .2, v: C7.y}, {t: 16.6, tau: .8, v: C7.y - 30}, {t: 17.75, tau: .2, v: C8.y}, {t: 19.3, tau: .8, v: C8.y + 30},
     {t: 20.75, tau: .2, v: C9.y}, {t: 22.0, tau: .8, v: C9.y - 30}, {t: 23.15, tau: .22, v: C10.y}, {t: 24.4, tau: .7, v: C10.y + 20},
     {t: ST[0], tau: .14, v: S[0].y}, {t: ST[1], tau: .14, v: S[1].y}, {t: ST[2], tau: .14, v: S[2].y}, {t: ST[3], tau: .14, v: S[3].y},
     {t: 28.75, tau: .3, v: L.y + 40}]);
-  const z = camTrack(t, [{v: 1.18}, {t: 1.3, tau: .9, v: 1.04}, {t: 2.66, tau: .15, v: .62}, {t: 2.92, tau: .18, v: 1.0},
-    {t: 4.0, tau: .6, v: 1.05}, {t: 4.7, tau: .28, v: 1.3}, {t: 5.35, tau: .18, v: .85}, {t: 5.8, tau: .3, v: 1.0},
+  const z = camTrack(t, [{v: 1.18}, {t: 1.3, tau: .9, v: 1.04}, {t: 2.64, tau: .17, v: .45}, {t: 2.98, tau: .2, v: 1.0},
+    {t: 4.0, tau: .6, v: 1.05}, {t: 4.55, tau: .3, v: 1.22}, {t: 5.33, tau: .2, v: .72}, {t: 5.8, tau: .3, v: 1.0},
     {t: O + 1.4, tau: .7, v: 1.06}, {t: O + T.dive, tau: .17, v: 2.15}, {t: O + 3.9, tau: .5, v: 2.3}, {t: O + 5.12, tau: .22, v: 0.6}, {t: O + 6.6, tau: .9, v: ZF},
     {t: 15.25, tau: .15, v: .55}, {t: 15.55, tau: .2, v: 1.0}, {t: 16.8, tau: .9, v: 1.08},
     {t: 17.65, tau: .15, v: .6}, {t: 17.95, tau: .2, v: 1.0}, {t: 19.3, tau: .9, v: 1.06},
@@ -478,7 +478,7 @@ window.seek = function (t) {
   const ang = GA(t) + 'deg';
 
   // ----- room tint: each beat's own petal colour, springs from room to room -----
-  const tk = (vals) => track(t, vals.map(([tt, v], i) => i ? {t: tt, v, spring: 'default'} : {v}));
+  const tk = (vals) => track(t, vals.map(([tt, v], i) => i ? {t: tt, v, spring: 'heavy'} : {v}));
   const RT = [[0, [253, 0, 44, .30]], [2.75, [46, 122, 180, .42]], [5.35, [60, 205, 104, .24]], [7.9, [60, 205, 104, 0]],
     [15.3, [253, 0, 44, .28]], [17.7, [46, 122, 180, .42]], [20.7, [60, 205, 104, .26]], [23.1, [245, 179, 1, .26]],
     [ST[0] - .1, [253, 0, 44, .24]], [ST[1] - .1, [46, 122, 180, .34]], [ST[2] - .1, [60, 205, 104, .24]], [ST[3] - .1, [245, 179, 1, .24]],
@@ -531,8 +531,8 @@ window.seek = function (t) {
     const on = t > 2.3 && t < 3.15;
     show($('pin'), on);
     if (on) {
-      const mu = spring(t - 2.6, 'default');
-      const x = lerp(Q.x, C2.x - 60, mu), y = lerp(Q.y, C2.y - 10, mu) - 120 * Math.sin(Math.PI * clamp(mu));
+      const m0 = camMove(2.3, 2.8, .24), mu = clamp((camMove(t, 2.8, .24) - m0) / (1 - m0));                               // rides the camera's own whip: one smooth glide on screen
+      const x = lerp(Q.x, C2.x - 60, mu), y = lerp(Q.y, C2.y - 10, mu);
       const s = lerp(1, .6, spring(t - 3.0, 'snappy'));
       block($('pin'), x, y, 60, 60, s, 30, mix('#fd002c', '#2e7ab4', spring(t - 2.7, 'default')), 1, 0);
     }
@@ -584,7 +584,7 @@ window.seek = function (t) {
     const on = t > 5.15 && t < 6.05;
     show($('gpet'), on);
     if (on) {
-      const fu = spring(t - 5.3, 'default');
+      const f0 = camMove(5.15, 5.5, .27), fu = clamp((camMove(t, 5.5, .27) - f0) / (1 - f0));                               // rides the camera to the feed
       const x = lerp(OFP[0][0], 1250, fu), y = lerp(OFP[0][1], 560, fu);
       const sIn = spring(t - 5.15, 'snappy');
       petal($('gpet'), 'grn', x, y, lerp(.3, .55, sIn) * lerp(1, .9, fu), 1 - clamp((t - 5.88) / .12));
@@ -703,14 +703,14 @@ window.seek = function (t) {
     G.stops.forEach((st, i) => {
       const s = S[i], t0 = ST[i] - .12, u = spring(t - t0, 'default');
       const W = 620, Hh = 400;
-      block(st.d, s.x, s.y - 70 + 3 * Math.sin(t * 1.4 + i), lerp(120, W, u), lerp(120, Hh, u), 1, lerp(60, 24, u), s.col, 1 - clamp((t - t0 - .14) / .2), swapAlpha(t, t0 + .1, 99));
+      block(st.d, s.x, s.y - 110 + 3 * Math.sin(t * 1.4 + i), lerp(120, W, u), lerp(120, Hh, u), 1, lerp(60, 24, u), s.col, 1 - clamp((t - t0 - .14) / .2), swapAlpha(t, t0 + .1, 99));
       show(st.d, u > .002);
       const lu = spring(t - (t0 + .18), 'snappy');
-      st.l.style.transform = `translate(${s.x - st.lw / 2 + (1 - lu) * 20}px,${s.y + 150}px)`; st.l.style.opacity = clamp(lu * 1.3);
+      st.l.style.transform = `translate(${s.x - st.lw / 2 + (1 - lu) * 20}px,${s.y + 110}px)`; st.l.style.opacity = clamp(lu * 1.3);
       st.ch.forEach((c, j) => {   // the four petals light in sequence: asked, answered, seen, tipped
         const cu = spring(t - (t0 + .2 + j * .07), 'snappy');
-        const sc = .17 * lerp(.6, 1, cu);
-        petal(c.p, c.k, s.x - 126 + j * 84, s.y + 250, sc, lerp(.18, 1, clamp(cu)));
+        const sc = .3 * lerp(.6, 1, cu), fs = .3;                   // the petals assemble into a small flower: the logo, piece by piece
+        petal(c.p, c.k, s.x + (PET[c.k][0] - 250) * fs, s.y + 238 + (PET[c.k][1] - 250) * fs, sc, lerp(.18, 1, clamp(cu)));
         show(c.p, t > t0);
       });
     });
