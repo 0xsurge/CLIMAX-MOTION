@@ -449,7 +449,7 @@ function layout() {
   const nx = [...sansTxt].map((c, i) => measure(sansTxt.slice(0, i), sansF));
   const map = [[0, 0], [1, 1], [2, 2], [3, 3], [5, 4], [6, 5], [7, 6]];
   const sansW = measure(sansTxt, sansF), serifW = measure(serifTxt, serifF);
-  const gap = 0.10 * LOGO, groupW = LOGO + gap + sansW;
+  const gap = 0.10 * LOGO, groupW = LOGO + gap + serifW;   // the word that grew out of the comment is the wordmark
   const left = L.x - groupW / 2, cy = L.y - 40;
   G = {sx, nx, map, sansW, serifW, serifTxt, sansTxt,
        logo: {x: left + LOGO / 2, y: cy}, word: {x: left + LOGO + gap, y: cy - FS * 0.62}};
@@ -675,8 +675,8 @@ function motionTest(t, tf) {
     const x = lerp(G.fly0.x, G.word.x, pu2), y = lerp(G.fly0.y, G.word.y, pu2);
     fly.style.transform = `translate(${x}px,${y + (t > 5.6 ? 3 * Math.sin((t - 5.6) * 1.3) : 0)}px) scale(${s})`;
     const ang = GA(tf);
-    const ru = spring(t - T.roll, 'snappy'), xr = spring(t - (T.roll - .04), 'default');
-    const pass = (tc, a, b) => (t > a && t < b) ? camMove(t, tc, .16) * (G.sansW + FS) - FS * .5 : null;
+    const ru = 0, xr = 0;                                   // no second word: the one that grew stays
+    const pass = (tc, a, b) => (t > a && t < b) ? camMove(t, tc, .16) * (G.serifW + FS) - FS * .5 : null;
     const sw1 = pass(5.85, 5.4, 6.6), sw2 = pass(29.85 - O, 29.4 - O, 30.7 - O);
     G.slots.forEach(sl => {
       const sxx = G.sx[sl.si], nxx = G.nx[sl.ni];
@@ -687,10 +687,10 @@ function motionTest(t, tf) {
       sl.a.style.display = ru > .999 ? 'none' : 'block';
       sl.a.style.setProperty('--a', ang + 'deg'); sl.b.style.setProperty('--a', ang + 'deg');
       let hot = 0;
-      for (const sw of [sw1, sw2]) if (sw !== null) { const d = (nxx + FS * .25 - sw) / (FS * .45); hot += Math.exp(-d * d); }
+      for (const sw of [sw1, sw2]) if (sw !== null) { const d = (sxx + FS * .25 - sw) / (FS * .45); hot += Math.exp(-d * d); }
       let f = bl > .01 ? `blur(${bl}px)` : '';
       if (hot > .01) f += ` brightness(${1 + .9 * hot}) drop-shadow(0 0 ${10 * hot}px rgba(255,210,90,${.8 * hot}))`;
-      sl.b.style.filter = f || 'none';
+      sl.b.style.filter = f || 'none'; sl.a.style.filter = f || 'none';
       if (sl.ni < 4) sl.b.style.color = mix('#ffffff', '#121a31', spring(tf - SKY0 - .12, 'heavy'));
     });
   }
