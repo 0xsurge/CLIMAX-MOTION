@@ -1,13 +1,14 @@
 ---
 name: rune-labs
-description: The "Rune Labs" style, reverse-engineered frame by frame from two launch films, the Gains Network "Referrals, now self-serve" film (videos/reference/gains-ref/STUDY.md) and the Grainient v2 launch (videos/reference/grainient-ref/STUDY.md). Living light: a four-lobe accent gradient that turns inside every hero object in surges, light beads that run along connector lines into numbers, clicks and arrivals that brighten the light, light that rises into shapes, and a room whose ambient tint changes with the story. One gradient carrier becomes everything (caret → button → orb → disc → pills → bar → logo). Terminal type: labels in corner-bracket tags typed by a solid block caret. Focus devices: the stepped pixel halo and the 5-frame flood flash. Line-draws-into-pill enters and exits, label-first pills, merge by sweep, a flat-to-3D snap on the beat, a rim-lit card that swings in, a highlight block stepping through real UI, the ghost-outline logo. From Grainient: letters lit by a travelling gradient as they type, auroras that pour in and brighten through a scene, a colour flood as transition, one room colour per idea, a live hue sweep driven by real UI, colour that spins while a shape forms and locks when it lands, dot → orb → portal dives into the next room, dots → ring → concentric rings → logo badge, the coin-flip badge, letter rolls and word rolls, scramble-decode, backspace retypes, the caret that becomes a bar that wipes, soft-edged typing and erase, nested frames that swap, cards that snap into a ring, a dark-bright-dark rhythm. Camera: still holds while the light keeps moving, then 0.25–0.5 s bursts and zoom dives, every change on the beat. Use with /climax-launch for fintech, network, data, referral, crypto and developer products, or whenever the user names Rune Labs.
+description: The "Rune Labs" style, reverse-engineered frame by frame from three launch films: the Gains Network "Referrals, now self-serve" film (videos/reference/gains-ref/STUDY.md), the Grainient v2 launch (videos/reference/grainient-ref/STUDY.md) and the Vale $VALE token launch (videos/reference/vale-ref/STUDY.md). Living light: a four-lobe accent gradient that turns inside every hero object in surges, light beads that run along connector lines into numbers, clicks and arrivals that brighten the light, light that rises into shapes, and a room whose ambient tint changes with the story. One gradient carrier becomes everything (caret → button → orb → disc → pills → bar → logo). Terminal type: labels in corner-bracket tags typed by a solid block caret. Focus devices: the stepped pixel halo and the 5-frame flood flash. Line-draws-into-pill enters and exits, label-first pills, merge by sweep, a flat-to-3D snap on the beat, a rim-lit card that swings in, a highlight block stepping through real UI, the ghost-outline logo. From Grainient: letters lit by a travelling gradient as they type, auroras that pour in and brighten through a scene, a colour flood as transition, one room colour per idea, a live hue sweep driven by real UI, colour that spins while a shape forms and locks when it lands, dot → orb → portal dives into the next room, dots → ring → concentric rings → logo badge, the coin-flip badge, letter rolls and word rolls, scramble-decode, backspace retypes, the caret that becomes a bar that wipes, soft-edged typing and erase, nested frames that swap, cards that snap into a ring, a dark-bright-dark rhythm. From Vale: one take with no hard cuts, three rooms (black, white, brand colour) flipped by physical carriers (curtain, panel wipe, dive through a bubble, card to dot, orb at the lens), matter that becomes light (coins → light dots → point → god-ray burst → token), a radar beam that lights what it touches, a liquid drop, a colour-changing pill that carries the next room's hue, sticker type for benefit words, blur-to-sharp word pops, depth-of-field dives with focus pulls, a blob that becomes the logo, brand-shape bookends, a voice-led structure. Camera: still holds while the light keeps moving, then 0.25–0.5 s bursts and zoom dives, every change on the beat. Use with /climax-launch for fintech, network, data, referral, crypto and developer products, or whenever the user names Rune Labs.
 ---
 
 # /rune-labs
 
 The user named this style after the Gains referrals study: `videos/reference/gains-ref/STUDY.md`. The user then added
-the Grainient v2 study to it: `videos/reference/grainient-ref/STUDY.md`. Sections marked **(G)** come from Grainient;
-everything else comes from Gains. Every number comes from those studies (light crops in `light/`, frame strips in `f/`). It is a style chapter of /climax-launch: the formula,
+the Grainient v2 study (`videos/reference/grainient-ref/STUDY.md`) and the Vale $VALE study
+(`videos/reference/vale-ref/STUDY.md`). Sections marked **(G)** come from Grainient, **(V)** from Vale; everything else
+comes from Gains. Every number comes from those studies (light crops in `light/`, frame strips in `f/`). It is a style chapter of /climax-launch: the formula,
 the user's taste, CLAUDE.md, borderless-space, camera-style and texture-motion Part 0 (sharp text, readable holds, no
 jumps) still decide everything else. **Re-derive the colours, words and objects from each brand.** Take the grammar, not
 Gains' mint, its words or its referral tree.
@@ -147,6 +148,46 @@ It never cuts. The reference's arc:
 - About half of the film sits under 0.15 mean brightness. Full-bright moments are short and placed (flood, pastel
   ground, portal, hue sweep): dark, bright, dark.
 
+### 1.16 (V) Three rooms, flipped by physical carriers
+- The film lives in three rooms: a **black room** (mean brightness 0.07–0.12, faint brand vignette), a **white room**
+  with brand-colour fog (0.92–0.98) and a **full brand-colour room** (~0.70). Vale flips between them more than 20 times
+  in 62 s, and never with a crossfade.
+- Every flip is carried by something physical (each is a device below):
+  - a curtain dropping from the top (RL22);
+  - a panel wiping in from the side with speed lines (RL27);
+  - a dive through a white bubble until white fills the frame (RL28);
+  - a card or bar shrinking to a dot that becomes the next scene's object (RL25);
+  - an orb flying at the lens;
+  - a sticker smearing into the token as the room darkens.
+- One-frame snaps are allowed only on a strong voice beat, and count as the film's 2–3 hard beats.
+
+### 1.17 (V) Matter becomes light becomes the hero
+- Real objects (the stablecoins) spiral inwards and turn into a **ring of glowing dots**. The ring collapses to a point,
+  and the point **bursts into god-rays** (alternating brand colour and cream) out of which the hero token rises.
+- **The burst spins, then settles:** measured 10° → −20° → −13° → −7° → 0° per 3 frames, so still within ~0.6 s
+  (a spring with no overshoot on the angle). A second, later burst turns slowly at ~30°/s.
+- **Rays appear only behind the hero object.** Light means "the token". Use it at most twice (reveal and payoff).
+- **Make it:** a conic-gradient wedge layer (12–16 rays, 2 alternating colours, soft-edged with a 6–10 px blur)
+  centred behind the hero; its angle comes from a spring; its scale grows 0 → 1.15 with the burst.
+
+### 1.18 (V) The beam lights what it touches
+- A radar hand (a soft brand-colour line) sweeps around the hero. **Each object on the orbit brightens as the beam
+  passes it** and falls back after.
+- **Make it:** per object, `lit = exp(-((angleDiff(beam, obj) / 18°)^2))`; add it to the object's glow and rim.
+
+### 1.19 (V) Breathing halo and lit glass
+- On a white ground, soft concentric brand-colour rings breathe out from the carrier (radius grows over ~20 frames;
+  centre glow 0.97 → 0.89) and die when the camera leaves. Green light = the product's value (yield).
+- UI is glass with a bright inner rim: rate chips glow in the brand colour, progress bars have a light running inside,
+  the dashboard card has a lit rim. The glow sits on brand objects, never on chrome.
+- On black, a soft brand-colour pool on the floor under the objects (the "Fixed supply" grid).
+
+### 1.20 (V) The carrier changes colour before the room does
+- The pill changes hue on its way into the next idea (green → olive → red for the negatives; green → teal → blue as it
+  becomes the partner's logo square, in 4 frames), and the fog follows it.
+- Room meaning in Vale: red fog = what it is not; brand-colour fog = utility; partner-colour fog = partners;
+  full brand room = rewards; black with stars = the system.
+
 ## 2. One carrier becomes everything (morphing)
 - One gradient object carries the story:
   - caret block (3 frames) → button (6-frame sideways stretch with motion blur) → orb;
@@ -166,6 +207,9 @@ It never cuts. The reference's arc:
   - dot between two words → orb → portal → the next room (RL15, twice);
   - drifting dots → arcs → ring → concentric rings → ring → badge (RL16);
   - caret → gradient bar → wipe line (RL19).
+- **(V) Carrier chain from Vale:** brand shape → logo → green square → tumble → pill → (real UI) → dot → pill
+  (changing colour) → token → radar centre → glass bubble → white bubble → slider knob → bars → orb → token → pill →
+  partner logo square → liquid blob → logo stroke. Also: ball → pill; card → dot; bars → pills → dots → one orb.
 - Morph geometry runs on springs (snappy for UI, default for containers). Text inside a morphing box enters after the
   morph starts and leaves before the next one (swapAlpha).
 
@@ -215,6 +259,19 @@ It never cuts. The reference's arc:
 - **Exits:** backspace, soft erase, caret-bar wipe (RL19), sinking into the flood. Strobe and blink in or out are in the
   reference, but they are close to the glitch ban: leave them out unless the user asks.
 - **Swaps in a fixed spot** (the sentence stays, one word changes): letter roll, word roll, backspace-and-retype.
+
+### 3.6 (V) Vale type grammar (voice-led)
+- **The voice leads.** A narrator speaks the whole film (vocal stem 16 dB above the music); the on-screen line is
+  what the voice says, word by word, timed to the speech. House voice rules apply (Kokoro female voice, speaks to the
+  viewer).
+- **Statements:** one wide geometric display face, words entering **blurred to sharp** with a small move, the key
+  words in the brand colour. On black, words pop in at different heights and sizes, then settle onto one baseline
+  (~8 frames).
+- **Sticker type** for benefit words only (Preferential Access, Bonus Yields, Reward Magnet): chunky letters with a thick
+  white outline, a wavy baseline, the second word smaller and tilted, a real emoji or icon sticker beside it. Only
+  for playful brands.
+- **Inline icons** inside sentences: the real token icon, a "1" badge, a lock ("Actual utility ◎ from day ①").
+- **Fields:** a line becomes an empty field and then a browser URL bar; the URL types with a blinking caret.
 
 ## 4. The devices (DEVICES.md card format)
 
@@ -359,6 +416,66 @@ It never cuts. The reference's arc:
 - **Make it:** pull back to a field of real cards and prompt boxes floating in depth, several real cursors working,
   prompts typing. Then a testimonial wall: columns scroll up at different speeds and dim to black.
 
+### RL22. (V) Curtain into the liquid sea
+- **Says:** the ground changes under the product.
+- **Make it:** a white plane drops from the top in 8 frames while the camera tilts down with the falling carrier.
+  The black below becomes a 2D liquid sea. The sea rises into a **droplet peak** under the carrier, with two drops
+  hanging between them. The camera later tilts up and the sea drops out of the frame.
+
+### RL23. (V) Square → pill → stacked pills with badges
+- **Says:** here are the plain facts.
+- **Make it:** the carrier square stretches sideways into a brand pill (5 frames). A red notification badge pops on its
+  corner and the label types. A grey ball rolls in and grows into a dark pill below it. The pills blur out sideways.
+
+### RL24. (V) Coins → light ring → burst → token
+- **Says:** everything comes together in this one token.
+- **Make it:** real 3D coins tumble in from every edge, spiral inwards and shrink; at ~9.6 s they become a ring of glowing
+  dots; the ring collapses to a point in ~10 frames; the point bursts into rays (§1.17); the token rises edge-on out of
+  the light and tumbles face-up in ~20 frames; its name types beside it.
+
+### RL25. (V) Card → dot → the next object
+- **Says:** that was the proof; now the point.
+- **Make it:** the 3D UI card rushes to the centre with its rim glowing hard, then shrinks to a brand dot (4 frames)
+  while the room flips. The dot becomes the next pill and changes colour on the way (§1.20).
+
+### RL26. (V) Radar dive with focus pull
+- **Says:** look inside the system.
+- **Make it:** the hero sits on an orbit ring with a radar hand. The camera dives in: depth of field blurs everything,
+  then a **focus pull** racks sharp over ~15 frames. Labelled orbs sit on the orbit and light as the beam passes
+  (§1.18). Pull back out, blurred again, to the whole system; users fill it as dots; a red danger ring pulses outside.
+
+### RL27. (V) Panel wipe into the brand room
+- **Says:** and here is the bonus.
+- **Make it:** a full-height brand-colour panel slides in from one edge with speed lines (~10 frames). The hero swings
+  in front of it as a glass bubble and the panel becomes the room. The sticker word whips in.
+
+### RL28. (V) Dive through a bubble
+- **Says:** open it.
+- **Make it:** the camera dives into a white sticker bubble until white fills the frame (~6 frames); the next object
+  (an "Unlock" pill) is waiting inside, and a brand dot slides into it like a slider knob.
+
+### RL29. (V) Bars → pills → dots → one orb
+- **Says:** all of it, boosted.
+- **Make it:** two glass progress bars fill from the left with a light running inside. They shrink to pills, then dots,
+  then merge into one glowing orb with an icon (~0.5 s). The line types beneath, blurred to sharp.
+
+### RL30. (V) Magnet attraction
+- **Says:** our size pulls rewards in.
+- **Make it:** coloured orbs (users) fly in on curved paths and orbit the hero, closer each turn. On the payoff they
+  collapse into it, it flashes, and the second burst plays.
+
+### RL31. (V) Pill becomes the partner's logo
+- **Says:** built with them.
+- **Make it:** the brand pill shrinks and turns into the partner's real logo mark (colour shift in 4 frames). The fog takes
+  the partner's colour, the wordmark slides out from under the mark (blur to sharp), and "× Partner" slides in. Exit:
+  the mark drops as a dot and the logos smear away along a curved motion streak.
+
+### RL32. (V) Words → blob → logo; brand-shape bookends
+- **Says:** that is who we are.
+- **Make it:** the last line collapses into a brand-colour liquid blob that wriggles like a ribbon (~10 frames) and draws
+  itself into the logo. The brand's own shape (Vale: fans of stacked half-discs) opens in from the frame edges, the
+  same shape that opened the film, lit as it arrives.
+
 ## 5. The ground
 - Near-black, never pure black after the open (about #060706 to #070d0c).
 - A faint 1 px grid with small dot nodes at the crossings.
@@ -366,6 +483,9 @@ It never cuts. The reference's arc:
   never read as a pattern.
 - **(G) Black room with aurora:** for softer brands, a pure near-black room lit only by edge auroras and bottom
   waves (§1.10, §1.11) with no grid.
+- **(V) Three rooms:** black with a faint brand vignette and tiny stars; white with soft brand-colour fog; the full
+  brand-colour gradient room (brand colour to teal at one corner). See §1.16. The rooms are grounds in one open space,
+  never framed panels.
 - **No panels or edges** (borderless-space). Grounds change only through the room tint and the floor glow (§1.7).
 
 ## 6. Camera and timing
@@ -387,6 +507,10 @@ It never cuts. The reference's arc:
   0.1–0.3 % per frame; perspective only on the product plane, the card ring and the tile stack. House rule adds the
   slow drift on every type hold.
 - **(G) Beat:** the same 103.4 BPM; cuts on the eighth-note grid (median 0.12 s from the beat, off-beats at ~0.27 s).
+- **(V) Vale camera:** one take with no hard cuts; it moves constantly (only 26 % of frames still): slow pull-outs and
+  push-ins of 0.1–0.4 % per frame; tilts that follow a falling carrier; fast pans at wipes; zoom dives with real depth
+  of field and focus pulls; never roll. The coin spiral is content rotating, not the camera.
+- **(V) Pace:** led by the voice: something new every 1–1.5 s, on the spoken words; music ~96 BPM underneath.
 - **Pace:** something new every 0.5–1.5 s; transitions 3–8 frames; blackouts only between chapters (≤0.3 s); fade from
   black only on the first 6 frames.
 
@@ -411,6 +535,17 @@ It never cuts. The reference's arc:
 8. Proof: the testimonial wall.
 9. Close: dots → ring (backspace-retype inside it) → concentric rings → badge; name types; "v2" rises.
 
+### Arc C (Vale's; adapt per brand)
+1. The brand shape opens from the edges; the logo types; it collapses into the carrier.
+2. The promise: the carrier falls through a curtain into the liquid; the halo breathes; facts become pills.
+3. Black room: the strategy line pops in; real coins gather; matter becomes light; the token rises from the burst.
+4. Proof: the real dashboard card swings in; counters roll; the card shrinks to a dot.
+5. What it is not (red), what it is (brand colour).
+6. Benefits, one room flip each: sticker word, radar dive, bonus via panel wipe and bubble dive, boost via bars → orb,
+   magnet via orbs into the token, the second burst.
+7. Partners: the pill becomes their logo.
+8. Close: the facts pills, the URL types, "follow", words → blob → logo, the brand shape bookends.
+
 ## 8. Checklist
 - Light pass done:
   - four-lobe gradient turning in surges on every hero object;
@@ -427,5 +562,8 @@ It never cuts. The reference's arc:
 - (G) Typed letters lit by the travelling gradient? Auroras pouring in and brightening through each scene? One room
   colour per idea, written in the storyboard? Colour that spins while forming and locks when landed? A hue sweep
   driven by real UI if the product has one? No pure-fade word entrances, no strobes, no sparkles?
+- (V) Rooms flipped only by physical carriers (curtain, wipe, bubble dive, dot, orb), not crossfades? Matter → light →
+  hero burst used once or twice? Beams that light what they touch? The pill changing colour before the room? Voice-led
+  words, blurred to sharp? Brand-shape bookends? Stars tiny or absent; sticker type only for playful brands?
 - Camera: holds with moving light, bursts on camMove, dives towards a point, flat type, every change on a beat?
 - No SFX. Borderless. Then the house loop: contact sheet (look at the light too), critique, flow_check, −14 LUFS.
