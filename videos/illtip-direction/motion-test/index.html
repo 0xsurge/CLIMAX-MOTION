@@ -1,0 +1,259 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>i'llTip motion test</title>
+<style>
+@font-face{font-family:P;src:url(assets/Poppins-Medium.ttf);font-weight:500}
+@font-face{font-family:P;src:url(assets/Poppins-SemiBold.ttf);font-weight:600}
+@font-face{font-family:P;src:url(assets/Poppins-Bold.ttf);font-weight:700}
+@font-face{font-family:H;src:url(assets/HedvigLettersSerif.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#16233a}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;
+  background:radial-gradient(130% 130% at 50% 45%,#1f2f47 0%,#16233a 72%)}
+#cold{position:absolute;inset:0;background:radial-gradient(130% 130% at 50% 45%,#2b2f37 0%,#191c22 72%);opacity:0}
+#world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.abs{position:absolute;left:0;top:0;transform-origin:0 0}
+.glow{position:absolute;width:528px;height:528px;left:-264px;top:-264px}
+.glow img{width:528px;height:528px;display:block}
+#post{width:560px;height:716px;border-radius:26px;overflow:hidden;box-shadow:0 34px 90px rgba(0,0,0,.42);background:#f3f3f3}
+#post img{width:560px;display:block}
+#cover{position:absolute;background:#f3f3f3}
+#comment{position:absolute;font-family:H;font-size:26px;line-height:1;color:#141a26;white-space:pre}
+#caret{position:absolute;width:3px;height:30px;background:#3f4ff5}
+#invoice{width:430px;padding:30px 36px;border-radius:22px;background:#e8eaee;color:#3d4350;font-family:P;
+  box-shadow:0 26px 70px rgba(0,0,0,.4)}
+#invoice .r{display:flex;justify-content:space-between;font-weight:500;font-size:18px;color:#6b7280}
+#invoice .t{font-weight:600;font-size:26px;margin:16px 0 2px;color:#3d4350}
+#invoice .a{font-weight:700;font-size:48px;color:#3d4350;letter-spacing:-.01em}
+#invoice .p{display:inline-block;margin-top:16px;background:#cfd3da;border-radius:10px;padding:6px 16px;font-weight:600;font-size:20px;color:#3d4350}
+.cap{position:absolute;font-family:P;font-weight:600;white-space:pre;color:#fff;letter-spacing:-.01em}
+.cap span{display:inline-block}
+#fly{position:absolute;white-space:pre}
+.slot{position:absolute;top:0;overflow:hidden}
+.slot b{position:absolute;left:0;top:0;font-weight:inherit;display:block;line-height:1.25}
+.serif{font-family:H;font-weight:400}
+.sans{font-family:P;font-weight:600}
+.gold{background:conic-gradient(from var(--a,0deg) at 50% 50%,#ffe07a,#ff9a1b,#ffd54a,#ffb02a,#ffe07a);-webkit-background-clip:text;background-clip:text;color:transparent}
+#cB .gold{background:conic-gradient(from var(--a,0deg) at 50% 50%,#e8a100,#d9740a,#f0b000,#cf7d00,#e8a100);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+</style></head><body>
+<div id="stage">
+  <div id="cold"></div>
+  <div id="world">
+    <div class="glow" id="g_red"><img src="assets/petal_red.png"></div>
+    <div class="glow" id="g_yel"><img src="assets/petal_yel.png"></div>
+    <div class="glow" id="g_grn"><img src="assets/petal_grn.png"></div>
+    <div class="glow" id="g_blu"><img src="assets/petal_blu.png"></div>
+    <div class="abs" id="postGroup">
+      <div class="abs" id="post"><img src="assets/post.png"></div>
+      <div id="cover"></div>
+      <div id="comment"><span id="cA"></span><span id="cB"></span></div>
+      <div id="caret"></div>
+      <div class="abs" id="invoice"><div class="r"><span>Invoice #0419</span><span>Fri</span></div>
+        <div class="t">React checkout build</div><div class="a">$ 800.00</div><div class="p">Paid ✓</div></div>
+    </div>
+    <div class="glow" id="globe"><img src="assets/globe.png"></div>
+    <div id="fly"></div>
+    <div class="cap" id="cap1"></div>
+    <div class="cap" id="cap2"></div>
+  </div>
+</div>
+<script src="lib/motion.js"></script>
+<script>
+const M = Motion, {spring, track, clamp, lerp} = M;
+const $ = id => document.getElementById(id);
+// ---------- camera (camera-style: camMove, flat, no roll) ----------
+const camMove = (t, tc, tau) => t < tc ? 0.5 * Math.exp((t - tc) / tau) : 1 - 0.5 * Math.exp(-(t - tc) / tau);
+const camTrack = (t, keys) => keys.slice(1).reduce((v, k, i) => v + (k.v - keys[i].v) * camMove(t, k.t, k.tau), keys[0].v);
+
+// ---------- world layout ----------
+const POST = {x: 1250 - 280, y: 202, w: 560, s: 560 / 868};          // real App Store feed post (stitched, lorem line removed)
+const FIELD = {x: POST.x + 149 * POST.s, y: POST.y + 903 * POST.s, w: (858 - 149) * POST.s, h: (1010 - 903) * POST.s};
+const L = {x: 1250, y: 600};                                         // where the camera lands for the name
+const ZF = 0.80;                                                     // landing zoom
+const FS = 236;                                                      // wordmark size in world px (≈165 px on screen)
+const LOGO = 528;                                                    // logo size in world px (≈370 px on screen)
+const TXT = "This is perfect. I'll tip.", PRE = "This is perfect. ";
+const T = {invoice: .22, cap1: .35, dive: 2.72, type0: 2.80, cps: 16, gold: 4.42, lift: 4.84, fold: 4.92, petals: 4.96,
+           globe: 5.14, roll: 5.20, drop: 5.26, cap2: 5.70};
+const W1 = [["Usually,", .38], ["that's", .90], ["where", 1.13], ["it", 1.30], ["ends.", 1.44], ["\n", 0], ["Paid,", 1.98], ["and", 2.33], ["forgotten.", 2.43]];
+const W2 = [["Here,", 5.77], ["great", 6.00], ["work", 6.16], ["gets", 6.40], ["thanked.", 6.67]];
+
+// measure text (deterministic, done once)
+const ctx = document.createElement('canvas').getContext('2d');
+const measure = (txt, font) => { ctx.font = font; return ctx.measureText(txt).width; };
+let G = {};
+function layout() {
+  const serifF = `400 ${FS}px H`, sansF = `600 ${FS}px P`;
+  const serifTxt = "I'll tip", sansTxt = "i’llTip";
+  // serif x of each char, sans x of each char
+  const sx = [...serifTxt].map((c, i) => measure(serifTxt.slice(0, i), serifF));
+  const nx = [...sansTxt].map((c, i) => measure(sansTxt.slice(0, i), sansF));
+  const map = [[0, 0], [1, 1], [2, 2], [3, 3], [5, 4], [6, 5], [7, 6]];   // serif index -> sans index (the space closes)
+  const sansW = measure(sansTxt, sansF), serifW = measure(serifTxt, serifF);
+  // lockup: logo + gap + wordmark, one centred group around the landing point (slightly above centre)
+  const gap = 0.10 * LOGO, groupW = LOGO + gap + sansW;
+  const left = L.x - groupW / 2, cy = L.y - 40;
+  G = {sx, nx, map, sansW, serifW, serifTxt, sansTxt,
+       logo: {x: left + LOGO / 2, y: cy}, word: {x: left + LOGO + gap, y: cy - FS * 0.62}};
+  // comment: where "I'll tip" sits inside the field (26 px serif)
+  const cX = FIELD.x + 33 * POST.s * 1, cY = FIELD.y + FIELD.h / 2 - 15;
+  G.comment = {x: cX, y: cY, preW: measure(PRE, `400 26px H`)};
+  // build fly slots
+  const fly = $('fly'); fly.innerHTML = '';
+  G.slots = map.map(([si, ni]) => {
+    const d = document.createElement('div'); d.className = 'slot';
+    d.style.height = (FS * 1.25) + 'px'; d.style.width = (FS * 0.9) + 'px';
+    const a = document.createElement('b'); a.className = 'serif gold'; a.textContent = serifTxt[si]; a.style.fontSize = FS + 'px';
+    const b = document.createElement('b'); b.className = 'sans ' + (ni >= 4 ? 'gold' : ''); b.textContent = sansTxt[ni];
+    b.style.fontSize = FS + 'px'; b.style.color = ni >= 4 ? 'transparent' : '#fff';
+    d.appendChild(a); d.appendChild(b); fly.appendChild(d); return {d, a, b, si, ni};
+  });
+  // captions
+  const mk = (el, words, size) => { el.innerHTML = ''; el.style.fontSize = size + 'px';
+    return words.map(([w, t]) => { if (w === '\n') { el.appendChild(document.createElement('br')); return null; }
+      const s = document.createElement('span'); s.textContent = w; el.appendChild(s); el.appendChild(document.createTextNode(' ')); return {s, t, w}; }).filter(Boolean); };
+  G.c1 = mk($('cap1'), W1, 60); G.c2 = mk($('cap2'), W2, 66);
+  G.c2.at(-1).s.className = 'gold';
+  // place caption 2 centred under the lockup (measure its width)
+  G.c2w = measure(W2.map(w => w[0]).join(' '), `600 66px P`);
+  // exact hand-over: the flying serif glyphs must sit on the typed ones (measure both glyph boxes, world at identity)
+  const cm = $('comment'); cm.style.left = G.comment.x + 'px'; cm.style.top = G.comment.y + 'px';
+  $('cA').textContent = PRE; $('cB').textContent = "I'll tip";
+  const rr = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+  const typed = rr($('cB'));
+  const fl = $('fly'); fl.style.display = 'block'; fl.style.transform = 'none';
+  G.slots.forEach((sl, k) => { sl.d.style.left = G.sx[sl.si] + 'px'; });
+  const g0 = rr(G.slots[0].a), flyBox = fl.getBoundingClientRect();
+  G.fly0 = {x: typed.left - (g0.left - flyBox.left - G.sx[0]) * 26 / FS, y: typed.top - (g0.top - flyBox.top) * 26 / FS};
+  $('cA').textContent = ''; $('cB').textContent = ''; fl.style.display = 'none';
+}
+
+// ---------- the glows that become petals ----------
+const PET = {red: [134.8, 118.5], yel: [377.7, 127.1], grn: [115.1, 376.3], blu: [364.4, 381.2]};
+const FAR = {red: [-1250, -720], yel: [1250, -720], grn: [-1250, 720], blu: [1250, 720]};
+
+function word(sp, t0, t) {           // a word enters from blur + slide (launch-style), never a fade alone
+  const u = spring(t - t0, 'snappy');
+  sp.style.opacity = clamp(u * 1.4); sp.style.filter = `blur(${(1 - clamp(u)) * 12}px)`;
+  sp.style.transform = `translate(${(1 - u) * 34}px,0)`;
+}
+
+window.seek = function (t) {
+  // ----- camera -----
+  const cx = camTrack(t, [{v: 905}, {t: 1.4, tau: .7, v: 935}, {t: T.dive, tau: .17, v: FIELD.x + FIELD.w * .5}, {t: 5.12, tau: .22, v: L.x}]);
+  const cy = camTrack(t, [{v: 560}, {t: 1.4, tau: .7, v: 548}, {t: T.dive, tau: .17, v: FIELD.y + FIELD.h / 2 - 20}, {t: 5.12, tau: .22, v: L.y}]);
+  const z = camTrack(t, [{v: 1.0}, {t: 1.4, tau: .7, v: 1.06}, {t: T.dive, tau: .17, v: 2.15}, {t: 3.9, tau: .5, v: 2.3},
+                         {t: 5.12, tau: .22, v: 0.6}, {t: 6.6, tau: .9, v: ZF}])
+          * (1 + 0.004 * Math.sin(t * 0.9));                         // never frozen: a tiny breathing push
+  const sway = 3 * Math.sin(t * 0.7);
+  $('world').style.transform = `translate(${960 - cx * z + sway}px,${540 - cy * z}px) scale(${z})`;
+
+  // ----- room: cold drain on the invoice, warmth back with the comment -----
+  const cold = track(t, [{v: 0}, {t: .3, v: .85, spring: 'heavy'}, {t: 2.85, v: 0, spring: 'heavy'}]);
+  $('cold').style.opacity = clamp(cold);
+
+  // ----- glows → petals -----
+  for (const k of ['red', 'yel', 'grn', 'blu']) {
+    const el = $('g_' + k);
+    const st = k === 'grn' ? T.fold + .06 : T.petals + {red: 0, yel: .03, blu: .06}[k];
+    const u = spring(t - st, 'default');
+    const tgtX = G.logo.x + (PET[k][0] - 250) * LOGO / 500, tgtY = G.logo.y + (PET[k][1] - 250) * LOGO / 500;
+    const fx = L.x + FAR[k][0], fy = L.y + FAR[k][1];
+    const x = lerp(fx, tgtX, u), y = lerp(fy, tgtY, u);
+    const sc = lerp(5.5, 1, u) * LOGO / 528;
+    // each glow is the petal itself, huge and soft; only its own petal region is drawn
+    let op = 0.55 * (1 - 0.7 * clamp(cold));
+    if (k === 'yel') op += 0.35 * spring(t - 2.95, 'heavy') + 0.25 * spring(t - T.gold, 'heavy');
+    if (k === 'grn') op *= 1 - 0.5 * spring(t - .2, 'heavy');
+    op = lerp(op, 1, u);
+    const blur = lerp(26, 0, clamp(u * 1.15));                       // blur in the image's own px (×scale on screen)
+    const shift = -(PET[k][0] - 250) * LOGO / 500, shy = -(PET[k][1] - 250) * LOGO / 500;   // petal centroid on the point
+    el.style.transform = `translate(${x}px,${y}px) scale(${sc}) translate(${shift}px,${shy}px)`;
+    el.style.opacity = clamp(op); el.style.filter = blur > .05 ? `blur(${blur}px)` : 'none';
+  }
+  // globe grows from a dot on the drop (heavy, no overshoot)
+  const gu = spring(t - T.globe, 'heavy');
+  const gs = gu * LOGO / 528;
+  $('globe').style.transform = `translate(${G.logo.x}px,${G.logo.y}px) scale(${Math.max(gs, 0.0001)})`;
+  $('globe').style.opacity = gu > 0.002 ? 1 : 0;
+
+  // ----- post, invoice, comment -----
+  const fu = spring(t - T.fold, 'default');                        // the post folds into the green petal
+  const gx = G.logo.x + (PET.grn[0] - 250) * LOGO / 500, gy = G.logo.y + (PET.grn[1] - 250) * LOGO / 500;
+  const pcx = POST.x + 280, pcy = POST.y + 358, ps = lerp(1, .05, fu);
+  const floatY = 4 * Math.sin(t * 1.3);
+  $('postGroup').style.transform = `translate(${lerp(pcx, gx, fu)}px,${lerp(pcy, gy, fu) + floatY * (1 - fu)}px) scale(${ps}) translate(${-pcx}px,${-pcy}px)`;
+  $('postGroup').style.opacity = clamp((ps - .05) / .2);
+  $('post').style.transform = `translate(${POST.x}px,${POST.y}px)`;
+  $('post').style.filter = `saturate(${1 - .75 * clamp(cold)})`;
+  // invoice drops over the photo (heavy: no bounce)
+  const iu = spring(t - T.invoice, 'heavy');
+  const ix = POST.x + 280 - 215, iy = lerp(POST.y + 480 - 130 - 520, POST.y + 480 - 130 - 70, iu);
+  $('invoice').style.transform = `translate(${ix}px,${iy}px)`;
+  $('invoice').style.opacity = clamp(iu * 3);
+  // comment field: placeholder cleared on the first character; typing at 2 frames per character
+  const n = clamp(Math.floor((t - T.type0) * T.cps), 0, TXT.length);
+  const typing = t >= T.type0;
+  const cv = $('cover');
+  cv.style.left = (POST.x + 170 * POST.s) + 'px'; cv.style.top = (POST.y + 915 * POST.s) + 'px';
+  cv.style.width = (650 * POST.s) + 'px'; cv.style.height = (85 * POST.s) + 'px'; cv.style.display = typing ? 'block' : 'none';
+  const cm = $('comment'); cm.style.left = G.comment.x + 'px'; cm.style.top = G.comment.y + 'px';
+  const shown = TXT.slice(0, n);
+  $('cA').textContent = shown.slice(0, PRE.length);
+  const B = shown.slice(PRE.length);
+  const cB = $('cB');
+  const gHeat = clamp((t - T.gold) / .3);                           // "I'll tip" turns gold, letter by letter, left to right
+  const ang0 = (200 * t + 14 * Math.sin(2 * Math.PI * t / .8)) + 'deg';
+  if (t < T.lift) {
+    const k = Math.floor(gHeat * B.length + 1e-6);
+    cB.innerHTML = '';
+    const g = document.createElement('span'); g.className = 'gold'; g.textContent = B.slice(0, k); g.style.setProperty('--a', ang0);
+    const r = document.createElement('span'); r.textContent = B.slice(k);
+    if (k) cB.appendChild(g); cB.appendChild(r);
+  } else cB.innerHTML = '';
+  // caret: ahead of the text while typing, blinks on hold
+  const cw = measure(shown, `400 26px H`);
+  const blink = (n === TXT.length) ? (Math.floor((t - T.type0) * 2) % 2 === 0) : true;
+  const showCaret = t > T.dive - .1 && t < T.lift;
+  const ca = $('caret'); ca.style.display = showCaret && blink ? 'block' : 'none';
+  ca.style.transform = `translate(${G.comment.x + cw + 3}px,${G.comment.y - 3}px)`;
+  // the gold-ink remainder: when the camera gets to the field before typing, keep it legible: dark ink on light grey
+
+  // ----- the name: "I'll tip" lifts out of the line and closes into i'llTip -----
+  const fly = $('fly');
+  if (t < T.lift) { fly.style.display = 'none'; }
+  else {
+    fly.style.display = 'block';
+    const su = spring(t - T.lift, 'heavy'), pu = spring(t - T.lift, 'default');
+    const s0 = 26 / FS, s = lerp(s0, 1, su);
+    const x0 = G.fly0.x, y0 = G.fly0.y;                                     // overlays the typed glyphs exactly (measured)
+    const x = lerp(x0, G.word.x, pu), y = lerp(y0, G.word.y, pu);
+    fly.style.transform = `translate(${x}px,${y + (t > 5.6 ? 3 * Math.sin((t - 5.6) * 1.3) : 0)}px) scale(${s})`;
+    const ang = 200 * t + 14 * Math.sin(2 * Math.PI * t / .8);
+    G.slots.forEach((sl, k) => {
+      const ru = spring(t - (T.roll + k * .02), 'snappy');         // letter roll: serif out the top, sans in from below
+      const xr = spring(t - (T.roll - .04), 'default');              // the space closes
+      const sxx = G.sx[sl.si], nxx = G.nx[sl.ni];
+      sl.d.style.left = lerp(sxx, nxx, xr) + 'px';
+      sl.a.style.transform = `translate(0,${-ru * FS * 1.3}px)`; sl.a.style.filter = `blur(${Math.sin(Math.PI * clamp(ru)) * 3}px)`;
+      sl.b.style.transform = `translate(0,${(1 - ru) * FS * 1.3}px)`; sl.b.style.filter = `blur(${Math.sin(Math.PI * clamp(ru)) * 3}px)`;
+      sl.a.style.setProperty('--a', ang + 'deg'); sl.b.style.setProperty('--a', ang + 'deg');
+    });
+  }
+
+  // ----- captions -----
+  const c1 = $('cap1');
+  const out1 = spring(t - 2.56, 'snappy');
+  c1.style.transform = `translate(${150 - 16 * clamp((t - .35) / 2.2) - 40 * out1}px,${478}px)`;
+  c1.style.filter = out1 > .001 ? `blur(${out1 * 10}px)` : 'none'; c1.style.opacity = 1 - clamp(out1 * 1.2);
+  G.c1.forEach(w => word(w.s, w.t - .03, t));
+  const c2 = $('cap2');
+  c2.style.transform = `translate(${L.x - G.c2w / 2}px,${L.y + 270}px)`;
+  G.c2.forEach(w => word(w.s, w.t - .03, t));
+  G.c2.at(-1).s.style.setProperty('--a', (200 * t + 14 * Math.sin(2 * Math.PI * t / .8)) + 'deg');
+};
+document.fonts.load('600 66px P').then(() => document.fonts.load('400 26px H')).then(() => document.fonts.load('700 20px P'))
+  .then(() => document.fonts.ready).then(() => { layout(); window.seek(0); window.__ready = true; });
+</script>
+</body></html>
