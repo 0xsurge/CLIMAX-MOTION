@@ -11,13 +11,27 @@ Be my creative director for this project. Load every skill file first (climax-la
 with STORYBOARD.md, camera-style, launch-style, borderless-space, texture-motion, screen-in-screen, the reference
 studies and the direction ledger), and name them in your first line. Don't work from memory.
 
-Make it look expensive: the luxury look in climax-launch/LUXURY.md (shapes made of soft light, never sharp flat vectors;
-one small real 3D element; lit rooms with pools and bokeh; deep gold and ink type; a light ending when it suits the brand).
-
-Then think for yourself. Don't copy any earlier film or reference. Find what this brand means, ban the obvious ideas,
-give me three genuinely different directions, choose the strongest with your reasons, and write the full creative
-direction with a beat-by-beat storyboard. Every choice needs a "because this brand…". Stop for my approval before you
-build anything.
+Make it look expensive. Apply the luxury look in full (climax-launch/LUXURY.md, approved on i'llTip):
+<luxury>
+1. Nothing sharp: hero shapes and carriers are made of light, not flat vectors. A hot core, a three-step glow
+   (tight, medium, wide room glow), a soft filmic roll-off so highlights bloom. Shapes morph as light
+   (crescent → disc → card) and the real UI develops out of the light. Pieces that build the logo fly in as light
+   and flash as they hand over. Text stays sharp and readable.
+2. One small real 3D element, usually the logo: extruded from its real outlines (clean, smoothed rims), deep round
+   bevels, solid brand colours (never pastel), glossy clearcoat, real artwork projected on, lit like a product shot
+   (soft environment, warm key, cool rim, one moving glint), never blown out white. It turns on springs and lands centred.
+3. The room is lit, not filled: dark ink with a tinted ambient pool per beat, a breathing floor glow, far out-of-focus
+   bokeh with parallax, light pools behind and under the hero. Rim-light passes that die away. No light leaks, no
+   colour ray streaks, no static glow on chrome.
+4. Rich type: gold as a deep multi-stop gradient with a moving highlight, never plain yellow; on light grounds the
+   wordmark is ink with depth (a dark vertical gradient and a soft coloured shadow), not flat black.
+5. A light ending when it suits the brand: a very light whitish sky blue floods out from the logo, with a white pool
+   behind the mark, a soft contact shadow, a gently breathing sky, a light (never grey) flood front, and the
+   lockup alone and centred.
+6. One object, one word: a word that becomes the logo or wordmark stays as it; never roll it away and bring a second copy.
+7. Check the stills before showing me: no hard edges, no flat fills, 3D not blown out or pastel, gold deep, the close
+   centred within 8 px. If it looks cheap, look for sharp edges and flat grounds first.
+</luxury>
 
 <project>
 Name: [brand / product]
