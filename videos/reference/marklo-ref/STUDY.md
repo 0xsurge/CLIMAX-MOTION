@@ -106,3 +106,27 @@ camflow: 47% of frames still. Moves are short and decisive: pull-outs to reveal 
 3. Mosaic and pixel-tile transitions as the main scene-change device.
 4. A UI object (the send button) as the gradient carrier.
 5. The opening paper-blob room returns as the closing room: a bookend.
+
+## Type, frame by frame (second pass, measured at 30 fps on the 1138×640 source)
+- **Colours (sampled):** paper #f6f2f0; ink is warm near-black #2c2826 (never blue-black); brown room #40332a.
+  The pale arrival tint follows the room: slate-lavender (~#8f98c2) in the opening, pink (~#d8c0d8) in "Execute like
+  bigger brands", sage grey-green (~#a9ada9) in "A teammate…", pink then cream on brown. Hand-drawn dash: pink #d68fb4.
+- **Word arrival:** the word appears whole (no fade, no grow), off its slot: raised like a superscript or dropped below
+  the baseline by ~.35–.5 em, with an extra ~.2 em gap. It holds 3–5 frames, snaps onto the baseline in ~2 frames, then
+  inks over ~4–6 frames. ("teammate" f1184 → landed f1188; "for" f1189 → f1193; "all" f1194 → f1197.)
+- **Centring:** the line re-centres in a 1–2 frame snap the frame a word appears; it never glides.
+- **Ghost clouds:** in "Execute like bigger brands" the coming words wait as pale pink words scattered above and below
+  the line, then snap in one at a time (34.6–35.5 s). An inline glyph (three gradient squares) then pushes "bigger" and
+  "brands" apart, and the words leave sideways while the glyph stays.
+- **Italic flicker:** alternate letters inside a word turn italic for ~1 s after arrival, then return to roman.
+- **The hand-drawn dash:** a cursive loop-run (like "ʍʍʍ"), slanted up to the right with a lead-in and a flat tail,
+  ~2 px at 640 high, drawn left to right in ~10 frames (0.33 s). It sits below and right of the key word and stays
+  through the exit.
+- **Exit (f94–102, 0.27 s, then a hard cut):** (1) the gaps between words open ~.3 em (f94); (2) some words turn pale
+  and fly off up, down or sideways, accelerating (f95–100); (3) others slip half a line, so a word from row 2 rises into
+  row 1's space and vice versa: the words jam and interlock; (4) small blurred pastel slivers (vertical, ~.15 em wide)
+  open in the gaps (f100–102). No word fades: they leave by moving and turning pale. A hard cut follows.
+- **Brown room micro-life:** 10–25 px pastel confetti rectangles (cream, pink, lavender, butter) that hold, then jump to
+  a new spot on steps; hairline crop guides near the edges.
+- **End:** integrations list scrolls in tiny UI; the logo types letter by letter, tiny and centred, holds ~2.5 s, then
+  hard cut to black for ~1.7 s.

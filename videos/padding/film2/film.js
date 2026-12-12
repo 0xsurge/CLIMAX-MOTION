@@ -4,8 +4,8 @@
 (() => {
 const W = 1080, H = 1350, cv = document.getElementById('c'); cv.width = W; cv.height = H; let g = cv.getContext('2d');
 const { spring, mulberry32 } = Motion; const DUR = 37.5;
-const PAPER = '#f4f2ee', ROOM = '#1c1f26', INK = '#15171c', CREAM = '#ede6d6', GREY = '#7b808a';
-const LAV = '#b9c4f0', SKY = '#bfd9f2', MINT = '#cfe8d6', BUTTER = '#f2e6a8', PINK = '#f2c6de', HAND = '#6f93e6';
+const PAPER = '#f6f2ef', ROOM = '#3e3129', INK = '#2b2724', CREAM = '#ede6d6', GREY = '#7b808a';
+const LAV = '#b9c4f0', SKY = '#bfd9f2', MINT = '#cfe8d6', BUTTER = '#f2e6a8', PINK = '#f2c6de', HAND = '#d68fb4', GHOST = '#8f98c2', ROSE = '#e7aecb';   // measured: warm ink, chocolate room, slate-lavender ghosts, pink hand
 const BLUE_A = '#2f5fd0', BLUE_B = '#8fbaf6';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, u) => a + (b - a) * u;
 // Soft-start springs: the closed-form spring averaged over a short window, so motion eases in instead of kicking off
@@ -57,7 +57,12 @@ function inkRoom(t, cx, cy) { g.fillStyle = ROOM; g.fillRect(0, 0, W, H);
   const p = g.createRadialGradient(W * .5, H * .42, 0, W * .5, H * .42, W * .9); p.addColorStop(0, 'rgba(255,255,255,.07)'); p.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = p; g.fillRect(0, 0, W, H);
   g.strokeStyle = 'rgba(237,230,214,.09)'; g.lineWidth = 1.5; const ox = -cx * .25, oy = -cy * .25;
   [132, 540, 948].forEach(x => { g.beginPath(); g.moveTo(x + ox, -20); g.lineTo(x + ox, H + 20); g.stroke(); });
-  [210, 1140].forEach(y => { g.beginPath(); g.moveTo(-20, y + oy); g.lineTo(W + 20, y + oy); g.stroke(); }); }
+  [210, 1140].forEach(y => { g.beginPath(); g.moveTo(-20, y + oy); g.lineTo(W + 20, y + oy); g.stroke(); });
+  // pastel confetti flecks (measured: 10-25 px at 640 high, cream/pink/lavender, each holds then jumps to a new spot on a step)
+  const CF = [CREAM, ROSE, '#c7c9ec', BUTTER, '#f4d9e6'];
+  for (let i = 0; i < 16; i++) { const Rq = mulberry32(900 + i), per = .22 + Rq() * .3, ph = Rq() * per, st = Math.floor((t + ph) / per), Rs = mulberry32(i * 977 + st * 13);
+    const w = 18 + Rs() * 34, h = w * (.35 + Rs() * .45), x = Rs() * W, y = Rs() < .5 ? Rs() * H * .3 : H * (.68 + Rs() * .32);
+    g.globalAlpha = .55 + Rs() * .4; g.fillStyle = CF[i % 5]; g.fillRect(x + ox * .5, y + oy * .5, w, h); } g.globalAlpha = 1; }
 // room events: hard cuts and floods (a soft disc of the new room growing from a point; edge blended over ~360 px)
 const ROOMS = [{ t: 0, r: 'paper' }, { t: 2.95, r: 'ink', cut: 1 }, { t: 5.05, r: 'paper', x: 820, y: 700 }, { t: 11.45, r: 'ink', x: 330, y: 560 },
   { t: 17.95, r: 'paper', cut: 1 }, { t: 25.6, r: 'ink', cut: 1 }, { t: 30.1, r: 'paper', x: 540, y: 820 }];
@@ -76,30 +81,58 @@ function ground(t, cam) {
     const k = sp(t, t0, 'snappy'); if (k <= 0) continue; const q = cs * Math.min(1, k) / 2 + .6; g.rect(cx - q, cy - q, q * 2, q * 2); any = true; }
   if (any) { g.clip(); paint(cur.r); } g.restore(); }
 
-// ---------------- type: the serif voice (drop-and-develop words, ghosts, scatter exits) ----------------
-// line: { words: [[text, t, opts]], x, y, size, dark, pale, align, ghost, exit: {t, kind:'scatter'|'none'}, join }
+// ---------------- type: the serif voice, rebuilt from the Marklo frames (videos/reference/marklo-ref/STUDY.md §type) ----------------
+// Measured at 30 fps: a word APPEARS whole (no fade, no grow) off its slot (raised like a superscript or dropped below
+// the baseline, ~.45 em, with an extra ~.2 em gap) in the room's pale tint; it HOLDS there 3-5 frames, SNAPS onto the
+// baseline in ~2 frames, then INKS over ~5 frames. The line re-centres in a 1-2 frame snap the moment a word appears.
+// Ghost lines show the coming words scattered round their slots in the pale tint until each one snaps in.
+// Exit (~0.33 s, then the hard cut): the gaps open first; then some words turn pale and fly off (up, down, sideways,
+// accelerating), others slip half a line so they interlock with the row above/below; soft pastel slivers open in the gaps.
+// Nothing fades: words leave by moving.
+const fast = (t, t0, m = 3, p = 'snappy') => t <= t0 ? 0 : spring((t - t0) * m, p);     // the reference's 1-2 frame snaps
+function wordAt(t, ti, R, size, hold) { const up = R() < .55 ? -1 : 1, oy = up * size * (.34 + R() * .16), ox = size * (.12 + R() * .18), h = hold != null ? hold : .1 + R() * .07;
+  const k = fast(t, ti + h, 2.6); return { dx: ox * (1 - k), dy: oy * (1 - k), land: ti + h }; }
 function sline(t, L) {
-  const size = L.size, dark = L.dark || INK, pale = L.pale || LAV, sp_ = size * .26; g.textBaseline = 'alphabetic';
+  const size = L.size, dark = L.dark || INK, pale = L.pale || (L.dark === CREAM ? ROSE : GHOST), gap = size * .25; g.textBaseline = 'alphabetic';
   const font = o => `${o && o.it ? 'italic ' : ''}300 ${size}px NR`;
   const ms = L.words.map(([w, , o]) => { g.font = font(o); return g.measureText(w).width; });
-  // the line is a centred group that grows: each word adds its width on its own spring, so earlier words glide aside
-  const grow = L.words.map(([w, ti, o], i) => (L.ghost && t >= L.ghost) || L.fixed ? 1 : sp(t, ti - .04, 'default'));
-  const tot = ms.reduce((a, b, i) => a + b * grow[i], 0) + sp_ * L.words.reduce((a, w, i) => a + (i && !(w[2] && w[2].join) ? grow[i] : 0), 0);
-  let x = L.align === 'left' ? L.x : L.x - tot / 2; const pos = []; const R = mulberry32(L.seed || 7);
+  const ghostOn = L.ghost != null && t >= L.ghost;
+  const step = L.words.map(([w, ti]) => L.fixed || ghostOn ? 1 : fast(t, ti, 4));   // width counts from the frame it appears
+  const tot = ms.reduce((a, m, i) => a + m * step[i], 0) + gap * L.words.reduce((a, w, i) => a + (i && !(w[2] && w[2].join) ? step[i] : 0), 0);
+  let x = L.align === 'left' ? L.x : L.x - tot / 2; const pos = [], R = mulberry32(L.seed || 7), RX = mulberry32((L.seed || 7) * 31 + 5);
+  const n = L.words.length, ex = L.exit, ED = L.exitDur || .34; let gidx = 0, prevEx = null; const ng = L.words.filter(w => !(w[2] && w[2].join)).length;
   L.words.forEach(([w, ti, o], i) => {
-    const wd = ms[i], nextJoin = L.words[i + 1] && L.words[i + 1][2] && L.words[i + 1][2].join; const vx = (R() - .5) * 260, vy = (R() - .5) * 160;
-    const on = t >= ti - .001, ghost = L.ghost && !on && t >= L.ghost;
+    const wd = ms[i], nextJoin = L.words[i + 1] && L.words[i + 1][2] && L.words[i + 1][2].join, wa = wordAt(t, ti, R, size, o && o.hold);
+    let kind = RX(), dir = RX() < .5 ? -1 : 1, mag = .7 + RX() * .6, sl = (RX() < .5 ? -1 : 1) * (.3 + RX() * .3), gi = gidx;
+    if (o && o.join && prevEx) ({ kind, dir, mag, sl } = prevEx); else gidx++; gi = gidx - 1; prevEx = { kind, dir, mag, sl };
+    const on = t >= ti - .001, ghost = ghostOn && !on;
     if (on || ghost) {
-      let k = on ? dev(t, ti) : 0, dy = on ? -size * .32 * (1 - sp(t, ti, 'default')) : 0, dx = 0, a = on ? 1 : .5, it = o && o.it;
-      if (o && o.flick && on && t - ti > .05 && t - ti < .2) it = !it;                      // italic flicker (RL50), 2–4 frames
-      if (L.exit && t > L.exit) { const e = sp(t, L.exit + i * .03, 'default'); dx = vx * e; dy += vy * e; k *= 1 - e; a *= 1 - .9 * cl((t - L.exit - .15) / .35); }
-      g.font = `${it ? 'italic ' : ''}300 ${size}px NR`; g.globalAlpha = cl(a); g.fillStyle = on ? mixc(pale, dark, k) : mixc(pale, dark, .1);
-      g.fillText(w, x + dx, L.y + dy); g.globalAlpha = 1; }
-    pos.push([x, wd]); x += wd + (nextJoin ? 0 : sp_); });
+      let dx = on ? wa.dx : wa.dx * 2.2 + size * .25, dy = on ? wa.dy : wa.dy * 1.5, ink = on ? cl(spring(Math.max(0, t - wa.land - .02) * 1.6, 'default')) : 0, it = o && o.it;
+      if (ex != null && t > ex) {                                       // the interlocking exit
+        const open = fast(t, ex, 2.4, 'default'), ctr = (ng - 1) / 2; dx += (gi - ctr) * size * .3 * open;
+        const u = cl((t - ex - .06) / ED), acc = (Math.exp(u * 3.2) - 1) / (Math.exp(3.2) - 1);   // speeds up into the cut
+        if (kind < .45) { dy += dir * size * 2.6 * mag * acc; dx += (gi - ctr) * size * .5 * acc; ink *= 1 - cl(u * 3); }   // flies off, turning pale
+        else if (kind < .75) { dx += dir * size * 1.4 * mag * acc; dy += sl * size * .25 * acc; ink *= 1 - cl(u * 2 - .4); }
+        else { dy += sl * size * 1.1 * acc; }                             // slips half a line: interlocks with the next row
+        if (open > .2 && i < n - 1 && !nextJoin && kind > .3) { const sx = x + wd + gap * .5 + (gi - ctr + .5) * size * .3 * open, sw = size * .16;   // a pastel sliver in the gap
+          g.save(); g.filter = `blur(${size * .07}px)`; g.globalAlpha = .75 * cl(open * 2) * (1 - cl(u * 1.5 - .5)); g.fillStyle = [PINK, BUTTER, SKY, MINT][i % 4];
+          g.fillRect(sx - sw / 2, L.y - size * .62 + dy * .3, sw, size * .7); g.restore(); } }
+      const col = mixc(pale, dark, ink), fl = o && o.flick && on && t - ti < (o.flick === true ? .95 : o.flick);
+      g.fillStyle = col;
+      if (fl) { let lx = x + dx; [...w].forEach((ch, j) => { g.font = `${(j % 2 === 1) !== !!it ? 'italic ' : ''}300 ${size}px NR`; g.fillText(ch, lx, L.y + dy); lx += g.measureText(ch).width; }); }  // letter flicker: alternate letters italic (~1 s)
+      else { g.font = font({ it }); g.fillText(w, x + dx, L.y + dy); } }
+    pos.push([x, wd]); x += wd * step[i] + (i < n - 1 && !nextJoin ? gap * step[i + 1] : 0); });
   return pos;
 }
-function squiggle(x, y, w, k, col = HAND, lw = 3.4) { if (k <= 0) return; g.save(); g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath();
-  const n = Math.round(60 * cl(k)); for (let i = 0; i <= n; i++) { const u = i / 60, px = x + u * w, py = y + Math.sin(u * 22) * 5 + u * 3; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); g.restore(); }
+// The hand-drawn dash under a key word: a cursive loop-run (prolate trochoid, like a quick "ℓℓℓℓ"), slanted up to the right,
+// with a lead-in and a long flat tail; drawn left to right in ~0.33 s, ~0.06 em thick, the room's hand colour. It stays through the exit.
+function squiggle(x, y, w, k, col = HAND, lw = 4) { if (k <= 0) return; g.save(); g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath();
+  const N = 160, loops = 5.2, h = Math.min(14, w * .028), r = Math.min(16, w * .03); let m = Math.round(N * cl(k));
+  for (let i = 0; i <= m; i++) { const u = i / N; let px, py;
+    if (u < .12) { const v = u / .12; px = x + v * w * .1; py = y + h * 1.3 - v * h * 1.9; }                       // lead-in, rising
+    else if (u < .78) { const v = (u - .12) / .66, ph = v * loops * 6.283; px = x + w * .1 + v * w * .62 - r * Math.sin(ph); py = y - h * .6 - h * Math.cos(ph) - v * h * .8; }
+    else { const v = (u - .78) / .22; px = x + w * .72 + v * w * .28; py = y - h * 2.4 + v * h * .35 + Math.sin(v * 3.14) * h * .3; }  // flat tail
+    i ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); g.restore(); }
 function lasso(cx, cy, rx, ry, k, col = CREAM, seed = 1) { if (k <= 0) return; const R = mulberry32(seed), j = .06 + R() * .04; g.save(); g.strokeStyle = col; g.lineWidth = 3.2; g.lineCap = 'round'; g.beginPath();
   const n = Math.round(90 * cl(k)); for (let i = 0; i <= n; i++) { const a = -2.6 + i / 90 * 7.0, wob = 1 + j * Math.sin(a * 3 + R()), px = cx + Math.cos(a) * rx * wob, py = cy + Math.sin(a) * ry * wob + i * .12; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); g.restore(); }
 
@@ -144,7 +177,7 @@ const S = [];
 // 0 · It's 11:48 pm. (paper, blobs bloom)
 S.push(t => { if (t > 2.95) return; dots(t, W / 2, 650, 330, 120, 18, 4, cl(t / 1.5));
   const p = sline(t, { words: [["It's", -.32], ['11:4', .1], ['8', .3, { it: true, join: true, flick: 1 }], ['pm.', .82]], x: W / 2, y: 690, size: 104, exit: 2.4, seed: 3 });
-  squiggle(p[1][0] - 6, 718, p[3][0] + p[3][1] - p[1][0] + 10, sp(t, 1.4, 'heavy') * (1 - sp(t, 2.35, 'snappy')), HAND); });
+  squiggle(p[1][0] + 40, 752, p[3][0] + p[3][1] - p[1][0] + 30, fast(t, 1.5, 1.5, 'default'), HAND); });
 function dots(t, cx, cy, rx, ry, n, seed, a) { const R = mulberry32(seed); g.fillStyle = '#fff'; for (let i = 0; i < n; i++) { const an = R() * 6.283 + t * .05, k = .8 + R() * .4; g.globalAlpha = a * (.5 + R() * .5); g.beginPath(); g.arc(cx + Math.cos(an) * rx * k, cy + Math.sin(an) * ry * k, 2 + R() * 2.5, 0, 7); g.fill(); } g.globalAlpha = 1; }
 // 1 · You're still taking orders on WhatsApp, (ink room: rectangles → order cards; the owner develops)
 S.push(t => { if (t < 2.95 || t > 5.9) return; const out = t > 4.95 ? sp(t, 4.95, 'default') : 0;   // cards shrink toward the caret as paper floods in
@@ -157,7 +190,7 @@ S.push(t => { if (t < 2.95 || t > 5.9) return; const out = t > 4.95 ? sp(t, 4.95
   const blip = (x, y, w, h, t0) => { const s = sp(t, t0, 'snappy'); if (s > 0) { g.fillStyle = '#fff'; g.globalAlpha = cl(s); rr(x, y, w * s, h, 3); g.fill(); g.globalAlpha = 1; } };
   // (no stray blips: every shape on screen is a real object)
   g.restore();
-  sline(t, { words: [["You're", 3.0], ['still', 3.1], ['taking', 3.3], ['orders', 3.68], ['on', 4.0], ['WhatsApp,', 4.28]], x: W / 2, y: 1010, size: 54, dark: CREAM, pale: LAV, ghost: 3.0, exit: 4.95, seed: 5 }); });
+  sline(t, { words: [["You're", 3.0], ['still', 3.1], ['taking', 3.3], ['orders', 3.68], ['on', 4.0], ['WhatsApp,', 4.28]], x: W / 2, y: 1010, size: 54, dark: CREAM, pale: ROSE, ghost: 3.0, exit: 4.95, seed: 5 }); });
 // 2 · checking stock in a notebook, and copying it all into [logo pile] a spreadsheet. → backspace (RL56)
 S.push(t => { if (t < 5.2 || t > 9.75) return;
   sline(t, { words: [['checking', 5.38], ['stock', 5.62], ['in', 5.94], ['a', 6.14], ['notebook,', 6.22]], x: W / 2, y: 560, size: 52, ghost: 5.25, exit: 9.0, seed: 8 });
@@ -200,9 +233,9 @@ S.push(t => { if (t < 12.3 || t > 15.4) return; const grow = t > 14.5 ? sp(t, 14
   const bx = lerp(96, 110, grow), by = lerp(250, 230, grow), bw = lerp(470, 860, grow), bh = lerp(560, 640, grow);
   photo('team', bx, by, bw, bh, 1, 14 + 2 * grow, .5, .5); tileSwap(t, 'stressed', 12.75, bx, by, bw, bh, .08, .35, 31, 1); if (grow > .01) S5photo(t, bx, by, bw, bh);
   const lab = sp(t, 12.7); g.save(); g.globalAlpha = cl(lab) * (1 - grow); g.fillStyle = CREAM; g.font = '300 26px NR'; g.fillText('11:48 pm', 600, 290 - 6 * (1 - lab)); g.restore();
-  sline(t, { words: [['The', 12.4], ['way', 12.44], ['you', 12.62]], x: 600, y: 930, size: 62, dark: CREAM, pale: LAV, align: 'left', exit: 14.55, seed: 11 });
-  const q = sline(t, { words: [['run', 12.82], ['it', 13.0], ["didn't.", 13.16]], x: 600, y: 1010, size: 62, dark: CREAM, pale: LAV, align: 'left', exit: 14.55, seed: 12 });
-  if (t < 14.55) squiggle(q[2][0], 1032, q[2][1], sp(t, 13.4, 'heavy'), PINK, 3); });
+  sline(t, { words: [['The', 12.4], ['way', 12.44], ['you', 12.62]], x: 600, y: 930, size: 62, dark: CREAM, pale: ROSE, align: 'left', exit: 14.55, seed: 11 });
+  const q = sline(t, { words: [['run', 12.82], ['it', 13.0], ["didn't.", 13.16]], x: 600, y: 1010, size: 62, dark: CREAM, pale: ROSE, align: 'left', exit: 14.55, seed: 12 });
+  if (t < 14.55) squiggle(q[2][0] + 6, 1052, q[2][1] * 1.15, fast(t, 13.45, 1.5, 'default'), ROSE, 4); });
 // the S4 card becomes the S5 photo panel: the new photo replaces the old in tiles (mosaic swap)
 function tileSwap(t, name, tA, bx, by, bw, bh, fx, fy, seed, ti) { if (t < tA) return; const cols = 6, rows = 5, cw = bw / cols, ch = bh / rows, R = mulberry32(seed);
   g.save(); rr(bx, by, bw, bh, 16); g.clip();
