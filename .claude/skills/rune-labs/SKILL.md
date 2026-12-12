@@ -331,6 +331,9 @@ It never cuts. The reference's arc:
 ### 1.31 (M) Hand-drawn light marks
 - The only drawn strokes are hand-drawn: a squiggle under the key word, a dash, lassos around list items, always in
   one accent pastel (pink) or cream on brown. They draw on (stroke reveal) in 0.3–0.5 s.
+- **The dash under a key word (measured):** a cursive loop-run like a quick "ʍʍʍ" (a prolate trochoid of ~5 small loops),
+  slanted up to the right, with a rising lead-in and a long flat tail; ~.06 em thick; drawn left to right in ~0.33 s;
+  sits below and right of the word; it stays through the words' exit and goes with the cut.
 
 ## 2. One carrier becomes everything (morphing)
 - One gradient object carries the story:
@@ -439,12 +442,25 @@ It never cuts. The reference's arc:
 ### 3.8 (M) Marklo type grammar (editorial)
 - **Two faces:** a thin high-contrast serif is the voice of the film (questions, promises, lists); a grotesque sans is
   for product words and the logotype. Three levels still: serif line, sans product word, UI label.
-- **Drop-and-develop:** each serif word drops a few px from above, arriving pale lavender, and darkens to ink as it
-  lands; the rest of the sentence can wait as pale ghost words (green or lavender) that ink in as the voice reaches them.
-- **Italic flicker:** a letter flips italic ↔ roman for a few frames while its word builds (use once or twice).
+- **Offset-snap-ink (measured frame by frame, approved by the user on the Padding film):** a word APPEARS whole, with no
+  fade and no grow, off its slot: raised like a superscript or dropped below the baseline by ~.35–.5 em, with an extra
+  ~.2 em gap, in the room's pale tint. It HOLDS 3–5 frames, SNAPS onto the baseline in ~2 frames, then INKS over ~4–6
+  frames. The line re-centres in a 1–2 frame snap the frame a word appears; never a glide. The coming words can wait as
+  a pale ghost cloud scattered around their slots ("Execute like bigger brands") and snap in one at a time.
+- **Colours (sampled):** paper #f6f2f0; ink is a warm near-black #2c2826, never blue-black; brown room #40332a. The pale
+  arrival tint follows the room: slate-lavender ~#8f98c2 on paper, pink ~#d8c0d8, sage ~#a9ada9, pink then cream on
+  brown. Hand-drawn dash pink #d68fb4.
+- **Italic flicker:** alternate letters inside the word turn italic for ~1 s after it arrives, then all return to roman
+  (use once or twice).
 - **Small typographic jokes:** a tiny superscript word ("in"), a pink dash, a squiggle under the key word.
-- **Exits:** words scatter apart and cool to lavender; a line backspaces; tiles flip to white; a sentence slides out
-  while arrows run the other way.
+- **Exits (measured: 0.27–0.35 s, then a hard cut):** (1) the gaps between words open ~.3 em; (2) about half the words
+  turn pale and leave straight up or down, speeding up into the cut (on two lines the top line goes up, the bottom line
+  down); (3) the rest stay in their row; (4) small blurred pastel slivers (~.15 em wide, vertical) open in the gaps.
+  **No word ever covers another** (user rule): sideways, every word only spreads OUT from the line's centre, so the gaps
+  grow and the order is kept; nothing slides toward a neighbour. Nothing fades: words leave by moving and turning pale.
+  Other exits: a line backspaces; tiles flip to white; a sentence slides out while arrows run the other way.
+- **Micro-life never touches type:** the brown room's pastel confetti (10–25 px rectangles that hold, then jump on steps)
+  and any patches stay at the frame edges, never over a word.
 - **Selection-handle heading:** a pastel gradient heading with four black corner dots that expand outward, then it
   darkens into the real UI heading.
 - **Voice-led:** the screen types the voiceover's own words in step with it; voice ~6 dB over the music until the logo,
