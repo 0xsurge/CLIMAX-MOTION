@@ -10,18 +10,18 @@ const camInv = (u, tc, tau) => u <= 0 ? -9 : u >= 1 ? 99 : (u < .5 ? tc + tau * 
 const ss = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-const INK = '#0b0c0e', PAPER = '#ffffff', LINE = '#d9dce1', GRAPHITE = '#2a2d33', STEEL = '#6a707b', GREEN = '#1e7b4f';
+const INK = '#0b0c0e', PAPER = '#ffffff', LINE = '#d9dce1', GRAPHITE = '#2a2d33', STEEL = '#6a707b', GREEN = '#1e7b4f', MIST = '#f1f2f4';
 const AMBER = [242, 176, 92];                       // their caution #9a5b00 pushed to a warm glow: strain
 const cv = document.getElementById('c'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
 
 // ---------- the nine cards the mess becomes (three rows: Orders · Stock · Money) ----------
 const CARDS = [
-  { row: 0, title: 'Bayo Stores', sub: '20 cartons', pill: 'Delivered', img: 'shopfront' },
-  { row: 0, title: 'Kemi Foods', sub: '12 bags', pill: 'Paid', img: 'shoppers' },
-  { row: 0, title: 'Tola Mart', sub: '8 cartons', pill: 'Today', img: 'market' },
-  { row: 1, title: 'Indomie', sub: '40 cartons', img: 'van' },
-  { row: 1, title: 'Rice', sub: '12 bags', img: 'aisle' },
-  { row: 1, title: 'Vegetable oil', sub: '25 litres', img: 'van2' },
+  { row: 0, title: 'Bayo Stores', sub: '20 cartons', pill: 'Delivered', ini: 'BS' },
+  { row: 0, title: 'Kemi Foods', sub: '12 bags', pill: 'Paid', ini: 'KF' },
+  { row: 0, title: 'Tola Mart', sub: '8 cartons', pill: 'Today', ini: 'TM' },
+  { row: 1, title: 'Indomie', sub: '40 cartons', img: 'cartons' },
+  { row: 1, title: 'Rice', sub: '12 bags', img: 'sacks' },
+  { row: 1, title: 'Palm oil', sub: '25 litres', img: 'jugs' },
   { row: 2, title: 'Today', sub: '₦240,500' },
   { row: 2, title: 'Kemi Foods', sub: '₦85,000 paid' },
   { row: 2, title: 'This month', sub: '₦4.2m', tick: true },
@@ -37,7 +37,7 @@ const CHATS = [['20 cartons pls', 0], ['did you see my transfer?', 7], ['same as
   ['how far with delivery?', 0], ['I sent 85k', 7], ['rice don finish?', 4], ['abeg reply', 2], ['8 cartons for Tola', 2], ['when is restock?', 3], ['balance?', 6]];
 const NOTES = [['Bayo – 20 ctn', 0], ['Indomie 40 ctn', 3], ['Rice 12 bags', 4], ['Kemi paid 85k?', 7], ['oil 25L', 5], ['Tola 8 ctn', 2], ['owe 310k', 8], ['restock Fri', 3]];
 const SHEET = [['₦85,000', 7], ['#REF!', 8], ['20', 0], ['₦240,500', 6], ['40', 3], ['₦3.6m', 8], ['12', 4], ['₦4.2m', 8], ['25', 5], ['=SUM(?)', 6]];
-const PHOTOS = [['market', 2], ['shopfront', 0], ['van', 3], ['aisle', 4], ['shoppers', 1]];
+const PHOTOS = [['market', 2], ['trader', 1], ['cartons', 3], ['pallets', 0], ['sacks', 4], ['jugs', 5]];
 const R = mulberry32(48);
 const cells = [];
 {
@@ -64,7 +64,7 @@ const PHC = { x: PH.x + PH.w / 2, y: PH.y + PH.h / 2 };
 
 // ---------- images: real colour (day) and amber duotone (night: strain) ----------
 const IMG = {}, DUO = {};
-const SRC = { market: 'market', shopfront: 'shopfront', van: 'van', aisle: 'aisle', shoppers: 'shoppers', van2: 'van' };
+const SRC = { market: 'market', trader: 'trader', cartons: 'cartons', pallets: 'pallets', sacks: 'sacks', jugs: 'jugs' };
 function loadImg(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; }); }
 function duotone(img) {
   const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d');
@@ -126,7 +126,8 @@ function drawCardFace(g, cd, x, y, w, h, a) {
   if (a <= 0) return;
   g.save(); g.globalAlpha = a;
   let tx = x + 26;
-  if (cd.img) { const s = h - 44; g.save(); rr(g, x + 22, y + 22, s, s, 14); g.clip(); cover(g, IMG[SRC[cd.img]], x + 22, y + 22, s, s, cd.img === 'van2' ? .2 : .5, .5); g.restore(); tx = x + 22 + s + 20; }
+  if (cd.img) { const s = h - 44; g.save(); rr(g, x + 22, y + 22, s, s, 14); g.clip(); cover(g, IMG[SRC[cd.img]], x + 22, y + 22, s, s, cd.img === 'sacks' ? .38 : .5, .5); g.restore(); tx = x + 22 + s + 20; }
+  if (cd.ini) { const s = 72; g.fillStyle = MIST; rr(g, x + 22, y + 26, s, s, 14); g.fill(); g.fillStyle = INK; g.font = '700 28px HG'; g.textAlign = 'center'; g.fillText(cd.ini, x + 22 + s / 2, y + 26 + s / 2 + 10); g.textAlign = 'left'; tx = x + 22 + s + 18; }
   g.fillStyle = INK; g.textBaseline = 'alphabetic';
   g.font = '700 31px HG'; g.fillText(cd.title, tx, y + 64, x + w - tx - 16);
   g.fillStyle = GRAPHITE; g.font = `500 ${cd.row === 2 ? 34 : 27}px HG`; g.fillText(cd.sub, tx, y + (cd.row === 2 ? 112 : 104), x + w - tx - 16);
@@ -263,7 +264,7 @@ function seek(t) {
 
 (async () => {
   await Promise.all(['400 30px HG', '700 30px HG', '300 30px HG', '600 40px Caveat', '400 30px NR', 'italic 400 30px NR'].map(f => document.fonts.load(f)));
-  for (const k of ['market', 'shopfront', 'van', 'aisle', 'shoppers']) { IMG[k] = await loadImg(`../assets/photos/${k}.jpg`); DUO[k] = duotone(IMG[k]); }
+  for (const k of ['market', 'trader', 'cartons', 'pallets', 'sacks', 'jugs']) { IMG[k] = await loadImg(`../assets/photos/${k}.jpg`); DUO[k] = duotone(IMG[k]); }
   window.seek = t => { seek(t); };
   seek(0); window.__ready = true;
 })();
