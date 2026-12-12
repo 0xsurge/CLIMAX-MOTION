@@ -21,7 +21,7 @@ function cover(g, img, x, y, w, h, fx = .5, fy = .5) { const s = Math.max(w / im
 // ---------- the phone ----------
 const POSTER = MODE === 'poster';
 const PH = POSTER ? { x: 540 - 230, y: 372, w: 460, h: 940 } : { x: 540 - 200, y: 380, w: 400, h: 820 };
-const ARR = [0, 1, 2, 3, 4, 5, 6, 7].map(i => 0.35 + i * 0.24);            // a new message every quarter second
+const ARR = [0, 1, 2, 3, 4, 5, 6, 7].map(i => 1.95 + i * 0.22);            // a new message every quarter second
 const MSG = [['Uche & Sons', 'when is restock?'], ['Ada Provisions', 'price for 10 bags?'], ['Tola Mart', 'abeg reply'], ['Kemi Foods', 'did you see my transfer?'],
   ['Bayo Stores', '20 cartons pls'], ['Kemi Foods', 'hello??'], ['Tola Mart', 'I need 8 cartons today'], ['Bayo Stores', 'how far with delivery?']];
 function drawPhone(g, t, P, contentA) {
@@ -98,27 +98,30 @@ const CHATS = [['20 cartons pls', 0], ['did you see my transfer?', 7], ['abeg re
 const NOTES = [['Bayo – 20 ctn', 0], ['Indomie 40 ctn', 3], ['Rice 12 bags', 4], ['Kemi paid 85k?', 7], ['oil 25L', 5], ['Tola 8 ctn', 2], ['owe 310k', 8], ['restock Fri', 3]];
 const SHEET = [['₦85,000', 7], ['#REF!', 8], ['₦240,500', 6], ['=SUM(?)', 6], ['40', 3], ['₦3.6m', 8], ['12', 4], ['₦4.2m', 8], ['25', 5], ['#VALUE!', 6]];
 const ITEMS = [];
+// five messages you can read, one at a time; then the crowd, soft, so you feel it instead of reading it
+const READ = [['20 cartons pls', 0, 70, 470], ['did you see my transfer?', 7, 668, 560], ['abeg reply', 2, 112, 726], ['when is restock?', 3, 740, 872], ['I sent 85k', 7, 86, 1004]];
 function layoutMess() {
   const R = mulberry32(1148), placed = [];
   const free = (b, pad) => placed.every(p => b.x + b.w + pad < p.x || p.x + p.w + pad < b.x || b.y + b.h + pad < p.y || p.y + p.h + pad < b.y);
-  const avoidPhone = b => b.x + b.w < PH.x + 40 || b.x > PH.x + PH.w - 40 || b.y + b.h < PH.y || b.y > PH.y + PH.h;
-  const place = (w, h, phoneOK, pad) => { for (let n = 0; n < 900; n++) {
+  const place = (w, h, pad) => { for (let n = 0; n < 900; n++) {
       const b = { x: 34 + R() * (W - 68 - w), y: 350 + R() * (H - 60 - 350 - h), w, h };
-      if ((phoneOK || avoidPhone(b)) && free(b, n < 500 ? pad : -40)) { placed.push(b); return b; } }
+      if (free(b, n < 500 ? pad : -40)) { placed.push(b); return b; } }
     const b = { x: 34 + R() * (W - 68 - w), y: 350 + R() * (H - 60 - 350 - h), w, h }; placed.push(b); return b; };
-  ctx.font = '500 26px HG';
-  CHATS.forEach(([s, c], i) => { const w = ctx.measureText(s).width + 48; ITEMS.push({ kind: 'chat', text: s, card: c, t0: 2.45 + i * 0.12, ...place(w, 66, false, 6) }); });
-  const rest = []; NOTES.forEach(([s, c]) => rest.push(['note', s, c])); SHEET.forEach(([s, c]) => rest.push(['sheet', s, c]));
+  ctx.font = '500 30px HG';
+  READ.forEach(([s, c, x, y], i) => { const w = ctx.measureText(s).width + 56; ITEMS.push({ kind: 'chat', big: true, text: s, card: c, t0: 5.85 + i * 0.38, x, y, w, h: 74 }); });
+  const rest = []; CHATS.filter(([s]) => !READ.some(r => r[0] === s)).forEach(([s, c]) => rest.push(['chat', s, c]));
+  NOTES.forEach(([s, c]) => rest.push(['note', s, c])); SHEET.forEach(([s, c]) => rest.push(['sheet', s, c]));
   rest.sort(() => R() - .5);
-  rest.forEach(([k, s, c], i) => { ctx.font = k === 'note' ? '600 38px Caveat' : '500 28px HG'; const w = Math.max(k === 'note' ? 230 : 150, ctx.measureText(s).width + 56), h = k === 'note' ? 96 : 74;
-    ITEMS.push({ kind: k, text: s, card: c, t0: 4.45 + i * 0.1, ...place(w, h, true, -6) }); });
+  rest.forEach(([k, s, c], i) => { ctx.font = k === 'note' ? '600 38px Caveat' : k === 'chat' ? '500 26px HG' : '500 28px HG';
+    const w = k === 'chat' ? ctx.measureText(s).width + 48 : Math.max(k === 'note' ? 230 : 150, ctx.measureText(s).width + 56), h = k === 'note' ? 96 : k === 'chat' ? 66 : 74;
+    ITEMS.push({ kind: k, crowd: true, text: s, card: c, t0: 9.8 + i * 0.05, ...place(w, h, -10) }); });
   ITEMS.forEach(it => { it.rot = (R() - .5) * (it.kind === 'chat' ? 0.05 : 0.12); it.ph = R() * 6.28;
-    const cd = CARDS[it.card]; it.tm = 8.8 + 0.42 * Math.hypot(it.x + it.w / 2 - 540, it.y + it.h / 2 - 790) / 760; });
-  const lead = {}; ITEMS.forEach(it => { if (!lead[it.card] || it.kind === 'chat') lead[it.card] = lead[it.card] || it; }); ITEMS.forEach(it => it.lead = lead[it.card] === it);
+    it.tm = 15.5 + 0.4 * Math.hypot(it.x + it.w / 2 - 540, it.y + it.h / 2 - 790) / 760; });
+  const lead = {}; ITEMS.forEach(it => { if (!lead[it.card]) lead[it.card] = it; }); ITEMS.forEach(it => it.lead = lead[it.card] === it);
 }
 function drawItemFace(g, it, x, y, w, h, a) {
   if (a <= 0) return; g.save(); g.globalAlpha *= a; g.textBaseline = 'middle'; g.textAlign = 'left';
-  if (it.kind === 'chat') { g.fillStyle = GRAPHITE; g.font = '500 26px HG'; g.fillText(it.text, x + 24, y + h / 2 + 1, w - 40); }
+  if (it.kind === 'chat') { g.fillStyle = GRAPHITE; g.font = `500 ${it.big ? 30 : 26}px HG`; g.fillText(it.text, x + (it.big ? 28 : 24), y + h / 2 + 1, w - 40); }
   else if (it.kind === 'note') { g.strokeStyle = 'rgba(47,95,208,.16)'; g.lineWidth = 2; for (let k = 1; k < 3; k++) { g.beginPath(); g.moveTo(x + 14, y + k * h / 3 + 8); g.lineTo(x + w - 14, y + k * h / 3 + 8); g.stroke(); }
     g.fillStyle = '#1d2330'; g.font = '600 38px Caveat'; g.fillText(it.text, x + 24, y + h / 2 + 2, w - 40); }
   else { g.fillStyle = it.text[0] === '#' || it.text[0] === '=' ? '#b3261e' : GRAPHITE; g.font = '500 28px HG'; g.fillText(it.text, x + 22, y + h / 2 + 1, w - 40); }
@@ -126,27 +129,30 @@ function drawItemFace(g, it, x, y, w, h, a) {
 }
 const ITEM_BG = { chat: '#ffffff', note: '#fbf8ef', sheet: '#ffffff' };
 
-// ---------- captions: the story, readable with the sound off ----------
+// ---------- captions: they take turns with the picture ----------
+// a: the caption lands alone (the picture steps back) · f: it hands over (the caption steps back, the picture acts) · b: it leaves
 const CAPS = [
-  { a: 0.25, b: 2.2, lines: [["It's 11:48 pm.", 0]] },
-  { a: 2.4, b: 4.25, lines: [['Still taking orders', 0], ['on WhatsApp.', 0]] },
-  { a: 4.45, b: 6.35, lines: [['Still copying it all', 0], ['into a spreadsheet.', 0]] },
-  { a: 6.6, b: 8.5, lines: [['Your business grew.', 0], ["The way you run it didn't.", 1]] },
-  { a: 8.85, b: 99, lines: [['Padding builds', 0], ['the system that fixes it.', 0]] },
+  { a: 0.2, f: 1.7, b: 3.9, lines: [["It's 11:48 pm.", 0]] },
+  { a: 4.1, f: 5.6, b: 7.9, lines: [['Still taking orders', 0], ['on WhatsApp.', 0]] },
+  { a: 8.1, f: 9.6, b: 11.4, lines: [['Still copying it all', 0], ['into a spreadsheet.', 0]] },
+  { a: 11.6, f: 99, g: 14.1, b: 13.9, lines: [['Your business grew.', 0], ["The way you run it didn't.", 1]] },
+  { a: 14.1, f: 15.35, b: 99, back: 18.0, lines: [['Padding builds', 0], ['the system that fixes it.', 0]] },
 ];
+const pictureBack = t => clamp(CAPS.reduce((s, c) => s + spring(t - c.a, 'default') - spring(t - (c.g || Math.min(c.f, c.b)), 'default'), 0));
 function drawCaption(g, cap, t) {
-  if (t < cap.a - 0.01 || t > cap.b + 0.6) return;
+  if (t < cap.a - 0.01 || t > cap.b + 0.8) return;
   const size = 66, lh = 74; let wi = 0;
   const y0 = 150 - (cap.lines.length - 1) * lh / 2 + 22;
+  const d = clamp(spring(t - cap.f, 'default') - (cap.back ? spring(t - cap.back, 'default') : 0));   // stepping back while the picture acts
   cap.lines.forEach(([text, it], li) => {
     g.font = `${it ? 'italic ' : ''}400 ${size}px NR`; const words = text.split(' ');
     const sp = g.measureText(' ').width, ws = words.map(w => g.measureText(w).width), tw = ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
     let x = (W - tw) / 2;
     words.forEach((w, k) => {
-      const ti = cap.a + 0.06 * wi, to = cap.b - 0.04 * (cap.lines.flat().length) + 0.035 * wi; wi++;
+      const ti = cap.a + 0.07 * wi, to = cap.b - 0.1 + 0.03 * wi; wi++;
       const e = spring(t - ti, 'heavy'), o = spring(t - to, 'snappy');
-      const al = clamp(e * 1.25) * (1 - clamp(o * 1.1)); if (al <= 0.003) { x += ws[k] + sp; return; }
-      g.save(); g.globalAlpha = al; const bl = 10 * (1 - e) + 10 * o; if (bl > 0.3) g.filter = `blur(${bl.toFixed(1)}px)`;
+      const al = clamp(e * 1.25) * (1 - clamp(o * 1.1)) * (1 - 0.6 * d); if (al <= 0.003) { x += ws[k] + sp; return; }
+      g.save(); g.globalAlpha = al; const bl = 10 * (1 - e) + 10 * o + 1.6 * d; if (bl > 0.3) g.filter = `blur(${bl.toFixed(1)}px)`;
       g.fillStyle = it ? GRAPHITE : INK; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
       g.fillText(w, x, y0 + li * lh + 30 * (1 - e) - 22 * o); g.restore();
       x += ws[k] + sp;
@@ -160,49 +166,54 @@ function ground(g) {
   const pool = g.createRadialGradient(W / 2, H * .56, 40, W / 2, H * .56, W * .78); pool.addColorStop(0, '#ffffff'); pool.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = pool; g.fillRect(0, 0, W, H);
 }
+const wc = document.createElement('canvas'); wc.width = W; wc.height = H; const wx = wc.getContext('2d');
 function seek(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.filter = 'none'; ctx.globalAlpha = 1;
   ground(ctx);
   if (POSTER) { posterFrame(); return; }
-  // camera: starts close on the lock screen, pulls out as the room fills, settles on true centre over the cards
-  const z = 1.6 - 0.6 * cm(t, 2.75, 0.42) - 0.06 * cm(t, 6.3, 0.5) + 0.06 * cm(t, 9.15, 0.45) + 0.015 * cm(t, 10.9, 0.7);
-  const fy = 600 + (H / 2 - 600) * cm(t, 2.75, 0.42);
-  const dx = 10 * Math.sin(t * 0.75) * (1 - cm(t, 9.4, 0.45)), dy = 6 * Math.sin(t * 0.55 + 1) * (1 - cm(t, 9.4, 0.45));
-  ctx.setTransform(z, 0, 0, z, W / 2 - z * W / 2 + dx, H / 2 - z * fy + dy);
+  const g = wx; g.setTransform(1, 0, 0, 1, 0, 0); g.filter = 'none'; g.globalAlpha = 1; g.clearRect(0, 0, W, H);
+  // camera: close on the lock screen, pulls out as the room fills, settles on true centre over the cards
+  const z = 1.6 - 0.6 * cm(t, 5.75, 0.45) - 0.06 * cm(t, 9.95, 0.5) + 0.06 * cm(t, 15.6, 0.45) + 0.015 * cm(t, 17.9, 0.7);
+  const fy = 600 + (H / 2 - 600) * cm(t, 5.75, 0.45);
+  const dr = 1 - cm(t, 15.9, 0.45), dx = 10 * Math.sin(t * 0.75) * dr, dy = 6 * Math.sin(t * 0.55 + 1) * dr;
+  g.setTransform(z, 0, 0, z, W / 2 - z * W / 2 + dx, H / 2 - z * fy + dy);
   // the phone: buried by the mess, then it becomes the first order card
-  const pm = spring(t - 8.75, 'default'), cd0 = CARDS[0];
+  const pm = spring(t - 15.45, 'default'), cd0 = CARDS[0];
   const P = { x: lerp(PH.x, cd0.x, pm), y: lerp(PH.y, cd0.y, pm), w: lerp(PH.w, cd0.w, pm), h: lerp(PH.h, cd0.h, pm) };
-  if (pm < 0.02) drawPhone(ctx, t, P, 1);
-  else { ctx.save(); ctx.shadowColor = 'rgba(20,24,32,.12)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
-    ctx.fillStyle = rgbm('#0d0e10', '#ffffff', ss(pm * 1.3)); rr(ctx, P.x, P.y, P.w, P.h, lerp(58, 22, pm)); ctx.fill(); ctx.restore();
-    ctx.strokeStyle = rgbm('#2a2c31', '#d9dce1', ss(pm * 1.3)); ctx.lineWidth = 2; rr(ctx, P.x, P.y, P.w, P.h, lerp(58, 22, pm)); ctx.stroke(); }
+  if (pm < 0.02) drawPhone(g, t, P, 1);
+  else { g.save(); g.shadowColor = 'rgba(20,24,32,.12)'; g.shadowBlur = 30; g.shadowOffsetY = 10;
+    g.fillStyle = rgbm('#0d0e10', '#ffffff', ss(pm * 1.3)); rr(g, P.x, P.y, P.w, P.h, lerp(58, 22, pm)); g.fill(); g.restore();
+    g.strokeStyle = rgbm('#2a2c31', '#d9dce1', ss(pm * 1.3)); g.lineWidth = 2; rr(g, P.x, P.y, P.w, P.h, lerp(58, 22, pm)); g.stroke(); }
   // the mess
   for (const it of ITEMS) {
     if (t < it.t0) continue;
     const e = spring(t - it.t0, 'default'), m = spring(t - it.tm, 'default'), cd = CARDS[it.card];
     const fl = (1 - m) * 3 * Math.sin(t * 1.3 + it.ph);
-    const sx = PHC().x - it.w * .2, sy = PH.y + 330;                        // they come out of the phone's screen
+    const sx = PH.x + PH.w / 2 - it.w * .2, sy = PH.y + 330;                   // they come out of the phone's screen
     let x = lerp(sx, it.x, e), y = lerp(sy, it.y, e) + fl, w = it.w * lerp(.4, 1, e), h = it.h * lerp(.4, 1, e);
     x = lerp(x, cd.x, m); y = lerp(y, cd.y, m); w = lerp(w, cd.w, m); h = lerp(h, cd.h, m);
-    const rot = it.rot * e * (1 - m), al = clamp(e * 3) * (it.lead ? 1 : 1 - ss((m - 0.3) / 0.4));
+    const rot = it.rot * e * (1 - m), al = clamp(e * 3) * (it.lead ? 1 : 1 - ss((m - 0.3) / 0.4)) * (it.crowd ? lerp(.88, 1, m) : 1);
     if (al <= 0) continue;
-    ctx.save(); ctx.globalAlpha = al; ctx.translate(x + w / 2, y + h / 2); ctx.rotate(rot); ctx.translate(-(x + w / 2), -(y + h / 2));
-    ctx.shadowColor = 'rgba(20,24,32,.12)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
-    ctx.fillStyle = rgbm(ITEM_BG[it.kind], '#ffffff', m); rr(ctx, x, y, w, h, it.kind === 'chat' ? lerp(33, 22, m) : lerp(8, 22, m)); ctx.fill();
-    ctx.shadowColor = 'transparent'; ctx.strokeStyle = LINE; ctx.lineWidth = 2; ctx.stroke();
-    drawItemFace(ctx, it, x, y, w, h, 1 - ss(m / 0.45));
-    ctx.restore();
+    g.save(); g.globalAlpha = al; if (it.crowd && m < 0.98) g.filter = `blur(${(2.4 * (1 - m)).toFixed(2)}px)`;
+    g.translate(x + w / 2, y + h / 2); g.rotate(rot); g.translate(-(x + w / 2), -(y + h / 2));
+    g.shadowColor = 'rgba(20,24,32,.12)'; g.shadowBlur = 24; g.shadowOffsetY = 8;
+    g.fillStyle = rgbm(ITEM_BG[it.kind], '#ffffff', m); rr(g, x, y, w, h, it.kind === 'chat' ? lerp(37, 22, m) : lerp(8, 22, m)); g.fill();
+    g.shadowColor = 'transparent'; g.strokeStyle = LINE; g.lineWidth = 2; g.stroke();
+    drawItemFace(g, it, x, y, w, h, 1 - ss(m / 0.45));
+    g.restore();
   }
-  // the room opens: row labels and card faces land
-  ROWS.forEach((r, i) => { const t0 = 9.15 + i * 0.12, u = spring(t - t0, 'default'); if (u <= 0) return;
-    ctx.save(); ctx.globalAlpha = clamp(u * 1.4); ctx.fillStyle = INK; ctx.font = '700 34px HG'; ctx.textBaseline = 'alphabetic';
-    ctx.fillText(r, gx0 + 2, gy0 + i * (LABH + CH + RGAP) + 38 + 14 * (1 - u)); ctx.restore(); });
-  CARDS.forEach((cd, i) => { drawCardFace(ctx, cd, swapAlpha(t, 9.22 + 0.04 * i, 99, 0.2));
-    if (cd.tick) { const u = ss((t - 10.45) / 0.4); if (u > 0) { ctx.strokeStyle = GREEN; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath();
-      const ox = cd.x + cd.w - 66, oy = cd.y + 96, p1 = [ox + 14, oy + 14], p2 = [ox + 42, oy - 20]; ctx.moveTo(ox, oy);
-      if (u < .4) ctx.lineTo(lerp(ox, p1[0], u / .4), lerp(oy, p1[1], u / .4)); else { ctx.lineTo(p1[0], p1[1]); ctx.lineTo(lerp(p1[0], p2[0], (u - .4) / .6), lerp(p1[1], p2[1], (u - .4) / .6)); } ctx.stroke(); } } });
-  // captions sit in screen space, above the room
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  // the room opens in reading order: Orders, then Stock, then Money
+  ROWS.forEach((r, i) => { const t0 = 16.15 + i * 0.55, u = spring(t - t0, 'default'); if (u <= 0) return;
+    g.save(); g.globalAlpha = clamp(u * 1.4); g.fillStyle = INK; g.font = '700 34px HG'; g.textBaseline = 'alphabetic';
+    g.fillText(r, gx0 + 2, gy0 + i * (LABH + CH + RGAP) + 38 + 14 * (1 - u)); g.restore(); });
+  CARDS.forEach((cd, i) => { drawCardFace(g, cd, swapAlpha(t, 16.25 + 0.55 * cd.row + 0.07 * (i % 3), 99, 0.22));
+    if (cd.tick) { const u = ss((t - 17.55) / 0.4); if (u > 0) { g.strokeStyle = GREEN; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath();
+      const ox = cd.x + cd.w - 66, oy = cd.y + 96, p1 = [ox + 14, oy + 14], p2 = [ox + 42, oy - 20]; g.moveTo(ox, oy);
+      if (u < .4) g.lineTo(lerp(ox, p1[0], u / .4), lerp(oy, p1[1], u / .4)); else { g.lineTo(p1[0], p1[1]); g.lineTo(lerp(p1[0], p2[0], (u - .4) / .6), lerp(p1[1], p2[1], (u - .4) / .6)); } g.stroke(); } } });
+  // the picture steps back (blur, dim) while a caption speaks
+  const r = pictureBack(t);
+  if (r > 0.01) ctx.filter = `blur(${(7 * r).toFixed(2)}px)`;
+  ctx.globalAlpha = 1 - 0.5 * r; ctx.drawImage(wc, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none';
   const veil = ctx.createLinearGradient(0, 0, 0, 330); veil.addColorStop(0, 'rgba(244,245,247,.94)'); veil.addColorStop(.75, 'rgba(244,245,247,.7)'); veil.addColorStop(1, 'rgba(244,245,247,0)');
   ctx.fillStyle = veil; ctx.fillRect(0, 0, W, 330);
   CAPS.forEach(c => drawCaption(ctx, c, t));
@@ -210,7 +221,7 @@ function seek(t) {
 const PHC = () => ({ x: PH.x + PH.w / 2, y: PH.y + PH.h / 2 });
 
 function posterFrame() {
-  drawPhone(ctx, 3, PH, 1);
+  drawPhone(ctx, 5, PH, 1);
   // three messages that won't stay on the screen
   const B = [['abeg reply', 66, 640, -.035], ['did you see my transfer?', 650, 770, .03], ['20 cartons pls', 92, 860, .02]];
   B.forEach(([s, x, y, r]) => { ctx.font = '500 27px HG'; const w = ctx.measureText(s).width + 50, h = 68;
