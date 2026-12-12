@@ -49,5 +49,9 @@ for tk in sorted(T):
 for i, tk in enumerate(hits): a, b = BURSTS[i % 4]; put(a - .01, b + .02, tk - .01)
 for tk in [21.3, 35.5, 35.9]: put(2.15, 2.85, tk)                          # the lockups build, padding.tech types
 print(len(hits), 'word / backspace bursts placed')
+# ---- RULE (user): every sentence that types gets chime #12 (the reference's logo chime, ref 14.70-15.35 s) on its first word,
+# on top of everything above
+SENT = [.03, 3.0, 5.38, 6.5, 10.6, 12.4, 15.0, 18.06, 26.0, 27.38, 30.5, 31.98, 33.95, 35.9]
+for tk in SENT: put(14.70, 15.35, tk)
 
 out *= .5 / max(1e-9, np.abs(out).max()); sf.write(sys.argv[2], out, sr, subtype='PCM_16'); print(sys.argv[2], len(out) / sr)
