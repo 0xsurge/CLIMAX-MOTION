@@ -61,7 +61,7 @@ function inkRoom(t, cx, cy) { g.fillStyle = ROOM; g.fillRect(0, 0, W, H);
   // pastel confetti flecks (measured: 10-25 px at 640 high, cream/pink/lavender, each holds then jumps to a new spot on a step)
   const CF = [CREAM, ROSE, '#c7c9ec', BUTTER, '#f4d9e6'];
   for (let i = 0; i < 16; i++) { const Rq = mulberry32(900 + i), per = .22 + Rq() * .3, ph = Rq() * per, st = Math.floor((t + ph) / per), Rs = mulberry32(i * 977 + st * 13);
-    const w = 18 + Rs() * 34, h = w * (.35 + Rs() * .45), x = Rs() * W, y = Rs() < .5 ? Rs() * H * .3 : H * (.68 + Rs() * .32);
+    const w = 18 + Rs() * 34, h = w * (.35 + Rs() * .45), side = Rs() < .5, x = side ? (Rs() < .5 ? Rs() * W * .1 : W * (.9 + Rs() * .1)) : Rs() * W, y = side ? Rs() * H : (Rs() < .6 ? Rs() * H * .14 : H * (.93 + Rs() * .07));   // edges only: never over the words
     g.globalAlpha = .55 + Rs() * .4; g.fillStyle = CF[i % 5]; g.fillRect(x + ox * .5, y + oy * .5, w, h); } g.globalAlpha = 1; }
 // room events: hard cuts and floods (a soft disc of the new room growing from a point; edge blended over ~360 px)
 const ROOMS = [{ t: 0, r: 'paper' }, { t: 2.95, r: 'ink', cut: 1 }, { t: 5.05, r: 'paper', x: 820, y: 700 }, { t: 11.45, r: 'ink', x: 330, y: 560 },
@@ -111,9 +111,11 @@ function sline(t, L) {
       if (ex != null && t > ex) {                                       // the interlocking exit
         const open = fast(t, ex, 2.4, 'default'), ctr = (ng - 1) / 2; dx += (gi - ctr) * size * .3 * open;
         const u = cl((t - ex - .06) / ED), acc = (Math.exp(u * 3.2) - 1) / (Math.exp(3.2) - 1);   // speeds up into the cut
-        if (kind < .45) { dy += dir * size * 2.6 * mag * acc; dx += (gi - ctr) * size * .5 * acc; ink *= 1 - cl(u * 3); }   // flies off, turning pale
-        else if (kind < .75) { dx += dir * size * 1.4 * mag * acc; dy += sl * size * .25 * acc; ink *= 1 - cl(u * 2 - .4); }
-        else { dy += sl * size * 1.1 * acc; }                             // slips half a line: interlocks with the next row
+        // no word ever covers another: horizontally every word only spreads OUT from the line's centre (gaps grow, order kept);
+        // words that leave go straight up or down (away from the other line), turning pale; the rest stay in their row.
+        dx += (gi - ctr) * size * .9 * acc; const vd = L.exitDir || dir;
+        if (kind < .5) { dy += vd * size * 2.8 * mag * acc; ink *= 1 - cl(u * 3); }
+        else { dy += sl * size * .08 * acc; ink *= 1 - cl(u * 2 - .6); }
         if (open > .2 && i < n - 1 && !nextJoin && kind > .3) { const sx = x + wd + gap * .5 + (gi - ctr + .5) * size * .3 * open, sw = size * .16;   // a pastel sliver in the gap
           g.save(); g.filter = `blur(${size * .07}px)`; g.globalAlpha = .75 * cl(open * 2) * (1 - cl(u * 1.5 - .5)); g.fillStyle = [PINK, BUTTER, SKY, MINT][i % 4];
           g.fillRect(sx - sw / 2, L.y - size * .62 + dy * .3, sw, size * .7); g.restore(); } }
@@ -233,8 +235,8 @@ S.push(t => { if (t < 12.3 || t > 15.4) return; const grow = t > 14.5 ? sp(t, 14
   const bx = lerp(96, 110, grow), by = lerp(250, 230, grow), bw = lerp(470, 860, grow), bh = lerp(560, 640, grow);
   photo('team', bx, by, bw, bh, 1, 14 + 2 * grow, .5, .5); tileSwap(t, 'stressed', 12.75, bx, by, bw, bh, .08, .35, 31, 1); if (grow > .01) S5photo(t, bx, by, bw, bh);
   const lab = sp(t, 12.7); g.save(); g.globalAlpha = cl(lab) * (1 - grow); g.fillStyle = CREAM; g.font = '300 26px NR'; g.fillText('11:48 pm', 600, 290 - 6 * (1 - lab)); g.restore();
-  sline(t, { words: [['The', 12.4], ['way', 12.44], ['you', 12.62]], x: 600, y: 930, size: 62, dark: CREAM, pale: ROSE, align: 'left', exit: 14.55, seed: 11 });
-  const q = sline(t, { words: [['run', 12.82], ['it', 13.0], ["didn't.", 13.16]], x: 600, y: 1010, size: 62, dark: CREAM, pale: ROSE, align: 'left', exit: 14.55, seed: 12 });
+  sline(t, { words: [['The', 12.4], ['way', 12.44], ['you', 12.62]], x: 600, y: 930, size: 62, dark: CREAM, pale: ROSE, align: 'left', exitDir: -1, exit: 14.55, seed: 11 });
+  const q = sline(t, { words: [['run', 12.82], ['it', 13.0], ["didn't.", 13.16]], x: 600, y: 1010, size: 62, dark: CREAM, pale: ROSE, align: 'left', exitDir: 1, exit: 14.55, seed: 12 });
   if (t < 14.55) squiggle(q[2][0] + 6, 1052, q[2][1] * 1.15, fast(t, 13.45, 1.5, 'default'), ROSE, 4); });
 // the S4 card becomes the S5 photo panel: the new photo replaces the old in tiles (mosaic swap)
 function tileSwap(t, name, tA, bx, by, bw, bh, fx, fy, seed, ti) { if (t < tA) return; const cols = 6, rows = 5, cw = bw / cols, ch = bh / rows, R = mulberry32(seed);
@@ -251,8 +253,8 @@ S.push(t => { if (t < 15.35 || t > 18.2) return;
     ui('Unread orders', 178, 690, 24, GREY); const n = Math.round(37 + 15 * cl((tw - 15.4) / 2.0)); ui(String(n), 178, 790, 84, INK, 600); ui('↑ ' + (n - 37), 330, 790, 28, '#c0392b', 600); g.restore(); }
   const c2 = sp(t, 15.55, 'default'); if (c2 > 0) { g.save(); g.globalAlpha = cl(c2 * 1.4); g.translate(0, 20 * (1 - c2)); card(620, 300, 300, 150, '#fff'); ui('Time', 648, 348, 24, GREY);
     const m = Math.round(48 + 43 * cl((tw - 15.6) / 2.0)), hh = m >= 60 ? 12 : 11, mm = m % 60, ap = m >= 60 ? 'am' : 'pm'; ui(`${hh}:${String(mm).padStart(2, '0')} ${ap}`, 648, 420, 54, INK, 600); g.restore(); }
-  sline(t, { words: [['Every', 15.0], ['new', 15.2], ['customer', 15.36], ['means', 15.82]], x: W / 2, y: 990, size: 50, dark: CREAM, ghost: 14.9, exit: 17.2, seed: 13 });
-  sline(t, { words: [['another', 16.3], ['late', 16.66], ['night.', 16.9]], x: W / 2, y: 1062, size: 50, dark: CREAM, ghost: 14.9, exit: 17.2, seed: 14 }); });
+  sline(t, { words: [['Every', 15.0], ['new', 15.2], ['customer', 15.36], ['means', 15.82]], x: W / 2, y: 990, size: 50, dark: CREAM, ghost: 14.9, exitDir: -1, exit: 17.2, seed: 13 });
+  sline(t, { words: [['another', 16.3], ['late', 16.66], ['night.', 16.9]], x: W / 2, y: 1062, size: 50, dark: CREAM, ghost: 14.9, exitDir: 1, exit: 17.2, seed: 14 }); });
 // 6 · We've seen it in businesses all over Lagos. — the photo becomes a mosaic of Lagos businesses; tiles flip to white (RL60)
 S.push(t => { if (t < 17.3 || t > 21.2) return; const cols = 9, rows = 11, cw = W / cols, ch = H / rows, pics = ['team', 'standing', 'two', 'cardphone', 'desk', 'market', 'cafe'], R = mulberry32(9);
   // world rect that the camera at z=1.42 fills: draw the tiles in screen space (this scene owns the frame)
@@ -269,8 +271,8 @@ S.push(t => { if (t < 17.3 || t > 21.2) return; const cols = 9, rows = 11, cw = 
   g.restore(); });
 S.push(t => { if (t < 17.9 || t > 21.4) return; const clear = sp(t, 17.95, 'default');
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-  sline(t, { words: [["We've", 18.06], ['seen', 18.38], ['it', 18.58], ['in', 18.72], ['businesses', 18.82]], x: 490, y: 430, size: 52, ghost: 18.0, exit: 20.7, seed: 15 });
-  sline(t, { words: [['all', 19.22], ['over', 19.7], ['Lagos.', 19.94]], x: 490, y: 500, size: 52, ghost: 18.0, exit: 20.7, seed: 16 }); g.restore(); });
+  sline(t, { words: [["We've", 18.06], ['seen', 18.38], ['it', 18.58], ['in', 18.72], ['businesses', 18.82]], x: 490, y: 430, size: 52, ghost: 18.0, exitDir: -1, exit: 20.7, seed: 15 });
+  sline(t, { words: [['all', 19.22], ['over', 19.7], ['Lagos.', 19.94]], x: 490, y: 500, size: 52, ghost: 18.0, exitDir: 1, exit: 20.7, seed: 16 }); g.restore(); });
 // 7 · Introducing → the mark backspaces it (RL61) → the name types → the mark develops; then the line (scene 8)
 const LOGO = { h: 96 };
 S.push(t => { if (t < 20.85 || t > 25.6) return;
