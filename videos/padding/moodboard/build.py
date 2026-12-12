@@ -13,27 +13,42 @@ REFS = [
  ('perp_00','Perplexity · Frontier Research','https://posts.design/m/we-re-launching-perplexity-frontier-research-2026-11-16','Serif lockup on paper, quiet lines of text around it: the calm close.'),
  ('sketch_00','Sketch · stacks','https://posts.design/m/sketch-when-we-shipped-stacks-last-year-the-2026-09-23','Faces stacked into one pill, "+6": many customers read as one shape.'),
 ]
-BEATS = [
- (1,'0–3','"It\'s 11:48 pm."','Open on 11:48 filling the frame, then pull back to one phone on cool night-blue paper. The badge counts up.','ours/t0.10.jpg','avici_00','Avici: one device, lots of space','built'),
- (2,'3–7','"Still taking orders on WhatsApp."','The phone, alone. Orders drop in one at a time; five you can read float out beside it.','ours/t6.60.jpg','grok_01','Grok Bot: pills one at a time','built'),
- (3,'7–11','"Still copying it all into a spreadsheet."','Notebook scraps and cells crowd in. The scraps crumple as they pile up.','ours/t10.50.jpg','matt_00','Matt: paper that crumples','built'),
- (4,'11–15','"Your business grew. The way you run it didn\'t."','The room turns warm amber. The sentence stands alone; an amber squiggle draws under "didn\'t".','ours/t13.60.jpg','gran_00','Granola: one serif line alone','built'),
- (5,'15–18','"Every new customer means another late night."','The mess crams to every edge; the centre clears for a giant serif 12:31 (the clock jumps from 11:48).','refs/pcb_00.jpg','pcb_00','HeyPCB: crowd around a calm centre','to build'),
- (6,'18–21','"We\'ve seen it in businesses all over Lagos."','Pull out: the phone is one of many owners, faces stacked into pills, every phone at midnight.','refs/sketch_00.jpg','sketch_00','Sketch: faces stacked, +6','to build'),
- (7,'21–26','"Padding finds what\'s slowing you down, and builds the system to fix it."','Signature: Padding\'s nested squares open like the folder; every scrap slides in and lands as a card in three rows. Amber drains to white.','ours/t16.90.jpg','adi_00','Adi: the mess gets a home','built'),
- (8,'26–30','"Orders in one place. Stock that counts itself. Numbers that agree."','Words left, real UI right. A fixed sentence with a swapped word; one green tick when the numbers agree.','ours/t18.90.jpg','fin_07','Fin: fixed line, swapped word','built'),
- (9,'30–33','"So you can grow your business. And go home at six."','The phone face down on warm paper, 6:02 pm, soft daylight shadows.','refs/perp_00.jpg','perp_00','Perplexity: the calm paper close','to build'),
- (10,'33–36','"Book a free 30-minute briefing. padding.tech"','The squares nest into the 3D P mark, a ghost "Padding" in serif behind it, the CTA pill and padding.tech below.','refs/fin4_01.jpg','fin4_01','Fin 4: ghost word behind one 3D object','to build'),
+REFS2 = [
+ ('allo','Allo · Grok Bot phone','https://posts.design/m/allo-we-decided-to-give-grok-bot-a-2026-10-29','A live UI pill sits inside the sentence: "Its own [pill] number". Our line: "All over [Lagos] and beyond".'),
+ ('seedream','Krea · Seedream 5.5','https://posts.design/m/seedream-5-5-is-now-available-in-krea-2026-11-10','The object is a word in the sentence: "Introducing [object] 5.5". Ours: "Meet [P] Padding".'),
+ ('moneygram','MoneyGram · card','https://posts.design/m/the-moneygram-card-2026-09-10','Three short words stacked left, the phone in macro on the right: "Orders. Stock. Money."'),
+ ('modal','Modal · logo refinement','https://posts.design/m/judson-collier-we-refined-the-modal-logo-last-2026-11-16','The mark built with its measurement lines showing. How we draw the P from its nested squares.'),
+ ('parsers','Context.dev · Parsers','https://posts.design/m/yahia-bakour-parsers-2026-10-27','A tiny centred lockup with huge space around it: the end card.'),
+ ('pump','Pump.fun · Custom Pairs','https://posts.design/m/pump-fun-custom-pairs-2026-09-09','The phone rises out of a soft colour floor: light pools under the product, no edges.'),
+ ('pulsar','Pulsar Money','https://posts.design/m/ulsar-money-streak-actually-rewarded-2026-09-30','A hand holds a real phone on warm wood: the human, daytime close.'),
+ ('figma','Figma · one click wonder','https://posts.design/m/figma-your-one-click-wonder-2026-11-06','A real photo in a rounded window with its selection handles: photos as product objects.'),
+ ('grok_00','Grok Bot · phone calls','https://posts.design/m/grok-bot-can-now-make-phone-calls-2026-11-04','One grey pill and a tiny avatar: a message is the whole frame.'),
+ ('grokupd','Grok Bot · updates','https://posts.design/m/a-few-quality-of-life-updates-to-grok-2026-12-04','One plain grotesk sentence in the middle of white. Nothing else.'),
+ ('paperdone','Paper','https://posts.design/m/stephen-haney-paper-has-something-special-to-share-2026-08-11','The line sits above the real UI it describes: "so you can get more done".'),
+ ('papermcp','Paper · Remote MCP','https://posts.design/m/stephen-haney-good-morning-2026-11-16','A dot pattern grows from one corner: a calm texture of many small things.'),
 ]
+BEATS = [
+ (1,'0–3','"It\'s 11:48 pm."','Open on 11:48 filling the frame, then pull back to one phone on cool night-blue paper. The badge counts up.','ours/t0.10.jpg',[('avici_00','Avici: one device, lots of space'),('pump','Pump.fun: light pools under the phone')],'built'),
+ (2,'3–7','"Still taking orders on WhatsApp."','The phone, alone. Orders drop in one at a time; five you can read float out beside it.','ours/t6.60.jpg',[('grok_01','Grok Bot: pills one at a time'),('grok_00','Grok Bot: one message is the frame')],'built'),
+ (3,'7–11','"Still copying it all into a spreadsheet."','Notebook scraps and cells crowd in. The scraps crumple as they pile up.','ours/t10.50.jpg',[('matt_00','Matt: paper that crumples')],'built'),
+ (4,'11–15','"Your business grew. The way you run it didn\'t."','The room turns warm amber. The sentence stands alone; an amber squiggle draws under "didn\'t".','ours/t13.60.jpg',[('gran_00','Granola: one serif line alone')],'built'),
+ (5,'15–18','"Every new customer means another late night."','The mess crams to every edge; the centre clears for a giant serif 12:31 (the clock jumps from 11:48).','refs/pcb_00.jpg',[('pcb_00','HeyPCB: crowd around a calm centre')],'to build'),
+ (6,'18–21','"We\'ve seen it in businesses all over Lagos."','Pull out: the phone is one of many owners, faces stacked into one pill (+40); the line reads "all over [Lagos]" with the pill inside it.','refs/sketch_00.jpg',[('sketch_00','Sketch: faces stacked, +6'),('allo','Allo: a pill inside the sentence')],'to build'),
+ (7,'21–26','"Padding finds what\'s slowing you down, and builds the system to fix it."','Signature: Padding\'s nested squares open like the folder; every scrap slides in and lands as a card in three rows. Amber drains to white.','ours/t16.90.jpg',[('adi_00','Adi: the mess gets a home'),('papermcp','Paper: dots of many small things')],'built'),
+ (8,'26–30','"Orders in one place. Stock that counts itself. Numbers that agree."','"Orders. Stock. Money." stacked left, the real card right; then a fixed line with a swapped word; one green tick when the numbers agree.','ours/t18.90.jpg',[('moneygram','MoneyGram: three stacked words'),('fin_07','Fin: fixed line, swapped word'),('paperdone','Paper: the line above the UI')],'built'),
+ (9,'30–33','"So you can grow your business. And go home at six."','The phone face down on warm paper, 6:02 pm, soft daylight shadows.','refs/perp_00.jpg',[('pulsar','Pulsar: a hand, a real phone, daytime'),('perp_00','Perplexity: the calm paper close')],'to build'),
+ (10,'33–36','"Book a free 30-minute briefing. padding.tech"','The squares draw the P with its measurement lines, it turns 3D inside the sentence "Meet [P] Padding", a ghost serif word behind; it ends as a tiny lockup, the CTA pill and padding.tech in huge space.','refs/fin4_01.jpg',[('seedream','Seedream: "Meet [P] Padding"'),('modal','Modal: the mark drawn with its lines'),('fin4_01','Fin 4: ghost word behind the 3D mark'),('parsers','Parsers: tiny lockup, huge space')],'to build'),
+]
+tiles2 = ''.join(f'''<figure class="ref"><img src="refs/{k}.jpg"><figcaption><b>{t}</b><span>{s}</span><a href="{u}">posts.design</a></figcaption></figure>''' for k,t,u,s in REFS2)
 tiles = ''.join(f'''<figure class="ref"><img src="refs/{k}.jpg"><figcaption><b>{t}</b><span>{s}</span><a href="{u}">posts.design</a></figcaption></figure>''' for k,t,u,s in REFS)
 beats = ''
-for i,(n,tm,vo,act,img,ref,steal,st) in enumerate(BEATS):
+for i,(n,tm,vo,act,img,steals,st) in enumerate(BEATS):
     side = 'l' if i%2==0 else 'r'
     ph = '' if st=='built' else '<i class="ph">reference shown · our frame to build</i>'
     beats += f'''<section class="beat {side}"><div class="stop">{n}</div>
 <div class="frame"><img src="{img}">{ph}</div>
 <div class="txt"><div class="time">{tm} s · <span class="st {st.replace(' ','')}">{st}</span></div><h3>{vo}</h3><p>{act}</p>
-<div class="steal"><img src="refs/{ref}.jpg"><span>Stolen from<br><b>{steal}</b></span></div></div></section>'''
+<div class="steals">'''+''.join(f'<div class="steal"><img src="refs/{r}.jpg"><span>Stolen from<br><b>{w}</b></span></div>' for r,w in steals)+'''</div></div></section>'''
 html = f'''<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Padding stealboard</title><style>
 @font-face{{font-family:NR;src:url(../assets/fonts/Newsreader.ttf);font-weight:200 800}}
 @font-face{{font-family:HG;src:url(../assets/fonts/HankenGrotesk.ttf);font-weight:100 900}}
@@ -59,7 +74,7 @@ h1{{font:400 92px/1 NR;letter-spacing:-.02em;margin:18px 0 22px}}h2{{font:400 56
 .time{{font:600 14px HG;letter-spacing:.06em;color:var(--graphite)}}.st{{padding:3px 10px;border-radius:99px;margin-left:6px;font-size:12px;text-transform:uppercase;letter-spacing:.1em}}
 .st.built{{background:#e2efe6;color:#1e7b4f}}.st.tobuild{{background:#f3e5cc;color:var(--amber)}}
 h3{{font:400 38px/1.15 NR;margin:12px 0 14px;letter-spacing:-.01em}}.txt p{{font-size:18px;color:var(--graphite);margin:0 0 22px}}
-.steal{{display:inline-flex;gap:14px;align-items:center;text-align:left;background:#fbfaf6;border:1px solid var(--line);border-radius:14px;padding:10px 16px 10px 10px;font-size:14px;color:var(--graphite)}}
+.steals{{display:flex;flex-wrap:wrap;gap:10px}}.beat.r .steals{{justify-content:flex-end}}.steal{{display:inline-flex;gap:14px;align-items:center;text-align:left;background:#fbfaf6;border:1px solid var(--line);border-radius:14px;padding:10px 16px 10px 10px;font-size:14px;color:var(--graphite)}}
 .steal img{{width:96px;height:64px;object-fit:cover;border-radius:8px}}.steal b{{color:var(--ink)}}
 .end{{text-align:center;font:400 30px NR;color:var(--graphite);margin-top:40px}}
 @media(max-width:860px){{main{{padding:64px 16px}}h1{{font-size:56px}}.map:before{{left:22px}}.beat{{grid-template-columns:1fr;gap:24px;padding-left:52px}}.beat.r .frame{{order:0}}.beat.r .txt{{text-align:left}}.stop{{left:22px;top:0;transform:translate(-50%,0)}}.frame{{width:100%}}}}
@@ -68,8 +83,10 @@ h3{{font:400 38px/1.15 NR;margin:12px 0 14px;letter-spacing:-.01em}}.txt p{{font
 <h1>11:48 pm</h1>
 <p class="lede">The mood we steal from: one object on warm, light paper, plenty of room, a serif voice, and the product as the only hero. Everything below was pulled from posts.design. We take how each one moves and breathes, never its shots or its brand.</p>
 <div class="rules"><span>One object per frame</span><span>Warm paper, never a gradient</span><span>Serif voice, grotesk UI</span><span>Type and picture take turns</span><span>Room = the answer</span><span>Amber = strain, green = one tick</span></div>
-<h2>The mood board</h2><p class="lede">Twelve frames, and the one thing we take from each.</p>
+<h2>The mood board</h2><p class="lede">Round one: twelve frames, and the one thing we take from each.</p>
 <div class="board">{tiles}</div>
+<h2>Round two: your picks</h2><p class="lede">The twelve you added. They give us the pill inside the sentence, the object as a word, three stacked words, and the tiny lockup in huge space.</p>
+<div class="board">{tiles2}</div>
 <h2>The storyboard</h2><p class="lede">One continuous take on one sheet of paper; the dashed line is the camera's route. Green beats are already rendered from our film; amber beats show the reference until we build them.</p>
 <div class="map">{beats}</div>
 <p class="end">Room to grow.</p>
