@@ -480,6 +480,18 @@ It never cuts. The reference's arc:
 - **Voice-led:** the screen types the voiceover's own words in step with it; voice ~6 dB over the music until the logo,
   then level; the voice rests only for the integrations wheel and the end card.
 
+
+### 3.9 (M) Type over a busy photo, the logo alone, fonts (approved by the user on Padding)
+- **Type over a busy photo:** the photo recedes when the type speaks. On the frame the line arrives it steps darker and
+  softer in one-frame steps (blur 0 → ~7 px, brightness 1 → 0.68 over 3 frames), and a soft edgeless dark pool
+  (radial, ~50 % at the centre, no box, no edge) sits behind the words. White type; waiting ghost words a muted
+  mauve-grey (#a99ea6), clearly behind the inked ones. When the line cuts, the photo is sharp again.
+- **The logo alone on screen** builds tiny like the reference (mark bars, then letters, 2 frames each) but at 1.5 × the
+  reference size: 60–66 px high at 1080p, the URL under it in the sans at 36 px.
+- **Fonts:** the reference's own. Marklo = Kalice Regular (serif voice; Margot Lévêque, commercial: the user supplies
+  the file, kept out of git at videos/<film>/assets/fonts/Kalice-Regular.ttf) + Geist (sans and UI, SIL OFL).
+- **Format:** 16:9, 1920 × 1080, when the reference is 16:9 (the user rejected a 4:5 version of a 16:9 reference).
+
 ## 4. The devices (DEVICES.md card format)
 
 ### RL1. Stepped pixel halo (focus)

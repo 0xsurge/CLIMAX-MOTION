@@ -13,7 +13,10 @@ out of the feedback. Apply them as principles for every brand, not as a template
   as it is.
 
 ## Type and text
-- **No tiny text, ever.** Small labels are bold, large (36–52 px at 1080p) and in a real designer face. The Obi reel
+- **Type size follows the reference (user, Padding).** When a film copies a reference, measure its type and match it
+  (Padding/Marklo at 1080p: serif voice 64 px, centre lines 50 px, text on photos 44 px, one big line 70–72 px, sans 50 px);
+  the user rejected type that was bigger than the reference. A logo alone on screen is 50 % bigger than the reference's
+  tiny lockup (60–66 px high at 1080p, URL 36 px). Otherwise labels are bold and readable in a real designer face. The Obi reel
   used **Satoshi** from Fontshare, which is free for commercial use. Never use small spaced-out monospace caps; they
   read as AI filler.
 - **No filler captions or counters:** no "1 of 6", no "Selected work", no "Brand · Product film" lines under the frames.

@@ -10,6 +10,11 @@ stays the same is the **strategy** that finds those things, the **quality bar**,
 the Sterling film's palette, chrome, sweep or structure into another brand by default. Re-derive everything from the
 new brand's meaning. A choice is right when you can say *why it means this brand*, not because it worked last time.
 
+**Exception (user rule, Padding 2026-12-12): when the user gives a reference and asks to copy it, copy it.** Reverse
+engineer it frame by frame and match its grammar exactly: type sizes, fonts (the reference's own: Marklo = Kalice +
+Geist), how text enters and leaves, jump cuts, transitions, light, mosaic, rooms, camera and the class and timing of its
+sound effects (taken from it, SOUND.md). Only the content (copy, photos, UI, logo) becomes the brand's.
+
 How this file is laid out:
 - **Part A:** what never changes.
 - **Part B:** the formula, one step per decision, each with its principle, the questions to answer, the options and a
