@@ -158,8 +158,7 @@ Then run the **self-check** (rune-labs STORYBOARD §11 + the uniqueness test on 
   macro word.
 - **Surprise once per chapter.** Each chapter gets one moment the viewer did not predict (a scale jump, a material
   change, a screen that becomes the world).
-- **Borrow grammar, never shots.** Reference films teach how; the brand decides what. Exception: when the user asks to
-  copy a reference, copy its grammar frame by frame (climax-launch SKILL.md, Padding rule).
+- **Borrow grammar, never shots.** Reference films teach how; the brand decides what.
 - **Respect what the user approved and banned.** CLAUDE.md, CRAFT.md, LUXURY.md and SOUND.md beat any idea, however good.
 - **Make it expensive.** Soft light over sharp vectors, one real 3D object, lit rooms, rich materials (LUXURY.md). If a
   still looks flat or sharp, it is not finished.

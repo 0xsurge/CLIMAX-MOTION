@@ -3,29 +3,21 @@
 These rules were approved on the Obi Igwe reel, and they come from the Notion concept-ad study
 (`videos/reference/sfx-study/STUDY.md`). The build is `videos/obi-reel/sound/make_audio.py`.
 
-## APPROVED SOUND RECIPE (the user, Padding "11:48 pm", 2026-12-12): use this by default
-The user approved every sound in Padding draft 11 ("everything in this video I like"). This replaces the older
-"no SFX at all" default and the blanket bans on whooshes, clicks and chimes. Build: `videos/padding/film3/sound/sfx_ref.py`.
-- **Effects come from the reference film, never from my own synthesis.** The user removed every sound I synthesized
-  ("the only thing I want to hear that you created is the voiceover"). Take the reference's own effects:
-  1. Split the reference's audio with Demucs (htdemucs; `runsep.py` patches torchaudio save/load to soundfile).
-  2. Remove its music by repetition (REPET-SIM on drums + bass + other, `sound/repet.py`): what does not repeat is the SFX.
-  3. Find each effect on a spectrogram, cut it (8 ms edges) and paste it on the moment in our film that does the same
-     job (logo blips on our logo pops, mosaic burst on our mosaic, cursor click on our click, ding on our room cut…).
-  Show the user a **sound sampler** (one video: every sound numbered, alone, over its frame) so they can pick by ear.
-- **Every word that appears gets a sound:** one short bright burst (Padding #4, from the Marklo hook, ref 2.15–2.85 s:
-  four ~0.08 s bursts that take turns), one per word and per backspace step; the whole burst clip on typing runs,
-  counters, scrolling lists, logo builds and URL typing.
-- **Every sentence that types gets a chime** on its first word (Padding #12, the Marklo logo chime, ref 14.70–15.35 s).
-- **Disliked:** the reference's rapid typing-keystroke texture (one click every 2 frames) as the word sound; my own
-  synthesized pops, ticks, clicks, whooshes and end sounds.
-- **Music:** the user's chosen song, **started from its very first second** (never cut in from the middle), faded out
-  over the last 1.7 s. If the song has a singer under a voiceover, remove the voice with Demucs (`--two-stems vocals`,
-  keep `no_vocals`) and check the leftover voice is under −45 dB. Level: `mix.py --music-gain 0.6 --duck-ratio 3`
-  (music clearly heard under the voice). Mix to −14 LUFS.
-- The specific files in `banned-sounds/` (my synthesized soft pop, tap click, whoosh, the TikTok end sound and the
-  i'llTip v11 effects layer) stay banned, with anything that sounds like them. Never cut a platform sign-off sound
-  from the end of a reference. Never loop a short intro to fill time.
+## BANNED SOUNDS (the user's permanent rule, i'llTip, 2026-12-09): never use these in any film
+The user listened to each sound on its own and banned these "in any motion design video I'm making, ever". The exact
+files are in `banned-sounds/`. Listen to them before choosing any effect, and never use anything that sounds like them:
+- **1-soft-pop:** a short, bright pop/click on words or captions (the "word pop").
+- **3-tap-click:** a short airy click on button taps.
+- **5-whoosh:** any air pass, swish or whoosh on camera moves or transitions, however soft or low-passed (the user hears
+  it as a harsh "dash"). This replaces every earlier rule that allowed soft air passes or whip whooshes.
+- **7-tiktok-end-sound:** platform logo or end-card sounds (TikTok, Instagram, CapCut). Never cut sound from the end of
+  a reference video; that is where platforms put their sign-off sound.
+- **film-v11-sfx-only:** the whole i'llTip v11 effects layer (pops on caption starts, tap clicks, thumps on slams and
+  scene changes, all in one layer). Effects layers like this are rejected.
+- Also from the same round: a fast hi-hat or tick running through the music (a hit every ~0.16 s) reads as "dash dash
+  dash"; never loop a short intro to fill time (the user hears the repeat).
+- Default from now on: **no sound effects at all** unless the user asks for a specific one and approves it by ear.
+  Music and voiceover carry the film.
 
 ## Layers, from the bottom up
 1. **Music.** It is always a licensed or royalty-free track. The user picks it by ear, and often supplies their own.
@@ -34,10 +26,10 @@ The user approved every sound in Padding draft 11 ("everything in this video I l
      tracks in the same style instead.
    - **Choose it by the user's taste, not by measurement alone.** A Mixkit piano that matched a reference on tempo and
      brightness was still rejected ("I hate the song"). Offer options with previews, or wait for the user's track.
-   - Start it from the song's very first second (user rule, Padding) and fade it out over the last 1.6–1.8 s.
+   - Cut it so its lift lands on the hero moment (in the Obi reel, the name), with a 1.6–1.8 s fade-out.
 2. **Drone bed.** A low, sustained drone under the whole film, from the SFX pack. Fade it in over 2.5 s and out over
    2 s, at a low gain (about 0.22 in make_audio), so it is felt, not heard.
-3. **The motion layer (SUPERSEDED by the approved recipe above).** Old notes, kept for history:
+3. **The motion layer (SUPERSEDED by the banned list above: do not use word pops, air passes, whooshes or tap clicks).** Old notes, kept for history:
    - **A soft pop on every word that lands:** a short sine drop from about 850 Hz in 50 ms, plus a tiny noise tick, at
      about 0.07 gain. Pan it slightly per word.
    - **A soft air pass on every carrier transition:** a short sweep, low-passed at about 5.2 kHz and high-passed at
@@ -56,7 +48,7 @@ The user approved every sound in Padding draft 11 ("everything in this video I l
    - Taps while text is typed.
 5. **Voiceover**, on top, with the music ducked under it (`mix.py --vo`).
 
-**Allowed (Padding):** a chime on every typed sentence, taken from the reference. Still never a melody of notes that follows motion or light.
+**Never:** tonal, chime or melodic notes that follow motion or light.
 
 **Loudness:** `mix.py` normalises the mix to −14 LUFS. The motion layer must stay under the music and the voice.
 

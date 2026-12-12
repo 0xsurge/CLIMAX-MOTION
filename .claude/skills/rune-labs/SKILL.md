@@ -492,6 +492,47 @@ It never cuts. The reference's arc:
   the file, kept out of git at videos/<film>/assets/fonts/Kalice-Regular.ttf) + Geist (sans and UI, SIL OFL).
 - **Format:** 16:9, 1920 × 1080, when the reference is 16:9 (the user rejected a 4:5 version of a 16:9 reference).
 
+### 3.10 (M) The Padding text rules (approved by the user on Padding "11:48 pm", draft 11; code: videos/padding/film3/film.js `sline`)
+Everything about the text in that film, in one place. Use it whenever a film uses this text style.
+- **Faces and weight:** serif voice Kalice Regular (fallback Newsreader 340) for every spoken line; Geist 500 for the
+  sans lines (the grid room) and all UI labels. One serif, one sans; no third face.
+- **Sizes at 1080p (measured from Marklo × 1.687):** centred hook and closing lines 64 px; centre lines in a room 50 px;
+  lines over photos 44 px; top-left serif lists 42 px; the one big line 72 px with its small lead-in at 30 px
+  ("The way you" / "run it didn't."); the gathering cloud line 60 px; sans line 50 px; logo alone 60–66 px high;
+  URL 36 px.
+- **Layout:** a line is one centred group (it re-centres on the frame each word appears) or left-aligned at a fixed
+  x in the brown room (x 150, lines 66 px apart). Text never sits on a face in a photo; over photos it goes to the calm
+  side (wall, sky). One line speaks at a time.
+- **How a word arrives (jump cuts, §3.8):** appears whole off the line by ±0.6–0.75 em (up or down, never sideways), in
+  the room's pale tint → holds 4 frames → one half-way frame → on the line → inks pale, 50 %, full in one-frame steps.
+  Clock quantised to 30 fps (qt, stepTo): nothing glides, nothing fades.
+- **Ghost lines (over photos, second lines):** the coming words wait pale in their exact slots and ink in place, in
+  order, on the voice. Pale tints: lavender #8f98c2 on paper, rose #e7aecb then cream #ede6d6 on brown, sage #a9b8ad on
+  the developed photo, mauve-grey #a99ea6 on the receded market photo, pink #efc4dc for the gathering cloud.
+- **Patch carriers on key words** ("pm.", "WhatsApp,", "night.", "itself.", "six."): a blurred two-pastel rectangle
+  jumps in from the frame edge on twos (3 held positions over 8 frames), the word shows white inside it, the patch is
+  cut away in one frame, the word is left slightly soft for 2 frames, then inks.
+- **Italic flicker:** on one word per line at most ("11:48", "grew.", "didn't.", "Lagos."): one or two letters turn
+  italic from 6 to 27 frames after landing.
+- **The hand mark:** a cursive loop-dash (prolate trochoid, ~5 loops, lead-in and tail) under the key word, drawn left
+  to right in 10 frames, in the room's hand colour (pink #d68fb4 on paper, cream on brown, white on photos, rose under
+  "didn't."). It stays until the line cuts.
+- **Sans line with inline apps:** words step in with the ink steps; real app discs (notebook, WhatsApp, Excel,
+  Sheets) pop in overlapping inside the sentence; the line then backspaces one item every 0.1 s from the right.
+- **Gathering cloud:** the words wait scattered as pale pink ghosts, each snaps into the line on its word; an inline
+  glyph of three gradient squares pushes the line apart, then the words cut and the glyph splits in 2-frame steps.
+- **Two-line list (brown room):** line 1 builds by jump cuts; line 2 waits as ghosts in place and inks on the voice.
+- **Text over a busy photo:** the photo recedes (§3.9): darker and softer in one-frame steps, a soft edgeless shade
+  behind the words.
+- **The logo and URL type:** the mark's bars arrive one per 2 frames, then the name is revealed letter by letter (2
+  frames each); padding.tech types one letter per 2 frames under it.
+- **Exits:** the line is cut on the exact frame the next line or room arrives. No fade, no overlap, ever.
+- **Camera with text:** locked while a line builds; it moves only in short camMove bursts between lines.
+- **Sound for the text (this film's approved sound):** one short bright burst on every word as it appears and on every
+  backspace step (the four bursts of Padding sound #4, taken from the Marklo reference, take turns); a chime on the first
+  word of every sentence (Padding sound #12, the Marklo logo chime); the whole burst clip on the logo build and the URL
+  typing. Never the rapid typing-keystroke texture (the user removed it). Build: videos/padding/film3/sound/sfx_ref.py.
+
 ## 4. The devices (DEVICES.md card format)
 
 ### RL1. Stepped pixel halo (focus)
