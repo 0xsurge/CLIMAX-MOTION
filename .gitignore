@@ -53,3 +53,6 @@ videos/illtip-film/music_opts/*.mp3
 videos/illtip-film/sfx/*.mp3
 videos/illtip-film/sfx/*.wav
 videos/*/*/renders/
+videos/padding/moodboard/refs/
+videos/padding/moodboard/ours/
+videos/padding/moodboard/*.png

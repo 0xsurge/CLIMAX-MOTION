@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Padding stealboard</title><style>
+@font-face{font-family:NR;src:url(../assets/fonts/Newsreader.ttf);font-weight:200 800}
+@font-face{font-family:HG;src:url(../assets/fonts/HankenGrotesk.ttf);font-weight:100 900}
+:root{--paper:#f4f1ea;--ink:#0b0c0e;--graphite:#55565a;--amber:#9a5b00;--line:#ddd7cb}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.5 HG,system-ui,sans-serif}
+main{max-width:1320px;margin:0 auto;padding:110px 56px 140px}
+.kick{font:600 13px HG;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+h1{font:400 92px/1 NR;letter-spacing:-.02em;margin:18px 0 22px}h2{font:400 56px/1.05 NR;margin:150px 0 14px;letter-spacing:-.01em}
+.lede{font:400 24px/1.45 NR;color:var(--graphite);max-width:760px}
+.rules{display:flex;flex-wrap:wrap;gap:10px;margin:34px 0 0}.rules span{border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:15px;background:#fbfaf6}
+.board{columns:4 290px;column-gap:22px;margin-top:56px}
+.ref{break-inside:avoid;margin:0 0 22px;background:#fbfaf6;border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 18px 40px -26px rgba(40,30,10,.35)}
+.ref img{width:100%;display:block}.ref figcaption{padding:14px 16px 16px;font-size:15px;color:var(--graphite)}.ref b{display:block;color:var(--ink);font-weight:700;margin-bottom:4px}
+.ref a{display:inline-block;margin-top:8px;font-size:13px;color:var(--amber)}
+.map{position:relative;margin-top:80px}
+.map:before{content:"";position:absolute;left:50%;top:40px;bottom:40px;border-left:2px dashed #d8b98a}
+.beat{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;margin-bottom:120px}
+.beat.r .frame{order:2}
+.stop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 17px HG;z-index:2;box-shadow:0 0 0 8px var(--paper)}
+.frame{position:relative;justify-self:center;width:400px}.frame img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;display:block;box-shadow:0 30px 60px -34px rgba(40,30,10,.5)}
+.ph{position:absolute;left:14px;bottom:14px;background:rgba(11,12,14,.78);color:#fff;font:500 13px HG;padding:6px 12px;border-radius:99px;font-style:normal}
+.beat.l .txt{padding-left:20px}.beat.r .txt{padding-right:20px;text-align:right}
+.time{font:600 14px HG;letter-spacing:.06em;color:var(--graphite)}.st{padding:3px 10px;border-radius:99px;margin-left:6px;font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+.st.built{background:#e2efe6;color:#1e7b4f}.st.tobuild{background:#f3e5cc;color:var(--amber)}
+h3{font:400 38px/1.15 NR;margin:12px 0 14px;letter-spacing:-.01em}.txt p{font-size:18px;color:var(--graphite);margin:0 0 22px}
+.steal{display:inline-flex;gap:14px;align-items:center;text-align:left;background:#fbfaf6;border:1px solid var(--line);border-radius:14px;padding:10px 16px 10px 10px;font-size:14px;color:var(--graphite)}
+.steal img{width:96px;height:64px;object-fit:cover;border-radius:8px}.steal b{color:var(--ink)}
+.end{text-align:center;font:400 30px NR;color:var(--graphite);margin-top:40px}
+@media(max-width:860px){main{padding:64px 16px}h1{font-size:56px}.map:before{left:22px}.beat{grid-template-columns:1fr;gap:24px;padding-left:52px}.beat.r .frame{order:0}.beat.r .txt{text-align:left}.stop{left:22px;top:0;transform:translate(-50%,0)}.frame{width:100%}}
+</style></head><body><main>
+<div class="kick">Padding Technologies · Option B · stealboard</div>
+<h1>11:48 pm</h1>
+<p class="lede">The mood we steal from: one object on warm, light paper, plenty of room, a serif voice, and the product as the only hero. Everything below was pulled from posts.design. We take how each one moves and breathes, never its shots or its brand.</p>
+<div class="rules"><span>One object per frame</span><span>Warm paper, never a gradient</span><span>Serif voice, grotesk UI</span><span>Type and picture take turns</span><span>Room = the answer</span><span>Amber = strain, green = one tick</span></div>
+<h2>The mood board</h2><p class="lede">Twelve frames, and the one thing we take from each.</p>
+<div class="board"><figure class="ref"><img src="refs/gran_00.jpg"><figcaption><b>Granola · follow ups</b><span>One serif sentence alone on warm paper, then the UI. Type and picture take turns. Same 4:5 shape as ours.</span><a href="https://posts.design/m/granola-it-s-easy-for-follow-ups-to-2026-07-08">posts.design</a></figcaption></figure><figure class="ref"><img src="refs/gran_01.jpg"><figcaption><b>Granola · follow ups</b><span>A single real card over a photo: the product is one object, never a screen dump.</span><a href="https://posts.design/m/granola-it-s-easy-for-follow-ups-to-2026-07-08">posts.design</a></figcaption></figure><figure class="ref"><img src="refs/fin_02.jpg"><figcaption><b>Fin · motion concept</b><span>Serif words and UI share the frame: words left, object right.</span><a href="https://posts.design/m/andrew-created-a-motion-concept-for-fin-ai-2026-11-04">posts.design</a></figcaption></figure><figure class="ref"><img src="refs/fin_07.jpg"><figcaption><b>Fin · motion concept</b><span>A fixed sentence, a swapped word: "Connect Fin to [Slack / Shopify / Stripe]".</span><a href="https://posts.design/m/andrew-created-a-motion-concept-for-fin-ai-2026-11-04">posts.design</a></figcaption></figure><figure class="ref"><img src="refs/adi_00.jpg"><figcaption><b>Adi · document folder</b><span>One object on white. Loose papers slide into it and it closes: the mess gets a home.</span><a href="https://posts.design/m/adi-clean-document-folder-animation-2026-08-01">posts.design</a></figcaption></figure><figure class="ref"><img src="refs/avici_00.jpg"><figcaption><b>Avici · foldable phone</b><span>One device, huge white space, a soft contact shadow. Nothing else in frame.</span><a href="https://posts.design/m/avici-interesting-2026-09-10">posts.design</a></figcaption></figure><figure class="ref"><img src="refs/grok_01.jpg"><figcaption><b>Grok Bot · phone calls</b><span>Pill messages land one at a time on white, readable at phone size.</span><a href="https://posts.design/m/grok-bot-can-now-make-phone-calls-2026-11-04">posts.design</a></figcaption></figure><figure class="ref"><img src="refs/matt_00.jpg"><figcaption><b>Matt · crumpled paper</b><span>Paper as a material: notes crumple under pressure and unfold flat again.</span><a href="https://posts.design/m/matt-turned-an-image-into-a-crumpled-piece-2026-10-19">posts.design</a></figcaption></figure><figure class="ref"><img src="refs/pcb_00.jpg"><figcaption><b>HeyPCB · 40,000+</b><span>A dense crowd to every edge around one calm white centre with a giant serif number.</span><a href="https://posts.design/m/heypcb-40-000-open-source-pcbs-2026-11-29">posts.design</a></figcaption></figure><figure class="ref"><img src="refs/fin4_01.jpg"><figcaption><b>Fin 4</b><span>A ghost serif word behind one 3D object; small text bottom left. 4:5.</span><a href="https://posts.design/m/fin-4-brings-major-upgrades-to-every-part-2026-10-09">posts.design</a></figcaption></figure><figure class="ref"><img src="refs/perp_00.jpg"><figcaption><b>Perplexity · Frontier Research</b><span>Serif lockup on paper, quiet lines of text around it: the calm close.</span><a href="https://posts.design/m/we-re-launching-perplexity-frontier-research-2026-11-16">posts.design</a></figcaption></figure><figure class="ref"><img src="refs/sketch_00.jpg"><figcaption><b>Sketch · stacks</b><span>Faces stacked into one pill, "+6": many customers read as one shape.</span><a href="https://posts.design/m/sketch-when-we-shipped-stacks-last-year-the-2026-09-23">posts.design</a></figcaption></figure></div>
+<h2>The storyboard</h2><p class="lede">One continuous take on one sheet of paper; the dashed line is the camera's route. Green beats are already rendered from our film; amber beats show the reference until we build them.</p>
+<div class="map"><section class="beat l"><div class="stop">1</div>
+<div class="frame"><img src="ours/t0.10.jpg"></div>
+<div class="txt"><div class="time">0–3 s · <span class="st built">built</span></div><h3>"It's 11:48 pm."</h3><p>Open on 11:48 filling the frame, then pull back to one phone on cool night-blue paper. The badge counts up.</p>
+<div class="steal"><img src="refs/avici_00.jpg"><span>Stolen from<br><b>Avici: one device, lots of space</b></span></div></div></section><section class="beat r"><div class="stop">2</div>
+<div class="frame"><img src="ours/t6.60.jpg"></div>
+<div class="txt"><div class="time">3–7 s · <span class="st built">built</span></div><h3>"Still taking orders on WhatsApp."</h3><p>The phone, alone. Orders drop in one at a time; five you can read float out beside it.</p>
+<div class="steal"><img src="refs/grok_01.jpg"><span>Stolen from<br><b>Grok Bot: pills one at a time</b></span></div></div></section><section class="beat l"><div class="stop">3</div>
+<div class="frame"><img src="ours/t10.50.jpg"></div>
+<div class="txt"><div class="time">7–11 s · <span class="st built">built</span></div><h3>"Still copying it all into a spreadsheet."</h3><p>Notebook scraps and cells crowd in. The scraps crumple as they pile up.</p>
+<div class="steal"><img src="refs/matt_00.jpg"><span>Stolen from<br><b>Matt: paper that crumples</b></span></div></div></section><section class="beat r"><div class="stop">4</div>
+<div class="frame"><img src="ours/t13.60.jpg"></div>
+<div class="txt"><div class="time">11–15 s · <span class="st built">built</span></div><h3>"Your business grew. The way you run it didn't."</h3><p>The room turns warm amber. The sentence stands alone; an amber squiggle draws under "didn't".</p>
+<div class="steal"><img src="refs/gran_00.jpg"><span>Stolen from<br><b>Granola: one serif line alone</b></span></div></div></section><section class="beat l"><div class="stop">5</div>
+<div class="frame"><img src="refs/pcb_00.jpg"><i class="ph">reference shown · our frame to build</i></div>
+<div class="txt"><div class="time">15–18 s · <span class="st tobuild">to build</span></div><h3>"Every new customer means another late night."</h3><p>The mess crams to every edge; the centre clears for a giant serif 12:31 (the clock jumps from 11:48).</p>
+<div class="steal"><img src="refs/pcb_00.jpg"><span>Stolen from<br><b>HeyPCB: crowd around a calm centre</b></span></div></div></section><section class="beat r"><div class="stop">6</div>
+<div class="frame"><img src="refs/sketch_00.jpg"><i class="ph">reference shown · our frame to build</i></div>
+<div class="txt"><div class="time">18–21 s · <span class="st tobuild">to build</span></div><h3>"We've seen it in businesses all over Lagos."</h3><p>Pull out: the phone is one of many owners, faces stacked into pills, every phone at midnight.</p>
+<div class="steal"><img src="refs/sketch_00.jpg"><span>Stolen from<br><b>Sketch: faces stacked, +6</b></span></div></div></section><section class="beat l"><div class="stop">7</div>
+<div class="frame"><img src="ours/t16.90.jpg"></div>
+<div class="txt"><div class="time">21–26 s · <span class="st built">built</span></div><h3>"Padding finds what's slowing you down, and builds the system to fix it."</h3><p>Signature: Padding's nested squares open like the folder; every scrap slides in and lands as a card in three rows. Amber drains to white.</p>
+<div class="steal"><img src="refs/adi_00.jpg"><span>Stolen from<br><b>Adi: the mess gets a home</b></span></div></div></section><section class="beat r"><div class="stop">8</div>
+<div class="frame"><img src="ours/t18.90.jpg"></div>
+<div class="txt"><div class="time">26–30 s · <span class="st built">built</span></div><h3>"Orders in one place. Stock that counts itself. Numbers that agree."</h3><p>Words left, real UI right. A fixed sentence with a swapped word; one green tick when the numbers agree.</p>
+<div class="steal"><img src="refs/fin_07.jpg"><span>Stolen from<br><b>Fin: fixed line, swapped word</b></span></div></div></section><section class="beat l"><div class="stop">9</div>
+<div class="frame"><img src="refs/perp_00.jpg"><i class="ph">reference shown · our frame to build</i></div>
+<div class="txt"><div class="time">30–33 s · <span class="st tobuild">to build</span></div><h3>"So you can grow your business. And go home at six."</h3><p>The phone face down on warm paper, 6:02 pm, soft daylight shadows.</p>
+<div class="steal"><img src="refs/perp_00.jpg"><span>Stolen from<br><b>Perplexity: the calm paper close</b></span></div></div></section><section class="beat r"><div class="stop">10</div>
+<div class="frame"><img src="refs/fin4_01.jpg"><i class="ph">reference shown · our frame to build</i></div>
+<div class="txt"><div class="time">33–36 s · <span class="st tobuild">to build</span></div><h3>"Book a free 30-minute briefing. padding.tech"</h3><p>The squares nest into the 3D P mark, a ghost "Padding" in serif behind it, the CTA pill and padding.tech below.</p>
+<div class="steal"><img src="refs/fin4_01.jpg"><span>Stolen from<br><b>Fin 4: ghost word behind one 3D object</b></span></div></div></section></div>
+<p class="end">Room to grow.</p>
+</main></body></html>
