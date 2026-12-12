@@ -10,7 +10,7 @@ const ss = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const cv = document.getElementById('c'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
 
-const INK = '#0b0c0e', PAPER = '#ffffff', LINE = '#d9dce1', GRAPHITE = '#2a2d33', STEEL = '#6a707b', GREEN = '#1e7b4f', MIST = '#f1f2f4';
+const AMBER = '#9a5b00', WARM = '#e8b874', INK = '#0b0c0e', PAPER = '#ffffff', LINE = '#d9dce1', GRAPHITE = '#2a2d33', STEEL = '#6a707b', GREEN = '#1e7b4f', MIST = '#f1f2f4';
 const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2))); };
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const rgbm = (a, b, u, al = 1) => { const A = hex(a), B = hex(b); return `rgba(${lerp(A[0], B[0], u) | 0},${lerp(A[1], B[1], u) | 0},${lerp(A[2], B[2], u) | 0},${al})`; };
@@ -21,7 +21,7 @@ function cover(g, img, x, y, w, h, fx = .5, fy = .5) { const s = Math.max(w / im
 // ---------- the phone ----------
 const POSTER = MODE === 'poster';
 const PH = POSTER ? { x: 540 - 230, y: 372, w: 460, h: 940 } : { x: 540 - 200, y: 380, w: 400, h: 820 };
-const ARR = [0, 1, 2, 3, 4, 5, 6, 7].map(i => 1.95 + i * 0.22);            // a new message every quarter second
+const ARR = [0, 1, 2, 3, 4, 5, 6, 7].map(i => 2.25 + i * 0.22);            // a new message every quarter second
 const MSG = [['Uche & Sons', 'when is restock?'], ['Ada Provisions', 'price for 10 bags?'], ['Tola Mart', 'abeg reply'], ['Kemi Foods', 'did you see my transfer?'],
   ['Bayo Stores', '20 cartons pls'], ['Kemi Foods', 'hello??'], ['Tola Mart', 'I need 8 cartons today'], ['Bayo Stores', 'how far with delivery?']];
 function drawPhone(g, t, P, contentA) {
@@ -80,15 +80,15 @@ const CW = 296, CH = 164, GAP = 26, LABH = 56, RGAP = 40;
 const gridW = 3 * CW + 2 * GAP, gridH = 3 * (LABH + CH) + 2 * RGAP;
 const gx0 = (W - gridW) / 2, gy0 = 380 + (H - 380 - 60 - gridH) / 2;
 CARDS.forEach((c, i) => { c.x = gx0 + (i % 3) * (CW + GAP); c.y = gy0 + c.row * (LABH + CH + RGAP) + LABH; c.w = CW; c.h = CH; });
-function drawCardFace(g, cd, a) {
+function drawCardFace(g, cd, a, dev = 1) {
   if (a <= 0) return; const { x, y, w, h } = cd;
   g.save(); g.globalAlpha = a; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   let tx = x + 26;
-  if (cd.img) { const s = h - 44; g.save(); rr(g, x + 22, y + 22, s, s, 14); g.clip(); cover(g, IMG[cd.img], x + 22, y + 22, s, s, cd.img === 'sacks' ? .38 : .5, .5); g.restore(); tx = x + 22 + s + 20; }
+  if (cd.img) { const s = 80; g.save(); rr(g, x + 20, y + 42, s, s, 14); g.clip(); cover(g, IMG[cd.img], x + 20, y + 42, s, s, cd.img === 'sacks' ? .38 : .5, .5);
+    if (dev < 1) { g.globalAlpha = a * (1 - dev) * .85; g.fillStyle = '#f6e3c6'; g.fillRect(x + 20, y + 42, s, s); g.globalAlpha = a; } g.restore(); tx = x + 20 + s + 16; }
   if (cd.ini) { const s = 72; g.fillStyle = MIST; rr(g, x + 22, y + 26, s, s, 14); g.fill(); g.fillStyle = INK; g.font = '700 28px HG'; g.textAlign = 'center'; g.fillText(cd.ini, x + 22 + s / 2, y + 26 + s / 2 + 10); g.textAlign = 'left'; tx = x + 22 + s + 18; }
-  g.fillStyle = INK; g.font = '700 31px HG'; g.fillText(cd.title, tx, y + 64, x + w - tx - 16);
-  g.fillStyle = GRAPHITE; g.font = `500 ${cd.row === 2 ? 34 : 27}px HG`; g.fillText(cd.sub, tx, y + (cd.row === 2 ? 112 : 104), x + w - tx - 16);
-  if (cd.pill) { g.font = '600 22px HG'; const pw = g.measureText(cd.pill).width + 28; g.strokeStyle = LINE; g.lineWidth = 2; rr(g, tx, y + 122, pw, 34, 17); g.stroke(); g.fillStyle = GRAPHITE; g.fillText(cd.pill, tx + 14, y + 146); }
+  g.fillStyle = INK; g.font = '700 34px HG'; g.fillText(cd.title, tx, y + 70, x + w - tx - 16);
+  g.fillStyle = GRAPHITE; g.font = '500 34px HG'; g.fillText(cd.sub, tx, y + 118, x + w - tx - 16);
   g.restore();
 }
 
@@ -112,8 +112,8 @@ function layoutMess() {
   const rest = []; CHATS.filter(([s]) => !READ.some(r => r[0] === s)).forEach(([s, c]) => rest.push(['chat', s, c]));
   NOTES.forEach(([s, c]) => rest.push(['note', s, c])); SHEET.forEach(([s, c]) => rest.push(['sheet', s, c]));
   rest.sort(() => R() - .5);
-  rest.forEach(([k, s, c], i) => { ctx.font = k === 'note' ? '600 38px Caveat' : k === 'chat' ? '500 26px HG' : '500 28px HG';
-    const w = k === 'chat' ? ctx.measureText(s).width + 48 : Math.max(k === 'note' ? 230 : 150, ctx.measureText(s).width + 56), h = k === 'note' ? 96 : k === 'chat' ? 66 : 74;
+  rest.forEach(([k, s, c], i) => { ctx.font = k === 'note' ? '600 38px Caveat' : k === 'chat' ? '500 32px HG' : '500 32px HG';
+    const w = k === 'chat' ? ctx.measureText(s).width + 48 : Math.max(k === 'note' ? 230 : 150, ctx.measureText(s).width + 56), h = k === 'note' ? 96 : k === 'chat' ? 70 : 74;
     ITEMS.push({ kind: k, crowd: true, text: s, card: c, t0: 9.8 + i * 0.05, ...place(w, h, -10) }); });
   ITEMS.forEach(it => { it.rot = (R() - .5) * (it.kind === 'chat' ? 0.05 : 0.12); it.ph = R() * 6.28;
     it.tm = 15.5 + 0.4 * Math.hypot(it.x + it.w / 2 - 540, it.y + it.h / 2 - 790) / 760; });
@@ -121,10 +121,10 @@ function layoutMess() {
 }
 function drawItemFace(g, it, x, y, w, h, a) {
   if (a <= 0) return; g.save(); g.globalAlpha *= a; g.textBaseline = 'middle'; g.textAlign = 'left';
-  if (it.kind === 'chat') { g.fillStyle = GRAPHITE; g.font = `500 ${it.big ? 30 : 26}px HG`; g.fillText(it.text, x + (it.big ? 28 : 24), y + h / 2 + 1, w - 40); }
+  if (it.kind === 'chat') { g.fillStyle = GRAPHITE; g.font = `500 ${it.big ? 30 : 32}px HG`; g.fillText(it.text, x + (it.big ? 28 : 24), y + h / 2 + 1, w - 40); }
   else if (it.kind === 'note') { g.strokeStyle = 'rgba(47,95,208,.16)'; g.lineWidth = 2; for (let k = 1; k < 3; k++) { g.beginPath(); g.moveTo(x + 14, y + k * h / 3 + 8); g.lineTo(x + w - 14, y + k * h / 3 + 8); g.stroke(); }
     g.fillStyle = '#1d2330'; g.font = '600 38px Caveat'; g.fillText(it.text, x + 24, y + h / 2 + 2, w - 40); }
-  else { g.fillStyle = it.text[0] === '#' || it.text[0] === '=' ? '#b3261e' : GRAPHITE; g.font = '500 28px HG'; g.fillText(it.text, x + 22, y + h / 2 + 1, w - 40); }
+  else { g.fillStyle = it.text[0] === '#' || it.text[0] === '=' ? '#b3261e' : GRAPHITE; g.font = '500 32px HG'; g.fillText(it.text, x + 22, y + h / 2 + 1, w - 40); }
   g.restore();
 }
 const ITEM_BG = { chat: '#ffffff', note: '#fbf8ef', sheet: '#ffffff' };
@@ -132,7 +132,7 @@ const ITEM_BG = { chat: '#ffffff', note: '#fbf8ef', sheet: '#ffffff' };
 // ---------- captions: they take turns with the picture ----------
 // a: the caption lands alone (the picture steps back) · f: it hands over (the caption steps back, the picture acts) · b: it leaves
 const CAPS = [
-  { a: 0.2, f: 1.7, b: 3.9, lines: [["It's 11:48 pm.", 0]] },
+  { a: 1.05, f: 2.15, b: 3.9, lines: [["It's 11:48 pm.", 0]] },
   { a: 4.1, f: 5.6, b: 7.9, lines: [['Still taking orders', 0], ['on WhatsApp.', 0]] },
   { a: 8.1, f: 9.6, b: 11.4, lines: [['Still copying it all', 0], ['into a spreadsheet.', 0]] },
   { a: 11.6, f: 99, g: 14.1, b: 13.9, lines: [['Your business grew.', 0], ["The way you run it didn't.", 1]] },
@@ -153,28 +153,40 @@ function drawCaption(g, cap, t) {
       const e = spring(t - ti, 'heavy'), o = spring(t - to, 'snappy');
       const al = clamp(e * 1.25) * (1 - clamp(o * 1.1)) * (1 - 0.6 * d); if (al <= 0.003) { x += ws[k] + sp; return; }
       g.save(); g.globalAlpha = al; const bl = 10 * (1 - e) + 10 * o + 1.6 * d; if (bl > 0.3) g.filter = `blur(${bl.toFixed(1)}px)`;
-      g.fillStyle = it ? GRAPHITE : INK; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+      g.fillStyle = rgbm(WARM, it ? GRAPHITE : INK, ss((t - ti - 0.05) / 0.35)); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
       g.fillText(w, x, y0 + li * lh + 30 * (1 - e) - 22 * o); g.restore();
+      if (w === "didn't.") squiggle(g, x, y0 + li * lh + 22, ws[k] - 14, t - (ti + 0.55), al);
       x += ws[k] + sp;
     });
   });
 }
 
+// a hand-drawn underline under the problem word, drawn on once
+function squiggle(g, x, y, w, u, al) {
+  const p = ss(u / 0.55); if (p <= 0 || al <= 0) return;
+  const R = mulberry32(48), pts = []; for (let i = 0; i <= 40; i++) { const f = i / 40; pts.push([x - 6 + f * (w + 12), y + 7 * Math.sin(f * 9.4) * (1 - .3 * f) + (R() - .5) * 2.2 + f * 4]); }
+  g.save(); g.globalAlpha = al; g.strokeStyle = AMBER; g.lineWidth = 5; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath();
+  const n = Math.max(1, Math.floor(p * 40)); pts.slice(0, n + 1).forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke(); g.restore();
+}
+// the colour score: the room's tint changes with the story, a spring per change, no edges
+const TINT = [[0, '#e3e8f0'], [4.1, '#ecedf0'], [8.1, '#e6ecf1'], [11.6, '#f4e6d0'], [14.1, '#ffffff']];
+function tintAt(t) { let c = hex(TINT[0][1]); for (let i = 1; i < TINT.length; i++) { const u = spring(t - TINT[i][0], 'default'), n = hex(TINT[i][1]); c = c.map((v, k) => v + (n[k] - v) * u); } return c.map(v => Math.round(v)); }
+
 // ---------- the frame ----------
-function ground(g) {
-  g.fillStyle = MIST; g.fillRect(0, 0, W, H);
+function ground(g, t = 99) {
+  g.fillStyle = t == null ? MIST : `rgb(${tintAt(t)})`; g.fillRect(0, 0, W, H);
   const pool = g.createRadialGradient(W / 2, H * .56, 40, W / 2, H * .56, W * .78); pool.addColorStop(0, '#ffffff'); pool.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = pool; g.fillRect(0, 0, W, H);
 }
 const wc = document.createElement('canvas'); wc.width = W; wc.height = H; const wx = wc.getContext('2d');
 function seek(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.filter = 'none'; ctx.globalAlpha = 1;
-  ground(ctx);
+  ground(ctx, POSTER ? null : t);
   if (POSTER) { posterFrame(); return; }
   const g = wx; g.setTransform(1, 0, 0, 1, 0, 0); g.filter = 'none'; g.globalAlpha = 1; g.clearRect(0, 0, W, H);
   // camera: close on the lock screen, pulls out as the room fills, settles on true centre over the cards
-  const z = 1.6 - 0.6 * cm(t, 5.75, 0.45) - 0.06 * cm(t, 9.95, 0.5) + 0.06 * cm(t, 15.6, 0.45) + 0.015 * cm(t, 17.9, 0.7);
-  const fy = 600 + (H / 2 - 600) * cm(t, 5.75, 0.45);
+  const z = 3.7 + 0.16 * cm(t, 0.45, 0.5) - 2.26 * cm(t, 1.15, 0.32) - 0.6 * cm(t, 5.75, 0.45) - 0.06 * cm(t, 9.95, 0.5) + 0.06 * cm(t, 15.6, 0.45) + 0.015 * cm(t, 17.9, 0.7);
+  const fy = 590 + 10 * cm(t, 1.15, 0.32) + (H / 2 - 600) * cm(t, 5.75, 0.45);
   const dr = 1 - cm(t, 15.9, 0.45), dx = 10 * Math.sin(t * 0.75) * dr, dy = 6 * Math.sin(t * 0.55 + 1) * dr;
   g.setTransform(z, 0, 0, z, W / 2 - z * W / 2 + dx, H / 2 - z * fy + dy);
   // the phone: buried by the mess, then it becomes the first order card
@@ -204,9 +216,10 @@ function seek(t) {
   }
   // the room opens in reading order: Orders, then Stock, then Money
   ROWS.forEach((r, i) => { const t0 = 16.15 + i * 0.55, u = spring(t - t0, 'default'); if (u <= 0) return;
-    g.save(); g.globalAlpha = clamp(u * 1.4); g.fillStyle = INK; g.font = '700 34px HG'; g.textBaseline = 'alphabetic';
+    g.save(); g.globalAlpha = clamp(u * 1.4); g.fillStyle = INK; g.font = '700 36px HG'; g.textBaseline = 'alphabetic';
     g.fillText(r, gx0 + 2, gy0 + i * (LABH + CH + RGAP) + 38 + 14 * (1 - u)); g.restore(); });
-  CARDS.forEach((cd, i) => { drawCardFace(g, cd, swapAlpha(t, 16.25 + 0.55 * cd.row + 0.07 * (i % 3), 99, 0.22));
+  CARDS.forEach((cd, i) => { const f0 = 16.25 + 0.55 * cd.row + 0.07 * (i % 3); drawCardFace(g, cd, swapAlpha(t, f0, 99, 0.22), ss((t - f0 - 0.1) / 0.4));
+    rim(g, cd, t - (16.2 + 0.55 * cd.row) - 0.08 * (i % 3));
     if (cd.tick) { const u = ss((t - 17.55) / 0.4); if (u > 0) { g.strokeStyle = GREEN; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath();
       const ox = cd.x + cd.w - 66, oy = cd.y + 96, p1 = [ox + 14, oy + 14], p2 = [ox + 42, oy - 20]; g.moveTo(ox, oy);
       if (u < .4) g.lineTo(lerp(ox, p1[0], u / .4), lerp(oy, p1[1], u / .4)); else { g.lineTo(p1[0], p1[1]); g.lineTo(lerp(p1[0], p2[0], (u - .4) / .6), lerp(p1[1], p2[1], (u - .4) / .6)); } g.stroke(); } } });
@@ -214,9 +227,14 @@ function seek(t) {
   const r = pictureBack(t);
   if (r > 0.01) ctx.filter = `blur(${(7 * r).toFixed(2)}px)`;
   ctx.globalAlpha = 1 - 0.5 * r; ctx.drawImage(wc, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none';
-  const veil = ctx.createLinearGradient(0, 0, 0, 330); veil.addColorStop(0, 'rgba(244,245,247,.94)'); veil.addColorStop(.75, 'rgba(244,245,247,.7)'); veil.addColorStop(1, 'rgba(244,245,247,0)');
+  const tc = tintAt(t), veil = ctx.createLinearGradient(0, 0, 0, 330); veil.addColorStop(0, `rgba(${tc},.94)`); veil.addColorStop(.75, `rgba(${tc},.7)`); veil.addColorStop(1, `rgba(${tc},0)`);
   ctx.fillStyle = veil; ctx.fillRect(0, 0, W, 330);
   CAPS.forEach(c => drawCaption(ctx, c, t));
+}
+// a warm rim of light runs once around each card as its row lands, then dies away
+function rim(g, cd, u) {
+  if (u <= 0 || u > 0.9) return; const L = 2 * (cd.w + cd.h), pos = (u / 0.9) * L * 1.1, fade = 1 - ss((u - 0.45) / 0.45);
+  g.save(); rr(g, cd.x, cd.y, cd.w, cd.h, 22); g.setLineDash([140, L]); g.lineDashOffset = -pos + 140; g.strokeStyle = WARM; g.globalAlpha = 0.9 * fade; g.lineWidth = 4; g.lineCap = 'round'; g.stroke(); g.restore();
 }
 const PHC = () => ({ x: PH.x + PH.w / 2, y: PH.y + PH.h / 2 });
 
