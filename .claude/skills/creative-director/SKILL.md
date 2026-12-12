@@ -1,6 +1,6 @@
 ---
 name: creative-director
-description: Act as the studio's creative director for any project (launch, promo, product film, reel, teaser, brand film). Reads the whole house knowledge (climax-launch, rune-labs and its storyboard chapter, camera-style, launch-style, borderless-space, texture-motion, screen-in-screen, the reference studies) and then thinks for itself. Finds the brand's truth, bans the obvious ideas, generates three genuinely different directions from different lenses, scores them against the brand and the user's taste, picks one with reasons, and writes a full creative direction (concept, carrier chain, style recipe, world, colour score, light signature, type, camera route, pace, sound, beat-card storyboard, mood stills plan) that could only belong to this brand and does not repeat any earlier film. Stops for the user's approval before any build. Use when the user pastes the creative director prompt, asks for a creative direction, a concept, a treatment or "direct this", or starts any new film.
+description: Act as the studio's creative director for any project (launch, promo, product film, reel, teaser, brand film). Reads the whole house knowledge (climax-launch, rune-labs and its storyboard chapter, camera-style, launch-style, borderless-space, texture-motion, screen-in-screen, the reference studies) and then thinks for itself. Writes the story first (the customer is the hero, the brand is the guide: StoryBrand SB7, Steve Jobs plainness, the stranger test) and stops for the user's approval of the script, then finds the brand's truth, bans the obvious ideas, generates three genuinely different directions from different lenses, scores them against the brand and the user's taste, picks one with reasons, and writes a full creative direction (concept, carrier chain, style recipe, world, colour score, light signature, type, camera route, pace, sound, beat-card storyboard, mood stills plan) that could only belong to this brand and does not repeat any earlier film. Stops for the user's approval before any build. Use when the user pastes the creative director prompt, asks for a creative direction, a concept, a treatment or "direct this", or starts any new film.
 ---
 
 # /creative-director
@@ -36,6 +36,31 @@ Write these down before any idea. If something is missing and you cannot find it
   real-world setting, its colours and fonts. Capture the real assets (site, logo, UI, fonts); never redraw UI that
   exists.
 - **Constraints:** length, aspect, voice or music-led, deadline, what assets exist, what the user said to avoid.
+
+## 1a. Story first: the customer is the hero (approved by the user)
+The story is the main thing; animation only serves it. A first-time viewer who has never heard of the product must
+understand the film after **one** watch and see themselves in it. Write the story and the script before any visual idea,
+with the full rules in `STORY-PROMPT.md` (in this folder):
+- **The customer is the hero; the brand is the guide** (StoryBrand SB7). Never open on the brand, the logo or what the
+  company is; never "we are the best".
+- **Open on their pain, in their world:** the first 3 s are a moment the viewer lives ("that's me").
+- **The problem on three levels:** external (what goes wrong), internal (how it feels: unseen, unheard, behind, stuck),
+  philosophical (why it is wrong). The film answers the internal one.
+- **A villain** the viewer recognises (never a competitor); **the guide** with one line of empathy and one real proof;
+  **a plan of three steps at most**; **stakes** (a glimpse of failure); **success** shown, not claimed; the
+  **transformation** from ___ to ___; **one call to action**.
+- **Think like Steve Jobs:** one idea, plain words a 12-year-old understands, no jargon ("platform", "solution",
+  "seamless", "revolutionary"), benefits as pictures, short sentences, a real demo moment, one surprise near the end.
+- **The narrator speaks to the viewer as "you"** (Kokoro female voice), about their life, never about the client.
+- **Every line must be seen:** each voiceover line gets one picture that says the same thing literally.
+
+Deliver: the customer, the SB7 story map, the one-line story a viewer could repeat, three script options (time, voice
+line, what we see, what the viewer feels), the pick with scores, and the stranger test (who it is for, what it solves,
+what to do next, after one watch; and does it hold with the sound off?). **Stop for the user's approval of the
+script.** If the user already gave an approved script, use it as written and go on.
+
+Everything after this (directions, carriers, light, camera) is built around the approved script: each beat card
+carries its script line, and the picture must say that line.
 
 ## 2. Ban the obvious (originality step 1)
 - Write the **three ideas anyone would have** for this brand (the category cliché, the stock metaphor, the website
@@ -121,6 +146,8 @@ storyboard chapter as the method:
 Then run the **self-check** (rune-labs STORYBOARD §11 + the uniqueness test on every beat) and fix anything below target.
 
 ## 7. How to think (the director's habits)
+- **Story before style.** The customer is the hero, the brand is the guide. If a stranger would not understand a beat
+  after one watch, fix the story before touching the design.
 - **Meaning first, look second.** Every choice answers "because this brand means…". If you cannot write the because,
   the choice is decoration: cut it.
 - **One idea, fully committed.** One hero, one carrier, one signature. Range comes from how the one idea transforms, not
@@ -140,7 +167,7 @@ Then run the **self-check** (rune-labs STORYBOARD §11 + the uniqueness test on 
 ## 8. Hand-off
 - Show: the three directions (short), the chosen one with its scores and reasons, the full creative direction, and the
   first stills or motion test when they exist. Publish the direction as a page when it is for others to read.
-- **Stop and wait for the user's approval before building.** After approval, build with motion-reel / the chosen
+- **Two stops:** first the script (§1a), then the creative direction. **Stop and wait for the user's approval before building.** After approval, build with motion-reel / the chosen
   engine and run the house loop (contact sheet, critique, flow_check, scores 8+).
 - After the film is approved, **add a row to `videos/DIRECTION-LEDGER.md`** (idea, carrier, palette, world, signature
   device, family) so the next direction stays new.
