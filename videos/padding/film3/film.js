@@ -260,15 +260,21 @@ S.push({ a: 14.5, b: 17.95, f: t => { const tw = qt(t);
   sline(t, { words: [['another', 16.3], ['late', 16.66], ['night.', 16.9, { patch: 'r' }]], x: 1400, y: 580, size: 50, exitDir: 1, exit: 17.95, seed: 14 });
   if (t >= 15.0) { const l = p1[0][0], r = p1[3][0] + p1[3][1], C = [BUTTER, SKY, '#fff', PINK]; [-120, -80, r - l + 60, r - l + 100].forEach((dx, i) => { if (Math.floor(t * 4 + i) % 5) { g.fillStyle = C[i]; g.beginPath(); g.arc(l + dx, 494, 8, 0, 7); g.fill(); } }); } } });
 // 6 · We've seen it in businesses all over Lagos. — hard cut to a full-bleed Lagos market; small photo cards of other businesses snap in around; ghost line on the photo
-S.push({ a: 17.95, b: 21.55, f: t => { photo('market', 0, 0, W, H, devS(t, 18.05), 0, .5, .5, 3);
+S.push({ a: 17.95, b: 21.55, f: t => {
+  // when type speaks the photo recedes (CLAUDE.md hierarchy): it steps darker and softer as the line arrives, one frame per step,
+  // and a soft edgeless shade pools behind the words so white type reads on the busy market
+  const rk = t < 21.15 ? stepTo(qt(t), 18.0, [.3, .6, .85]) : 0;
+  g.save(); if (rk > 0) g.filter = `blur(${(7 * rk).toFixed(1)}px) brightness(${(1 - .32 * rk).toFixed(3)})`; photo('market', -20, -20, W + 40, H + 40, devS(t, 18.05), 0, .5, .5, 3); g.restore();
+  if (rk > 0) { g.save(); g.translate(W / 2, 536); g.scale(1, .3); const sh = g.createRadialGradient(0, 0, 0, 0, 0, 760); sh.addColorStop(0, `rgba(22,16,12,${.5 * rk})`); sh.addColorStop(.6, `rgba(22,16,12,${.28 * rk})`); sh.addColorStop(1, 'rgba(22,16,12,0)');
+    g.fillStyle = sh; g.fillRect(-760, -760, 1520, 1520); g.restore(); }
   [['cartons', 1340, 110, 300, 210, 18.5], ['desk', 1500, 560, 300, 210, 18.85], ['cafe', 120, 700, 300, 210, 19.2], ['standing', 160, 120, 260, 190, 19.55]].forEach(([n, x, y, w, h, ti], i) => {
     const k = flyK(t, ti); if (t < ti) return; const X = x + (x > W / 2 ? 1 : -1) * 900 * (1 - k); if (t < ti + .12) card(X, y, w, h, '#fff', 12, .25); else { card(X, y, w, h, '#fff', 12, .25); photo(n, X + 8, y + 8, w - 16, h - 16, devS(t, ti + .3), 8, .5, .5, i); } });
-  sline(t, { words: [["We've", 18.06], ['seen', 18.38], ['it', 18.58], ['in', 18.72], ['businesses', 18.82]], x: W / 2, y: 500, size: 52, ghost: 18.0, dark: '#ffffff', pale: '#e9dfe6', exit: 21.15, seed: 15 });
-  sline(t, { words: [['all', 19.22], ['over', 19.7], ['Lagos.', 19.94, { flick: [1] }]], x: W / 2, y: 572, size: 52, ghost: 18.0, dark: '#ffffff', pale: '#e9dfe6', exit: 21.15, seed: 16 }); } });
+  sline(t, { words: [["We've", 18.06], ['seen', 18.38], ['it', 18.58], ['in', 18.72], ['businesses', 18.82]], x: W / 2, y: 500, size: 52, ghost: 18.0, dark: '#ffffff', pale: '#a99ea6', exit: 21.15, seed: 15 });
+  sline(t, { words: [['all', 19.22], ['over', 19.7], ['Lagos.', 19.94, { flick: [1] }]], x: W / 2, y: 572, size: 52, ghost: 18.0, dark: '#ffffff', pale: '#a99ea6', exit: 21.15, seed: 16 }); } });
 // 7 · Padding finds what's slowing you down, and builds the system to fix it. — the tiny lockup types, holds, slides out left trailing a line;
 //     a pink ghost card sharpens into the orders board; the camera pulls out to the whole board; the cursor clicks (no captions: the voice carries it)
 S.push({ a: 21.15, b: 25.9, f: t => {
-  if (t < 22.9) { logoTyped(W / 2, H / 2, 40, 21.3, t); if (t > 22.5) { g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(W / 2 + 120, H / 2); g.quadraticCurveTo(W / 2 + 500, H / 2 + 30, W / 2 + 900, H / 2 + 10); g.stroke(); } return; }
+  if (t < 22.9) { logoTyped(W / 2, H / 2, 60, 21.3, t); if (t > 22.5) { g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(W / 2 + 180, H / 2); g.quadraticCurveTo(W / 2 + 500, H / 2 + 30, W / 2 + 900, H / 2 + 10); g.stroke(); } return; }
   const bx = 560, by = 250, sharp = devS(t, 23.05), blur = t < 23.0 ? 16 : stepTo(qt(t), 23.0, [12, 8, 5, 3, 1.5]) < 1 ? 16 * (1 - stepTo(qt(t), 23.0, [.25, .5, .7, .85, .95])) : 0;
   g.save(); if (blur > .5) g.filter = `blur(${blur.toFixed(1)}px)`; uiCard(bx, by, 800, 520, PINK, sharp);
   if (sharp > .2) { ui('Orders', bx + 40, by + 64, 28, INK, 700); ui('Today', bx + 160, by + 64, 22, GREY);
@@ -329,8 +335,8 @@ S.push({ a: 33.6, b: 35.45, f: t => { const tq = qt(t), nx = 560, ny = 540; g.tr
     g.fillStyle = '#dfe5f3'; rr(cx, y - 14, 28, 28, 7); g.fill(); ui(a, cx + 44, y - 2, focus ? 22 : 18, INK, 600); ui(b, cx + 44, y + 22, focus ? 16 : 14, GREY, 500);
     if (focus) { const fin = i === rows.length - 1 && tq >= 35.0, gr = g.createLinearGradient(cx + 540, 0, cx + 650, 0); gr.addColorStop(0, fin ? BLUE_A : '#cfdaf6'); gr.addColorStop(1, fin ? BLUE_B : '#dfe7fa'); g.fillStyle = gr; rr(cx + 540, y - 20, 108, 40, 20); g.fill(); ui(i === rows.length - 1 ? 'Book' : 'Open', cx + 594, y + 6, 17, fin ? '#fff' : '#2f5fd0', 700, 'center'); }
     g.restore(); }); } });
-S.push({ a: 35.45, b: 99, f: t => { logoTyped(W / 2, H / 2 - 10, 44, 35.5, t); const url = 'padding.tech', n = Math.max(0, Math.min(url.length, Math.floor((qt(t) - 35.9) / (2 * FR)) + 1));
-  if (n > 0) { g.font = SANS(24, 500); g.fillStyle = '#5b5f66'; g.textAlign = 'center'; g.fillText(url.slice(0, n), W / 2, H / 2 + 60); g.textAlign = 'left'; } } });
+S.push({ a: 35.45, b: 99, f: t => { logoTyped(W / 2, H / 2 - 16, 66, 35.5, t); const url = 'padding.tech', n = Math.max(0, Math.min(url.length, Math.floor((qt(t) - 35.9) / (2 * FR)) + 1));
+  if (n > 0) { g.font = SANS(36, 500); g.fillStyle = '#5b5f66'; g.textAlign = 'center'; g.fillText(url.slice(0, n), W / 2, H / 2 + 84); g.textAlign = 'left'; } } });
 
 // ---------------- frame: ground → camera → scenes; tile transitions draw the old side, then the new side inside the flipped tiles ----------------
 let gMain = g;
