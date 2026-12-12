@@ -443,8 +443,8 @@ It never cuts. The reference's arc:
 - **Two faces:** a thin high-contrast serif is the voice of the film (questions, promises, lists); a grotesque sans is
   for product words and the logotype. Three levels still: serif line, sans product word, UI label.
 - **Offset-snap-ink (measured frame by frame, approved by the user on the Padding film):** a word APPEARS whole, with no
-  fade and no grow, off its slot: raised like a superscript or dropped below the baseline by ~.35–.5 em, with an extra
-  ~.2 em gap, in the room's pale tint. It HOLDS 3–5 frames, SNAPS onto the baseline in ~2 frames, then INKS over ~4–6
+  fade and no grow, off its slot: raised like a superscript or dropped below the baseline by ~.6–.75 em (no sideways
+  offset), in the room's pale tint. It HOLDS 3–5 frames, SNAPS onto the baseline in ~2 frames, then INKS over ~4–6
   frames. The line re-centres in a 1–2 frame snap the frame a word appears; never a glide. The coming words can wait as
   a pale ghost cloud scattered around their slots ("Execute like bigger brands") and snap in one at a time.
 - **Colours (sampled):** paper #f6f2f0; ink is a warm near-black #2c2826, never blue-black; brown room #40332a. The pale
@@ -453,12 +453,13 @@ It never cuts. The reference's arc:
 - **Italic flicker:** alternate letters inside the word turn italic for ~1 s after it arrives, then all return to roman
   (use once or twice).
 - **Small typographic jokes:** a tiny superscript word ("in"), a pink dash, a squiggle under the key word.
-- **Exits (measured: 0.27–0.35 s, then a hard cut):** (1) the gaps between words open ~.3 em; (2) about half the words
-  turn pale and leave straight up or down, speeding up into the cut (on two lines the top line goes up, the bottom line
-  down); (3) the rest stay in their row; (4) small blurred pastel slivers (~.15 em wide, vertical) open in the gaps.
-  **No word ever covers another** (user rule): sideways, every word only spreads OUT from the line's centre, so the gaps
-  grow and the order is kept; nothing slides toward a neighbour. Nothing fades: words leave by moving and turning pale.
-  Other exits: a line backspaces; tiles flip to white; a sentence slides out while arrows run the other way.
+- **Jump cuts, never floating (user rule):** type never glides. Its clock runs in whole 30 fps frames and every change
+  is a cut between held states: appear off the line, hold ~4 frames, one half-way frame, on the line; pale, mid, ink in
+  one-frame steps; the line re-centres on the frame a word appears. The camera is locked while type builds and moves
+  only in short bursts between beats.
+- **Exits are cuts (user rule):** the old text disappears on the exact frame it leaves: no fade, no scatter, no slow
+  exit, and never under or over the next text. Time the exit to the frame the next text or room arrives. Other exits:
+  a line backspaces; tiles flip to white.
 - **Micro-life never touches type:** the brown room's pastel confetti (10–25 px rectangles that hold, then jump on steps)
   and any patches stay at the frame edges, never over a word.
 - **Selection-handle heading:** a pastel gradient heading with four black corner dots that expand outward, then it

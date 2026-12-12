@@ -109,6 +109,7 @@ function sline(t0, L) {
   const tot = ms.reduce((a, m, i) => a + m * step[i], 0) + gap * L.words.reduce((a, w, i) => a + (i && !(w[2] && w[2].join) ? step[i] : 0), 0);
   let x = L.align === 'left' ? L.x : L.x - tot / 2; const pos = [], R = mulberry32(L.seed || 7), RX = mulberry32((L.seed || 7) * 31 + 5);
   const n = L.words.length, ex = L.exit; let gidx = 0, prevEx = null; const ng = L.words.filter(w => !(w[2] && w[2].join)).length;
+  if (ex != null && t >= ex) return L.words.map(() => [0, 0]);   // user rule: the old text is CUT the instant it leaves (no fade, no scatter, never under the next text)
   L.words.forEach(([w, ti, o], i) => {
     const wd = ms[i], nextJoin = L.words[i + 1] && L.words[i + 1][2] && L.words[i + 1][2].join, pt = o && o.patch;
     const wa = wordAt(t, ti, R, size, o && o.hold, inPlace || pt || (o && o.still));
@@ -194,7 +195,7 @@ function camAt(t) { // the reference camera is LOCKED while type builds (words j
 const S = [];
 // 0 · It's 11:48 pm. (paper, blobs bloom)
 S.push(t => { if (t > 2.95) return; dots(t, W / 2, 650, 330, 120, 18, 4, cl(t / 1.5));
-  const p = sline(t, { words: [["It's", .03, { hold: .2 }], ['11:48', .34, { flick: [3] }], ['pm.', .95, { patch: 'r' }]], x: W / 2, y: 690, size: 104, exit: 2.4, seed: 3 });
+  const p = sline(t, { words: [["It's", .03, { hold: .2 }], ['11:48', .34, { flick: [3] }], ['pm.', .95, { patch: 'r' }]], x: W / 2, y: 690, size: 104, exit: 2.93, seed: 3 });
   squiggle(p[1][0] + 40, 752, p[2][0] + p[2][1] - p[1][0] + 10, cl((qt(t) - 1.5) / (10 * FR)), HAND); });
 function dots(t, cx, cy, rx, ry, n, seed, a) { const R = mulberry32(seed); g.fillStyle = '#fff'; for (let i = 0; i < n; i++) { const an = R() * 6.283 + t * .05, k = .8 + R() * .4; g.globalAlpha = a * (.5 + R() * .5); g.beginPath(); g.arc(cx + Math.cos(an) * rx * k, cy + Math.sin(an) * ry * k, 2 + R() * 2.5, 0, 7); g.fill(); } g.globalAlpha = 1; }
 // 1 · You're still taking orders on WhatsApp, (ink room: rectangles → order cards; the owner develops)
@@ -208,7 +209,7 @@ S.push(t => { if (t < 2.95 || t > 5.9) return; const out = t > 4.95 ? sp(t, 4.95
   const blip = (x, y, w, h, t0) => { const s = sp(t, t0, 'snappy'); if (s > 0) { g.fillStyle = '#fff'; g.globalAlpha = cl(s); rr(x, y, w * s, h, 3); g.fill(); g.globalAlpha = 1; } };
   // (no stray blips: every shape on screen is a real object)
   g.restore();
-  sline(t, { words: [["You're", 3.0], ['still', 3.1], ['taking', 3.3], ['orders', 3.68], ['on', 4.0], ['WhatsApp,', 4.28, { patch: 'r' }]], x: W / 2, y: 1010, size: 54, dark: CREAM, pale: ROSE, ghost: 3.0, exit: 4.95, seed: 5 }); });
+  sline(t, { words: [["You're", 3.0], ['still', 3.1], ['taking', 3.3], ['orders', 3.68], ['on', 4.0], ['WhatsApp,', 4.28, { patch: 'r' }]], x: W / 2, y: 1010, size: 54, dark: CREAM, pale: ROSE, ghost: 3.0, exit: 5.05, seed: 5 }); });
 // 2 · checking stock in a notebook, and copying it all into [logo pile] a spreadsheet. → backspace (RL56)
 S.push(t => { if (t < 5.2 || t > 9.75) return;
   sline(t, { words: [['checking', 5.38], ['stock', 5.62], ['in', 5.94], ['a', 6.14], ['notebook,', 6.22]], x: W / 2, y: 560, size: 52, ghost: 5.25, exit: 9.0, seed: 8 });
@@ -220,12 +221,12 @@ S.push(t => { if (t < 5.2 || t > 9.75) return;
   const full = a.length + 1 + 4 + 1 + tail.length, keep = full - bs;
   let xx = x0; let ci = 0;
   A.forEach(([w, ti]) => { g.font = '300 52px NR'; const wd = g.measureText(w).width; const vis = Math.min(w.length, keep - ci);
-    if (t >= ti && vis > 0) { const k = dev(t, ti), dy = -9 * (1 - sp(t, ti)); g.fillStyle = mixc(LAV, INK, k); g.fillText(w.slice(0, vis), xx, y + dy); }
+    if (t >= ti && vis > 0) { const tq = qt(t), k = stepTo(tq, ti + 5 * FR, [0, .5]), dy = (ci % 2 ? 1 : -1) * 34 * (1 - stepTo(tq, ti + 4 * FR, [.55])); g.fillStyle = mixc(GHOST, INK, k); g.fillText(w.slice(0, vis), xx, y + dy); }
     ci += w.length + 1; xx += wd + 52 * .26; });
   const L = [['whatsapp', '#25D366', 7.95], ['excel', '#217346', 8.1], ['notebook', '#e9dcc0', 8.25], ['sheets', '#34A853', 8.4]];
   L.forEach(([n, c, ti], i) => { const gone = keep <= a.length + 1 + i; disc(n, c, x + 44 + i * 66, y3 - 16, 44, gone ? 0 : sp(t, ti, 'snappy')); });
   const tx = x + pile + 26; const tv = Math.min(tail.length, keep - (a.length + 6));
-  if (t >= 8.5 && tv > 0) { g.font = '300 52px NR'; const k = dev(t, 8.5); g.fillStyle = mixc(LAV, INK, k); g.fillText(tail.slice(0, tv), tx, y3 - 9 * (1 - sp(t, 8.5))); }
+  if (t >= 8.5 && tv > 0) { g.font = '300 52px NR'; const tq = qt(t), k = stepTo(tq, 8.5 + 5 * FR, [0, .5]); g.fillStyle = mixc(GHOST, INK, k); g.fillText(tail.slice(0, tv), tx, y3 - 34 * (1 - stepTo(tq, 8.5 + 4 * FR, [.55]))); }
   // the caret rides the end of whatever is still on the line; it blinks until the backspace starts
   if (t > 8.55 && keep > 0) { let cx; g.font = '300 52px NR';
     let cy = y3; if (keep > a.length + 6) cx = tx + g.measureText(tail.slice(0, tv)).width + 6;
@@ -245,15 +246,15 @@ S.push(t => { if (t < 9.55 || t > 12.35) return; const { x0, y0, cw, ch, cols, r
   if (merge > .02) { // the merged photo (4×3 cells), later a card sliding left (into scene 4's position)
     const bx = lerp(x0 + cw, 96, shrink), by = lerp(y0 + ch, 250, shrink), bw = lerp(cw * 4, 470, shrink), bh = lerp(ch * 3, 560, shrink);
     photo('team', bx, by, bw, bh, dvp, 14 * shrink, .5, .5, 0, cl(merge * 1.3)); }
-  if (t < 11.6) sline(t, { words: [['Your', 10.6], ['business', 10.75], ['grew.', 11.04, { flick: [2] }]], x: W / 2, y: 1110, size: 60, ghost: 10.0, exit: 11.3, seed: 9 }); });
+  if (t < 11.6) sline(t, { words: [['Your', 10.6], ['business', 10.75], ['grew.', 11.04, { flick: [2] }]], x: W / 2, y: 1110, size: 60, ghost: 10.0, exit: 11.45, seed: 9 }); });
 // 4 · The way you run it didn't. (ink floods in behind the card)
 S.push(t => { if (t < 12.3 || t > 15.4) return; const grow = t > 14.5 ? sp(t, 14.5, 'heavy') : 0;
   const bx = lerp(96, 110, grow), by = lerp(250, 230, grow), bw = lerp(470, 860, grow), bh = lerp(560, 640, grow);
   photo('team', bx, by, bw, bh, 1, 14 + 2 * grow, .5, .5); tileSwap(t, 'stressed', 12.75, bx, by, bw, bh, .08, .35, 31, 1); if (grow > .01) S5photo(t, bx, by, bw, bh);
   const lab = sp(t, 12.7); g.save(); g.globalAlpha = cl(lab) * (1 - grow); g.fillStyle = CREAM; g.font = '300 26px NR'; g.fillText('11:48 pm', 600, 290 - 6 * (1 - lab)); g.restore();
-  sline(t, { words: [['The', 12.4], ['way', 12.44], ['you', 12.62]], x: 600, y: 930, size: 62, dark: CREAM, pale: ROSE, align: 'left', exitDir: -1, exit: 14.55, seed: 11 });
-  const q = sline(t, { words: [['run', 12.82], ['it', 13.0], ["didn't.", 13.16]], x: 600, y: 1010, size: 62, dark: CREAM, pale: ROSE, align: 'left', exitDir: 1, exit: 14.55, seed: 12 });
-  if (t < 14.55) squiggle(q[2][0] + 6, 1052, q[2][1] * 1.15, cl((qt(t) - 13.45) / (10 * FR)), ROSE, 4); });
+  sline(t, { words: [['The', 12.4], ['way', 12.44], ['you', 12.62]], x: 600, y: 930, size: 62, dark: CREAM, pale: ROSE, align: 'left', exitDir: -1, exit: 14.7, seed: 11 });
+  const q = sline(t, { words: [['run', 12.82], ['it', 13.0], ["didn't.", 13.16]], x: 600, y: 1010, size: 62, dark: CREAM, pale: ROSE, align: 'left', exitDir: 1, exit: 14.7, seed: 12 });
+  if (t < 14.7) squiggle(q[2][0] + 6, 1052, q[2][1] * 1.15, cl((qt(t) - 13.45) / (10 * FR)), ROSE, 4); });
 // the S4 card becomes the S5 photo panel: the new photo replaces the old in tiles (mosaic swap)
 function tileSwap(t, name, tA, bx, by, bw, bh, fx, fy, seed, ti) { if (t < tA) return; const cols = 6, rows = 5, cw = bw / cols, ch = bh / rows, R = mulberry32(seed);
   g.save(); rr(bx, by, bw, bh, 16); g.clip();
