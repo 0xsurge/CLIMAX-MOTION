@@ -68,11 +68,13 @@ function ground(t, cam) {
   const paint = r => r === 'paper' ? paper(t, bloomAt(t)) : inkRoom(t, cam.x, cam.y);
   const u = cur.cut || i === 0 ? 1 : sp(t, cur.t, 'heavy');
   if (u >= .999) { paint(cur.r); return; }
-  paint(prev.r); const R = u * 2000, oc = new OffscreenCanvas(W, H), o = oc.getContext('2d');
-  // render the new room into an offscreen layer, then mask it with a soft disc
-  const main = g; g = o; paint(cur.r); g = main;
-  o.globalCompositeOperation = 'destination-in'; const m = o.createRadialGradient(cur.x, cur.y, Math.max(0, R - 360), cur.x, cur.y, R + 1);
-  m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = m; o.fillRect(0, 0, W, H); g.drawImage(oc, 0, 0); }
+  // the reference's room change: a crisp pixel-tile dissolve (RL60). Square tiles flip to the new room in a quick
+  // staggered sweep out from where the carrier is (about 0.4 s), each tile growing from its own centre. No soft edge, no glow.
+  paint(prev.r); const n = 9, cs = W / n, rows = Math.ceil(H / cs), Rr = mulberry32(Math.round(cur.t * 100)), md = Math.hypot(W, H) * .75;
+  g.save(); g.beginPath(); let any = false;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < n; c++) { const cx = c * cs + cs / 2, cy = r * cs + cs / 2, t0 = cur.t + Math.hypot(cx - cur.x, cy - cur.y) / md * .38 + Rr() * .07;
+    const k = sp(t, t0, 'snappy'); if (k <= 0) continue; const q = cs * Math.min(1, k) / 2 + .6; g.rect(cx - q, cy - q, q * 2, q * 2); any = true; }
+  if (any) { g.clip(); paint(cur.r); } g.restore(); }
 
 // ---------------- type: the serif voice (drop-and-develop words, ghosts, scatter exits) ----------------
 // line: { words: [[text, t, opts]], x, y, size, dark, pale, align, ghost, exit: {t, kind:'scatter'|'none'}, join }
