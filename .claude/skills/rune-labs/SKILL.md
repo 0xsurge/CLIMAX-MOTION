@@ -318,11 +318,24 @@ It never cuts. The reference's arc:
   1.00 → 0.76, peak saturation 0.08 → 0.25) and wander slowly (centroid moves ~10 % of the frame). Tiny white dots ring
   the type; blurred pastel photo patches drift through. Never hard-edged.
 
-### 1.29 (M) Mosaic in, tiles out
-- Light arrives as a mosaic: grid cells fill with pastel tiles of several images (coloured share 0.03 → 0.14 → 0.32
-  over 0.8 s), which merge into one photo, which then develops.
-- Colour leaves as tiles flipping to white (coloured share 0.5 → 0 in ~0.4 s). Never a fade. Keep the tile steps clean
-  so it never reads as a glitch.
+### 1.29 (M) Mosaic in, tiles out (re-measured frame by frame from Marklo 9.3–10.3 s; approved by the user on Padding)
+- **One photo, never a mix.** The mosaic is cut from the SAME photo that then develops. Never tiles of several
+  different images, never one saturated tint per tile: that gives sharp square edges (the user rejected it).
+- **Pale, soft tritone (the colouring).** Every tile maps the photo's light through one gradient: darks to a pale
+  sage-slate (#a9c3cb), mids to a pale blue (#b0c8f0), lights to a pale pink (#ecccea), the range squeezed into
+  the top third of brightness (sampled values 175–235). The photo is softened (~2.5 px blur at 1080p) before the map.
+  Neighbouring tiles share the same tones, so no square border reads; low contrast, no hard edges.
+- **The grid (the geometry).** Big square tiles about 1/9 of the frame width (219 px at 1920 wide: a 9 × 5 grid,
+  centred). Thin light hairlines (white ~55 %, ~1.2 px) show between tiles while the mosaic builds, like the grid
+  room's lines continuing.
+- **The build (the light arriving).** Tiles land in random order over ~0.5 s, each in one frame (no fade, no slide).
+  About a quarter flash a flat pastel block (pale blue, pink, sage or lavender) for 1–2 frames before the image
+  lands. The previous room (white grid) shows through the gaps; the last line of type may still sit there.
+- **The merge and develop.** When the grid is full, the whole photo holds in the tritone (~0.25 s), then develops to
+  true colour in one-frame steps over ~0.2–0.4 s (devS). Ghost text inks over it after.
+- Colour leaves as tiles flipping to white (coloured share 0.5 → 0 in ~0.4 s). Never a fade. Keep the tile steps
+  clean so it never reads as a glitch.
+- Code: videos/padding/film3/film.js (TINTS[5] tritone in duo(); scene 3 mosaic).
 
 ### 1.30 (M) One gradient object
 - Only one object carries a full gradient (Marklo: the send button, pink → butter); it becomes the carrier into the
@@ -792,7 +805,8 @@ It never cuts. The reference's arc:
 
 ### RL57. (M) Mosaic reveal
 - **Says:** many sources become one picture.
-- **Make it:** §1.29. Grid cells fill with pastel tiles of different images, merge into one photo, then it develops.
+- **Make it:** §1.29. Big grid cells of ONE photo land in a pale soft sage/blue/pink tritone (no hard tile edges, light
+  hairlines between), the full photo holds in the tritone, then develops to true colour.
 
 ### RL58. (M) Ghost words
 - **Says:** the thought is completing.

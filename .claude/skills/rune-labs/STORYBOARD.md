@@ -76,7 +76,7 @@ The rule behind every strong beat in the five films: **the object performs the l
 | by role, location, permission | a fixed sentence whose keyword swaps, with coloured tags | jusk |
 | it's scattered | the words drift apart; cards spread across the room | Marklo |
 | too many apps | partner logos pile up, then the line backspaces them | Marklo |
-| one tool shows everything | mosaic tiles of many photos resolve into one | Marklo |
+| one tool shows everything | mosaic tiles of one photo in a pale tritone fill the frame, then it develops (§1.29) | Marklo |
 | just ask | the prompt pill bends in and types | Marklo |
 | it does your busywork | a list of jobs, each lassoed by hand | Marklo |
 | it connects to your stack | arrows → line → node → a wheel of real integrations | Marklo |

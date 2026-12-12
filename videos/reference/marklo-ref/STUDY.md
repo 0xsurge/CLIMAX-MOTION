@@ -130,3 +130,13 @@ camflow: 47% of frames still. Moves are short and decisive: pull-outs to reveal 
   a new spot on steps; hairline crop guides near the edges.
 - **End:** integrations list scrolls in tiny UI; the logo types letter by letter, tiny and centred, holds ~2.5 s, then
   hard cut to black for ~1.7 s.
+
+## Mosaic, re-measured (9.3–10.3 s, frame by frame)
+- One photo (the woman at the desk) cut into big square tiles (~130 px in 1138 wide = 219 px at 1920), aligned to a
+  centred grid; thin light hairlines between tiles.
+- Each tile is the same photo in a pale soft tritone: darks sage-slate (181,199,204), mids blue (177,203,239), lights
+  pink (232,204,234); brightness squeezed to 175–235; slightly soft. Neighbouring tiles share values: no hard edges.
+- Tiles land in random order over ~0.5 s, some as flat pastel blocks for a frame first; the "across [logos] or" line
+  stays until it is covered.
+- Full grid at ~10.05 s: the photo holds in the tritone (inset with a slate margin that turns brown), then develops to
+  true colour by ~10.3 s; ghost text "But what if one tool" inks over it.
