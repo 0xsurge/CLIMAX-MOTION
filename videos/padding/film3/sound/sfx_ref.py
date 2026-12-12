@@ -16,50 +16,38 @@ CLIPS = [
  (9.30, 9.55, 9.45),   # into the mosaic                                          -> into the mosaic
  (9.85, 10.10, 10.00), # tiles merge into the photo                               -> tiles merge into the photo
  (13.30, 13.70, 14.40),# white tile dissolve                                      -> white tile dissolve
- (20.45, 21.55, 15.40),# typing comb                                              -> unread orders / time count up
+ (2.15, 2.85, 15.40),# typing comb                                              -> unread orders / time count up
  (32.40, 32.95, 17.45),# air into the full-bleed photo cut                        -> into the market photo cut
  (14.70, 15.35, 21.30),# the logo chime                                           -> the lockup types
  (21.65, 22.05, 22.50),# pill becomes the gradient tile                           -> lockup slides out on its line
  (24.65, 25.45, 23.00),# chime + chirp (generate)                                 -> ghost card sharpens into the board
  (19.65, 19.85, 24.70),# cursor click                                             -> cursor click
  (28.35, 28.70, 25.82),# ding on the cut to brown                                 -> cut to brown
- (30.75, 31.45, 29.00),# dashboard counters                                       -> money counts up
+ (2.15, 2.85, 29.00),# dashboard counters                                       -> money counts up
  (34.55, 34.95, 31.65),# blips                                                    -> the glyph splits into squares
  (37.25, 37.45, 32.66),# blip                                                     -> "six." lands
  (27.85, 28.00, 33.82),# click                                                    -> the node appears
- (43.75, 44.90, 33.95),# integrations wheel                                       -> the list wheels
+ (2.15, 2.85, 33.95),# integrations wheel                                       -> the list wheels
  (23.15, 23.30, 35.00),# click                                                    -> Book turns on
  (45.90, 46.95, 35.00),# end chime                                                -> the lockup lands
 ]
 for a, b, at in CLIPS: put(a, b, at)
 
-# ---- RULE (user, approved): whenever text types or moves on screen, the reference's typing sound plays ----
-# The reference types one keystroke every ~0.07 s (2 frames) while words arrive (measured on its typing passages at 20.45-21.55 s
-# and 30.75-32.4 s). Those keystrokes are cut out one by one and repeated at the same rate on every word, letter and backspace in
-# film3: each word gets one keystroke per letter, 2 frames apart, from the frame it appears.
+# ---- RULE (user): whenever text types or moves on screen, a sound plays. The user removed the reference's typing keystrokes and
+# chose sound #4 (the reference's bright bursts, ref 2.15-2.85 s: four bursts of ~0.08 s) in their place: one burst on every word as
+# it appears and on every backspace step (the four bursts take turns); the whole #4 clip on the typing runs (CLIPS above), on each
+# Padding lockup as it builds and on padding.tech as it types.
 import re
-from scipy.signal import butter, sosfilt, find_peaks
-mono = fg.mean(1); hp = sosfilt(butter(4, 3000, 'hp', fs=sr, output='sos'), mono); env = np.sqrt(np.convolve(hp ** 2, np.ones(220) / 220, 'same'))
-GR = []
-for a, b in [(20.45, 21.55), (30.75, 32.40)]:
-    seg = env[int(a * sr):int(b * sr)]; pk, _ = find_peaks(seg, height=seg.max() * .5, distance=int(.03 * sr))
-    GR += [int(a * sr) + p for p in pk]
-def key(at, i, g=.9):
-    c = GR[i % len(GR)]; x = fg[c - int(.005 * sr):c + int(.045 * sr)].copy(); n = len(x); e = int(.004 * sr)
-    x[:e] *= np.linspace(0, 1, e)[:, None]; x[-e:] *= np.linspace(1, 0, e)[:, None]
-    x *= .5 / max(1e-9, np.abs(x).max()); k = int(at * sr); j = min(len(out), k + n); out[k:j] += g * x[:j - k]
+BURSTS = [(2.201, 2.291), (2.502, 2.573), (2.590, 2.660), (2.697, 2.776)]
 film = open(sys.argv[3] if len(sys.argv) > 3 else 'film.js').read()
-T = []
-for w, tm in re.findall(r"\[[\"']([^\"']+)[\"'], ?(\d*\.\d+|\d+\.\d*)", film):
-    tm = float(tm)
-    if tm < DUR: T += [tm + k * 2 / 30 for k in range(len(w))]
-for w, tm in [("It's", .03), ("You're", 3.0), ("didn't.", 13.16), ("We've", 18.06)]: T += [tm + k * 2 / 30 for k in range(len(w))]   # words with an apostrophe
-T += [8.95 + i * .1 for i in range(11)]                                      # backspace, word by word
-T += [21.3 + i * 2 / 30 for i in range(11)] + [35.5 + i * 2 / 30 for i in range(11)]   # the lockups type (mark bars, then letters)
-T += [35.9 + i * 2 / 30 for i in range(12)]                                  # padding.tech types
-keys = []
+T = [float(tm) for w, tm in re.findall(r"\[[\"']([^\"']+)[\"'], ?(\d*\.\d+|\d+\.\d*)", film) if float(tm) < DUR]
+T += [.03, 3.0, 13.16, 18.06]                                              # words with an apostrophe: It's, You're, didn't., We've
+T += [8.95 + i * .1 for i in range(11)]                                    # backspace, word by word
+hits = []
 for tk in sorted(T):
-    if not keys or tk - keys[-1] > .03: keys.append(tk)
-for i, tk in enumerate(keys): key(tk, i)
-print(len(GR), 'keystrokes from the reference,', len(keys), 'placed')
+    if not hits or tk - hits[-1] > .06: hits.append(tk)
+for i, tk in enumerate(hits): a, b = BURSTS[i % 4]; put(a - .01, b + .02, tk - .01)
+for tk in [21.3, 35.5, 35.9]: put(2.15, 2.85, tk)                          # the lockups build, padding.tech types
+print(len(hits), 'word / backspace bursts placed')
+
 out *= .5 / max(1e-9, np.abs(out).max()); sf.write(sys.argv[2], out, sr, subtype='PCM_16'); print(sys.argv[2], len(out) / sr)
