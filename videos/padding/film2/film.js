@@ -8,8 +8,11 @@ const PAPER = '#f4f2ee', ROOM = '#1c1f26', INK = '#15171c', CREAM = '#ede6d6', G
 const LAV = '#b9c4f0', SKY = '#bfd9f2', MINT = '#cfe8d6', BUTTER = '#f2e6a8', PINK = '#f2c6de', HAND = '#6f93e6';
 const BLUE_A = '#2f5fd0', BLUE_B = '#8fbaf6';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, u) => a + (b - a) * u;
-const sp = (t, t0, p = 'default') => spring(t - t0, p);
-const dev = (t, t0) => spring(t - t0, 'heavy');                       // colour develop, ~0.35 s
+// Soft-start springs: the closed-form spring averaged over a short window, so motion eases in instead of kicking off
+// at full acceleration (the reference's moves build up and settle; a raw spring from rest starts with a jolt).
+const WIN = { snappy: .12, default: .2, heavy: .26 };
+const sp = (t, t0, p = 'default') => { const w = WIN[p] || .2, d = t - t0; if (d <= 0) return 0; if (d > w + 2) return spring(d, p); let a = 0; for (let i = 0; i < 9; i++) a += spring(d - w * i / 8, p); return a / 9; };
+const dev = (t, t0) => sp(t, t0, 'heavy');                            // colour develop, ~0.45 s
 const cm = (t, tc, tau) => t < tc ? .5 * Math.exp((t - tc) / tau) : 1 - .5 * Math.exp(-(t - tc) / tau);  // camera-style camMove
 const hex = h0 => { const h = h0.length === 4 ? '#' + [...h0.slice(1)].map(c => c + c).join('') : h0; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
 const mixc = (a, b, k) => { const A = hex(a), B = hex(b); k = cl(k); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; };
@@ -40,9 +43,16 @@ function cell(name, bx, by, bw, bh, x, y, w, h, k, ti, fx = .5, fy = .5) { const
 function paper(t, bloom) { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); if (bloom <= 0) return;
   const R = mulberry32(3), C = [SKY, BUTTER, PINK, MINT, LAV, '#c9d6d6'];
   for (let i = 0; i < 7; i++) { const bx = R() * W, by = R() < .5 ? H * (.75 + R() * .35) : H * (-.08 + R() * .3), rad = 260 + R() * 260, ph = R() * 6.28;
-    const x = bx + 70 * Math.sin(t * .23 + ph), y = by + 50 * Math.cos(t * .19 + ph * 1.3);
+    const x = bx + 120 * Math.sin(t * .31 + ph) + 18 * t, y = by + 80 * Math.cos(t * .27 + ph * 1.3);
     const p = g.createRadialGradient(x, y, 0, x, y, rad), c = C[i % C.length]; p.addColorStop(0, c + 'cc'); p.addColorStop(.55, c + '55'); p.addColorStop(1, c + '00');
-    g.globalAlpha = bloom; g.fillStyle = p; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); } g.globalAlpha = 1; }
+    g.globalAlpha = bloom; g.fillStyle = p; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); } g.globalAlpha = 1;
+  // soft, defocused pastel photo patches drift across the paper (never sharp, never framed)
+  const Q = mulberry32(17), pics = ['team', 'standing', 'two', 'market', 'cardphone'];
+  g.save(); g.filter = 'blur(20px)';
+  for (let i = 0; i < 6; i++) { const w = 90 + Q() * 120, h = w * (.6 + Q() * .5), sx = Q() * W, sy = Q() < .5 ? 90 + Q() * 260 : H - 380 + Q() * 260, v = 45 + Q() * 50, ph = Q() * 6;
+    const x = ((sx + v * t) % (W + 300)) - 150, y = sy + 26 * Math.sin(t * .4 + ph); g.globalAlpha = .32 * bloom;
+    if (IMG[pics[i % 5]]) photo(pics[i % 5], x, y, w, h, 0, 0, .5, .5, i % 5); }
+  g.restore(); }
 function inkRoom(t, cx, cy) { g.fillStyle = ROOM; g.fillRect(0, 0, W, H);
   const p = g.createRadialGradient(W * .5, H * .42, 0, W * .5, H * .42, W * .9); p.addColorStop(0, 'rgba(255,255,255,.07)'); p.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = p; g.fillRect(0, 0, W, H);
   g.strokeStyle = 'rgba(237,230,214,.09)'; g.lineWidth = 1.5; const ox = -cx * .25, oy = -cy * .25;
@@ -70,13 +80,15 @@ function sline(t, L) {
   const size = L.size, dark = L.dark || INK, pale = L.pale || LAV, sp_ = size * .26; g.textBaseline = 'alphabetic';
   const font = o => `${o && o.it ? 'italic ' : ''}300 ${size}px NR`;
   const ms = L.words.map(([w, , o]) => { g.font = font(o); return g.measureText(w).width; });
-  const tot = ms.reduce((a, b) => a + b, 0) + sp_ * L.words.filter((w, i) => i && !(w[2] && w[2].join)).length;
+  // the line is a centred group that grows: each word adds its width on its own spring, so earlier words glide aside
+  const grow = L.words.map(([w, ti, o], i) => (L.ghost && t >= L.ghost) || L.fixed ? 1 : sp(t, ti - .04, 'default'));
+  const tot = ms.reduce((a, b, i) => a + b * grow[i], 0) + sp_ * L.words.reduce((a, w, i) => a + (i && !(w[2] && w[2].join) ? grow[i] : 0), 0);
   let x = L.align === 'left' ? L.x : L.x - tot / 2; const pos = []; const R = mulberry32(L.seed || 7);
   L.words.forEach(([w, ti, o], i) => {
     const wd = ms[i], nextJoin = L.words[i + 1] && L.words[i + 1][2] && L.words[i + 1][2].join; const vx = (R() - .5) * 260, vy = (R() - .5) * 160;
     const on = t >= ti - .001, ghost = L.ghost && !on && t >= L.ghost;
     if (on || ghost) {
-      let k = on ? dev(t, ti) : 0, dy = on ? -9 * (1 - sp(t, ti, 'default')) : 0, dx = 0, a = on ? 1 : .5, it = o && o.it;
+      let k = on ? dev(t, ti) : 0, dy = on ? -size * .32 * (1 - sp(t, ti, 'default')) : 0, dx = 0, a = on ? 1 : .5, it = o && o.it;
       if (o && o.flick && on && t - ti > .05 && t - ti < .2) it = !it;                      // italic flicker (RL50), 2–4 frames
       if (L.exit && t > L.exit) { const e = sp(t, L.exit + i * .03, 'default'); dx = vx * e; dy += vy * e; k *= 1 - e; a *= 1 - .9 * cl((t - L.exit - .15) / .35); }
       g.font = `${it ? 'italic ' : ''}300 ${size}px NR`; g.globalAlpha = cl(a); g.fillStyle = on ? mixc(pale, dark, k) : mixc(pale, dark, .1);
@@ -103,9 +115,10 @@ function logoAt(x, y, h, frac = 1, d = 1, bars = 4) { const s = h / 20.1642, mw 
 function cursor(x, y, s = 1, press = 0, a = 1) { g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(s * (1 - .12 * press), s * (1 - .12 * press)); g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 10; g.shadowOffsetY = 4;
   g.fillStyle = '#141826'; g.beginPath(); g.moveTo(0, 0); g.lineTo(58, 22); g.lineTo(30, 30); g.lineTo(22, 58); g.closePath(); g.fill(); g.restore(); }
 function chatCard(t, x, y, w, t0, name, msg, time) {   // rectangle snaps in (RL54), then fills; content develops pink → white
-  const s = sp(t, t0, 'snappy'); if (s <= 0) return; const fill = sp(t, t0 + .3, 'default'), d = dev(t, t0 + .3);
-  g.save(); g.translate(x + w / 2, y + 64); g.scale(.6 + .4 * s, .6 + .4 * s); g.translate(-(x + w / 2), -(y + 64)); g.globalAlpha = cl(s * 1.5);
-  card(x, y, w, 128, mixc(PINK, '#ffffff', fill > .02 ? d : 1));
+  const s = sp(t, t0, 'default'); if (s <= 0) return; const fill = sp(t, t0 + .25, 'default'), d = dev(t, t0 + .25);
+  const fl = 5 * Math.sin((t - t0) * 1.6 + x * .01);
+  g.save(); g.translate(x + w / 2, y + 64 + 70 * (1 - s) + fl); g.scale(.9 + .1 * s, .9 + .1 * s); g.translate(-(x + w / 2), -(y + 64)); g.globalAlpha = cl(s * 1.6);
+  card(x, y, w, 128, mixc(PINK, '#ffffff', d));
   if (fill > .02) { g.globalAlpha = cl(fill * 1.4); g.fillStyle = mixc(LAV, '#d8dde6', d); g.beginPath(); g.arc(x + 46, y + 46, 22, 0, 7); g.fill();
     ui(name, x + 82, y + 44 + 6 * (1 - fill), 24, mixc(LAV, INK, d), 700); ui(time, x + w - 86, y + 44, 20, GREY, 500); ui(msg, x + 82, y + 86 + 6 * (1 - fill), 28, mixc(LAV, '#30333b', d), 500); }
   g.restore(); }
@@ -117,11 +130,11 @@ function button(cx, cy, w, h, grad, label, a = 1) { g.save(); g.globalAlpha = a;
   g.fillStyle = gr; rr(cx - w / 2, cy - h / 2, w, h, h / 2); g.fill(); g.restore(); if (label) { g.save(); g.globalAlpha = a; ui(label, cx, cy + h * .12, h * .34, '#fff', 600, 'center'); g.restore(); } }
 
 // ---------------- the camera: one flat camera for the whole film (camMove keys + a sway that returns to centre) ----------------
-const CZ = [[0, 1], [1.2, 1.05, .9], [3.6, 1.0, .35], [9.9, .86, .4], [12.8, 1.0, .45], [16.6, 1.0, .3], [17.35, 1.42, .16], [18.2, 1.0, .01], [21.6, 1.06, .5], [22.9, .9, .35], [24.6, 1.12, .3], [25.6, 1.0, .01], [31.0, 1.1, .7], [34.2, 1.0, .5], [36.0, 1.035, 1.2]];
-const CX = [[0, 0], [1.5, 10, .9], [4.85, -60, .2], [9.3, 0, .3], [11.9, 40, .3], [14.2, 0, .4], [27.85, 540, .35], [29.4, 0, .28]];
-const CY = [[0, 0], [9.4, 30, .3], [10.6, 0, .4], [23.8, 50, .3], [25.4, 0, .2], [29.4, -20, .3], [30.4, 0, .4]];
+const CZ = [[0, 1], [1.2, 1.05, .9], [3.6, 1.0, .35], [6.9, 1.08, 1.1], [9.9, .86, .4], [12.8, 1.0, .45], [13.9, 1.06, .8], [16.0, 1.1, .7], [17.35, 1.42, .16], [18.2, 1.0, .01], [21.6, 1.06, .5], [22.9, .9, .35], [24.6, 1.12, .3], [25.6, 1.0, .01], [31.0, 1.1, .7], [34.2, 1.0, .5], [36.0, 1.035, 1.2]];
+const CX = [[0, 0], [1.5, 10, .9], [4.85, -60, .2], [7.0, -15, 1.0], [9.3, 0, .3], [11.9, 40, .3], [14.2, 0, .4], [27.85, 540, .55], [29.4, 0, .4]];
+const CY = [[0, 0], [6.6, 34, 1.0], [9.4, 30, .3], [10.6, 0, .4], [23.8, 50, .3], [25.4, 0, .2], [29.4, -20, .3], [30.4, 0, .4]];
 const camTrack = (t, K) => K.slice(1).reduce((v, k, i) => v + (k[1] - K[i][1]) * cm(t, k[0], k[2]), K[0][1]);
-function camAt(t) { const z = camTrack(t, CZ) * (1 + .008 * Math.sin(t * .7)), x = camTrack(t, CX) + 6 * Math.sin(t * .53 + 1), y = camTrack(t, CY) + 4 * Math.sin(t * .41);
+function camAt(t) { const z = camTrack(t, CZ) * (1 + .012 * Math.sin(t * .55) + .004 * t / DUR), x = camTrack(t, CX) + 16 * Math.sin(t * .47 + 1) + 6 * Math.sin(t * 1.13), y = camTrack(t, CY) + 11 * Math.sin(t * .39) + 4 * Math.sin(t * .97 + 2);
   return { z, x, y }; }
 
 // ---------------- scenes (world = screen layout; the camera transforms it) ----------------
@@ -140,7 +153,7 @@ S.push(t => { if (t < 2.95 || t > 5.9) return; const out = t > 4.95 ? sp(t, 4.95
   chatCard(t, 120, 654, 380, 3.62, 'Kemi Foods', 'abeg confirm my order', '11:46');
   chatCard(t, 612, 760, 330, 3.9, 'Ade & Sons', 'how far with delivery?', '11:47');
   const blip = (x, y, w, h, t0) => { const s = sp(t, t0, 'snappy'); if (s > 0) { g.fillStyle = '#fff'; g.globalAlpha = cl(s); rr(x, y, w * s, h, 3); g.fill(); g.globalAlpha = 1; } };
-  blip(890, 214, 54, 18, 3.15); blip(70, 870, 30, 12, 3.4); blip(990, 900, 26, 10, 3.75);
+  // (no stray blips: every shape on screen is a real object)
   g.restore();
   sline(t, { words: [["You're", 3.0], ['still', 3.1], ['taking', 3.3], ['orders', 3.68], ['on', 4.0], ['WhatsApp,', 4.28]], x: W / 2, y: 1010, size: 54, dark: CREAM, pale: LAV, ghost: 3.0, exit: 4.95, seed: 5 }); });
 // 2 · checking stock in a notebook, and copying it all into [logo pile] a spreadsheet. → backspace (RL56)
@@ -178,26 +191,27 @@ S.push(t => { if (t < 9.55 || t > 12.35) return; const { x0, y0, cw, ch, cols, r
     if (merge < .02) { g.save(); g.translate(x + cw / 2, y + ch / 2); g.scale(s, s); g.translate(-(x + cw / 2), -(y + ch / 2)); cell(pics[pi], x0, y0, cw * cols, ch * rows, x, y, cw, ch, 0, ti); g.restore(); } }
   if (merge > .02) { // the merged photo (4×3 cells), later a card sliding left (into scene 4's position)
     const bx = lerp(x0 + cw, 96, shrink), by = lerp(y0 + ch, 250, shrink), bw = lerp(cw * 4, 470, shrink), bh = lerp(ch * 3, 560, shrink);
-    photo('desk', bx, by, bw, bh, dvp, 14 * shrink, .62, .4, 0, cl(merge * 1.3)); }
+    photo('team', bx, by, bw, bh, dvp, 14 * shrink, .5, .5, 0, cl(merge * 1.3)); }
   if (t < 11.6) sline(t, { words: [['Your', 10.6], ['business', 10.75], ['grew.', 11.04]], x: W / 2, y: 1110, size: 60, ghost: 10.0, exit: 11.3, seed: 9 }); });
 // 4 · The way you run it didn't. (ink floods in behind the card)
 S.push(t => { if (t < 12.3 || t > 15.4) return; const grow = t > 14.5 ? sp(t, 14.5, 'heavy') : 0;
   const bx = lerp(96, 110, grow), by = lerp(250, 230, grow), bw = lerp(470, 860, grow), bh = lerp(560, 640, grow);
-  photo('desk', bx, by, bw, bh, 1, 14 + 2 * grow, .62, .4); if (grow > .01) S5photo(t, bx, by, bw, bh);
+  photo('team', bx, by, bw, bh, 1, 14 + 2 * grow, .5, .5); tileSwap(t, 'stressed', 12.75, bx, by, bw, bh, .08, .35, 31, 1); if (grow > .01) S5photo(t, bx, by, bw, bh);
   const lab = sp(t, 12.7); g.save(); g.globalAlpha = cl(lab) * (1 - grow); g.fillStyle = CREAM; g.font = '300 26px NR'; g.fillText('11:48 pm', 600, 290 - 6 * (1 - lab)); g.restore();
   sline(t, { words: [['The', 12.4], ['way', 12.44], ['you', 12.62]], x: 600, y: 930, size: 62, dark: CREAM, pale: LAV, align: 'left', exit: 14.55, seed: 11 });
   const q = sline(t, { words: [['run', 12.82], ['it', 13.0], ["didn't.", 13.16]], x: 600, y: 1010, size: 62, dark: CREAM, pale: LAV, align: 'left', exit: 14.55, seed: 12 });
   if (t < 14.55) squiggle(q[2][0], 1032, q[2][1], sp(t, 13.4, 'heavy'), PINK, 3); });
 // the S4 card becomes the S5 photo panel: the new photo replaces the old in tiles (mosaic swap)
-function S5photo(t, bx, by, bw, bh) { const cols = 6, rows = 5, cw = bw / cols, ch = bh / rows, R = mulberry32(21);
+function tileSwap(t, name, tA, bx, by, bw, bh, fx, fy, seed, ti) { if (t < tA) return; const cols = 6, rows = 5, cw = bw / cols, ch = bh / rows, R = mulberry32(seed);
   g.save(); rr(bx, by, bw, bh, 16); g.clip();
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const t0 = 14.7 + (c + r) * .035 + R() * .08, s = sp(t, t0, 'snappy'); if (s <= 0) continue;
-    const x = bx + c * cw, y = by + r * ch; g.save(); g.beginPath(); g.rect(x + cw / 2 * (1 - s), y + ch / 2 * (1 - s), cw * s + 1, ch * s + 1); g.clip(); cell('cafe', bx, by, bw, bh, x, y, cw + 1, ch + 1, dev(t, t0 + .15), 4, .45, .4); g.restore(); }
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const t0 = tA + (c + r) * .035 + R() * .08, s = sp(t, t0, 'snappy'); if (s <= 0) continue;
+    const x = bx + c * cw, y = by + r * ch; g.save(); g.beginPath(); g.rect(x + cw / 2 * (1 - s), y + ch / 2 * (1 - s), cw * s + 1, ch * s + 1); g.clip(); cell(name, bx, by, bw, bh, x, y, cw + 1, ch + 1, dev(t, t0 + .15), ti, fx, fy); g.restore(); }
   g.restore(); }
+function S5photo(t, bx, by, bw, bh) { tileSwap(t, 'late', 14.7, bx, by, bw, bh, .5, .5, 21, 4); }
 // 5 · Every new customer means another late night. — counters on twos (RL71); push-in to the counter
 S.push(t => { if (t < 15.35 || t > 18.2) return;
   const tw = Math.floor(t * 30) / 30;   // on twos at 60 fps
-  photo('cafe', 110, 230, 860, 640, 1, 16, .45, .4);
+  photo('late', 110, 230, 860, 640, 1, 16, .5, .5);
   const c1 = sp(t, 15.3, 'default'); if (c1 > 0) { g.save(); g.globalAlpha = cl(c1 * 1.4); g.translate(0, 20 * (1 - c1)); card(150, 640, 330, 190, '#fff');
     ui('Unread orders', 178, 690, 24, GREY); const n = Math.round(37 + 15 * cl((tw - 15.4) / 2.0)); ui(String(n), 178, 790, 84, INK, 600); ui('↑ ' + (n - 37), 330, 790, 28, '#c0392b', 600); g.restore(); }
   const c2 = sp(t, 15.55, 'default'); if (c2 > 0) { g.save(); g.globalAlpha = cl(c2 * 1.4); g.translate(0, 20 * (1 - c2)); card(620, 300, 300, 150, '#fff'); ui('Time', 648, 348, 24, GREY);
@@ -213,7 +227,7 @@ S.push(t => { if (t < 17.3 || t > 21.2) return; const cols = 9, rows = 11, cw = 
     const bc = Math.floor(c / 3), br = Math.floor(r / 4), name = pics[(bc + br * 3) % pics.length], ti = (bc + br) % 5;
     const o = sp(t, tOut, 'snappy'); if (o >= .999) continue; const gi = sp(t, 17.4 + Math.hypot(c - 4, r - 5) * .045, 'snappy'); const s = gi * (1 - o); if (s <= .005) continue;
     g.save(); g.beginPath(); g.rect(x + cw / 2 * (1 - s), y + ch / 2 * (1 - s), cw * s + 1, ch * s + 1); g.clip();
-    if (t < tSwap) { cell('cafe', 0, 0, W, H, x, y, cw + 1, ch + 1, 1, 0, .45, .55); }
+    if (t < tSwap) { cell('late', 0, 0, W, H, x, y, cw + 1, ch + 1, 1, 0, .5, .5); }
     else cell(name, bc * 3 * cw, br * 4 * ch, 3 * cw, 4 * ch, x, y, cw + 1, ch + 1, dev(t, tSwap + .5), ti);
     g.restore(); }
   // the words sit on a white clearing the tiles make top-left (tiles there leave first)
@@ -224,7 +238,7 @@ S.push(t => { if (t < 17.9 || t > 21.4) return; const clear = sp(t, 17.95, 'defa
   sline(t, { words: [['all', 19.22], ['over', 19.7], ['Lagos.', 19.94]], x: 490, y: 500, size: 52, ghost: 18.0, exit: 20.7, seed: 16 }); g.restore(); });
 // 7 · Introducing → the mark backspaces it (RL61) → the name types → the mark develops; then the line (scene 8)
 const LOGO = { h: 96 };
-S.push(t => { if (t < 20.85 || t > 26.0) return;
+S.push(t => { if (t < 20.85 || t > 25.6) return;
   const word = 'Introducing', typed = Math.min(word.length, Math.floor((t - 20.9) / .04)), bs = t > 21.5 ? Math.floor((t - 21.5) / .03) : 0, n = Math.max(0, typed - bs);
   const s = LOGO.h / 20.1642, lw = 91.7403 * s, lx = (W - lw) / 2, ly = 675 - LOGO.h / 2;
   // after the name lands, the lockup rises to the top of the board (scene 8)
@@ -235,7 +249,7 @@ S.push(t => { if (t < 20.85 || t > 26.0) return;
     if (n > 0 && t < 21.5) { g.fillStyle = HAND; g.fillRect(x0 + w + 4, 660, 3, 52); } }
   else { const mv = sp(t, 21.95, 'default'); g.font = '300 52px NR'; const fw = g.measureText(word).width, x0 = W / 2 - (fw + 80) / 2;
     const mx = lerp(x0 + 18, lx, mv), my = lerp(656, ly, mv), ms = lerp(58, 20 * s, mv);
-    const frac = cl((t - 22.05) / .45), d = dev(t, 22.3);
+    const frac = sp(t, 22.0, 'heavy'), d = dev(t, 22.3);
     if (frac > 0 && IMG.logo) { g.save(); g.beginPath(); g.rect(lx + 20 * s, ly - 20, (lw - 20 * s) * frac + 2, LOGO.h + 40); g.clip(); g.drawImage(IMG.logo, lx, ly, lw, LOGO.h); g.restore();
       if (frac < 1) { g.fillStyle = INK; g.fillRect(lx + 20 * s + (lw - 20 * s) * frac + 6, ly + 8, 4, LOGO.h - 16); } }
     mark(mx, my, ms, d, 4); }
@@ -267,7 +281,8 @@ S.push(t => { if (t < 25.6 || t > 30.9) return; const lift = t > 29.35 ? sp(t, 2
     [590, 360, 460, 640, 27.25, MINT, 'Stock', '1,240', 'cartons · counts itself', 'cartons'],
     [1130, 360, 460, 640, 28.05, SKY, 'Money', '₦4.2m', 'numbers that agree', null]];
   const A0 = 1 - cl(lift * 2.2); if (A0 > 0) C.forEach(([x, y, w, h, ti, col, lab, big, small, pic], i) => { const s = sp(t, ti, 'default'); if (s <= 0) return; const d = dev(t, ti + .25);
-    g.save(); g.translate(x + w / 2, y + h / 2); g.scale(.85 + .15 * s, .85 + .15 * s); g.translate(-(x + w / 2), -(y + h / 2));
+    const fl = 6 * Math.sin((t - ti) * 1.3 + i * 2);
+    g.save(); g.globalAlpha = cl(s * 2.2) * A0; g.translate(x + w / 2, y + h / 2 + 110 * (1 - s) + fl); g.scale(.72 + .28 * s, .72 + .28 * s); g.translate(-(x + w / 2), -(y + h / 2));
     card(x, y, w, h, mixc(col, '#ffffff', d), 20);
     if (d > .05) { g.globalAlpha = cl(d * 1.3) * A0;
       if (pic) photo(pic, x + 26, y + 26, w - 52, 300, dev(t, ti + .35), 12, .5, .55, 1 + i % 3, A0);
@@ -295,12 +310,12 @@ S.push(t => { if (t < 30.0) return; const out = t > 33.85 ? sp(t, 33.85, 'defaul
     sline(t, { words: [['So', 30.36], ['you', 30.6], ['can', 30.72], ['grow', 30.86], ['your', 31.06], ['business.', 31.2]], x: W / 2, y: 830, size: 52, ghost: 30.3, exit: 31.85, seed: 20 });
     if (t > 31.9) sline(t, { words: [['And', 32.0], ['go', 32.08], ['home', 32.24], ['at', 32.56], ['six.', 32.68]], x: W / 2, y: 830, size: 60, exit: 33.85, seed: 21 }); }
   // the button: arrives ink at 32.9, the cursor clicks it on "Book" (33.62); it turns into the one gradient and settles under the logo
-  const bi = sp(t, 32.95, 'snappy'); if (bi <= 0) return; const click = t > 33.6, grad = click ? sp(t, 33.6, 'snappy') : 0, mv = sp(t, 33.85, 'default');
-  const cy = lerp(990, 770, mv), w = lerp(640, 560, mv), h = lerp(100, 92, mv); const press = t > 33.58 && t < 33.72 ? .06 : 0;
+  const bi = sp(t, 32.95, 'snappy'); if (bi <= 0) return; const click = t > 33.6, grad = click ? sp(t, 33.6, 'heavy') : 0, mv = sp(t, 33.85, 'default');
+  const cy = lerp(990, 770, mv), w = lerp(640, 560, mv), h = lerp(100, 92, mv); const press = .06 * (sp(t, 33.55, 'snappy') - sp(t, 33.72, 'default'));
   g.save(); g.translate(W / 2, cy); g.scale((.7 + .3 * bi) * (1 - press), (.7 + .3 * bi) * (1 - press)); g.translate(-W / 2, -cy); button(W / 2, cy, w, h, grad, 'Book a free 30-minute briefing', cl(bi * 1.4)); g.restore();
-  const ce = sp(t, 33.0, 'default'); if (ce > 0 && mv < .9) cursor(lerp(1180, W / 2 + 290, ce) + 40 * Math.sin(ce * 3), lerp(1330, 1000, ce), 1, press ? 1 : 0, 1 - cl(mv * 1.3));
+  const ce = sp(t, 33.0, 'default'); if (ce > 0 && mv < .9) cursor(lerp(1180, W / 2 + 290, ce) + 40 * Math.sin(ce * 3), lerp(1330, 1000, ce), 1, press / .06, 1 - cl(mv * 1.3));
   // the lockup: Padding's logo lands above the button; padding.tech types under it
-  const li = sp(t, 34.0, 'heavy'); if (li > 0) { const h2 = 110, s = h2 / 20.1642, lw = 91.7403 * s; g.save(); g.globalAlpha = cl(li * 1.3); logoAt((W - lw) / 2, 575 - h2 / 2 + 24 * (1 - li), h2, 1, 1, 4); g.restore(); }
+  const li = sp(t, 34.0, 'heavy'); if (li > 0) { const h2 = 110, s = h2 / 20.1642, lw = 91.7403 * s; g.save(); g.globalAlpha = cl(li * 1.6); logoAt((W - lw) / 2, 575 - h2 / 2 + 40 * (1 - li), h2, sp(t, 34.3, 'heavy'), dev(t, 34.5), cl((t - 34.0) / .32) * 4); g.restore(); }
   const url = 'padding.tech', n = Math.max(0, Math.min(url.length, Math.floor((t - 35.55) / .045))); if (n > 0) { g.font = '500 34px HG'; const fw = g.measureText(url).width; g.fillStyle = INK; g.fillText(url.slice(0, n), W / 2 - fw / 2, 880); } });
 
 // ---------------- frame ----------------
@@ -311,12 +326,12 @@ window.seek = t => { g = gMain; g.setTransform(1, 0, 0, 1, 0, 0); g.filter = 'no
   for (const s of S) { g.save(); s(t); g.restore(); } };
 window.DUR = DUR;
 const SRC = { cardphone: '../assets/photos/people/card-phone.jpg', desk: '../assets/photos/people/lagos-desk.jpg', team: '../assets/photos/people/lagos-team.jpg',
-  cafe: '../assets/photos/people/laptop-cafe.jpg', standing: '../assets/photos/people/standing-team.jpg', two: '../assets/photos/people/two-laptop.jpg',
+  cafe: '../assets/photos/people/laptop-cafe.jpg', stressed: '../assets/photos/people/stressed-owner.jpg', late: '../assets/photos/people/late-night.jpg', standing: '../assets/photos/people/standing-team.jpg', two: '../assets/photos/people/two-laptop.jpg',
   market: '../assets/photos/market.jpg', cartons: '../assets/photos/cartons.jpg', logo: '../assets/padding-logo.svg',
   whatsapp: 'w:../assets/logos/whatsapp.svg', excel: 'w:../assets/logos/microsoftexcel.svg', sheets: 'w:../assets/logos/googlesheets.svg' };
 const load = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s; });
 (async () => { await Promise.all(['300 40px NR', 'italic 300 40px NR', '500 40px HG', '600 40px HG', '700 40px HG'].map(f => document.fonts.load(f)));
   for (const [k, v] of Object.entries(SRC)) { if (v.startsWith('w:')) { const tx = await (await fetch(v.slice(2))).text(); IMG[k] = await load('data:image/svg+xml;utf8,' + encodeURIComponent(tx.replace('<svg ', '<svg fill="#ffffff" '))); } else IMG[k] = await load(v); }
-  for (const n of ['cardphone', 'desk', 'team', 'cafe', 'standing', 'two', 'market', 'cartons']) for (let i = 0; i < 5; i++) duo(n, i);
+  for (const n of ['cardphone', 'desk', 'stressed', 'late', 'team', 'cafe', 'standing', 'two', 'market', 'cartons']) for (let i = 0; i < 5; i++) duo(n, i);
   window.seek(0); window.__ready = true; })();
 })();

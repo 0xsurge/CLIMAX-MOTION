@@ -13,3 +13,5 @@ Padding's own logo and photos (assets/) come from padding.tech. Fonts: Newsreade
 - people/card-phone.jpg: a woman at her desk with a bank card and a phone, by Vitaly Gariev, https://unsplash.com/photos/HDp1gq6FsRI
 - people/laptop-cafe.jpg: a businessman working on a laptop, by Vitaly Gariev, https://unsplash.com/photos/pP_g_3qea0E
 App logos (assets/logos): WhatsApp, Microsoft Excel, Google Sheets, Gmail glyphs from Simple Icons 9.21.0 (CC0), shown as the brands' own marks.
+- people/stressed-owner.jpg: a woman at her laptop with papers, hand on her head, by Mizuno K, Pexels License (free for commercial use), https://www.pexels.com/photo/stressed-woman-working-at-office-12911768/
+- people/late-night.jpg: a man alone at his desk at night under a lamp, head in his hand, Pexels License (free for commercial use), https://www.pexels.com/photo/man-sitting-behind-his-work-table-feeling-exhausted-6615223/
