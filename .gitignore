@@ -52,3 +52,4 @@ videos/reference/premium-light/src/
 videos/illtip-film/music_opts/*.mp3
 videos/illtip-film/sfx/*.mp3
 videos/illtip-film/sfx/*.wav
+videos/*/*/renders/
