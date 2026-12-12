@@ -68,3 +68,7 @@ videos/padding/film2/sound/vo_af_heart/
 videos/padding/film2/sound/vo.wav
 renders/padding_1148_draft*.mp4
 renders/padding_1148_draft*_sfx.mp4
+
+# Kalice is a commercial font (Margot Leveque): used locally, never committed
+videos/padding/assets/fonts/Kalice-Regular.*
+renders/padding_1148_draft6*.mp4
