@@ -1,4 +1,4 @@
-# The story-first prompt (draft for the user's approval)
+# The story-first prompt (approved by the user; part of /creative-director §1a)
 
 Use it before any animation. It writes the story and the script first; the film is built around that script.
 Copy everything between the lines, fill what you know, and send it.

@@ -33,11 +33,23 @@ Make it look expensive. Apply the luxury look in full (climax-launch/LUXURY.md, 
    centred within 8 px. If it looks cheap, look for sharp edges and flat grounds first.
 </luxury>
 
+Story first (STORY-PROMPT.md, approved): the customer is the hero and the brand is the guide (StoryBrand SB7); think like
+Steve Jobs (one idea, plain words, benefits as pictures). Open on the customer's pain so a first-time viewer thinks
+"that's me"; the narrator speaks to the viewer as "you"; every voiceover line gets a picture that says it literally.
+Write the story and three script options with the stranger test, and stop for my approval of the script before any
+visual direction. If I give you an approved script, use it as written.
+
+Then think for yourself. Don't copy any earlier film or reference. Find what this brand means, ban the obvious ideas,
+give me three genuinely different directions, choose the strongest with your reasons, and write the full creative
+direction with a beat-by-beat storyboard built around the approved script. Every choice needs a "because this
+brand…". Stop for my approval before you build anything.
+
 <project>
 Name: [brand / product]
 What it is: [one or two sentences, in my words or theirs]
 URL: [site or app link, so you capture the real logo, UI, colours and fonts]   (optional)
 Assets I have: [logo, UI screens, photos, footage, fonts, voiceover script, music]   (optional)
+Customer (the hero): [who they are, their situation, what they struggle with]   (or "you find out")
 Audience: [who watches it]   (optional)
 Goal: [launch / promo / feature / teaser / reel / brand film]   (optional)
 </project>
@@ -56,6 +68,12 @@ Never: [anything I don't want on this one]   (house bans always apply)
 </shape>
 
 <deliver>
+Stop 1, the story:
+1. The customer, the StoryBrand story map (hero, want, external / internal / philosophical problem, villain, guide,
+   plan, call to action, failure, success, transformation), the one-line story, three script options (time, voice
+   line, what we see, what the viewer feels), your pick with scores, and the stranger test. Wait for my OK.
+
+Stop 2, the film (built around the approved script):
 1. What you understood: truth, tension, verb, audience, the brand's own material.
 2. The banned obvious ideas.
 3. Three directions from three lenses (object, light and colour, space and camera), each with title, idea, carrier
@@ -71,5 +89,5 @@ Never: [anything I don't want on this one]   (house bans always apply)
 
 Shortest version (when you are in a hurry):
 
-/creative-director Project: [name]. It is [what it is]. [URL]. Length [s], [aspect]. Make it look expensive (the full
+/creative-director Project: [name]. It is [what it is], for [the customer]. Story first: the customer is the hero. [URL]. Length [s], [aspect]. Make it look expensive (the full
 luxury look in climax-launch/LUXURY.md). You choose everything else.
