@@ -24,8 +24,6 @@ html,body{width:1920px;height:1080px;overflow:hidden}
 .row{display:flex;align-items:center;gap:22px}
 .chk{width:34px;height:34px;background:var(--ink);position:relative;flex:none}
 .chk::after{content:"";position:absolute;left:10px;top:5px;width:10px;height:18px;border:solid var(--paper);border-width:0 4px 4px 0;transform:rotate(45deg)}
-.strike{position:relative}
-.strike::after{content:"";position:absolute;left:-6px;right:-6px;top:52%;height:6px;background:var(--ink)}
 </style></head><body>
 <div id="root"></div>
 <script>
@@ -110,7 +108,7 @@ const F = {
     <span class="redact" style="width:540px;height:54px"></span>
     <div class="lab" style="font-size:30px;color:var(--gra);margin-top:52px">Profile</div>
     <div style="font-weight:500;font-size:60px;line-height:1.35;margin-top:20px;max-width:860px">
-      <span class="strike" style="color:var(--gra)">Hardworking.</span><br>11 assessed assignments.<br>
+      11 assessed assignments.<span class="caret" style="width:6px"></span><br>
       <span style="color:var(--rule)">Fast learner. Good with people.</span></div>
   </div>
   <div class="abs" style="left:300px;top:870px;font-weight:500;font-size:44px">Swap the adjectives for evidence.</div>
@@ -154,7 +152,7 @@ const F = {
 10: () => `<div class="f">
   <div class="abs" style="left:0;right:0;top:300px;text-align:center;font-weight:500;font-size:56px;color:var(--gra)">That’s not</div>
   <div class="abs" style="left:0;right:0;top:370px;text-align:center;font-weight:700;font-size:300px;line-height:1">luck.</div>
-  <svg class="abs" style="left:560px;top:520px" width="800" height="8" viewBox="0 0 240 2" preserveAspectRatio="none"><rect width="198" height="2" fill="#101418"/><rect x="198" width="42" height="2" fill="#0C4CE0"/></svg>
+  <svg class="abs" style="left:760px;top:740px" width="400" height="4" viewBox="0 0 240 2" preserveAspectRatio="none"><rect width="198" height="2" fill="#101418"/><rect x="198" width="42" height="2" fill="#0C4CE0"/></svg>
 </div>`,
 11: () => `<div class="f grad">
   <div class="abs" style="left:0;right:0;top:360px;text-align:center;color:var(--paper);font-weight:600;font-size:104px;line-height:1.12">Opportunity doesn’t just happen.<br>It’s created.</div>

@@ -55,7 +55,7 @@ words) and LEADGON's own rules: Master Brand Strategy v3.0, Parent Brand Identit
 | 18.2–21.2 | "Graded work. A certificate anyone can check." | A certificate (placeholder name) with its QR code; the code is scanned and the verification page reads verified | now they can check |
 | 22.0–24.6 | "Somewhere, a business needs exactly that." | A business inbox overflowing; a follow-up marked overdue | someone needs me |
 | 25.0–28.0 | "You, trained. A business that needed you." | The two halves meet in the square's opening, and Signal Blue lands in it (the one place it appears) | it fits |
-| 28.4–29.8 | "That's not luck." | The word "luck" from earlier struck through by the Open Rule | I see it |
+| 28.4–29.8 | "That's not luck." | "That's not luck." as one centred line; the Open Rule draws below it, never through a word | I see it |
 | 30.4–34.0 | "Opportunity doesn't just happen. It's created." | The approved line, set large in sentence case, alone and centred | the point |
 | 34.0–40.0 | (the call to action, pending your answer) | The real LEADGON lockup forms from the square; it holds, lit | calm, sure |
 

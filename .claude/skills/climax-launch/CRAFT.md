@@ -13,6 +13,10 @@ out of the feedback. Apply them as principles for every brand, not as a template
   as it is.
 
 ## Type and text
+- **Never a line through text (the user's permanent rule, LEADGON board, 2026-12-17):** no strikethrough, no
+  crossing-out bar, no rule or stroke drawn through a word, in any film. "It's not done" in motion design. To replace or
+  reject a word, backspace it and retype, roll it, or swap it in place; a rule or line sits apart from the words, never
+  across them.
 - **No tiny text, ever.** Small labels are bold, large (36–52 px at 1080p) and in a real designer face. The Obi reel
   used **Satoshi** from Fontshare, which is free for commercial use. Never use small spaced-out monospace caps; they
   read as AI filler.
