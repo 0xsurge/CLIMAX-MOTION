@@ -1,5 +1,8 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
+<!-- LEADGON storyboard stills, ?f=1..12, 1920x1080.
+     Built to the brand kit: Colour Spec v1.0 (Asset 8), Gradient v1.0 (Asset 9), Typography v1.0 (Asset 10),
+     58/42 Grid v1.0 (Asset 11), Parent Guidelines 2.4 mark, 5.4 Notch, 5.5 Open Rule, 6.3 imagery. -->
 <style>
 @font-face{font-family:AR;src:url(../assets/fonts/Archivo-400.woff2);font-weight:400}
 @font-face{font-family:AR;src:url(../assets/fonts/Archivo-500.woff2);font-weight:500}
@@ -8,19 +11,30 @@
 @font-face{font-family:PM;src:url(../assets/fonts/IBMPlexMono-400.woff2);font-weight:400}
 @font-face{font-family:PM;src:url(../assets/fonts/IBMPlexMono-500.woff2);font-weight:500}
 @font-face{font-family:SS;src:url(../assets/fonts/SourceSerif4-400.woff2);font-weight:400}
-:root{--ink:#101418;--paper:#F4F2ED;--sig:#0C4CE0;--soft:#FCFBF8;--deep:#082F94;--mist:#DDE6FB;--gra:#3A4148;--rule:#D6D2C8}
+/* the eight palette colours only; #1E8FD0 and #2FB9C4 live only inside the gradient */
+:root{--ink:#101418;--paper:#F4F2ED;--sig:#0C4CE0;--soft:#FCFBF8;--deep:#082F94;--mist:#DDE6FB;--gra:#3A4148;--rule:#D6D2C8;--paper62:rgba(244,242,237,.62)}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1920px;height:1080px;overflow:hidden}
-.f{position:absolute;inset:0;overflow:hidden;font-family:AR;color:var(--ink);background:var(--paper)}
+.f{position:absolute;inset:0;overflow:hidden;font-family:AR;color:var(--ink);background:var(--paper);text-align:left}
 .ink{background:var(--ink);color:var(--paper)}
-.mist{background:var(--mist)}
+.mist{background:var(--mist);color:var(--deep)}
 .grad{background:linear-gradient(135deg,#0C4CE0 0%,#1E8FD0 60%,#2FB9C4 100%)}
-.lab{font-family:PM;font-weight:500;text-transform:uppercase;letter-spacing:.14em;font-size:22px}
 .abs{position:absolute}
+/* Typography Spec v1.0: Archivo display/headings, sentence case, negative tracking on display */
+.dxl{font-weight:700;font-size:96px;line-height:1;letter-spacing:-.032em}
+.d{font-weight:700;font-size:72px;line-height:1.02;letter-spacing:-.032em}
+.ds{font-weight:700;font-size:56px;line-height:1.04;letter-spacing:-.03em}
+.h1{font-weight:600;font-size:44px;line-height:1.12;letter-spacing:-.02em}
+.h2{font-weight:600;font-size:32px;line-height:1.18;letter-spacing:-.012em}
+.ui{font-weight:500}
+/* Plex Mono labels: 500, uppercase, +140/1000, never under 10 px, never a sentence */
+.lab{font-family:PM;font-weight:500;text-transform:uppercase;letter-spacing:.14em;font-size:20px;line-height:1.4;color:var(--gra)}
+/* Source Serif 4: one editorial moment in the film, the person's voice */
+.pq{font-family:SS;font-weight:400;font-size:56px;line-height:1.35}
+.num{font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .caret{display:inline-block;width:6px;height:.9em;background:currentColor;vertical-align:-.08em;margin-left:10px}
 .card{position:absolute;background:var(--soft);border:2px solid var(--rule)}
-.redact{display:block;background:var(--ink);height:30px}
-.mark{position:absolute}
+.redact{display:block;background:var(--ink)}
 .row{display:flex;align-items:center;gap:22px}
 .chk{width:34px;height:34px;background:var(--ink);position:relative;flex:none}
 .chk::after{content:"";position:absolute;left:10px;top:5px;width:10px;height:18px;border:solid var(--paper);border-width:0 4px 4px 0;transform:rotate(45deg)}
@@ -30,20 +44,34 @@ html,body{width:1920px;height:1080px;overflow:hidden}
 {
 const f = +new URLSearchParams(location.search).get('f') || 1;
 const R = document.getElementById('root');
-// seeded noise (mulberry32) for the QR pattern and the CV field
+// 58/42 grid for 1920x1080 (Grid Spec v1.0): margin 7% of the shorter side, split at 7 of 12 columns
+const M = Math.round(1080 * .07), CW = 1920 - 2 * M, CH = 1080 - 2 * M, G = CW * .02;
+const SX = M + CW * .5833;                                   // the vertical division
+const MAJ = [M, SX - G / 2], MIN = [SX + G / 2, 1920 - M];   // major field (left), minor field (right)
 const mul = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const mark = (x, y, s, dark, blue = true) => `<svg class="mark" style="left:${x}px;top:${y}px" width="${s}" height="${s}" viewBox="0 0 100 100">${blue ? '<rect x="58" y="56" width="42" height="44" fill="#0C4CE0"/>' : ''}<path d="M0 0H100V56H58V100H0Z" fill="${dark ? '#F4F2ED' : '#101418'}"/></svg>`;
-// brand photo treatment: desaturated toward neutral, square corners, no blur or shadow; notch = the mark's own outline
-const NOTCH = 'polygon(0 0,100% 0,100% 56%,58% 56%,58% 100%,0 100%)';
-const ph = (src, x, y, w, h, pos = '50% 50%', notch = false, sat = .42) => `<div class="abs" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:hidden;${notch ? 'clip-path:' + NOTCH : ''}"><img src="${src}" style="width:100%;height:100%;object-fit:cover;object-position:${pos};filter:saturate(${sat}) contrast(1.04)"></div>`;
+// the real brand files, never redrawn
+const MARK_DARK = '../assets/logo/LEADGON_Brandmark_FullColour_OnDark.svg';
+const RULE_LIGHT = '../assets/logo/LEADGON_Open_Rule_Horizontal_Standard_OnLight.svg';
+const LOCKUP = '../assets/logo/LEADGON_Primary_Logo_Lockup_FullColour_OnLight.svg';
+// Notch (Guidelines 5.4): lower right, sized from the panel's SHORTER side (42% full for images), one per surface
+const notch = (w, h, k = .42) => { const n = Math.round(Math.min(w, h) * k);
+  return `polygon(0 0,${w}px 0,${w}px ${h - n}px,${w - n}px ${h - n}px,${w - n}px ${h}px,0 ${h}px)`; };
+// imagery (6.3): desaturated toward neutral, square corners, no blur, no shadow, no warm filter
+const IMG = 'filter:saturate(.42) contrast(1.04)';
+const ph = (src, x, y, w, h, pos = '50% 50%', nk = true) => `<div class="abs" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:hidden;${nk ? 'clip-path:' + notch(w, h) : ''}"><img src="${src}" style="width:100%;height:100%;object-fit:cover;object-position:${pos};${IMG}"></div>`;
 const P = n => `../assets/photos/${n}.jpg`, V = n => `../assets/board/v${n}.jpg`;
-const cv = (x, y, w, sc, op, car='', face='', fpos='50% 30%') => `<div class="card" style="left:${x}px;top:${y}px;width:${w}px;padding:${34*sc}px ${38*sc}px;opacity:${op}">
-  ${face ? `<div style="position:absolute;right:${38*sc}px;top:${34*sc}px;width:${w*0.2}px;height:${w*0.2}px;overflow:hidden"><img src="${face}" style="width:100%;height:100%;object-fit:cover;object-position:${fpos};filter:saturate(.42) contrast(1.04)"></div>` : ''}
+const HERO = P('TeP2tce3QMs'), HERO_W = P('BkwzVF6mHdc');
+// CV artifact (Guidelines 6.2 artifacts register: flat, redacted with a solid Ink block). Only the hero CV carries a
+// portrait, and that portrait is the surface's one opening.
+const cv = (x, y, w, sc, face = false, body = 'Hardworking. Fast learner. Good with people.', car = '') => {
+  const pw = Math.round(w * .2);
+  return `<div class="card" style="left:${x}px;top:${y}px;width:${w}px;padding:${34*sc}px ${38*sc}px">
+  ${face ? `<div style="position:absolute;right:${38*sc}px;top:${34*sc}px;width:${pw}px;height:${pw}px;overflow:hidden;clip-path:${notch(pw, pw)}"><img src="${HERO}" style="width:100%;height:100%;object-fit:cover;object-position:38% 20%;${IMG}"></div>` : ''}
   <span class="redact" style="width:${w*0.42}px;height:${26*sc}px"></span>
-  <div class="lab" style="font-size:${15*sc}px;color:var(--gra);margin-top:${26*sc}px">Profile</div>
-  <div style="font-weight:500;font-size:${30*sc}px;line-height:1.25;margin-top:${10*sc}px;max-width:${face ? w*0.7 : w}px">Hardworking. Fast learner. Good with people.${car}</div>
+  <div class="lab" style="font-size:${Math.max(11, 12*sc)}px;margin-top:${26*sc}px">Profile</div>
+  <div class="ui" style="font-size:${26*sc}px;line-height:1.3;margin-top:${10*sc}px;max-width:${face ? w*0.66 : w}px">${body}${car}</div>
   <span class="redact" style="width:${w*0.7}px;height:${10*sc}px;background:var(--rule);margin-top:${22*sc}px"></span>
-  <span class="redact" style="width:${w*0.55}px;height:${10*sc}px;background:var(--rule);margin-top:${12*sc}px"></span></div>`;
+  <span class="redact" style="width:${w*0.55}px;height:${10*sc}px;background:var(--rule);margin-top:${12*sc}px"></span></div>`; };
 const qr = (x, y, s) => { const r = mul(7), n = 25, c = s / n; let h = '';
   const fin = (i, j) => (i < 7 && j < 7) || (i < 7 && j > 17) || (i > 17 && j < 7);
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
@@ -54,114 +82,109 @@ const qr = (x, y, s) => { const r = mul(7), n = 25, c = s / n; let h = '';
   }
   return `<svg class="abs" style="left:${x}px;top:${y}px" width="${s}" height="${s}" fill="#101418">${h}</svg>`; };
 
-const HERO = P('TeP2tce3QMs'), HERO_W = P('BkwzVF6mHdc');
-const FACES = ['ZsObS42_i_0','KwWY-gVlAvA','uxKWqvDCma8','m12E3OrpoGA','IgUR1iX0mqM','EDZTb2SQ6j0','KHpjeuaWOec','b4BUv1nnhys','LiemRwKUtS0','QqrzaNxK-94','5L6MAeWGK74','6qPMneModlM','8gAbl776pc0','AB04SBsdHjY','AnB0zwEeuYU','CdTQI-Nh7J4','GhRO_RkDPlc','Hcfwew744z4','HuqveLsQlLU','J-IBERCeDTY','J2e34-1CVVs','O8SpYxOFnK8','PTranMqNl4M','RcVGm-0Jr5U','X4Qx4_4iMU','emObhByf_ic','kwzWjTnDPLk','o1reZpaQ7NM','piULICqeV5Y','wT-xJyLHcNA','TeP2tce3QMs','BkwzVF6mHdc'].map(P);
 const F = {
+// 1 · the CV types. Card ranged left on the margin.
 1: () => `<div class="f">
-  ${cv(240, 250, 1440, 1.95, 1, '<span class="caret"></span>', HERO, '38% 20%')}
+  ${cv(M, 250, 1300, 2, true, 'Hardworking. Fast learner. Good with people.', '<span class="caret"></span>')}
 </div>`,
-2: () => { let h = ''; const r = mul(3);
+// 2 · a field of identical CVs; the hero's CV in front; the label ranged left on the margin
+2: () => { let h = '';
   for (let row = -1; row < 5; row++) for (let col = -1; col < 5; col++) {
     const x = col * 470 + (row % 2 ? 140 : -60), y = row * 270 + 20;
-    const centre = row == 2 && col == 1;
-    if (!centre) h += cv(x, y, 430, .78, .55 + r() * .35, '', FACES[(row + 1) * 6 + col + 1], '50% 30%');
+    if (!(row == 2 && col == 1)) h += cv(x, y, 430, .78);
   }
-  return `<div class="f">${h}${cv(620, 385, 680, 1.15, 1, '', HERO, '38% 20%')}
-  <div class="abs" style="left:0;right:0;bottom:70px;text-align:center"><span style="background:var(--ink);color:var(--paper);font-weight:600;font-size:54px;padding:14px 34px">No one can check it.</span></div></div>`; },
+  return `<div class="f">${h}${cv(620, 360, 680, 1.15, true)}
+  <div class="abs ds" style="left:${M}px;bottom:${M}px;background:var(--ink);color:var(--paper);padding:18px 30px">No one can check it.</div></div>`; },
+// 3 · the wait. Image in the major field with its Notch; the reply field and the one serif line in the minor field.
 3: () => `<div class="f">
-  ${ph(HERO, 160, 170, 900, 740, '30% 40%', true)}
-  <div class="lab abs" style="left:1140px;top:330px;color:var(--gra)">Day 63</div>
-  <div class="card" style="left:1140px;top:384px;width:620px;height:250px;padding:40px 46px">
-    <div class="lab" style="font-size:20px;color:var(--gra)">Replies</div>
-    <div style="font-weight:500;font-size:96px;line-height:1.1;margin-top:18px">0<span class="caret" style="width:5px;height:80px;margin-left:24px;background:var(--gra)"></span></div>
+  ${ph(HERO, M, M, Math.round(MAJ[1] - M), CH, '30% 40%')}
+  <div class="lab abs" style="left:${MIN[0]}px;top:250px">Day 63</div>
+  <div class="card" style="left:${MIN[0]}px;top:290px;width:${MIN[1]-MIN[0]}px;padding:36px 42px">
+    <div class="lab" style="font-size:16px">Replies</div>
+    <div class="num" style="font-size:120px;line-height:1;margin-top:14px">0<span class="caret" style="width:5px;height:96px;margin-left:24px;background:var(--gra)"></span></div>
   </div>
-  <div class="abs" style="left:1140px;top:690px;width:640px;font-weight:500;font-size:54px;line-height:1.1">So you wait for a break.</div>
+  <div class="abs pq" style="left:${MIN[0]}px;top:600px;width:${MIN[1]-MIN[0]}px">So you wait for a break.</div>
 </div>`,
+// 4 · Ink. Words in the major field, the mark building in the minor field. Secondary text is Paper at 62%.
+//     The pieces are solid Paper; the last piece is still arriving; the opening is empty.
 4: () => `<div class="f ink">
-  <div class="abs" style="left:250px;top:300px;font-weight:500;font-size:40px;color:var(--gra);line-height:1.5">Hardworking.<br><span style="margin-left:60px">Fast learner.</span><br><span style="margin-left:20px">Good with people.</span></div>
-  <div class="abs" style="left:250px;top:560px;font-weight:600;font-size:96px;line-height:1.05">They’re built.</div>
-  <svg class="abs" style="left:1200px;top:300px" width="460" height="460" viewBox="0 0 100 100">
-    <rect x="0" y="0" width="100" height="22" fill="#F4F2ED"/>
-    <rect x="0" y="22" width="58" height="34" fill="#F4F2ED"/>
-    <rect x="58" y="22" width="42" height="34" fill="#F4F2ED" opacity=".55"/>
-    <rect x="0" y="56" width="58" height="22" fill="#F4F2ED" opacity=".3"/>
-    <rect x="58" y="56" width="42" height="44" fill="none"/>
+  <div class="abs h2" style="left:${M}px;top:300px;color:var(--paper62);font-weight:500;line-height:1.5">Hardworking.<br>Fast learner.<br>Good with people.</div>
+  <div class="abs dxl" style="left:${M}px;top:520px">They’re built.</div>
+  <svg class="abs" style="left:${MIN[0]+120}px;top:300px" width="460" height="460" viewBox="-10 -40 120 140">
+    <path d="M0 0H58V56H0Z" fill="#F4F2ED"/>
+    <path d="M0 56H58V100H0Z" fill="#F4F2ED"/>
+    <path d="M58 -30H100V26H58Z" fill="#F4F2ED"/>
   </svg>
-  <div class="lab abs" style="left:1200px;top:800px;color:var(--gra);font-size:18px">The square builds; the opening stays empty</div>
 </div>`,
+// 5 · the work. Image major with Notch; heading and task cards minor.
 5: () => `<div class="f">
-  ${ph(HERO_W, 160, 300, 760, 620, '45% 30%', true)}
-  <div class="abs" style="left:160px;top:120px;font-weight:600;font-size:80px;line-height:1.05">Learn the work properly.</div>
-  <div class="card" style="left:1000px;top:300px;width:700px;padding:34px 40px">
-    <div class="lab" style="font-size:18px;color:var(--gra)">Inbox</div>
-    <div class="row" style="margin-top:18px;font-size:38px;font-weight:500"><span class="chk"></span>Sorted. 0 unread.</div></div>
-  <div class="card" style="left:1060px;top:510px;width:700px;padding:34px 40px">
-    <div class="lab" style="font-size:18px;color:var(--gra)">Calendar</div>
-    <div class="row" style="margin-top:18px;font-size:38px;font-weight:500"><span class="chk"></span>Week planned.</div></div>
-  <div class="card" style="left:1000px;top:720px;width:700px;padding:34px 40px">
-    <div class="lab" style="font-size:18px;color:var(--gra)">CRM</div>
-    <div class="row" style="margin-top:18px;font-size:38px;font-weight:500"><span class="chk"></span>Sales call booked, Tue 10:00</div></div>
+  ${ph(HERO_W, M, M, Math.round(MAJ[1] - M), CH, '45% 30%')}
+  <div class="abs d" style="left:${MIN[0]}px;top:${M + 40}px;width:${MIN[1]-MIN[0]}px">Learn the work properly.</div>
+  ${[['Inbox','Sorted. 0 unread.'],['Calendar','Week planned.'],['CRM','Sales call booked, Tue 10:00']].map(([l, t], i) => `
+  <div class="card" style="left:${MIN[0]}px;top:${400 + i * 196}px;width:${MIN[1]-MIN[0]}px;padding:28px 34px">
+    <div class="lab" style="font-size:16px">${l}</div>
+    <div class="row ui" style="margin-top:14px;font-size:32px"><span class="chk"></span>${t}</div></div>`).join('')}
 </div>`,
+// 6 · evidence replaces an adjective by backspace and retype (no line through text, ever)
 6: () => `<div class="f">
-  <div class="card" style="left:300px;top:190px;width:1320px;padding:70px 80px">
-    <div style="position:absolute;right:80px;top:70px;width:240px;height:240px;overflow:hidden"><img src="${HERO}" style="width:100%;height:100%;object-fit:cover;object-position:38% 20%;filter:saturate(.42) contrast(1.04)"></div>
-    <span class="redact" style="width:540px;height:54px"></span>
-    <div class="lab" style="font-size:30px;color:var(--gra);margin-top:52px">Profile</div>
-    <div style="font-weight:500;font-size:60px;line-height:1.35;margin-top:20px;max-width:860px">
-      11 assessed assignments.<span class="caret" style="width:6px"></span><br>
-      <span style="color:var(--rule)">Fast learner. Good with people.</span></div>
-  </div>
-  <div class="abs" style="left:300px;top:870px;font-weight:500;font-size:44px">Swap the adjectives for evidence.</div>
+  ${cv(M, 190, 1300, 2, true, '11 assessed assignments.<span class="caret"></span><br><span style="color:var(--gra)">Fast learner. Good with people.</span>')}
+  <div class="abs h1" style="left:${M}px;top:860px">Swap the adjectives for evidence.</div>
 </div>`,
+// 7 · Ink. Certificate (an artifact on a Paper panel) major; verification card minor.
 7: () => `<div class="f ink">
-  <div class="abs" style="left:250px;top:200px;width:880px;height:640px;background:var(--paper);color:var(--ink);padding:66px 70px">
-    <div class="lab" style="font-size:18px;color:var(--gra)">Leadgon Academy</div>
-    <div style="font-weight:600;font-size:52px;line-height:1.1;margin-top:40px">Certificate in Hybrid<br>Virtual Operations</div>
-    <div class="lab" style="font-size:18px;color:var(--gra);margin-top:60px">Awarded to</div>
-    <div style="font-weight:500;font-size:40px;margin-top:10px;color:var(--gra)">Learner name</div>
-    ${qr(70+0, 430, 150).replace('class="abs"','class="abs" ')}
+  <div class="abs" style="left:${M}px;top:${M}px;width:${MAJ[1]-M}px;height:760px;background:var(--paper);color:var(--ink);padding:66px 70px">
+    <div class="lab" style="font-size:18px">Leadgon Academy</div>
+    <div class="h1" style="margin-top:40px">Certificate in Hybrid<br>Virtual Operations</div>
+    <div class="lab" style="font-size:18px;margin-top:60px">Awarded to</div>
+    <div class="ui" style="font-size:36px;margin-top:10px;color:var(--gra)">Learner name</div>
+    ${qr(70, 470, 170)}
   </div>
-  <div class="abs" style="left:1260px;top:330px;width:440px;background:var(--soft);color:var(--ink);padding:44px 46px">
-    <div class="lab" style="font-size:18px;color:var(--gra)">Verification</div>
-    <div class="row" style="margin-top:24px;font-size:48px;font-weight:600"><span class="chk" style="width:44px;height:44px"></span>Verified</div>
-    <div style="font-size:26px;margin-top:20px;color:var(--gra);line-height:1.35">Issued by Leadgon Academy.<br>Record ID shown on scan.</div>
+  <div class="abs" style="left:${MIN[0]}px;top:330px;width:${MIN[1]-MIN[0]}px;background:var(--soft);color:var(--ink);padding:44px 46px">
+    <div class="lab" style="font-size:18px">Verification</div>
+    <div class="row h1" style="margin-top:24px"><span class="chk" style="width:44px;height:44px"></span>Verified</div>
+    <div style="font-size:26px;margin-top:20px;color:var(--gra);line-height:1.4">Issued by Leadgon Academy.<br>Record ID shown on scan.</div>
   </div>
-  <div class="abs" style="left:250px;top:900px;font-weight:500;font-size:44px">A certificate anyone can check.</div>
+  <div class="abs h1" style="left:${M}px;top:${1080 - M - 50}px">A certificate anyone can check.</div>
 </div>`,
-8: () => { let h = ''; const subj = ['Proposal follow-up','Invoice question','New enquiry','Call notes','Re: onboarding','Quote request','Missed call','Re: proposal','Contract draft','Intro call?','Re: Re: pricing','Calendar invite'];
-  for (let i = 0; i < 12; i++) h += `<div style="display:flex;gap:40px;align-items:center;padding:22px 40px;border-top:2px solid var(--rule);font-size:32px;${i==3?'background:var(--ink);color:var(--paper);font-weight:600':''}">
-    <span class="redact" style="width:200px;height:20px;${i==3?'background:var(--gra)':'background:var(--rule)'}"></span><span>${i==3?'Follow up with client: 14 days overdue':subj[i]}</span></div>`;
+// 8 · Blue Mist (the business): Blue Deep type on Mist. Footage major with Notch; heading and inbox minor.
+8: () => { const subj = ['Proposal follow-up','Invoice question','New enquiry','Follow up with client: 14 days overdue','Re: onboarding','Quote request','Missed call','Re: proposal'];
+  const rows = subj.map((s, i) => `<div style="display:flex;gap:30px;align-items:center;padding:18px 30px;border-top:2px solid var(--rule);font-size:26px;${i==3?'background:var(--ink);color:var(--paper);font-weight:500':'color:var(--ink)'}">
+    <span class="redact" style="width:110px;height:16px;${i==3?'background:var(--gra)':'background:var(--rule)'}"></span><span>${s}</span></div>`).join('');
   return `<div class="f mist">
-  <div class="abs" style="left:840px;top:-60px;width:1200px;background:var(--soft)">
-    <div class="lab" style="padding:40px 40px 26px;font-size:20px;color:var(--gra)">Inbox · 128 unread</div>${h}</div>
-  ${ph(V(4533), 0, 0, 760, 1080, '62% 50%')}
-  <div class="abs" style="left:110px;top:760px;width:600px;background:var(--mist);padding:30px 36px;font-weight:600;font-size:52px;line-height:1.08">Somewhere, a business needs exactly that.</div>
+  ${ph(V(4533), M, M, Math.round(MAJ[1] - M), CH, '62% 50%')}
+  <div class="abs ds" style="left:${MIN[0]}px;top:${M + 20}px;width:${MIN[1]-MIN[0]}px">Somewhere, a business needs exactly that.</div>
+  <div class="abs" style="left:${MIN[0]}px;top:360px;width:${MIN[1]-MIN[0]}px;background:var(--soft)">
+    <div class="lab" style="padding:26px 30px 18px;font-size:16px">Inbox · 128 unread</div>${rows}</div>
 </div>`; },
-9: () => `<div class="f ink">
-  ${ph(HERO_W, 180, 300, 520, 380, '45% 25%')}
-  <div class="abs" style="left:180px;top:680px;width:520px;background:var(--paper);color:var(--ink);padding:22px 28px">
-    <div class="lab" style="font-size:16px;color:var(--gra)">Certificate · verified</div>
-    <div style="font-weight:600;font-size:30px;margin-top:8px">Hybrid Virtual Operations</div></div>
-  ${ph(V(4937), 1220, 300, 520, 380, '50% 30%')}
-  <div class="abs" style="left:1220px;top:680px;width:520px;background:var(--soft);color:var(--ink);padding:22px 28px">
-    <div class="lab" style="font-size:16px;color:var(--gra)">Inbox · 128 unread</div>
-    <div style="font-weight:600;font-size:30px;margin-top:8px">Needs someone to run it</div></div>
-  ${mark(810, 340, 300, true)}
-  <div class="abs" style="left:0;right:0;top:880px;text-align:center;font-weight:600;font-size:56px">You, trained. A business that needed you.</div>
-</div>`,
+// 9 · Ink. The learner's card and the business's card meet at the real brandmark (Signal in the opening).
+//     42-unit clear space round the mark; no photos here: the mark is this surface's one opening.
+9: () => { const s = 300, mx = 960 - s / 2, cl = s * .42;
+  return `<div class="f ink">
+  <div class="abs" style="left:${mx - cl - 520}px;top:360px;width:520px;background:var(--paper);color:var(--ink);padding:36px 40px">
+    <div class="lab" style="font-size:16px">Learner · verified</div>
+    <div class="h2" style="margin-top:14px">Hybrid Virtual Operations</div></div>
+  <img class="abs" src="${MARK_DARK}" style="left:${mx}px;top:340px;width:${s}px;height:${s}px">
+  <div class="abs" style="left:${mx + s + cl}px;top:360px;width:520px;background:var(--soft);color:var(--ink);padding:36px 40px">
+    <div class="lab" style="font-size:16px">Business · 128 unread</div>
+    <div class="h2" style="margin-top:14px">Needs someone to run it</div></div>
+  <div class="abs ds" style="left:${M}px;top:${1080 - M - 58}px">You, trained. A business that needed you.</div>
+</div>`; },
+// 10 · Paper. Ranged left. The real Open Rule (standard: Rule base, 42-unit Signal terminal) sits apart, below.
 10: () => `<div class="f">
-  <div class="abs" style="left:0;right:0;top:300px;text-align:center;font-weight:500;font-size:56px;color:var(--gra)">That’s not</div>
-  <div class="abs" style="left:0;right:0;top:370px;text-align:center;font-weight:700;font-size:300px;line-height:1">luck.</div>
-  <svg class="abs" style="left:760px;top:740px" width="400" height="4" viewBox="0 0 240 2" preserveAspectRatio="none"><rect width="198" height="2" fill="#101418"/><rect x="198" width="42" height="2" fill="#0C4CE0"/></svg>
+  <div class="abs h1" style="left:${M}px;top:300px;color:var(--gra)">That’s not</div>
+  <div class="abs" style="left:${M - 12}px;top:360px;font-weight:700;font-size:300px;line-height:1;letter-spacing:-.032em">luck.</div>
+  <img class="abs" src="${RULE_LIGHT}" style="left:${M}px;top:760px;width:720px;height:6px">
 </div>`,
+// 11 · the gradient, full bleed (permitted: video backgrounds), true 135°, Paper type at headline scale only
 11: () => `<div class="f grad">
-  <div class="abs" style="left:0;right:0;top:360px;text-align:center;color:var(--paper);font-weight:600;font-size:104px;line-height:1.12">Opportunity doesn’t just happen.<br>It’s created.</div>
+  <div class="abs dxl" style="left:${M}px;top:380px;color:var(--paper);width:1600px">Opportunity doesn’t just happen.<br>It’s created.</div>
 </div>`,
+// 12 · the real primary lockup on Paper, centred in clear space
 12: () => `<div class="f">
-  <img class="abs" src="../assets/logo/LEADGON_Primary_Logo_Lockup_FullColour_OnLight.svg" style="left:${960-560}px;top:${540-64}px;width:1120px">
+  <img class="abs" src="${LOCKUP}" style="left:${960-560}px;top:${540-64}px;width:1120px">
 </div>`,
 };
 R.innerHTML = F[f]();
-document.fonts.ready.then(() => { window.__ready = true; });
+Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => 0))]).then(() => { window.__ready = true; });
 }
 </script></body></html>
