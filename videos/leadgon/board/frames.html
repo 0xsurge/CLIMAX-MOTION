@@ -35,10 +35,15 @@ const R = document.getElementById('root');
 // seeded noise (mulberry32) for the QR pattern and the CV field
 const mul = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const mark = (x, y, s, dark, blue = true) => `<svg class="mark" style="left:${x}px;top:${y}px" width="${s}" height="${s}" viewBox="0 0 100 100">${blue ? '<rect x="58" y="56" width="42" height="44" fill="#0C4CE0"/>' : ''}<path d="M0 0H100V56H58V100H0Z" fill="${dark ? '#F4F2ED' : '#101418'}"/></svg>`;
-const cv = (x, y, w, sc, op, car='') => `<div class="card" style="left:${x}px;top:${y}px;width:${w}px;padding:${34*sc}px ${38*sc}px;opacity:${op}">
+// brand photo treatment: desaturated toward neutral, square corners, no blur or shadow; notch = the mark's own outline
+const NOTCH = 'polygon(0 0,100% 0,100% 56%,58% 56%,58% 100%,0 100%)';
+const ph = (src, x, y, w, h, pos = '50% 50%', notch = false, sat = .42) => `<div class="abs" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:hidden;${notch ? 'clip-path:' + NOTCH : ''}"><img src="${src}" style="width:100%;height:100%;object-fit:cover;object-position:${pos};filter:saturate(${sat}) contrast(1.04)"></div>`;
+const P = n => `../assets/photos/${n}.jpg`, V = n => `../assets/board/v${n}.jpg`;
+const cv = (x, y, w, sc, op, car='', face='', fpos='50% 30%') => `<div class="card" style="left:${x}px;top:${y}px;width:${w}px;padding:${34*sc}px ${38*sc}px;opacity:${op}">
+  ${face ? `<div style="position:absolute;right:${38*sc}px;top:${34*sc}px;width:${w*0.2}px;height:${w*0.2}px;overflow:hidden"><img src="${face}" style="width:100%;height:100%;object-fit:cover;object-position:${fpos};filter:saturate(.42) contrast(1.04)"></div>` : ''}
   <span class="redact" style="width:${w*0.42}px;height:${26*sc}px"></span>
   <div class="lab" style="font-size:${15*sc}px;color:var(--gra);margin-top:${26*sc}px">Profile</div>
-  <div style="font-weight:500;font-size:${30*sc}px;line-height:1.25;margin-top:${10*sc}px">Hardworking. Fast learner. Good with people.${car}</div>
+  <div style="font-weight:500;font-size:${30*sc}px;line-height:1.25;margin-top:${10*sc}px;max-width:${face ? w*0.7 : w}px">Hardworking. Fast learner. Good with people.${car}</div>
   <span class="redact" style="width:${w*0.7}px;height:${10*sc}px;background:var(--rule);margin-top:${22*sc}px"></span>
   <span class="redact" style="width:${w*0.55}px;height:${10*sc}px;background:var(--rule);margin-top:${12*sc}px"></span></div>`;
 const qr = (x, y, s) => { const r = mul(7), n = 25, c = s / n; let h = '';
@@ -51,25 +56,28 @@ const qr = (x, y, s) => { const r = mul(7), n = 25, c = s / n; let h = '';
   }
   return `<svg class="abs" style="left:${x}px;top:${y}px" width="${s}" height="${s}" fill="#101418">${h}</svg>`; };
 
+const HERO = P('TeP2tce3QMs'), HERO_W = P('BkwzVF6mHdc');
+const FACES = ['ZsObS42_i_0','KwWY-gVlAvA','uxKWqvDCma8','m12E3OrpoGA','IgUR1iX0mqM','EDZTb2SQ6j0','KHpjeuaWOec','b4BUv1nnhys','LiemRwKUtS0','QqrzaNxK-94','5L6MAeWGK74','6qPMneModlM','8gAbl776pc0','AB04SBsdHjY','AnB0zwEeuYU','CdTQI-Nh7J4','GhRO_RkDPlc','Hcfwew744z4','HuqveLsQlLU','J-IBERCeDTY','J2e34-1CVVs','O8SpYxOFnK8','PTranMqNl4M','RcVGm-0Jr5U','X4Qx4_4iMU','emObhByf_ic','kwzWjTnDPLk','o1reZpaQ7NM','piULICqeV5Y','wT-xJyLHcNA','TeP2tce3QMs','BkwzVF6mHdc'].map(P);
 const F = {
 1: () => `<div class="f">
-  ${cv(300, 230, 1320, 2.1, 1, '<span class="caret"></span>')}
+  ${cv(240, 250, 1440, 1.95, 1, '<span class="caret"></span>', HERO, '38% 20%')}
 </div>`,
 2: () => { let h = ''; const r = mul(3);
   for (let row = -1; row < 5; row++) for (let col = -1; col < 5; col++) {
     const x = col * 470 + (row % 2 ? 140 : -60), y = row * 270 + 20;
     const centre = row == 2 && col == 1;
-    if (!centre) h += cv(x, y, 430, .78, .55 + r() * .35);
+    if (!centre) h += cv(x, y, 430, .78, .55 + r() * .35, '', FACES[(row + 1) * 6 + col + 1], '50% 30%');
   }
-  return `<div class="f">${h}${cv(620, 385, 680, 1.15, 1)}
+  return `<div class="f">${h}${cv(620, 385, 680, 1.15, 1, '', HERO, '38% 20%')}
   <div class="abs" style="left:0;right:0;bottom:70px;text-align:center"><span style="background:var(--ink);color:var(--paper);font-weight:600;font-size:54px;padding:14px 34px">No one can check it.</span></div></div>`; },
 3: () => `<div class="f">
-  <div class="lab abs" style="left:560px;top:330px;color:var(--gra)">Day 63</div>
-  <div class="card" style="left:560px;top:384px;width:800px;height:250px;padding:40px 46px">
+  ${ph(HERO, 160, 170, 900, 740, '30% 40%', true)}
+  <div class="lab abs" style="left:1140px;top:330px;color:var(--gra)">Day 63</div>
+  <div class="card" style="left:1140px;top:384px;width:620px;height:250px;padding:40px 46px">
     <div class="lab" style="font-size:20px;color:var(--gra)">Replies</div>
     <div style="font-weight:500;font-size:96px;line-height:1.1;margin-top:18px">0<span class="caret" style="width:5px;height:80px;margin-left:24px;background:var(--gra)"></span></div>
   </div>
-  <div class="abs" style="left:560px;top:690px;font-weight:500;font-size:54px">So you wait for a break.</div>
+  <div class="abs" style="left:1140px;top:690px;width:640px;font-weight:500;font-size:54px;line-height:1.1">So you wait for a break.</div>
 </div>`,
 4: () => `<div class="f ink">
   <div class="abs" style="left:250px;top:300px;font-weight:500;font-size:40px;color:var(--gra);line-height:1.5">Hardworking.<br><span style="margin-left:60px">Fast learner.</span><br><span style="margin-left:20px">Good with people.</span></div>
@@ -84,26 +92,28 @@ const F = {
   <div class="lab abs" style="left:1200px;top:800px;color:var(--gra);font-size:18px">The square builds; the opening stays empty</div>
 </div>`,
 5: () => `<div class="f">
-  <div class="abs" style="left:250px;top:180px;font-weight:600;font-size:80px;line-height:1.05">Learn the work<br>properly.</div>
-  <div class="card" style="left:1000px;top:170px;width:700px;padding:34px 40px">
+  ${ph(HERO_W, 160, 300, 760, 620, '45% 30%', true)}
+  <div class="abs" style="left:160px;top:120px;font-weight:600;font-size:80px;line-height:1.05">Learn the work properly.</div>
+  <div class="card" style="left:1000px;top:300px;width:700px;padding:34px 40px">
     <div class="lab" style="font-size:18px;color:var(--gra)">Inbox</div>
     <div class="row" style="margin-top:18px;font-size:38px;font-weight:500"><span class="chk"></span>Sorted. 0 unread.</div></div>
-  <div class="card" style="left:1060px;top:420px;width:700px;padding:34px 40px">
+  <div class="card" style="left:1060px;top:510px;width:700px;padding:34px 40px">
     <div class="lab" style="font-size:18px;color:var(--gra)">Calendar</div>
     <div class="row" style="margin-top:18px;font-size:38px;font-weight:500"><span class="chk"></span>Week planned.</div></div>
-  <div class="card" style="left:1000px;top:670px;width:700px;padding:34px 40px">
+  <div class="card" style="left:1000px;top:720px;width:700px;padding:34px 40px">
     <div class="lab" style="font-size:18px;color:var(--gra)">CRM</div>
     <div class="row" style="margin-top:18px;font-size:38px;font-weight:500"><span class="chk"></span>Sales call booked, Tue 10:00</div></div>
 </div>`,
 6: () => `<div class="f">
-  <div class="card" style="left:300px;top:250px;width:1320px;padding:70px 80px">
+  <div class="card" style="left:300px;top:190px;width:1320px;padding:70px 80px">
+    <div style="position:absolute;right:80px;top:70px;width:240px;height:240px;overflow:hidden"><img src="${HERO}" style="width:100%;height:100%;object-fit:cover;object-position:38% 20%;filter:saturate(.42) contrast(1.04)"></div>
     <span class="redact" style="width:540px;height:54px"></span>
     <div class="lab" style="font-size:30px;color:var(--gra);margin-top:52px">Profile</div>
-    <div style="font-weight:500;font-size:60px;line-height:1.35;margin-top:20px">
-      <span class="strike" style="color:var(--gra)">Hardworking.</span>&nbsp; 11 assessed assignments.<br>
+    <div style="font-weight:500;font-size:60px;line-height:1.35;margin-top:20px;max-width:860px">
+      <span class="strike" style="color:var(--gra)">Hardworking.</span><br>11 assessed assignments.<br>
       <span style="color:var(--rule)">Fast learner. Good with people.</span></div>
   </div>
-  <div class="abs" style="left:300px;top:800px;font-weight:500;font-size:44px">Swap the adjectives for evidence.</div>
+  <div class="abs" style="left:300px;top:870px;font-weight:500;font-size:44px">Swap the adjectives for evidence.</div>
 </div>`,
 7: () => `<div class="f ink">
   <div class="abs" style="left:250px;top:200px;width:880px;height:640px;background:var(--paper);color:var(--ink);padding:66px 70px">
@@ -124,19 +134,22 @@ const F = {
   for (let i = 0; i < 12; i++) h += `<div style="display:flex;gap:40px;align-items:center;padding:22px 40px;border-top:2px solid var(--rule);font-size:32px;${i==3?'background:var(--ink);color:var(--paper);font-weight:600':''}">
     <span class="redact" style="width:200px;height:20px;${i==3?'background:var(--gra)':'background:var(--rule)'}"></span><span>${i==3?'Follow up with client: 14 days overdue':subj[i]}</span></div>`;
   return `<div class="f mist">
-  <div class="abs" style="left:520px;top:-60px;width:1500px;background:var(--soft)">
+  <div class="abs" style="left:840px;top:-60px;width:1200px;background:var(--soft)">
     <div class="lab" style="padding:40px 40px 26px;font-size:20px;color:var(--gra)">Inbox · 128 unread</div>${h}</div>
-  <div class="abs" style="left:110px;top:430px;width:380px;font-weight:600;font-size:64px;line-height:1.08">Somewhere, a business needs exactly that.</div>
+  ${ph(V(4533), 0, 0, 760, 1080, '62% 50%')}
+  <div class="abs" style="left:110px;top:760px;width:600px;background:var(--mist);padding:30px 36px;font-weight:600;font-size:52px;line-height:1.08">Somewhere, a business needs exactly that.</div>
 </div>`; },
 9: () => `<div class="f ink">
-  <div class="abs" style="left:240px;top:420px;width:440px;height:260px;background:var(--paper);color:var(--ink);padding:40px">
-    <div class="lab" style="font-size:16px;color:var(--gra)">Certificate</div>
-    <div style="font-weight:600;font-size:34px;margin-top:16px;line-height:1.15">Hybrid Virtual Operations</div></div>
-  <div class="abs" style="left:1240px;top:420px;width:440px;height:260px;background:var(--soft);color:var(--ink);padding:40px">
-    <div class="lab" style="font-size:16px;color:var(--gra)">Inbox</div>
-    <div style="font-weight:600;font-size:34px;margin-top:16px;line-height:1.15">Needs someone to run it</div></div>
-  ${mark(810, 330, 300, true)}
-  <div class="abs" style="left:0;right:0;top:800px;text-align:center;font-weight:600;font-size:56px">You, trained. A business that needed you.</div>
+  ${ph(HERO_W, 180, 300, 520, 380, '45% 25%')}
+  <div class="abs" style="left:180px;top:680px;width:520px;background:var(--paper);color:var(--ink);padding:22px 28px">
+    <div class="lab" style="font-size:16px;color:var(--gra)">Certificate · verified</div>
+    <div style="font-weight:600;font-size:30px;margin-top:8px">Hybrid Virtual Operations</div></div>
+  ${ph(V(4937), 1220, 300, 520, 380, '50% 30%')}
+  <div class="abs" style="left:1220px;top:680px;width:520px;background:var(--soft);color:var(--ink);padding:22px 28px">
+    <div class="lab" style="font-size:16px;color:var(--gra)">Inbox · 128 unread</div>
+    <div style="font-weight:600;font-size:30px;margin-top:8px">Needs someone to run it</div></div>
+  ${mark(810, 340, 300, true)}
+  <div class="abs" style="left:0;right:0;top:880px;text-align:center;font-weight:600;font-size:56px">You, trained. A business that needed you.</div>
 </div>`,
 10: () => `<div class="f">
   <div class="abs" style="left:0;right:0;top:300px;text-align:center;font-weight:500;font-size:56px;color:var(--gra)">That’s not</div>
