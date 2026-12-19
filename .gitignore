@@ -87,3 +87,7 @@ renders/padding_1148_draft11*.mp4
 
 # LEADGON client brand files (logo, fonts) stay local
 videos/leadgon/assets/
+videos/leadgon/film/renders/
+videos/leadgon/film/review/
+videos/leadgon/film/audio/
+videos/leadgon/film/img/

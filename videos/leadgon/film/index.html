@@ -1,0 +1,410 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- LEADGON parent brand film, 40 s, 1920x1080. Approved script A and storyboard (videos/leadgon/board).
+     Brand kit used as specified: Colour Spec v1.0, Gradient v1.0, Typography v1.0, 58/42 Grid v1.0, Notch 5.4, Open Rule 5.5,
+     imagery 6.3. Real brand files only (mark, rule, lockup SVGs are loaded from the git-ignored assets folder, never redrawn;
+     the mark is built from its own 100-unit geometry and swapped to the real SVG once whole).
+     House rules: pure function of t, closed-form springs for everything that enters, exits or retargets, camMove for the
+     camera only, one continuous take, grounds change by flooding from a point, no strikethrough, no SFX. -->
+<style>
+@font-face{font-family:AR;src:url(../assets/fonts/Archivo-400.woff2);font-weight:400}
+@font-face{font-family:AR;src:url(../assets/fonts/Archivo-500.woff2);font-weight:500}
+@font-face{font-family:AR;src:url(../assets/fonts/Archivo-600.woff2);font-weight:600}
+@font-face{font-family:AR;src:url(../assets/fonts/Archivo-700.woff2);font-weight:700}
+@font-face{font-family:PM;src:url(../assets/fonts/IBMPlexMono-500.woff2);font-weight:500}
+@font-face{font-family:SS;src:url(../assets/fonts/SourceSerif4-400.woff2);font-weight:400}
+:root{--ink:#101418;--paper:#F4F2ED;--sig:#0C4CE0;--soft:#FCFBF8;--deep:#082F94;--mist:#DDE6FB;--gra:#3A4148;--rule:#D6D2C8;--paper62:rgba(244,242,237,.62)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#F4F2ED}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;font-family:AR;color:var(--ink)}
+.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#cam{position:absolute;left:0;top:0;transform-origin:0 0}
+.st{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.a{position:absolute}
+.dxl{font-weight:700;font-size:96px;line-height:1;letter-spacing:-.032em}
+.d{font-weight:700;font-size:72px;line-height:1.02;letter-spacing:-.032em}
+.ds{font-weight:700;font-size:56px;line-height:1.04;letter-spacing:-.03em}
+.h1{font-weight:600;font-size:44px;line-height:1.12;letter-spacing:-.02em}
+.h2{font-weight:600;font-size:32px;line-height:1.18;letter-spacing:-.012em}
+.ui{font-weight:500}
+.lab{font-family:PM;font-weight:500;text-transform:uppercase;letter-spacing:.14em;font-size:18px;line-height:1.4;color:var(--gra)}
+.pq{font-family:SS;font-weight:400;font-size:56px;line-height:1.3}
+.num{font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .05em .16em;margin:0 -.05em -.16em}
+.w>span{display:inline-block}
+.card{position:absolute;overflow:hidden}
+.bar{display:block}
+.chk{width:34px;height:34px;background:var(--ink);position:relative;flex:none}
+.chk i{position:absolute;left:10px;top:5px;width:10px;height:18px;border:solid var(--paper);border-width:0 4px 4px 0;transform:rotate(45deg)}
+.row{display:flex;align-items:center;gap:22px}
+.caret{display:inline-block;width:6px;height:.92em;background:var(--ink);vertical-align:-.1em;margin-left:6px}
+img{display:block}
+</style></head><body>
+<div id="stage">
+  <div id="g0" class="full"></div><div id="g1" class="full"></div>
+  <div id="cam"></div>
+</div>
+<svg width="0" height="0" style="position:absolute"><filter id="mb" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur id="mbg" stdDeviation="0 0"/></filter></svg>
+<script src="motion.js"></script>
+<script>
+{
+const { spring: S, clamp, lerp, mulberry32, swapAlpha } = Motion;
+const $ = id => document.getElementById(id), cam = $('cam');
+const C = { ink: '#101418', paper: '#F4F2ED', sig: '#0C4CE0', soft: '#FCFBF8', deep: '#082F94', mist: '#DDE6FB', gra: '#3A4148', rule: '#D6D2C8' };
+const GRAD = 'linear-gradient(135deg,#0C4CE0 0%,#1E8FD0 60%,#2FB9C4 100%)';
+// springs: type is critically damped (no overshoot), UI gets a whisper of overshoot, display type is heavy
+const TYPE = { k: 420, c: 41 }, UI = 'snappy', CARD = 'default', BIG = 'heavy', FLOOD = { k: 90, c: 19 }, MORPH = { k: 260, c: 31 };
+// camera move (camera-style: exponential ease-in-out, the one exception to springs)
+const camMove = (t, tc, tau) => t < tc ? 0.5 * Math.exp((t - tc) / tau) : 1 - 0.5 * Math.exp(-(t - tc) / tau);
+// 58/42 grid (Grid Spec v1.0) for a 1920x1080 frame
+const M = Math.round(1080 * .07), CW = 1920 - 2 * M, G = CW * .02, SX = M + CW * .5833;
+const MAJ = [M, SX - G / 2], MIN = [SX + G / 2, 1920 - M], MINW = MIN[1] - MIN[0], MAJW = MAJ[1] - M, CH = 1080 - 2 * M;
+const notch = (w, h, k = .42) => { const n = Math.min(w, h) * k; return `polygon(0 0,${w}px 0,${w}px ${h - n}px,${w - n}px ${h - n}px,${w - n}px ${h}px,0 ${h}px)`; };
+const LOGO = '../assets/logo/';
+
+// ---------- stations: each beat lives in its own local 1920x1080 frame placed in one world ----------
+const ST = {};
+const station = (name, cx, cy, s) => { const e = document.createElement('div'); e.className = 'st';
+  e.style.transform = `translate(${cx - 960 * s}px,${cy - 540 * s}px) scale(${s})`; cam.appendChild(e); ST[name] = { e, cx, cy, s }; return e; };
+const mk = (html, parent) => { const d = document.createElement('div'); d.innerHTML = html.trim(); const e = d.firstChild; parent.appendChild(e); return e; };
+const box = (e, r) => { e.style.left = r[0] + 'px'; e.style.top = r[1] + 'px'; e.style.width = Math.max(0, r[2]) + 'px'; e.style.height = Math.max(0, r[3]) + 'px'; };
+const show = (e, on) => { e.style.display = on ? '' : 'none'; };
+const rtrack = (t, keys) => { let r = keys[0].r.slice(); for (let i = 1; i < keys.length; i++) { const u = S(t - keys[i].t, keys[i].p || MORPH); for (let j = 0; j < 4; j++) r[j] += (keys[i].r[j] - keys[i - 1].r[j]) * u; } return r; };
+
+// words that rise out of a mask on their spoken time, and drop out on exit
+const words = (parent, text, times, opt = {}) => {
+  const ws = text.split(' '); parent.innerHTML = ws.map(w => `<span class="w"><span>${w}</span></span>`).join(' ');
+  const inn = [...parent.querySelectorAll('.w>span')];
+  return (t) => inn.forEach((e, i) => { const u = S(t - times[Math.min(i, times.length - 1)], opt.p || TYPE);
+    const o = opt.out != null ? S(t - opt.out - i * (opt.stag ?? .025), TYPE) : 0;
+    e.style.transform = `translateY(${((1 - u) * 112 - o * 112).toFixed(2)}%)`; });
+};
+// typed text: chars appear across each word's spoken window
+const typed = (text, wt, t, cps = 26) => { const ws = text.split(' '); let out = '';
+  for (let i = 0; i < ws.length; i++) { const n = clamp(Math.floor((t - wt[i]) * cps) + 1, 0, ws[i].length); if (n <= 0) break; out += (i ? ' ' : '') + ws[i].slice(0, n); if (n < ws[i].length) break; }
+  return out; };
+
+// ---------- the CV (Guidelines 6.2 artifact: flat, redacted with solid Ink blocks) ----------
+const BODY = 'Hardworking. Fast learner. Good with people.';
+const cvHTML = (face) => `<div class="card" style="background:var(--soft);outline:2px solid var(--rule);outline-offset:-2px">
+  <div class="cvc a" style="left:76px;top:68px;width:1148px">
+    <span class="bar" style="width:546px;height:52px;background:var(--ink)"></span>
+    <div class="lab" style="font-size:24px;margin-top:46px">Profile</div>
+    <div class="ui cvb" style="font-size:52px;line-height:1.28;margin-top:14px;width:${face ? 830 : 1148}px">${face ? '' : BODY}</div>
+    <span class="bar" style="width:800px;height:20px;background:var(--rule);margin-top:40px"></span>
+    <span class="bar" style="width:640px;height:20px;background:var(--rule);margin-top:22px"></span>
+  </div></div>`;
+
+// ================= S1: the CV, the crowd, the wait (beats 1-3) =================
+const s1 = station('s1', 960, 540, 1);
+const HERO_CV = [M, 250, 1300, 580], REPLY = [MIN[0], 300, MINW, 236];
+const field = [];
+for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { if (i === 0 && j === 0) continue;
+  const e = mk(cvHTML(false), s1); const x = M + i * 1440 + (j % 2 ? 380 : 0), y = 250 + j * 780; box(e, [x, y, 1300, 580]); field.push({ e, x, y }); }
+const heroCV = mk(cvHTML(true), s1), cvc = heroCV.querySelector('.cvc'), cvb = heroCV.querySelector('.cvb');
+const reply = mk(`<div class="a" style="left:42px;top:36px"><div class="lab">Replies</div>
+  <div class="num" style="font-size:120px;line-height:1;margin-top:16px">0<span class="rc" style="display:inline-block;width:5px;height:96px;margin-left:22px;background:var(--gra);vertical-align:-6px"></span></div></div>`, heroCV);
+const dayL = mk(`<div class="a lab" style="left:${MIN[0]}px;top:252px;font-size:20px"></div>`, s1);
+const wait = mk(`<div class="a pq" style="left:${MIN[0]}px;top:600px;width:${MINW}px"></div>`, s1);
+const waitW = words(wait, 'So you wait for a break.', [6.62, 6.86, 7.02, 7.22, 7.42, 7.58]);
+// the portrait: the CV's one opening, which grows into the photograph (carrier)
+const por = mk(`<div class="a" style="overflow:hidden"><img src="img/hero_wait.jpg" class="a"></div>`, s1), porI = por.firstChild;
+const POR0 = [M + 1300 - 76 - 260, 250 + 68, 260, 260], POR1 = [M, M, MAJW, CH];
+const FACE = [292, 70, 300, 300];   // face square inside hero_wait.jpg (1074x984)
+
+// ================= S2: the caption over the crowd (beat 2), at the zoomed-out camera's scale =================
+const s2 = station('s2', 960, 540, 1 / .34);
+const noOne = mk(`<div class="a" style="left:${M}px;top:${1080 - M - 96}px;height:96px;overflow:hidden;background:var(--ink)"><div class="ds a" style="left:30px;top:18px;white-space:nowrap;color:var(--paper)"></div></div>`, s2);
+const noOneW = words(noOne.firstChild, 'No one can check it.', [4.72, 4.92, 5.1, 5.28, 5.5]);
+
+// ================= S4: Ink. "They're built." The mark assembles, opening still empty (beat 4) =================
+const s4 = station('s4', 3560, 540, 1);
+const adj = mk(`<div class="a h2" style="left:${M}px;top:300px;color:var(--paper62);font-weight:500;line-height:1.5"></div>`, s4);
+const adjW = words(adj, 'Hardworking. Fast learner. Good with people.', [9.55, 9.62, 9.74, 9.81, 9.9, 9.97]);
+const built = mk(`<div class="a dxl" style="left:${M}px;top:520px;color:var(--paper)"></div>`, s4);
+const builtW = words(built, 'They’re built.', [11.18, 11.4], { p: BIG });
+const U4 = 4, MK4 = [1240, 330];
+const piece = (parent, col) => mk(`<div class="a" style="background:${col}"></div>`, parent);
+const P4 = [piece(s4, C.paper), piece(s4, C.paper), piece(s4, C.paper)];
+const PG = [[0, 0, 58, 56], [0, 56, 58, 44], [58, 0, 42, 56]], PO = [[0, 0], [0, 1], [1, 0]];   // geometry from the brandmark spec; growth origin per piece
+const TL_W = [2600 + MK4[0], MK4[1], 58 * U4, 56 * U4];   // the top-left piece in world space (the dive target)
+
+// ================= S5: inside the mark's face. "Learn the work properly." (beat 5) =================
+const S5C = [2600 + MK4[0] + 29 * U4, MK4[1] + 28 * U4];
+const s5 = station('s5', S5C[0], S5C[1], .1);
+const work = mk(`<div class="a" style="left:${M}px;top:${M}px;width:${MAJW}px;height:${CH}px;overflow:hidden;clip-path:${notch(MAJW, CH)}"><img src="img/hero_work.jpg" class="a" style="width:${MAJW * 1.06}px;height:${CH * 1.06}px"></div>`, s5);
+const learn = mk(`<div class="a d" style="left:${MIN[0]}px;top:${M + 24}px;width:${MINW}px"></div>`, s5);
+const learnW = words(learn, 'Learn the work properly.', [13.08, 13.3, 13.48, 13.66]);
+const TASKS = [['Inbox', 'Sorted. 0 unread.'], ['Calendar', 'Week planned.'], ['CRM', 'Sales call booked, Tue 10:00']];
+const tasks = TASKS.map(([l, x], i) => mk(`<div class="card" style="left:${MIN[0]}px;top:${404 + i * 196}px;width:${MINW}px;height:164px;background:var(--soft);outline:2px solid var(--rule);outline-offset:-2px">
+  <div class="a" style="left:34px;top:28px"><div class="lab" style="font-size:16px">${l}</div>
+  <div class="row ui" style="margin-top:16px;font-size:32px"><span class="chk"><i></i></span>${x}</div></div></div>`, s5));
+
+// ================= S6: the evidence, the proof, the business, the meeting, the close (beats 6-12) =================
+const S6C = [S5C[0] + 210, S5C[1]];
+const s6 = station('s6', S6C[0], S6C[1], .1);
+// beat 6/7: the CV again; adjectives swapped for evidence by backspace and retype; then it becomes the certificate
+const cv2 = mk(`<div class="card" style="background:var(--soft)"></div>`, s6);
+const cv2c = mk(`<div class="a" style="left:76px;top:68px;width:1148px">
+    <span class="bar" style="width:546px;height:52px;background:var(--ink)"></span>
+    <div class="lab" style="font-size:24px;margin-top:46px">Profile</div>
+    <div class="ui" style="font-size:52px;line-height:1.28;margin-top:14px;width:830px"><span class="ev"></span><span class="caret cc"></span><br><span class="rest">Fast learner. Good with people.</span></div>
+    <span class="bar" style="width:800px;height:20px;background:var(--rule);margin-top:40px"></span></div>`, cv2);
+const ev = cv2c.querySelector('.ev'), cc = cv2c.querySelector('.cc'), rest = cv2c.querySelector('.rest');
+const swapL = mk(`<div class="a h1" style="left:${M}px;top:866px"></div>`, s6);
+const swapW = words(swapL, 'Swap the adjectives for evidence.', [15.45, 15.74, 15.92, 16.5, 16.7], { out: 18.1 });
+const QR = (() => { const r = mulberry32(7), n = 25, c = 170 / n; let h = '';
+  const fin = (i, j) => (i < 7 && j < 7) || (i < 7 && j > 17) || (i > 17 && j < 7);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { let on;
+    if (fin(i, j)) { const a = i > 17 ? i - 18 : i, b = j > 17 ? j - 18 : j; on = a == 0 || a == 6 || b == 0 || b == 6 || (a > 1 && a < 5 && b > 1 && b < 5); } else on = r() > .52;
+    if (on) h += `<rect x="${(j * c).toFixed(2)}" y="${(i * c).toFixed(2)}" width="${(c + .3).toFixed(2)}" height="${(c + .3).toFixed(2)}"/>`; }
+  return `<svg width="170" height="170" viewBox="0 0 170 170" fill="#101418">${h}</svg>`; })();
+const cert = mk(`<div class="a" style="left:70px;top:62px;width:860px">
+  <div class="lab" style="font-size:18px">Leadgon Academy</div>
+  <div class="h1" style="margin-top:36px">Certificate in Hybrid<br>Virtual Operations</div>
+  <div class="lab" style="font-size:18px;margin-top:54px">Awarded to</div>
+  <span class="bar" style="width:300px;height:30px;background:var(--ink);margin-top:14px"></span>
+  <div class="lab" style="font-size:18px;margin-top:40px">Graded work</div>
+  <div class="num" style="font-size:44px;margin-top:6px">11 of 11 assessed</div></div>`, cv2);
+const por2 = mk(`<div class="a" style="overflow:hidden"><img src="img/hero_wait.jpg" class="a"><div class="a qr" style="left:0;top:0">${QR}</div></div>`, s6);
+const por2I = por2.firstChild, qrE = por2.querySelector('.qr');
+const certL = mk(`<div class="a h1" style="left:${M}px;top:${1080 - M - 50}px;color:var(--paper)"></div>`, s6);
+const certW = words(certL, 'A certificate anyone can check.', [19.6, 19.76, 20.04, 20.48, 20.8], { out: 21.8 });
+// the verification card (minor field) that becomes the inbox, then the business card
+const side = mk(`<div class="card" style="background:var(--soft)"></div>`, s6);
+const verC = mk(`<div class="a" style="left:46px;top:42px;width:620px"><div class="lab" style="font-size:18px">Verification</div>
+  <div class="row h1" style="margin-top:24px"><span class="chk vk" style="width:44px;height:44px"><i style="left:14px;top:7px;width:13px;height:23px"></i></span>Verified</div>
+  <div style="font-size:26px;margin-top:20px;color:var(--gra);line-height:1.4">Issued by Leadgon Academy.<br>Record ID shown on scan.</div></div>`, side);
+const SUBJ = ['Proposal follow-up', 'Invoice question', 'New enquiry', 'Follow up with client: 14 days overdue', 'Re: onboarding', 'Quote request', 'Missed call', 'Re: proposal'];
+const inbox = mk(`<div class="a" style="left:0;top:0;width:${MINW}px"><div class="lab ib" style="padding:26px 30px 18px;font-size:16px"></div>
+  ${SUBJ.map((s, i) => `<div class="irow" style="position:relative;display:flex;gap:30px;align-items:center;height:66px;padding:0 30px;border-top:2px solid var(--rule);font-size:26px"><span class="ihl a" style="left:0;top:0;height:100%;background:var(--ink)"></span><span class="bar" style="position:relative;width:110px;height:16px;background:${C.rule}"></span><span style="position:relative">${s}</span></div>`).join('')}</div>`, side);
+const irows = [...inbox.querySelectorAll('.irow')], ihl = inbox.querySelectorAll('.ihl')[3], ib = inbox.querySelector('.ib');
+const bizC = mk(`<div class="a" style="left:40px;top:34px"><div class="lab" style="font-size:16px">Business · 128 unread</div><div class="h2" style="margin-top:14px">Needs someone to run it</div></div>`, side);
+// the footage panel (Mist beat), which becomes the learner's card
+const main = mk(`<div class="card"></div>`, s6);
+const foot = mk(`<canvas width="1074" height="984" class="a"></canvas>`, main), fctx = foot.getContext('2d');
+const lrnC = mk(`<div class="a" style="left:40px;top:34px"><div class="lab" style="font-size:16px">Learner · verified</div><div class="h2" style="margin-top:14px">Hybrid Virtual Operations</div></div>`, main);
+const need = mk(`<div class="a ds" style="left:${MIN[0]}px;top:${M + 20}px;width:${MINW}px;color:var(--deep)"></div>`, s6);
+const needW = words(need, 'Somewhere, a business needs exactly that.', [22.05, 22.95, 23.03, 23.27, 23.65, 24.12], { out: 24.85 });
+// beat 9: the mark again, now completed by the Signal in its opening, between the two cards
+const MK9 = [810, 340], U9 = 3;
+const P9 = [piece(s6, C.paper), piece(s6, C.paper), piece(s6, C.paper)], SIG = piece(s6, C.sig);
+const mark9 = mk(`<img src="${LOGO}LEADGON_Brandmark_FullColour_OnDark.svg" class="a" style="left:${MK9[0]}px;top:${MK9[1]}px;width:300px;height:300px">`, s6);
+const youL = mk(`<div class="a ds" style="left:${M}px;top:${1080 - M - 58}px;color:var(--paper)"></div>`, s6);
+const youW = words(youL, 'You, trained. A business that needed you.', [25.04, 25.3, 26.2, 26.3, 26.6, 26.88, 27.1], { out: 28.15 });
+// beat 10: That's not luck. The Signal becomes the Open Rule's terminal.
+const notL = mk(`<div class="a h1" style="left:${M}px;top:300px;color:var(--gra)"></div>`, s6);
+const notW = words(notL, 'That’s not', [28.45, 28.84], { out: 30.08 });
+const luck = mk(`<div class="a" style="left:${M - 14}px;top:356px;font-weight:700;font-size:300px;line-height:1;letter-spacing:-.032em"></div>`, s6);
+const luckW = words(luck, 'luck.', [28.98], { p: BIG, out: 30.1 });
+const RULE10 = [M, 760, 720, 6], ruleBase = piece(s6, C.rule);
+const rule10 = mk(`<img src="${LOGO}LEADGON_Open_Rule_Horizontal_Standard_OnLight.svg" class="a" style="left:${M}px;top:760px;width:720px;height:6px">`, s6);
+// beat 11: the gradient line
+const opp = mk(`<div class="a dxl" style="left:${M}px;top:396px;width:1600px;color:var(--paper)"><div class="l1"></div><div class="l2"></div></div>`, s6);
+const oppW1 = words(opp.querySelector('.l1'), 'Opportunity doesn’t just happen.', [30.45, 31.12, 31.4, 31.54]);
+const oppW2 = words(opp.querySelector('.l2'), 'It’s created.', [32.24, 32.48], { p: BIG });
+// beat 12: the real lockup, the call to action and the Open Rule flagging it, one centred group
+const LK = [400, 392, 1120, 1120 * 710 / 6196], MARKF = 686 / 6196;
+const lock = mk(`<img src="${LOGO}LEADGON_Primary_Logo_Lockup_FullColour_OnLight.svg" class="a" style="left:${LK[0]}px;top:${LK[1]}px;width:${LK[2]}px;height:${LK[3]}px;transform-origin:${LK[2] * MARKF / 2}px ${LK[3] / 2}px">`, s6);
+const cta = mk(`<div class="a h1" style="left:${LK[0]}px;top:${LK[1] + LK[3] + 88}px"></div>`, s6);
+const ctaW = words(cta, 'Start building yours.', [34.42, 34.96, 35.3]);
+const rule12 = mk(`<img src="${LOGO}LEADGON_Open_Rule_Horizontal_Standard_OnLight.svg" class="a" style="left:${LK[0]}px;top:${LK[1] + LK[3] + 88 + 50 + 30}px;width:360px;height:3px">`, s6);
+
+// ---------- footage: pre-extracted frames, decoded at load, drawn synchronously ----------
+const FR = Array.from({ length: 102 }, (_, i) => { const im = new Image(); im.src = `img/f4533/${String(i + 1).padStart(3, '0')}.jpg`; return im; });
+
+// ---------- camera: one take. Keys in world space; zoom moves in log space ----------
+const W5 = .1;
+const CK = [
+  { t: 0, x: 690, y: 530, z: 1.22 },
+  { t: 1.5, x: 830, tau: .55 },
+  { t: 3.5, x: 960, y: 540, tau: .14 }, { t: 3.5, z: .34, tau: .14 },
+  { t: 6.45, z: 1, tau: .14 },
+  { t: 9.45, x: 3560, tau: .12 },
+  { t: 12.55, x: S5C[0], y: S5C[1], tau: .13 }, { t: 12.82, z: 1 / W5, tau: .14 },
+  { t: 15.32, x: S6C[0], tau: .12 },
+  { t: 18.2, z: 10.45, tau: .22 },
+  { t: 21.9, z: 10, tau: .2 },
+  { t: 24.9, z: 10.5, tau: .24 },
+  { t: 28.25, z: 10, tau: .2 },
+  { t: 30.25, z: 10.35, tau: .28 },
+  { t: 33.95, z: 10, tau: .22 },
+];
+const axis = (t, k) => { let v = null, p = null;
+  for (const c of CK) { if (c[k] === undefined) continue; const val = k === 'z' ? Math.log(c[k]) : c[k];
+    if (v === null) { v = p = val; continue; } v += (val - p) * camMove(t, c.t, c.tau); p = val; }
+  return k === 'z' ? Math.exp(v) : v; };
+// never hold still: per segment a slow push and a drift that alternates, handed over by each move; final segment drifts only inward
+const SEG = [0, 3.5, 6.45, 9.45, 12.7, 15.32, 18.2, 21.9, 24.9, 28.25, 30.25, 33.95, 1e9];
+const SD = [[1, .2], [-1, -.3], [1, .25], [-1, .3], [1, -.25], [-1, .2], [1, -.3], [-1, .25], [1, .2], [-1, -.25], [1, .3], [0, 0]];
+const segW = (t, i) => (i === 0 ? 1 : camMove(t, SEG[i], .16)) - (SEG[i + 1] > 1e8 ? 0 : camMove(t, SEG[i + 1], .16));
+const creep = t => { let x = 0, y = 0, z = 0; for (let i = 0; i < SD.length; i++) { const w = segW(t, i); if (w < 1e-5) continue;
+  const u = Math.max(0, t - SEG[i]), e = 3 * (1 - Math.exp(-u / 3)); x += w * SD[i][0] * 7 * e; y += w * SD[i][1] * 7 * e; z += w * .011 * e; } return [x, y, z]; };
+const camAt = t => { const z0 = axis(t, 'z'), cr = creep(t), z = z0 * (1 + cr[2]);
+  const sw = t < 33.95 ? 1 : 1 - camMove(t, 34.6, .5);   // the sway returns to centre for the lockup
+  return { x: axis(t, 'x') + (cr[0] + sw * 3 * Math.sin(t * .5)) / z, y: axis(t, 'y') + (cr[1] + sw * 2 * Math.sin(t * .37 + 1)) / z, z }; };
+const toScreen = (c, wx, wy) => [(wx - c.x) * c.z + 960, (wy - c.y) * c.z + 540];
+const loc = (st, lx, ly) => [ST[st].cx + (lx - 960) * ST[st].s, ST[st].cy + (ly - 540) * ST[st].s];
+
+// the dive into the mark's face: the ground turns Paper on the first frame the piece covers the whole screen
+const T5 = (() => { for (let t = 12.5; t < 13.6; t += 1 / 240) { const c = camAt(t); const a = toScreen(c, TL_W[0], TL_W[1]), b = toScreen(c, TL_W[0] + TL_W[2], TL_W[1] + TL_W[3]);
+  if (a[0] <= -2 && a[1] <= -2 && b[0] >= 1922 && b[1] >= 1082) return t; } return 13; })();
+window.T5 = T5;
+
+// ---------- grounds: each new room floods from a point that belongs to the story ----------
+const FL = [
+  { t: -9, bg: C.paper },
+  { t: 9.3, bg: C.ink, o: () => loc('s1', MAJ[1] - .42 * CH, M + CH - .42 * CH) },        // from the photo's opening
+  { t: T5, bg: C.paper, cut: true },                                                    // the mark's face fills the screen
+  { t: 18.12, bg: C.ink, o: () => loc('s6', M + 76 + 560, 190 + 68 + 52 + 46 + 34 + 14 + 33) },   // from the caret after "assignments."
+  { t: 21.85, bg: C.mist, o: () => loc('s6', MIN[0] + 46 + 22, 330 + 42 + 25 + 24 + 22) },       // from the Verified tick
+  { t: 24.86, bg: C.ink, o: () => loc('s6', 960, 490) },                                // from where the mark will stand
+  { t: 28.2, bg: C.paper, o: () => loc('s6', 960, 490) },                               // the mark's own Paper spreads
+  { t: 30.22, bg: GRAD, o: () => loc('s6', RULE10[0] + 657, 763) },                    // the Signal terminal opens into the gradient
+  { t: 33.9, bg: C.paper, o: () => loc('s6', LK[0] + LK[2] * MARKF / 2, LK[1] + LK[3] / 2) },   // from the lockup's mark
+];
+const g0 = $('g0'), g1 = $('g1');
+const ground = (t, c) => { let i = 0; FL.forEach((f, k) => { if (t >= f.t) i = k; });
+  const cur = FL[i], prev = FL[Math.max(0, i - 1)];
+  if (cur.cut || i === 0) { g0.style.background = cur.bg; show(g1, false); return; }
+  const u = S(t - cur.t, FLOOD); if (u > .999) { g0.style.background = cur.bg; show(g1, false); return; }
+  const o = toScreen(c, ...cur.o()), R = Math.max(...[[0, 0], [1920, 0], [0, 1080], [1920, 1080]].map(([x, y]) => Math.hypot(x - o[0], y - o[1]))) * 1.02;
+  g0.style.background = prev.bg; show(g1, true); g1.style.background = cur.bg;
+  g1.style.clipPath = `circle(${(R * u).toFixed(1)}px at ${o[0].toFixed(1)}px ${o[1].toFixed(1)}px)`; };
+
+// ---------- the mark builder (spec geometry: 100-unit square, arms 58 / 56, opening 42 x 44 lower right) ----------
+const buildMark = (pcs, org, U, times, t) => pcs.forEach((e, i) => { const g = PG[i], u = S(t - times[i], CARD);
+  const w = g[2] * U, h = g[3] * U, x = org[0] + g[0] * U, y = org[1] + g[1] * U;
+  box(e, [x, y, w, h]); e.style.transformOrigin = `${PO[i][0] ? 100 : 0}% ${PO[i][1] ? 100 : 0}%`; e.style.transform = `scale(${Math.max(0, u).toFixed(4)})`; });
+
+let prevC = null;
+window.seek = t => {
+  const c = camAt(t);
+  cam.style.transform = `translate(960px,540px) scale(${c.z}) translate(${-c.x}px,${-c.y}px)`;
+  // speed-scaled motion blur on camera moves (camera-style), off when nearly still
+  const cp = camAt(t - 1 / 30), vx = Math.abs((c.x - cp.x) * c.z), vy = Math.abs((c.y - cp.y) * c.z);
+  const bx = clamp((vx - 18) * .045, 0, 10), by = clamp((vy - 18) * .045, 0, 10);
+  $('mbg').setAttribute('stdDeviation', `${bx.toFixed(2)} ${by.toFixed(2)}`); cam.style.filter = bx + by > .3 ? 'url(#mb)' : '';
+  ground(t, c);
+
+  // ===== S1 =====
+  const on1 = t < 10.4; show(s1, on1);
+  if (on1) {
+    // field: the crowd is there from the start; it parts when we find our CV again
+    const part = S(t - 6.4, CARD);
+    field.forEach(f => { const dx = f.x + 650 - 726, dy = f.y + 290 - 540; f.e.style.transform = `translate(${(dx * .9 * part).toFixed(1)}px,${(dy * .9 * part).toFixed(1)}px)`; show(f.e, t < 7.6); });
+    // hero CV -> reply card (morph); CV text leaves before, reply text arrives after
+    box(heroCV, rtrack(t, [{ r: HERO_CV }, { t: 6.5, r: REPLY }]));
+    const typedS = typed(BODY, [.2, 1.24, 1.42, 2.24, 2.4, 2.56], t, 24);
+    const blink = (Math.floor(t * 2.4) % 2 === 0) || (t > .15 && t < 2.95);
+    cvb.innerHTML = typedS + `<span class="caret" style="visibility:${blink && t < 3.6 ? 'visible' : 'hidden'}"></span>`;
+    const a1 = 1 - swapAlpha(t, 6.38, 99, .01, .12); cvc.style.opacity = 1 - clamp((t - 6.38) / .12); cvc.style.transform = `translateY(${-30 * S(t - 6.38, TYPE)}px)`;
+    const ra = swapAlpha(t, 6.82, 99); reply.style.opacity = ra; reply.style.transform = `translateY(${18 * (1 - S(t - 6.82, TYPE))}px)`;
+    reply.querySelector('.rc').style.visibility = Math.floor((t - 7) * 2.2) % 2 === 0 ? 'visible' : 'hidden';
+    show(dayL, t > 6.6); const day = Math.round(1 + 62 * S(t - 6.75, { k: 9, c: 6 })); dayL.textContent = 'Day ' + String(day).padStart(2, '0');
+    dayL.style.transform = `translateY(${14 * (1 - S(t - 6.66, TYPE))}px)`; dayL.style.clipPath = `inset(0 ${100 * (1 - S(t - 6.66, TYPE))}% 0 0)`;
+    waitW(t);
+    // the portrait grows into the photograph; the notch rides along (one opening per surface)
+    const u = S(t - 6.48, MORPH), r = rtrack(t, [{ r: POR0 }, { t: 6.48, r: POR1 }]); box(por, r);
+    por.style.clipPath = notch(r[2], r[3]);
+    const sc0 = POR0[2] / FACE[2], i0 = [-FACE[0] * sc0, -FACE[1] * sc0, 1074 * sc0, 984 * sc0];
+    const push = 1 + .03 * clamp((t - 7) / 3), i1 = [-(MAJW * 1.06 * push - MAJW) / 2, -(CH * 1.06 * push - CH) / 2, MAJW * 1.06 * push, CH * 1.06 * push];
+    box(porI, i0.map((v, k) => lerp(v, i1[k], u)));
+  }
+  // ===== S2 caption =====
+  const on2 = t > 4.5 && t < 7; show(s2, on2);
+  if (on2) { const bw = S(t - 4.62, CARD); noOne.style.width = (bw * 760).toFixed(1) + 'px'; noOneW(t); }
+
+  // ===== S4 =====
+  const on4 = t > 9.2 && t < T5; show(s4, on4);
+  if (on4) { adjW(t); builtW(t); buildMark(P4, MK4, U4, [11.0, 11.32, 11.64], t);
+    const fl = Math.sin(t * 1.3) * 2; P4.forEach(e => e.style.marginTop = fl + 'px'); }
+
+  // ===== S5 =====
+  const on5 = t > T5 - .05 && t < 16.4; show(s5, on5);
+  if (on5) { const u = S(t - T5 - .02, CARD); work.style.clipPath = `${notch(MAJW, CH)}`; work.style.transform = `translateY(${(1 - u) * 60}px)`;
+    work.style.clipPath = u < .999 ? `polygon(0 0,${MAJW * u}px 0,${MAJW * u}px ${CH * u}px,0 ${CH * u}px)` : notch(MAJW, CH);
+    if (u < .999) { const n = Math.min(MAJW, CH) * .42 * u, w = MAJW * u, h = CH * u; work.style.clipPath = `polygon(0 0,${w}px 0,${w}px ${h - n}px,${w - n}px ${h - n}px,${w - n}px ${h}px,0 ${h}px)`; }
+    work.firstChild.style.transform = `translate(${-MAJW * .03}px,${-CH * .03}px) scale(${1.04 - .04 * S(t - T5, BIG) + .015 * clamp((t - 13.5) / 2)})`; work.firstChild.style.transformOrigin = '50% 50%';
+    learnW(t);
+    tasks.forEach((e, i) => { const tt = 13.55 + i * .22, u = S(t - tt, CARD); e.style.clipPath = `inset(0 0 ${(100 * (1 - u)).toFixed(2)}% 0)`; e.style.transform = `translateY(${(1 - u) * 40}px)`;
+      const k = S(t - (14.1 + i * .3), UI), ch = e.querySelector('.chk'); ch.style.transform = `scale(${.6 + .4 * k})`; ch.style.background = k > .02 ? C.ink : C.rule; ch.firstChild.style.opacity = k > .5 ? 1 : 0; }); }
+
+  // ===== S6 =====
+  const on6 = t > 15.0; show(s6, on6);
+  if (on6) {
+    // --- main card: CV (b6) -> certificate (b7) -> footage panel (b8) -> learner card (b9) -> leaves (b10)
+    const CV2 = [M, 190, 1300, 580], CERT = [M, M, MAJW, 760], FOOT = [M, M, MAJW, CH], LRN = [164, 380, 520, 136];
+    const rC = rtrack(t, [{ r: CV2 }, { t: 18.2, r: CERT }, { t: 21.9, r: FOOT }, { t: 24.95, r: LRN }, { t: 28.2, r: [LRN[0] - 1200, LRN[1], LRN[2], LRN[3]], p: CARD }]);
+    box(cv2, rC); show(cv2, t < 21.98); box(main, rC); show(main, t >= 21.98 && t < 29.2);
+    cv2.style.background = t < 18.2 ? C.soft : C.paper; cv2.style.outline = t < 18.2 ? `2px solid ${C.rule}` : 'none'; cv2.style.outlineOffset = '-2px';
+    // b6: backspace "Hardworking." then type the evidence; never a line through text
+    const HW = 'Hardworking.', EV = '11 assessed assignments.';
+    let s; if (t < 15.95) s = HW; else if (t < 16.66) s = HW.slice(0, Math.max(0, HW.length - Math.floor((t - 15.95) * 30))); else s = typed(EV, [16.68, 16.84, 17.22], t, 28);
+    ev.textContent = s; cc.style.visibility = (t > 15.8 && t < 17.7) || Math.floor(t * 2.4) % 2 === 0 ? 'visible' : 'hidden';
+    rest.style.color = t > 16.7 ? C.gra : C.ink;
+    cv2c.style.opacity = 1 - clamp((t - 18.12) / .12); cv2c.style.transform = `translateY(${-30 * S(t - 18.12, TYPE)}px)`; show(cv2c, t < 18.4);
+    swapW(t); show(swapL, t < 18.6);
+    cert.style.opacity = swapAlpha(t, 18.45, 21.86); cert.style.transform = `translateY(${18 * (1 - S(t - 18.45, TYPE)) - 26 * S(t - 21.86, TYPE)}px)`; show(cert, t > 18.3 && t < 22.1);
+    // the portrait -> the QR (proof of the same person)
+    const PR0 = [M + 1300 - 76 - 260, 190 + 68, 260, 260], PR1 = [M + 70, M + 520, 170, 170];
+    const rp = rtrack(t, [{ r: PR0 }, { t: 18.2, r: PR1 }]); box(por2, rp); show(por2, t < 22.0);
+    const q = S(t - 18.5, TYPE); por2.style.clipPath = t < 18.3 ? notch(rp[2], rp[3]) : 'none';
+    const sc = rp[2] / FACE[2]; box(por2I, [-FACE[0] * sc, -FACE[1] * sc + q * rp[3], 1074 * sc, 984 * sc]);
+    qrE.style.transform = `scale(${rp[2] / 170}) translateY(${(1 - q) * -100}%)`; qrE.style.transformOrigin = '0 0';
+    if (t > 21.86) { const o = S(t - 21.86, TYPE); por2.style.clipPath = `inset(0 0 ${o * 100}% 0)`; }
+    certW(t); show(certL, t > 19.4 && t < 22.3);
+    // b8: footage reveals inside the panel with its notch; b9: it hands over to the learner card
+    if (t >= 21.98 && t < 29.2) {
+      const fu = S(t - 22.0, CARD), fo = S(t - 24.92, TYPE);
+      // the certificate's Paper panel carries straight on: its notch opens as the footage wipes down inside it
+      main.style.background = C.paper;
+      main.style.clipPath = t < 24.92 ? (() => { const w = rC[2], h = rC[3], n = Math.min(w, h) * .42 * fu; return `polygon(0 0,${w}px 0,${w}px ${h - n}px,${w - n}px ${h - n}px,${w - n}px ${h}px,0 ${h}px)`; })() : 'none';
+      foot.style.clipPath = `inset(0 0 ${(100 * (1 - fu)).toFixed(2)}% 0)`;
+      const k = clamp(Math.floor((t - 21.8) * 30), 0, 101), ps = 1 + .03 * clamp((t - 22) / 3);
+      fctx.drawImage(FR[k], 0, 0); box(foot, [-(MAJW * 1.06 * ps - MAJW) / 2, -(CH * 1.06 * ps - CH) / 2 - fo * 200, MAJW * 1.06 * ps, CH * 1.06 * ps]);
+      show(foot, t < 25.3);
+      lrnC.style.opacity = swapAlpha(t, 25.2, 99); lrnC.style.transform = `translateY(${16 * (1 - S(t - 25.2, TYPE))}px)`;
+    }
+    // --- side card: Verified (b7) -> inbox (b8) -> business card (b9) -> leaves (b10)
+    const VER = [MIN[0], 330, MINW, 300], INB = [MIN[0], 330, MINW, 66 * 8 + 70], BIZ = [1236, 380, 520, 136];
+    const rS = rtrack(t, [{ r: [VER[0], VER[1] + 300, VER[2], 0] }, { t: 20.55, r: VER, p: CARD }, { t: 21.9, r: INB }, { t: 24.95, r: BIZ }, { t: 28.2, r: [BIZ[0] + 1200, BIZ[1], BIZ[2], BIZ[3]], p: CARD }]);
+    box(side, rS); show(side, t > 20.5 && t < 29.2);
+    verC.style.opacity = swapAlpha(t, 20.66, 21.86); verC.style.transform = `translateY(${14 * (1 - S(t - 20.66, TYPE)) - 22 * S(t - 21.86, TYPE)}px)`; show(verC, t < 22.1);
+    const vk = S(t - 20.86, UI), vkE = verC.querySelector('.vk'); vkE.style.transform = `scale(${.5 + .5 * vk})`; vkE.firstChild.style.opacity = vk > .5 ? 1 : 0;
+    show(inbox, t > 22 && t < 25.3); const unread = Math.round(120 + 8 * S(t - 22.6, { k: 12, c: 7 })); ib.textContent = `Inbox · ${unread} unread`;
+    inbox.style.transform = `translateY(${-22 * S(t - 24.92, TYPE)}px)`; inbox.style.opacity = 1 - clamp((t - 24.92) / .14);
+    irows.forEach((e, i) => { const u = S(t - (22.12 + i * .07), TYPE); e.style.transform = `translateY(${(1 - u) * 30}px)`; e.style.opacity = clamp(u * 1.4); });
+    const hl = S(t - 23.62, UI); ihl.style.width = (hl * 100).toFixed(1) + '%'; irows[3].style.color = hl > .45 ? C.paper : C.ink; irows[3].style.fontWeight = hl > .45 ? 500 : 400;
+    bizC.style.opacity = swapAlpha(t, 25.2, 99); bizC.style.transform = `translateY(${16 * (1 - S(t - 25.2, TYPE))}px)`;
+    side.style.background = C.soft; side.style.outline = t < 22 ? 'none' : `2px solid ${C.rule}`; side.style.outlineOffset = '-2px';
+    needW(t); show(need, t > 21.9 && t < 25.4);
+    // --- b9: the mark builds between them; the Signal drops into the opening on "needed you"
+    const on9 = t > 25.2 && t < 29.4; [...P9, SIG].forEach(e => show(e, on9 && !(t > 27.7 && t < 28.2))); show(mark9, t > 27.7 && t < 28.2);
+    if (on9) { buildMark(P9, MK9, U9, [25.45, 25.68, 25.9], t);
+      const sg = S(t - 26.9, UI), sR0 = [MK9[0] + 58 * U9, MK9[1] + 56 * U9, 42 * U9, 44 * U9];
+      const sR = rtrack(t, [{ r: sR0 }, { t: 28.5, r: [RULE10[0] + 594, RULE10[1], 126, 6] }]);
+      box(SIG, sR); SIG.style.transformOrigin = '0 0'; SIG.style.transform = `scale(${Math.max(0, sg).toFixed(4)})`;
+      P9.forEach(e => show(e, t < 28.9 && !(t > 27.7 && t < 28.2))); }
+    youW(t); show(youL, t > 24.9 && t < 28.6);
+    // --- b10
+    notW(t); luckW(t); show(notL, t > 28.3 && t < 30.6); show(luck, t > 28.3 && t < 30.6);
+    const rb = S(t - 28.78, CARD), rr = S(t - 30.08, UI);   // base draws from the left; it retracts into the terminal before the gradient opens
+    box(ruleBase, [RULE10[0] + 594 * rr, RULE10[1], 594 * rb * (1 - rr), 6]); show(ruleBase, t > 28.7 && t < 29.6 || t > 30.0 && t < 30.5);
+    show(rule10, t >= 29.6 && t < 30.0); if (t >= 29.6 && t < 30.0) show(SIG, false);
+    if (t >= 30.0 && t < 30.5) { show(SIG, true); box(SIG, [RULE10[0] + 594, RULE10[1], 126, 6]); SIG.style.transform = 'none'; }
+    // --- b11
+    oppW1(t); oppW2(t); show(opp, t > 30.3 && t < 34.7);
+    // --- b12: the lockup's mark grows from the flood's origin, the wordmark slides out from behind it
+    const on12 = t > 33.95; show(lock, on12); show(cta, on12); show(rule12, on12);
+    if (on12) { const g = S(t - 34.0, BIG), wv = S(t - 34.42, CARD);
+      lock.style.transform = `scale(${g.toFixed(4)})`; lock.style.clipPath = `inset(0 ${(100 * (1 - MARKF) * (1 - wv)).toFixed(2)}% 0 0)`;
+      ctaW(t); const rv = S(t - 35.75, CARD); rule12.style.clipPath = `inset(0 ${(100 * (1 - rv)).toFixed(2)}% 0 0)`;
+      const fl = 1.5 * Math.sin(t * 1.1); [lock, cta, rule12].forEach(e => e.style.marginTop = fl + 'px'); }
+  }
+  prevC = c;
+};
+Promise.all([document.fonts.ready, document.fonts.load('700 96px AR'), document.fonts.load('600 44px AR'), document.fonts.load('500 30px AR'), document.fonts.load('500 18px PM'), document.fonts.load('400 56px SS'),
+  ...FR.map(i => i.decode().catch(() => 0)), ...[...document.images].map(i => i.decode().catch(() => 0))]).then(() => { window.seek(0); window.__ready = true; });
+}
+</script></body></html>

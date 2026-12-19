@@ -1,4 +1,4 @@
-# LEADGON parent brand film: story and script (stop 1, waiting for approval)
+# LEADGON parent brand film: story and script (script A approved; CTA "Start building yours."; build in videos/leadgon/film)
 
 16:9, about 40 s, Kokoro female voice speaking to the viewer as "you". Written to STORY-PROMPT.md (StoryBrand SB7, plain
 words) and LEADGON's own rules: Master Brand Strategy v3.0, Parent Brand Identity Guidelines v2.0, Brand Specification v2.0.
@@ -11,6 +11,7 @@ words) and LEADGON's own rules: Master Brand Strategy v3.0, Parent Brand Identit
 - **The parent sells nothing and makes no offer.** It has no confirmed web address (open decision 7).
 - **Agency material is kept out:** no Position, Attract, Convert, Close; no numbered four; nothing set beside the mark as a
   list.
+- **Update after approval:** licensed stock photos (Unsplash, PHOTO_CREDITS.md) and footage (Mixkit Free License, VIDEO_CREDITS.md) are now used, desaturated and notched per Guidelines 6.3. The note below was the first draft.
 - **No photography exists yet** (Parent Guidelines 6.0), and stock and AI images are banned. Every picture is made from type,
   the real mark, the Weave and Aperture patterns, and "artifacts": a CV line, a graded assignment, a certificate with a QR
   code, a business inbox. These are rebuilt flat, with placeholder names only.
@@ -57,7 +58,7 @@ words) and LEADGON's own rules: Master Brand Strategy v3.0, Parent Brand Identit
 | 25.0–28.0 | "You, trained. A business that needed you." | The two halves meet in the square's opening, and Signal Blue lands in it (the one place it appears) | it fits |
 | 28.4–29.8 | "That's not luck." | "That's not luck." as one centred line; the Open Rule draws below it, never through a word | I see it |
 | 30.4–34.0 | "Opportunity doesn't just happen. It's created." | The approved line, set large in sentence case, alone and centred | the point |
-| 34.0–40.0 | (the call to action, pending your answer) | The real LEADGON lockup forms from the square; it holds, lit | calm, sure |
+| 34.0–40.0 | Start building yours. | The real LEADGON lockup forms from the square; it holds, lit | calm, sure |
 
 About 60 words. That is roughly 26 s of voice in a 40 s film, leaving room for the music to breathe.
 
