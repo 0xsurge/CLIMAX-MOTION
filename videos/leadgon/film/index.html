@@ -185,8 +185,8 @@ const bizC = mk(`<div class="a" style="left:40px;top:34px"><div class="lab" styl
 const main = mk(`<div class="card"></div>`, s6);
 const foot = mk(`<canvas width="1074" height="984" class="a"></canvas>`, main), fctx = foot.getContext('2d');
 const lrnC = mk(`<div class="a" style="left:40px;top:34px"><div class="lab" style="font-size:16px">Learner · verified</div><div class="h2" style="margin-top:14px">Hybrid Virtual Operations</div></div>`, main);
-const need = mk(`<div class="a ds" style="left:${MIN[0]}px;top:${M + 20}px;width:${MINW}px;color:var(--deep)"></div>`, s6);
-const needW = words(need, 'Somewhere, a business needs exactly that.', [22.05, 22.95, 23.03, 23.27, 23.65, 24.12], { out: 24.5 });
+const need = mk(`<div class="a ds" style="left:${MIN[0]}px;top:150px;width:${MINW}px;color:var(--deep)"></div>`, s6);
+const needW = words(need, 'Somewhere, a business needs exactly that.', [22.05, 22.95, 23.03, 23.27, 23.65, 24.12], { out: 24.3 });
 // beat 9: the mark again, now completed by the Signal in its opening, between the two cards
 const MK9 = [810, 340], U9 = 3;
 const P9 = [piece(s6, C.paper), piece(s6, C.paper), piece(s6, C.paper)], SIG = piece(s6, C.sig);
@@ -202,7 +202,7 @@ const RULE10 = [M, 760, 720, 6], ruleBase = piece(s6, C.rule);
 const rule10 = mk(`<img src="${LOGO}LEADGON_Open_Rule_Horizontal_Standard_OnLight.svg" class="a" style="left:${M}px;top:760px;width:720px;height:6px">`, s6);
 // beat 11: the gradient line
 const opp = mk(`<div class="a dxl" style="left:${M}px;top:396px;width:1600px;color:var(--paper)"><div class="l1"></div><div class="l2"></div></div>`, s6);
-const oppW1 = words(opp.querySelector('.l1'), 'Opportunity doesn’t just happen.', [30.45, 31.12, 31.4, 31.54]);
+const oppW1 = words(opp.querySelector('.l1'), 'Opportunity doesn’t just happen.', [30.28, 31.04, 31.34, 31.5]);
 const oppW2 = words(opp.querySelector('.l2'), 'It’s created.', [32.24, 32.48], { p: BIG });
 // beat 12: the real lockup, the call to action and the Open Rule flagging it, one centred group
 const LK = [400, 387, 1120, 1120 * 710 / 6196], MARKF = 686 / 6196;
@@ -226,7 +226,7 @@ const CK = [
   { t: 15.32, x: S6C[0], tau: .12 },
   { t: 18.2, z: 10.45, tau: .22 },
   { t: 21.9, z: 10, tau: .2 },
-  { t: 24.9, z: 10.5, tau: .24 },
+  { t: 25.0, z: 10.25, tau: .24 },
   { t: 28.25, z: 10, tau: .2 },
   { t: 30.25, z: 10.35, tau: .28 },
   { t: 33.95, z: 10, tau: .22 },
@@ -260,7 +260,7 @@ const FL = [
   { t: 18.12, bg: C.ink, o: () => loc('s6', M + 76 + 560, 190 + 68 + 52 + 46 + 34 + 14 + 33) },   // from the caret after "assignments."
   { t: 21.85, bg: C.mist, o: () => loc('s6', MIN[0] + 46 + 22, 330 + 42 + 25 + 24 + 22) },       // from the Verified tick
   { t: 24.68, bg: C.ink, o: () => loc('s6', 960, 490) },                                // from where the mark will stand
-  { t: 28.2, bg: C.paper, o: () => loc('s6', 960, 490) },                               // the mark's own Paper spreads
+  { t: 28.08, bg: C.paper, o: () => loc('s6', 960, 490) },                               // the mark's own Paper spreads
   { t: 30.02, bg: GRAD, o: () => loc('s6', RULE10[0] + 657, 763) },                    // the Signal terminal opens into the gradient
   { t: 33.9, bg: C.paper, o: () => loc('s6', LK[0] + LK[2] * MARKF / 2, LK[1] + LK[3] / 2) },   // from the lockup's mark
 ];
@@ -346,7 +346,7 @@ window.seek = t => {
     rest.style.color = t > 16.7 ? C.gra : C.ink;
     cv2c.style.opacity = 1 - clamp((t - 18.12) / .12); cv2c.style.transform = `translateY(${-30 * S(t - 18.12, TYPE)}px)`; show(cv2c, t < 18.4);
     swapW(t); show(swapL, t < 18.6);
-    cert.style.opacity = swapAlpha(t, 18.45, 22.04); cert.style.transform = `translateY(${18 * (1 - S(t - 18.45, TYPE)) - 26 * S(t - 22.04, TYPE)}px)`; show(cert, t > 18.3 && t < 22.1);
+    cert.style.opacity = swapAlpha(t, 18.45, 21.96); cert.style.transform = `translateY(${18 * (1 - S(t - 18.45, TYPE)) - 26 * S(t - 21.96, TYPE)}px)`; show(cert, t > 18.3 && t < 22.1);
     // the portrait -> the QR (proof of the same person)
     const PR0 = [M + 1300 - 76 - 260, 190 + 68, 260, 260], PR1 = [M + 70, M + 520, 170, 170];
     const rp = rtrack(t, [{ r: PR0 }, { t: 18.2, r: PR1 }]); box(por2, rp); show(por2, t < 22.0);
@@ -357,15 +357,15 @@ window.seek = t => {
     certW(t); show(certL, t > 19.4 && t < 22.3);
     // b8: footage reveals inside the panel with its notch; b9: it hands over to the learner card
     if (t >= 21.98 && t < 29.2) {
-      const fu = S(t - 21.96, CARD), fo = S(t - 24.92, TYPE);
+      const fu = S(t - 21.9, { k: 420, c: 41 }), fo = S(t - 25.0, TYPE);
       // the certificate's Paper panel carries straight on: its notch opens as the footage wipes down inside it
       main.style.background = C.paper;
       main.style.clipPath = t < 24.92 ? (() => { const w = rC[2], h = rC[3], n = Math.min(w, h) * .42 * fu; return `polygon(0 0,${w}px 0,${w}px ${h - n}px,${w - n}px ${h - n}px,${w - n}px ${h}px,0 ${h}px)`; })() : 'none';
       foot.style.clipPath = `inset(0 0 ${(100 * (1 - fu)).toFixed(2)}% 0)`;
       const k = clamp(Math.floor((t - 21.8) * 30), 0, 101), ps = 1 + .03 * clamp((t - 22) / 3);
-      fctx.drawImage(FR[k], 0, 0); box(foot, [-(MAJW * 1.06 * ps - MAJW) / 2, -(CH * 1.06 * ps - CH) / 2 - fo * 200, MAJW * 1.06 * ps, CH * 1.06 * ps]);
-      show(foot, t < 25.3);
-      lrnC.style.opacity = swapAlpha(t, 25.2, 99); lrnC.style.transform = `translateY(${16 * (1 - S(t - 25.2, TYPE))}px)`;
+      fctx.drawImage(FR[k], 0, 0); box(foot, [-(MAJW * 1.06 * ps - MAJW) / 2, -(CH * 1.06 * ps - CH) / 2 + fo * rC[3] * 1.15, MAJW * 1.06 * ps, CH * 1.06 * ps]);
+      show(foot, t < 25.4);
+      { const k = S(t - 25.12, TYPE); lrnC.style.clipPath = `inset(0 0 ${(100 * (1 - k)).toFixed(2)}% 0)`; lrnC.style.transform = `translateY(${24 * (1 - k)}px)`; }
     }
     // --- side card: Verified (b7) -> inbox (b8) -> business card (b9) -> leaves (b10)
     const VER = [MIN[0], 330, MINW, 300], INB = [MIN[0], 330, MINW, 66 * 8 + 70], BIZ = [1236, 380, 520, 136];
@@ -373,11 +373,11 @@ window.seek = t => {
     box(side, rS); show(side, t > 20.5 && t < 29.2);
     verC.style.opacity = swapAlpha(t, 20.66, 22.02); verC.style.transform = `translateY(${14 * (1 - S(t - 20.66, TYPE)) - 22 * S(t - 22.02, TYPE)}px)`; show(verC, t < 22.1);
     const vk = S(t - 20.86, UI), vkE = verC.querySelector('.vk'); vkE.style.transform = `scale(${.5 + .5 * vk})`; vkE.firstChild.style.opacity = vk > .5 ? 1 : 0;
-    show(inbox, t > 22.12 && t < 25.3); const unread = Math.round(120 + 8 * S(t - 22.6, { k: 12, c: 7 })); ib.textContent = `Inbox · ${unread} unread`;
-    inbox.style.transform = `translateY(${16 * (1 - S(t - 22.14, TYPE)) - 22 * S(t - 24.6, TYPE)}px)`; inbox.style.opacity = Math.min(swapAlpha(t, 22.14, 99), 1 - clamp((t - 24.6) / .14));
-    irows.forEach((e, i) => { const u = S(t - (22.2 + i * .07), TYPE); e.style.transform = `translateY(${(1 - u) * 30}px)`; e.style.opacity = clamp(u * 1.4); });
+    show(inbox, t > 22.04 && t < 25.3); const unread = Math.round(120 + 8 * S(t - 22.6, { k: 12, c: 7 })); ib.textContent = `Inbox · ${unread} unread`;
+    inbox.style.transform = `translateY(${16 * (1 - S(t - 22.14, TYPE)) - 22 * S(t - 24.72, TYPE)}px)`; inbox.style.opacity = Math.min(swapAlpha(t, 22.14, 99), 1 - clamp((t - 24.72) / .12));
+    irows.forEach((e, i) => { const u = S(t - (22.05 + i * .06), TYPE); e.style.transform = `translateY(${(1 - u) * 30}px)`; e.style.opacity = clamp(u * 1.4); });
     const hl = S(t - 23.62, UI); ihl.style.width = (hl * 100).toFixed(1) + '%'; irows[3].style.color = hl > .45 ? C.paper : C.ink; irows[3].style.fontWeight = hl > .45 ? 500 : 400;
-    bizC.style.opacity = swapAlpha(t, 25.2, 99); bizC.style.transform = `translateY(${16 * (1 - S(t - 25.2, TYPE))}px)`;
+    { const k = S(t - 25.0, TYPE); bizC.style.clipPath = `inset(0 0 ${(100 * (1 - k)).toFixed(2)}% 0)`; bizC.style.transform = `translateY(${24 * (1 - k)}px)`; }
     side.style.background = C.soft; side.style.outline = t < 22 ? 'none' : `2px solid ${C.rule}`; side.style.outlineOffset = '-2px';
     needW(t); show(need, t > 21.9 && t < 25.4);
     // --- b9: the mark builds between them; the Signal drops into the opening on "needed you"
