@@ -3,24 +3,32 @@
 Our own easing and quick-tools panel. Works in After Effects 2022 (v22) and newer, Mac and Windows.
 
 ## Ease tab
-- Drag the blue and teal handles on the graph (hold Shift for a flat handle), or type values into the cubic-bezier line.
+- **Graph**: drag the blue (out) and teal (in) handles. Shift flattens a handle; Alt (or the magnet) snaps to a grid.
+  The solid line is the value curve, the dotted line is the speed curve. The ball on the track under the graph plays the
+  timing; drag it to scrub. You can also type values into the cubic-bezier line.
+- **Toolbar**: undo, redo, snap, mirror (both handles move together), flip (In becomes Out), speed curve on/off,
+  read the curve from selected keyframes, save to My curves (bookmark).
 - **Apply to keys**: select two or more neighbouring keyframes (or one, to ease the segment after it), then click.
-  It works on any property, including separated dimensions and Scale.
-- **Read**: pulls the curve from the selected keyframes back into the graph.
-- **Presets**: In, Out and Both at soft, normal and hard; House camera (our exponential camera curve); Back out; Linear.
-  Tick "apply on click" to apply a preset the moment you click it.
-- **My curves**: "+ save" stores the current curve; × deletes it. Saved in the panel, kept between sessions.
-- Note: Position cannot take negative speed, so "Back out" settles without overshoot on Position. Use Spring for that.
+- **Presets**, coloured by family: blue In, teal Out, white Both, amber Special. Rows go soft, normal, hard.
+  Special: Fast, House cam (our camera curve), Linear, and four expressions (fx): Back, Bounce, Spring, Clear.
+  Tick "apply on click" to apply the moment you click.
+- **My curves**: saved between sessions; × deletes, double-click renames.
+- Position cannot take negative speed, so for overshoot on Position use Back, Bounce or Spring.
 
 ## Tools tab
-- **Create**: null, adjustment layer, solid (pick its colour), camera on a rig null, rectangle shape, centred text, precompose selected.
-- **Arrange**: anchor to centre, move to comp centre, parent selection to a new null, flip horizontally, sequence end to end,
-  trim to work area, stagger by N frames (in selection order; negative reverses).
-- **Effects and motion**: Spring (closed-form spring expression on selected animated properties), Drift (a gentle sway that
-  returns to centre, so nothing ever freezes), Clear expressions, Fill, Gaussian Blur, Tint.
+- **Align**: left, centre, right, distribute across; top, middle, bottom, distribute down. One layer aligns to the comp.
+- **Stagger**: Frames (gap) and Step (how many layers move together), reverse order, then Stagger. Shift-click ± for 5.
+- **Create**: NUL null, ADJ adjustment, SOL solid (click the swatch for its colour), CMP precompose, CAM camera on a rig,
+  SHA shape, TXT text, DSH dashes on selected strokes (or a new marching dashed line).
+- **Layer**: ANC anchor to centre, CTR move to comp centre, PAR parent to a new null, FLP flip, SEQ sequence,
+  TRM trim to work area, CLR clear expressions.
+- **Effects and motion**: MIR Mirror, FILL, BLUR, TINT, SPR spring, DRF drift, BCK back, BNC bounce.
 - Every action is one undo step.
 
 ## Install (After Effects 2022)
+
+Easiest: open `climax-tools.zxp` with ZXP Installer. Or by hand:
+
 1. Close After Effects.
 2. Allow unsigned panels (one time). After Effects 2022 uses CEP 11:
    - **Mac** (Terminal): `defaults write com.adobe.CSXS.11 PlayerDebugMode 1`

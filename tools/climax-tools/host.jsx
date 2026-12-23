@@ -135,6 +135,9 @@ function ct_tool(id, arg) {
         L = comp.layers.addText(arg || 'Text'); L.name = ct_uniqueName(comp, 'Text');
         ct_placeAbove(comp, L, sel); ct_centreAnchor(L); L.property('ADBE Transform Group').property('ADBE Position').setValue([comp.width / 2, comp.height / 2]);
         msg = 'Text added.'; break;
+      case 'mirror':
+        for (i = 0; i < sel.length; i++) sel[i].property('ADBE Effect Parade').addProperty('ADBE Mirror');
+        msg = sel.length ? 'Mirror added.' : 'Select layers first.'; break;
       case 'flip':
         for (i = 0; i < sel.length; i++) { var sc = sel[i].property('ADBE Transform Group').property('ADBE Scale'), s = sc.value; s[0] = -s[0]; if (sc.numKeys) sc.setValueAtTime(comp.time, s); else sc.setValue(s); }
         msg = sel.length ? 'Flipped.' : 'Select layers to flip.'; break;
@@ -196,4 +199,122 @@ function ct_centreAnchor(L) {
   if (!pos.numKeys && !pos.dimensionsSeparated) {
     var pv = pos.value; pv[0] += (nw[0] - old[0]) * sc[0] / 100; pv[1] += (nw[1] - old[1]) * sc[1] / 100; pos.setValue(pv);
   }
+}
+
+// ---------------- v2: align, stepped stagger, dashes, mirror, back and bounce ----------------
+function ct_bounds(L, t) {   // comp-space box of a layer (ignores rotation and parents)
+  var r = L.sourceRectAtTime ? L.sourceRectAtTime(t, false) : { left: 0, top: 0, width: L.width, height: L.height };
+  var tr = L.property('ADBE Transform Group'), a = tr.property('ADBE Anchor Point').value, p = tr.property('ADBE Position').value, s = tr.property('ADBE Scale').value;
+  var x1 = p[0] + (r.left - a[0]) * s[0] / 100, y1 = p[1] + (r.top - a[1]) * s[1] / 100, x2 = x1 + r.width * s[0] / 100, y2 = y1 + r.height * s[1] / 100;
+  return { l: Math.min(x1, x2), t: Math.min(y1, y2), r: Math.max(x1, x2), b: Math.max(y1, y2) };
+}
+function ct_move(L, dx, dy, t) {
+  var pos = L.property('ADBE Transform Group').property('ADBE Position');
+  if (pos.dimensionsSeparated) {
+    var px = L.property('ADBE Transform Group').property('ADBE Position_0'), py = L.property('ADBE Transform Group').property('ADBE Position_1');
+    if (px.numKeys) px.setValueAtTime(t, px.value + dx); else px.setValue(px.value + dx);
+    if (py.numKeys) py.setValueAtTime(t, py.value + dy); else py.setValue(py.value + dy);
+    return;
+  }
+  var v = pos.value; v[0] += dx; v[1] += dy;
+  if (pos.numKeys) pos.setValueAtTime(t, v); else pos.setValue(v);
+}
+function ct_align(mode) {   // left | hcentre | right | top | vcentre | bottom | hdist | vdist
+  var comp = ct_comp(); if (!comp) return 'Open a comp first.';
+  var sel = ct_sel(comp), t = comp.time, i; if (!sel.length) return 'Select layers to align.';
+  app.beginUndoGroup('Climax Tools: align');
+  try {
+    var B = [], box;
+    for (i = 0; i < sel.length; i++) B.push(ct_bounds(sel[i], t));
+    if (sel.length === 1) box = { l: 0, t: 0, r: comp.width, b: comp.height };   // one layer: align to the comp
+    else { box = { l: B[0].l, t: B[0].t, r: B[0].r, b: B[0].b }; for (i = 1; i < B.length; i++) { box.l = Math.min(box.l, B[i].l); box.t = Math.min(box.t, B[i].t); box.r = Math.max(box.r, B[i].r); box.b = Math.max(box.b, B[i].b); } }
+    if (mode === 'hdist' || mode === 'vdist') {
+      if (sel.length < 3) { app.endUndoGroup(); return 'Select three or more layers to distribute.'; }
+      var h = mode === 'hdist', order = [];
+      for (i = 0; i < sel.length; i++) order.push(i);
+      order.sort(function (a, b) { return h ? (B[a].l + B[a].r) - (B[b].l + B[b].r) : (B[a].t + B[a].b) - (B[b].t + B[b].b); });
+      var first = B[order[0]], last = B[order[order.length - 1]];
+      var c0 = h ? (first.l + first.r) / 2 : (first.t + first.b) / 2, c1 = h ? (last.l + last.r) / 2 : (last.t + last.b) / 2;
+      for (i = 1; i < order.length - 1; i++) {
+        var bb = B[order[i]], c = h ? (bb.l + bb.r) / 2 : (bb.t + bb.b) / 2, target = c0 + (c1 - c0) * i / (order.length - 1);
+        ct_move(sel[order[i]], h ? target - c : 0, h ? 0 : target - c, t);
+      }
+    } else {
+      for (i = 0; i < sel.length; i++) {
+        var b = B[i], dx = 0, dy = 0;
+        if (mode === 'left') dx = box.l - b.l; else if (mode === 'right') dx = box.r - b.r; else if (mode === 'hcentre') dx = (box.l + box.r) / 2 - (b.l + b.r) / 2;
+        else if (mode === 'top') dy = box.t - b.t; else if (mode === 'bottom') dy = box.b - b.b; else if (mode === 'vcentre') dy = (box.t + box.b) / 2 - (b.t + b.b) / 2;
+        ct_move(sel[i], dx, dy, t);
+      }
+    }
+  } catch (e) { app.endUndoGroup(); return 'Error: ' + e.toString(); }
+  app.endUndoGroup();
+  return 'Aligned.';
+}
+
+// stagger: every `step` layers move `frames` later; reverse flips the order
+function ct_stagger(frames, step, reverse) {
+  var comp = ct_comp(); if (!comp) return 'Open a comp first.';
+  var sel = ct_sel(comp), i; if (sel.length < 2) return 'Select two or more layers.';
+  if (reverse) sel.reverse();
+  step = Math.max(1, Math.round(step)); frames = parseFloat(frames) || 0;
+  app.beginUndoGroup('Climax Tools: stagger');
+  try {
+    var base = sel[0].inPoint;
+    for (i = 0; i < sel.length; i++) {
+      var target = base + Math.floor(i / step) * frames * comp.frameDuration;
+      sel[i].startTime += target - sel[i].inPoint;
+    }
+  } catch (e) { app.endUndoGroup(); return 'Error: ' + e.toString(); }
+  app.endUndoGroup();
+  return 'Staggered: ' + frames + ' frames every ' + step + ' layer' + (step > 1 ? 's' : '') + (reverse ? ', reversed.' : '.');
+}
+
+// dashes on the strokes of selected shape layers, or a new dashed line when none is selected
+function ct_dash() {
+  var comp = ct_comp(); if (!comp) return 'Open a comp first.';
+  var sel = ct_sel(comp), n = 0, i;
+  app.beginUndoGroup('Climax Tools: dashes');
+  try {
+    function walk(g) {
+      for (var k = 1; k <= g.numProperties; k++) {
+        var p = g.property(k);
+        if (p.matchName === 'ADBE Vector Graphic - Stroke') {
+          var d = p.property('ADBE Vector Stroke Dashes');
+          if (d && d.numProperties === 0) { d.addProperty('ADBE Vector Stroke Dash 1').setValue(24); d.addProperty('ADBE Vector Stroke Gap 1').setValue(16); n++; }
+        } else if (p.propertyType !== PropertyType.PROPERTY) walk(p);
+      }
+    }
+    for (i = 0; i < sel.length; i++) if (sel[i].matchName === 'ADBE Vector Layer') walk(sel[i].property('ADBE Root Vectors Group'));
+    if (!n) {
+      var L = comp.layers.addShape(); L.name = ct_uniqueName(comp, 'Dashed line');
+      var g = L.property('ADBE Root Vectors Group').addProperty('ADBE Vector Group'), v = g.property('ADBE Vectors Group');
+      var path = v.addProperty('ADBE Vector Shape - Group'), sh = new Shape();
+      sh.vertices = [[-300, 0], [300, 0]]; sh.closed = false; path.property('ADBE Vector Shape').setValue(sh);
+      var st = v.addProperty('ADBE Vector Graphic - Stroke');
+      st.property('ADBE Vector Stroke Width').setValue(6); st.property('ADBE Vector Stroke Color').setValue([0.957, 0.949, 0.929]);
+      st.property('ADBE Vector Stroke Line Cap').setValue(2);
+      var d2 = st.property('ADBE Vector Stroke Dashes'); d2.addProperty('ADBE Vector Stroke Dash 1').setValue(24); d2.addProperty('ADBE Vector Stroke Gap 1').setValue(16);
+      d2.addProperty('ADBE Vector Stroke Offset').expression = '// marching dashes: pixels per second\ntime * -60';
+      L.property('ADBE Transform Group').property('ADBE Position').setValue([comp.width / 2, comp.height / 2]);
+      ct_placeAbove(comp, L, sel);
+      app.endUndoGroup(); return 'Dashed line added (offset marches; delete its expression to stop).';
+    }
+  } catch (e) { app.endUndoGroup(); return 'Error: ' + e.toString(); }
+  app.endUndoGroup();
+  return 'Dashes on ' + n + ' stroke' + (n > 1 ? 's' : '') + '.';
+}
+
+// Back and Bounce: expressions that act after each keyframe, so they work on any property (Position included)
+function ct_motionExpr(kind) {
+  var comp = ct_comp(); if (!comp) return 'Open a comp first.';
+  var sp = comp.selectedProperties, c = 0, i, expr;
+  if (kind === 'back') expr = '// Climax back: one soft overshoot after each keyframe\nvar amp = 0.06, freq = 2.2, decay = 7;\nvar n = 0; if (numKeys > 0) { n = nearestKey(time).index; if (key(n).time > time) n--; }\nif (n < 1) value; else {\n  var t = time - key(n).time, v = velocityAtTime(key(n).time - thisComp.frameDuration / 10);\n  value + v * amp * Math.sin(freq * t * 2 * Math.PI) / Math.exp(decay * t);\n}';
+  else expr = '// Climax bounce: lands and bounces back after each keyframe\nvar e = 0.6, g = 4000, nMax = 6;\nvar n = 0; if (numKeys > 0) { n = nearestKey(time).index; if (key(n).time > time) n--; }\nif (n < 2) value; else {\n  var t = time - key(n).time, v = -velocityAtTime(key(n).time - thisComp.frameDuration / 10) * e;\n  var vl = length(v), vu = (vl > 0) ? normalize(v) : (v instanceof Array ? v * 0 : 0), tCur = 0, segDur = vl / g, tNext = segDur * 2, nb = 1;\n  while (tNext < t && nb <= nMax) { vl *= e; segDur = vl / g; tCur = tNext; tNext += segDur * 2; nb++; }\n  if (nb <= nMax) { var d = t - tCur; value + vu * d * (vl - g * d); } else value;\n}';
+  app.beginUndoGroup('Climax Tools: ' + kind);
+  try {
+    for (i = 0; i < sp.length; i++) if (sp[i].propertyType === PropertyType.PROPERTY && sp[i].canSetExpression && sp[i].numKeys > 1) { sp[i].expression = expr; c++; }
+  } catch (e) { app.endUndoGroup(); return 'Error: ' + e.toString(); }
+  app.endUndoGroup();
+  return c ? (kind === 'back' ? 'Back' : 'Bounce') + ' on ' + c + ' propert' + (c > 1 ? 'ies' : 'y') + '.' : 'Select a property with two or more keyframes.';
 }

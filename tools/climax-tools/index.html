@@ -2,158 +2,281 @@
 <html><head><meta charset="utf-8">
 <title>Climax Tools</title>
 <style>
-/* Climax Tools: works in After Effects 2022+ (CEP 11, Chromium 88): no :has, no light-dark, no container queries */
-:root{--bg:#14181c;--tile:#1d2227;--tile2:#252b31;--line:#2f363d;--ink:#eceae4;--dim:#8d949b;--acc:#3b7bff;--acc2:#2fb9c4;--warn:#e0a03b}
+/* Climax Tools v2: After Effects 2022+ (CEP 11, Chromium 88): no :has, no container queries */
+:root{--bg:#121519;--card:#1b1f24;--tile:#23282e;--line:#30373e;--ink:#eceae4;--dim:#8d949b;
+  --in:#3b7bff;--out:#2fb9c4;--both:#eceae4;--fx:#e0a03b;--warn:#e0a03b;--ok:#5fcf8a}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--ink);font:12px/1.35 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;user-select:none;overflow-x:hidden}
-body{padding:10px}
-.tabs{display:flex;gap:4px;margin-bottom:10px}
-.tab{flex:1;padding:7px 0;text-align:center;border-radius:6px;background:var(--tile);color:var(--dim);cursor:pointer;font-weight:600}
+body{padding:8px}
+.tabs{display:flex;gap:4px;margin-bottom:8px}
+.tab{flex:1;padding:6px 0;text-align:center;border-radius:6px;background:var(--card);color:var(--dim);cursor:pointer;font-weight:600}
 .tab.on{background:var(--ink);color:var(--bg)}
 .view{display:none}.view.on{display:block}
-.graph{background:var(--tile);border-radius:8px;padding:8px;position:relative}
+.card{background:var(--card);border-radius:10px;padding:8px}
 svg#g{width:100%;display:block;touch-action:none}
-.read{display:flex;justify-content:space-between;align-items:center;margin-top:6px;color:var(--dim);font-family:Menlo,Consolas,monospace;font-size:11px}
-.read input{width:100%;background:transparent;border:0;color:var(--dim);font:inherit;outline:none}
-.read input:focus{color:var(--ink)}
-.row{display:flex;gap:6px;margin-top:8px}
-button{font:inherit;color:var(--ink);background:var(--tile2);border:1px solid var(--line);border-radius:6px;padding:8px 6px;cursor:pointer;flex:1;font-weight:600}
-button:hover{border-color:var(--dim)}button:active{transform:translateY(1px)}
-button.go{background:var(--acc);border-color:var(--acc);color:#fff}
-.lbl{color:var(--dim);font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin:12px 0 6px;display:flex;justify-content:space-between;align-items:center}
-.lbl label{text-transform:none;letter-spacing:0;display:flex;gap:4px;align-items:center;cursor:pointer}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.pre{background:var(--tile);border:1px solid transparent;border-radius:7px;padding:5px 4px 4px;cursor:pointer;text-align:center}
-.pre:hover{border-color:var(--line)}.pre.on{border-color:var(--acc)}
-.pre svg{width:100%;height:30px;display:block}
-.pre span{display:block;color:var(--dim);font-size:10px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pre .x{float:right;color:var(--dim);padding:0 2px}
-.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.tools button{padding:9px 2px;font-size:11px}
+.bar{display:flex;gap:2px;justify-content:space-between;margin-top:6px}
+.ic{flex:1;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--dim);background:transparent;border:0}
+.ic:hover{background:var(--tile);color:var(--ink)}.ic.on{color:var(--in);background:var(--tile)}
+.ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bz{margin-top:6px;font-family:Menlo,Consolas,monospace;font-size:11px}
+.bz input{width:100%;background:transparent;border:0;color:var(--dim);font:inherit;outline:none;text-align:center}
+.bz input:focus{color:var(--ink)}
+#status{margin:8px 0;padding:7px 8px;border-radius:7px;background:var(--card);color:var(--dim);font-size:11px;text-align:center;min-height:28px;font-weight:600;letter-spacing:.02em}
+#status.err{color:var(--warn)}#status.ok{color:var(--ok)}
+button.go{width:100%;font:inherit;font-weight:700;color:#fff;background:var(--in);border:0;border-radius:7px;padding:9px;cursor:pointer}
+button.go:active{transform:translateY(1px)}
+.lbl{color:var(--dim);font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin:10px 0 6px;display:flex;justify-content:space-between;align-items:center}
+.lbl label,.lbl .note{text-transform:none;letter-spacing:0;display:flex;gap:4px;align-items:center;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.pre{background:var(--tile);border-radius:7px;padding:4px 3px 3px;cursor:pointer;text-align:center;border:1px solid transparent;position:relative}
+.pre:hover{border-color:var(--line)}.pre.on{border-color:var(--ink)}
+.pre svg{width:100%;height:28px;display:block}
+.pre span{display:block;color:var(--dim);font-size:9.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pre i{position:absolute;left:0;top:6px;bottom:6px;width:3px;border-radius:0 3px 3px 0}
+.pre b.x{position:absolute;right:3px;top:1px;color:var(--dim);font-weight:400;font-size:11px}
+.pre em{position:absolute;right:4px;top:3px;font-style:normal;font-size:8px;color:var(--fx);font-weight:700}
+.legend{display:flex;gap:8px;font-size:10px;color:var(--dim);margin-top:5px}
+.legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;background:var(--c)}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.tools button{font:inherit;color:var(--ink);background:var(--tile);border:1px solid var(--line);border-radius:7px;padding:8px 2px;cursor:pointer;font-weight:700;font-size:11px}
+.tools button:hover{border-color:var(--dim)}.tools button:active{transform:translateY(1px)}
 .tools button small{display:block;color:var(--dim);font-weight:400;font-size:9px;margin-top:1px}
-.stag{display:flex;gap:5px;align-items:center;margin-top:6px}
-.stag input{width:46px;background:var(--tile);border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:7px 4px;text-align:center}
-.sw{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);cursor:pointer;flex:none}
-#status{margin-top:10px;min-height:16px;color:var(--dim);font-size:11px}
-#status.err{color:var(--warn)}
+.tools.icons button{padding:7px 0}
+.tools.icons svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.steps{display:flex;gap:4px;margin:6px 0}
+.stp{flex:1;display:flex;align-items:center;background:var(--tile);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.stp span{font-size:9px;color:var(--dim);padding:0 6px;text-transform:uppercase;letter-spacing:.05em}
+.stp b{flex:1;text-align:center;font-size:13px}
+.stp i{font-style:normal;width:24px;text-align:center;cursor:pointer;color:var(--dim);font-size:15px;padding:5px 0}
+.stp i:hover{color:var(--ink);background:var(--line)}
+.sq{width:34px;flex:none;background:var(--tile);border:1px solid var(--line);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--dim)}
+.sq.on{color:var(--in)}.sq svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block;vertical-align:-2px;border:1px solid var(--dim);margin-left:3px}
 </style></head><body>
 <div class="tabs"><div class="tab on" data-v="ease">Ease</div><div class="tab" data-v="tools">Tools</div></div>
 
 <div class="view on" id="ease">
-  <div class="graph">
-    <svg id="g" viewBox="-14 -50 268 340"></svg>
-    <div class="read"><input id="bz" spellcheck="false" title="Type or paste cubic-bezier values"></div>
+  <div class="card">
+    <svg id="g" viewBox="-14 -46 268 336"></svg>
+    <div class="bar" id="bar"></div>
+    <div class="bz"><input id="bz" spellcheck="false" title="Type or paste cubic-bezier values, then Enter"></div>
   </div>
-  <div class="row"><button class="go" id="apply">Apply to keys</button><button id="readk" title="Read the curve from the selected keyframes">Read</button></div>
+  <div id="status"></div>
+  <button class="go" id="apply">Apply to keys</button>
   <div class="lbl">Presets <label><input type="checkbox" id="auto"> apply on click</label></div>
   <div class="grid" id="presets"></div>
-  <div class="lbl">My curves <span style="cursor:pointer" id="save" title="Save the current curve">+ save</span></div>
+  <div class="legend"><span style="--c:var(--in)">In</span><span style="--c:var(--out)">Out</span><span style="--c:var(--both)">Both</span><span style="--c:var(--fx)">Special</span></div>
+  <div class="lbl">My curves <span class="note">bookmark saves, double-click renames</span></div>
   <div class="grid" id="mine"></div>
 </div>
 
 <div class="view" id="tools">
+  <div class="lbl">Align <span class="note">one layer: to the comp</span></div>
+  <div class="tools icons" id="align"></div>
+  <div class="lbl">Stagger</div>
+  <div class="steps">
+    <div class="stp" title="Frames between steps (Shift: 5)"><span>Frames</span><i data-s="frames" data-d="-1">−</i><b id="frames">2</b><i data-s="frames" data-d="1">+</i></div>
+    <div class="stp" title="Layers per step"><span>Step</span><i data-s="step" data-d="-1">−</i><b id="step">1</b><i data-s="step" data-d="1">+</i></div>
+    <div class="sq" id="rev" title="Reverse order"><svg viewBox="0 0 24 24"><path d="M7 4v14M4 15l3 3 3-3M17 20V6M14 9l3-3 3 3"/></svg></div>
+  </div>
+  <div class="tools"><button id="stag" style="grid-column:1/-1">Stagger selected layers</button></div>
   <div class="lbl">Create</div>
   <div class="tools" id="create"></div>
-  <div class="row"><span class="sw" id="col" title="Solid colour"></span><input type="color" id="colpick" style="display:none"></div>
-  <div class="lbl">Arrange</div>
+  <div class="lbl">Layer</div>
   <div class="tools" id="arrange"></div>
-  <div class="stag">Stagger <input id="frames" type="number" value="2" min="-60" max="60"> frames <button id="stag">Stagger</button></div>
   <div class="lbl">Effects and motion</div>
   <div class="tools" id="fx"></div>
 </div>
-<div id="status"></div>
 
 <script>
-{
-// ---------- bridge to After Effects (works without CSInterface) ----------
-const inAE = !!(window.__adobe_cep__ && window.__adobe_cep__.evalScript);
-const run = (code) => new Promise(res => inAE ? window.__adobe_cep__.evalScript(code, res) : (console.log('[mock]', code), res('Preview mode: ' + code)));
-const status = (m) => { const s = document.getElementById('status'); s.textContent = m || ''; s.className = /^(Error|ERR|Select|Open|No )/.test(m || '') ? 'err' : ''; };
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+(function () {
+// ---------- bridge to After Effects ----------
+var inAE = !!(window.__adobe_cep__ && window.__adobe_cep__.evalScript);
+function run(code) { return new Promise(function (res) { if (inAE) window.__adobe_cep__.evalScript(code, res); else { console.log('[mock]', code); res('Preview: ' + code); } }); }
+function status(m) { var s = $('status'); m = m || ''; s.textContent = m; s.className = /^(Error|ERR|Select|Open|No |Unknown|EvalScript)/.test(m) ? 'err' : (/\.$/.test(m) && !/^Preview/.test(m) ? 'ok' : ''); }
+var store = { get: function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } },
+              set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+function $(id) { return document.getElementById(id); }
+function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
 
 // ---------- tabs ----------
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
-  document.querySelectorAll('.tab,.view').forEach(e => e.classList.remove('on'));
-  t.classList.add('on'); document.getElementById(t.dataset.v).classList.add('on'); store.set('tab', t.dataset.v); });
-{ const t = document.querySelector(`.tab[data-v="${store.get('tab', 'ease')}"]`); if (t) t.click(); }
+each('.tab', function (t) { t.onclick = function () {
+  each('.tab,.view', function (e) { e.classList.remove('on'); });
+  t.classList.add('on'); $(t.dataset.v).classList.add('on'); store.set('tab', t.dataset.v); }; });
+(function () { var t = document.querySelector('.tab[data-v="' + store.get('tab', 'ease') + '"]'); if (t) t.click(); })();
 
-// ---------- the curve graph ----------
-const S = 240, svg = document.getElementById('g'), NS = 'http://www.w3.org/2000/svg';
-let B = store.get('curve', [0.87, 0, 0.13, 1]);
-const X = v => v * S, Y = v => S - v * S;
-const el = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
-el('rect', { x: 0, y: 0, width: S, height: S, fill: 'none', stroke: '#2f363d' });
-for (let i = 1; i < 4; i++) { el('line', { x1: X(i / 4), y1: 0, x2: X(i / 4), y2: S, stroke: '#232930' }); el('line', { x1: 0, y1: Y(i / 4), x2: S, y2: Y(i / 4), stroke: '#232930' }); }
-el('line', { x1: 0, y1: S, x2: S, y2: 0, stroke: '#2f363d', 'stroke-dasharray': '3 4' });
-const arm1 = el('line', { stroke: '#8d949b', 'stroke-width': 1.5 }), arm2 = el('line', { stroke: '#8d949b', 'stroke-width': 1.5 });
-const curve = el('path', { fill: 'none', stroke: '#eceae4', 'stroke-width': 3, 'stroke-linecap': 'round' });
-const dot = el('circle', { r: 5, fill: '#3b7bff' });
+// ---------- the graph: value curve (solid), speed curve (dotted), handles, scrubber ----------
+var S = 240, svg = $('g'), NS = 'http://www.w3.org/2000/svg';
+var B = store.get('curve', [0.87, 0, 0.13, 1]);
+var opt = store.get('opt', { snap: false, mirror: false, speed: true });
+var hist = [B.slice()], hi = 0;
+function X(v) { return v * S; } function Y(v) { return S - v * S; }
+function el(tag, a) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; }
+el('rect', { x: 0, y: 0, width: S, height: S, rx: 6, fill: '#15181c' });
+for (var i = 1; i < 4; i++) { el('line', { x1: X(i / 4), y1: 0, x2: X(i / 4), y2: S, stroke: '#20252b' }); el('line', { x1: 0, y1: Y(i / 4), x2: S, y2: Y(i / 4), stroke: '#20252b' }); }
+var speedPath = el('path', { fill: 'none', stroke: '#8d949b', 'stroke-width': 2, 'stroke-dasharray': '1 5', 'stroke-linecap': 'round' });
+var arm1 = el('line', { stroke: '#3b7bff', 'stroke-width': 1.5, opacity: .7 }), arm2 = el('line', { stroke: '#2fb9c4', 'stroke-width': 1.5, opacity: .7 });
+var curve = el('path', { fill: 'none', stroke: '#eceae4', 'stroke-width': 3.2, 'stroke-linecap': 'round' });
 el('circle', { cx: 0, cy: S, r: 4, fill: '#eceae4' }); el('circle', { cx: S, cy: 0, r: 4, fill: '#eceae4' });
-const h1 = el('circle', { r: 9, fill: '#3b7bff', stroke: '#14181c', 'stroke-width': 3, style: 'cursor:grab' });
-const h2 = el('circle', { r: 9, fill: '#2fb9c4', stroke: '#14181c', 'stroke-width': 3, style: 'cursor:grab' });
-const bz = document.getElementById('bz');
-const fmt = v => (Math.round(v * 100) / 100).toString();
-const draw = () => {
-  curve.setAttribute('d', `M0 ${S} C${X(B[0])} ${Y(B[1])} ${X(B[2])} ${Y(B[3])} ${S} 0`);
+var dot = el('circle', { r: 4.5, fill: '#eceae4', opacity: .9 });
+var h1 = el('circle', { r: 9, fill: '#3b7bff', stroke: '#121519', 'stroke-width': 3, style: 'cursor:grab' });
+var h2 = el('circle', { r: 9, fill: '#2fb9c4', stroke: '#121519', 'stroke-width': 3, style: 'cursor:grab' });
+// scrubber: a ball that travels the track with this timing; drag it to scrub
+el('line', { x1: 0, y1: S + 26, x2: S, y2: S + 26, stroke: '#30373e', 'stroke-width': 4, 'stroke-linecap': 'round' });
+var trail = el('line', { x1: 0, y1: S + 26, x2: 0, y2: S + 26, stroke: '#3b7bff', 'stroke-width': 4, 'stroke-linecap': 'round' });
+var ball = el('circle', { cx: 0, cy: S + 26, r: 7, fill: '#eceae4', style: 'cursor:ew-resize' });
+
+function bez(t, a, b) { return 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t; }
+function dbez(t, a, b) { return 3 * (1 - t) * (1 - t) * a + 6 * (1 - t) * t * (b - a) + 3 * t * t * (1 - b); }
+function solveX(x) { var lo = 0, up = 1; for (var k = 0; k < 32; k++) { var m = (lo + up) / 2; if (bez(m, B[0], B[2]) < x) lo = m; else up = m; } return (lo + up) / 2; }
+function ease(x) { return bez(solveX(x), B[1], B[3]); }
+function same(a, b) { return !!a && !!b && a.every(function (v, j) { return Math.abs(v - b[j]) < 0.005; }); }
+var bz = $('bz');
+function fmt(v) { return String(Math.round(v * 100) / 100); }
+function draw() {
+  curve.setAttribute('d', 'M0 ' + S + ' C' + X(B[0]) + ' ' + Y(B[1]) + ' ' + X(B[2]) + ' ' + Y(B[3]) + ' ' + S + ' 0');
   arm1.setAttribute('x1', 0); arm1.setAttribute('y1', S); arm1.setAttribute('x2', X(B[0])); arm1.setAttribute('y2', Y(B[1]));
   arm2.setAttribute('x1', S); arm2.setAttribute('y1', 0); arm2.setAttribute('x2', X(B[2])); arm2.setAttribute('y2', Y(B[3]));
   h1.setAttribute('cx', X(B[0])); h1.setAttribute('cy', Y(B[1])); h2.setAttribute('cx', X(B[2])); h2.setAttribute('cy', Y(B[3]));
-  if (document.activeElement !== bz) bz.value = `cubic-bezier(${B.map(fmt).join(', ')})`;
-  store.set('curve', B); markPreset(); };
-// a dot that runs along the curve so you can feel the timing
-const bez = (t, a, b) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
-const solveX = (x) => { let lo = 0, hi = 1; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (bez(m, B[0], B[2]) < x) lo = m; else hi = m; } return (lo + hi) / 2; };
-const tick = (now) => { const p = ((now / 1000) % 1.6) / 1.2; const x = Math.min(1, p), t = solveX(x); dot.setAttribute('cx', X(x)); dot.setAttribute('cy', Y(bez(t, B[1], B[3]))); requestAnimationFrame(tick); };
+  // speed = dy/dx along the curve, scaled so its peak fills the box
+  var pts = [], mx = 0, k, t, v;
+  for (k = 0; k <= 80; k++) { t = k / 80; var dx = dbez(t, B[0], B[2]), dy = dbez(t, B[1], B[3]); v = dx > 1e-4 ? dy / dx : (dy > 0 ? 50 : 0); v = Math.max(-50, Math.min(50, v)); pts.push([bez(t, B[0], B[2]), v]); mx = Math.max(mx, Math.abs(v)); }
+  speedPath.setAttribute('d', pts.map(function (p, j) { return (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1] / (mx || 1) * 0.92).toFixed(1); }).join(' '));
+  speedPath.style.display = opt.speed ? '' : 'none';
+  if (document.activeElement !== bz) bz.value = 'cubic-bezier(' + B.map(fmt).join(', ') + ')';
+  store.set('curve', B); markPreset();
+}
+function commit() { hist = hist.slice(0, hi + 1); if (!same(hist[hist.length - 1], B)) { hist.push(B.slice()); if (hist.length > 60) hist.shift(); } hi = hist.length - 1; }
+var scrub = null;
+function tick(now) { var x = scrub !== null ? scrub : Math.min(1, ((now / 1000) % 1.7) / 1.2), y = ease(x);
+  dot.setAttribute('cx', X(x)); dot.setAttribute('cy', Y(y)); ball.setAttribute('cx', X(Math.max(-0.1, Math.min(1.1, y)))); trail.setAttribute('x2', X(Math.max(0, Math.min(1, y))));
+  requestAnimationFrame(tick); }
 requestAnimationFrame(tick);
-// drag handles (x clamps to 0..1, y may overshoot for back curves)
-let drag = null;
-const pt = (e) => { const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal; return [((e.clientX - r.left) / r.width * vb.width + vb.x) / S, 1 - ((e.clientY - r.top) / r.height * vb.height + vb.y) / S]; };
-[h1, h2].forEach((h, i) => h.addEventListener('pointerdown', e => { drag = i; svg.setPointerCapture(e.pointerId); }));
-svg.addEventListener('pointermove', e => { if (drag === null) return; let [x, y] = pt(e); x = Math.max(0, Math.min(1, x)); y = Math.max(-0.2, Math.min(1.2, y));
+var drag = null;
+function pt(e) { var r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal; return [((e.clientX - r.left) / r.width * vb.width + vb.x) / S, 1 - ((e.clientY - r.top) / r.height * vb.height + vb.y) / S]; }
+[h1, h2].forEach(function (h, j) { h.addEventListener('pointerdown', function (e) { drag = j; svg.setPointerCapture(e.pointerId); }); });
+ball.addEventListener('pointerdown', function (e) { drag = 'ball'; svg.setPointerCapture(e.pointerId); });
+svg.addEventListener('pointermove', function (e) {
+  if (drag === null) return; var p = pt(e), x = Math.max(0, Math.min(1, p[0])), y = Math.max(-0.4, Math.min(1.4, p[1]));
+  if (drag === 'ball') { scrub = x; return; }
+  if (opt.snap || e.altKey) { x = Math.round(x * 20) / 20; y = Math.round(y * 20) / 20; }
   if (e.shiftKey) y = drag ? 1 : 0;   // shift: flat handle
-  B[drag * 2] = Math.round(x * 1000) / 1000; B[drag * 2 + 1] = Math.round(y * 1000) / 1000; draw(); });
-svg.addEventListener('pointerup', () => { drag = null; });
-bz.addEventListener('change', () => { const n = (bz.value.match(/-?\d*\.?\d+/g) || []).map(Number); if (n.length >= 4) { B = n.slice(0, 4); B[0] = Math.max(0, Math.min(1, B[0])); B[2] = Math.max(0, Math.min(1, B[2])); } bz.blur(); draw(); });
+  B[drag * 2] = Math.round(x * 1000) / 1000; B[drag * 2 + 1] = Math.round(y * 1000) / 1000;
+  if (opt.mirror) { var o = 1 - drag; B[o * 2] = Math.round((1 - B[drag * 2]) * 1000) / 1000; B[o * 2 + 1] = Math.round((1 - B[drag * 2 + 1]) * 1000) / 1000; }
+  draw(); });
+svg.addEventListener('pointerup', function () { if (drag !== null && drag !== 'ball') { commit(); if (auto.checked) apply(); } drag = null; scrub = null; });
+bz.addEventListener('change', function () { var n = (bz.value.match(/-?\d*\.?\d+/g) || []).map(Number); if (n.length >= 4) { B = n.slice(0, 4); B[0] = Math.max(0, Math.min(1, B[0])); B[2] = Math.max(0, Math.min(1, B[2])); commit(); } bz.blur(); draw(); });
 
-// ---------- presets: flat-to-steep strengths, plus the house exponential and a back curve ----------
-const PRESETS = [
-  ['In soft', [0.4, 0, 1, 1]], ['In', [0.6, 0, 1, 1]], ['In hard', [0.85, 0, 1, 1]],
-  ['Out soft', [0, 0, 0.6, 1]], ['Out', [0, 0, 0.4, 1]], ['Out hard', [0, 0, 0.15, 1]],
-  ['Both soft', [0.45, 0, 0.55, 1]], ['Both', [0.7, 0, 0.3, 1]], ['Both hard', [0.87, 0, 0.13, 1]],
-  ['House camera', [0.92, 0, 0.08, 1]], ['Back out', [0.3, 0, 0.2, 1.12]], ['Linear', [0, 0, 1, 1]],
+// ---------- toolbar under the graph ----------
+var ICONS = {
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',
+  redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>',
+  snap: '<path d="M6 3v8a6 6 0 0012 0V3"/><path d="M6 7h4M14 7h4"/>',
+  mirror: '<path d="M12 3v18"/><path d="M8 7L4 12l4 5z"/><path d="M16 7l4 5-4 5z"/>',
+  flip: '<path d="M4 20C10 20 14 4 20 4"/><path d="M15 20h5v-5"/>',
+  speed: '<path d="M3 18c4 0 5-12 9-12s5 12 9 12" stroke-dasharray="1 3.2"/>',
+  read: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+  save: '<path d="M6 3h12v18l-6-4-6 4z"/>'
+};
+var TIPS = { undo: 'Undo curve change', redo: 'Redo', snap: 'Snap handles to a grid (or hold Alt)', mirror: 'Mirror: both handles move together', flip: 'Flip the curve (In becomes Out)', speed: 'Show the speed curve (dotted)', read: 'Read the curve from the selected keyframes', save: 'Save to My curves' };
+$('bar').innerHTML = Object.keys(ICONS).map(function (k) { return '<button class="ic" data-ic="' + k + '" title="' + TIPS[k] + '"><svg viewBox="0 0 24 24">' + ICONS[k] + '</svg></button>'; }).join('');
+function syncBar() { ['snap', 'mirror', 'speed'].forEach(function (k) { document.querySelector('[data-ic="' + k + '"]').classList.toggle('on', !!opt[k]); }); store.set('opt', opt); }
+each('[data-ic]', function (b) { b.onclick = function () {
+  var k = b.dataset.ic;
+  if (k === 'undo') { if (hi > 0) { hi--; B = hist[hi].slice(); draw(); } }
+  else if (k === 'redo') { if (hi < hist.length - 1) { hi++; B = hist[hi].slice(); draw(); } }
+  else if (k === 'snap' || k === 'mirror' || k === 'speed') { opt[k] = !opt[k]; syncBar(); draw(); }
+  else if (k === 'flip') { B = [1 - B[2], 1 - B[3], 1 - B[0], 1 - B[1]].map(function (v) { return Math.round(v * 1000) / 1000; }); commit(); draw(); }
+  else if (k === 'read') readKeys();
+  else if (k === 'save') { MINE.push(['Curve ' + (MINE.length + 1), B.slice()]); store.set('mine', MINE); renderMine(); status('Saved to My curves.'); }
+}; });
+syncBar();
+
+// ---------- presets: four families by colour, three strengths by row, plus motion expressions ----------
+var C = { in: '#3b7bff', out: '#2fb9c4', both: '#eceae4', fx: '#e0a03b' };
+var PRESETS = [
+  ['In soft', [0.4, 0, 1, 1], 'in'], ['Out soft', [0, 0, 0.6, 1], 'out'], ['Both soft', [0.45, 0, 0.55, 1], 'both'], ['Fast', [0.2, 0.6, 0.35, 1], 'fx'],
+  ['In', [0.6, 0, 1, 1], 'in'], ['Out', [0, 0, 0.4, 1], 'out'], ['Both', [0.7, 0, 0.3, 1], 'both'], ['House cam', [0.92, 0, 0.08, 1], 'fx'],
+  ['In hard', [0.85, 0, 1, 1], 'in'], ['Out hard', [0, 0, 0.15, 1], 'out'], ['Both hard', [0.87, 0, 0.13, 1], 'both'], ['Linear', [0, 0, 1, 1], 'fx'],
+  ['Back', null, 'fx', 'back'], ['Bounce', null, 'fx', 'bounce'], ['Spring', null, 'fx', 'spring'], ['Clear fx', null, 'fx', 'clearexpr']
 ];
-const mini = (b) => `<svg viewBox="-4 -8 48 46"><path d="M0 30 C${b[0] * 40} ${30 - b[1] * 30} ${b[2] * 40} ${30 - b[3] * 30} 40 0" fill="none" stroke="#eceae4" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-const same = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 0.005);
-const auto = document.getElementById('auto'); auto.checked = store.get('auto', false); auto.onchange = () => store.set('auto', auto.checked);
-const pick = (b) => { B = b.slice(); draw(); if (auto.checked) apply(); };
-const renderGrid = (id, list, removable) => { const g = document.getElementById(id);
-  g.innerHTML = list.map(([n, b], i) => `<div class="pre" data-i="${i}">${mini(b)}<span>${removable ? `<b class="x" data-del="${i}">×</b>` : ''}${n.replace(/</g, '&lt;')}</span></div>`).join('') || (removable ? '<div style="color:#8d949b;grid-column:1/-1;font-size:11px">Shape a curve, then + save.</div>' : '');
-  g.querySelectorAll('.pre').forEach(p => p.onclick = (e) => { if (e.target.dataset.del !== undefined) { list.splice(+e.target.dataset.del, 1); store.set('mine', MINE); renderGrid(id, list, removable); return; } pick(list[+p.dataset.i][1]); }); };
-let MINE = store.get('mine', []);
-const markPreset = () => document.querySelectorAll('.pre').forEach(p => { const list = p.parentNode.id === 'mine' ? MINE : PRESETS, it = list[+p.dataset.i]; p.classList.toggle('on', !!it && same(it[1], B)); });
-renderGrid('presets', PRESETS, false); renderGrid('mine', MINE, true);
-document.getElementById('save').onclick = () => { MINE.push(['Curve ' + (MINE.length + 1), B.slice()]); store.set('mine', MINE); renderGrid('mine', MINE, true); markPreset(); };
+function mini(b, kind, col) {
+  var d;
+  if (b) d = 'M0 30 C' + b[0] * 40 + ' ' + (30 - b[1] * 30) + ' ' + b[2] * 40 + ' ' + (30 - b[3] * 30) + ' 40 0';
+  else if (kind === 'back') d = 'M0 30 C14 30 16 -6 26 -4 S34 1 40 0';
+  else if (kind === 'bounce') d = 'M0 30 C10 30 14 0 18 0 Q22 10 26 0 Q29 5 32 0 Q34 2 36 0 L40 0';
+  else if (kind === 'spring') d = 'M0 30 C8 30 10 -8 16 -6 S22 4 26 2 S32 -1 34 0 L40 0';
+  else d = 'M8 22L32 8M8 8l24 14';
+  return '<svg viewBox="-4 -10 48 48"><path d="' + d + '" fill="none" stroke="' + (col || '#eceae4') + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+var auto = $('auto'); auto.checked = store.get('auto', false); auto.onchange = function () { store.set('auto', auto.checked); };
+$('presets').innerHTML = PRESETS.map(function (p, j) { return '<div class="pre" data-i="' + j + '" title="' + (p[1] ? p[0] : p[0] + ': an expression on the selected animated properties') + '"><i style="background:' + C[p[2]] + '"></i>' + (p[1] ? '' : '<em>fx</em>') + mini(p[1], p[3], p[1] ? '#eceae4' : C.fx) + '<span>' + p[0] + '</span></div>'; }).join('');
+each('#presets .pre', function (el2) { el2.onclick = function () {
+  var p = PRESETS[+el2.dataset.i];
+  if (!p[1]) { run(p[3] === 'back' || p[3] === 'bounce' ? 'ct_motionExpr("' + p[3] + '")' : 'ct_tool("' + p[3] + '","")').then(status); return; }
+  B = p[1].slice(); commit(); draw(); if (auto.checked) apply(); }; });
+var MINE = store.get('mine', []);
+function renderMine() { var g = $('mine');
+  g.innerHTML = MINE.map(function (m, j) { return '<div class="pre" data-i="' + j + '"><b class="x" data-del="' + j + '">×</b>' + mini(m[1]) + '<span>' + String(m[0]).replace(/</g, '&lt;') + '</span></div>'; }).join('')
+    || '<div style="color:#8d949b;grid-column:1/-1;font-size:11px">Shape a curve, then press the bookmark.</div>';
+  Array.prototype.forEach.call(g.querySelectorAll('.pre'), function (p) {
+    p.onclick = function (e) {
+      if (e.target.dataset.del !== undefined) { MINE.splice(+e.target.dataset.del, 1); store.set('mine', MINE); renderMine(); return; }
+      B = MINE[+p.dataset.i][1].slice(); commit(); draw(); if (auto.checked) apply(); };
+    p.ondblclick = function () { var n = prompt('Name this curve', MINE[+p.dataset.i][0]); if (n) { MINE[+p.dataset.i][0] = n; store.set('mine', MINE); renderMine(); } }; });
+  markPreset(); }
+function markPreset() { each('.pre', function (p) { var list = p.parentNode.id === 'mine' ? MINE : PRESETS, it = list && list[+p.dataset.i]; p.classList.toggle('on', !!it && !!it[1] && same(it[1], B)); }); }
 
 // ---------- apply / read ----------
-const apply = () => run(`ct_applyEase(${B.join(',')})`).then(status);
-document.getElementById('apply').onclick = apply;
-document.getElementById('readk').onclick = () => run('ct_readEase()').then(r => { if (!r || /^ERR:|Preview/.test(r)) { status((r || '').replace(/^ERR:/, '')); return; } B = r.split(',').map(Number); B[0] = Math.max(0, Math.min(1, B[0])); B[2] = Math.max(0, Math.min(1, B[2])); draw(); status('Read from keyframes.'); });
+function apply() { return run('ct_applyEase(' + B.join(',') + ')').then(status); }
+$('apply').onclick = apply;
+function readKeys() { run('ct_readEase()').then(function (r) { if (!r || /^ERR:|^Preview/.test(r)) { status((r || '').replace(/^ERR:/, '')); return; }
+  B = r.split(',').map(Number); B[0] = Math.max(0, Math.min(1, B[0])); B[2] = Math.max(0, Math.min(1, B[2])); commit(); draw(); status('Read from keyframes.'); }); }
 
 // ---------- tools ----------
-const TOOLS = {
-  create: [['null', 'Null', 'control'], ['adjust', 'Adjust', 'layer'], ['solid', 'Solid', 'ground'], ['camera', 'Camera', 'on a rig'], ['shape', 'Shape', 'rectangle'], ['text', 'Text', 'centred'], ['precomp', 'Precomp', 'selected']],
-  arrange: [['centre', 'Anchor', 'to centre'], ['tocentre', 'Centre', 'in comp'], ['parent', 'Parent', 'to new null'], ['flip', 'Flip', 'horizontal'], ['sequence', 'Sequence', 'end to end'], ['trim', 'Trim', 'to work area']],
-  fx: [['spring', 'Spring', 'expression'], ['drift', 'Drift', 'never still'], ['clearexpr', 'Clear', 'expressions'], ['fill', 'Fill', 'effect'], ['blur', 'Blur', 'gaussian'], ['tint', 'Tint', 'effect']],
+var AL = {
+  left: '<path d="M4 3v18"/><rect x="7" y="6" width="12" height="4" rx="1"/><rect x="7" y="14" width="7" height="4" rx="1"/>',
+  hcentre: '<path d="M12 3v18"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/>',
+  right: '<path d="M20 3v18"/><rect x="5" y="6" width="12" height="4" rx="1"/><rect x="10" y="14" width="7" height="4" rx="1"/>',
+  hdist: '<path d="M3 4v16M21 4v16"/><rect x="9" y="7" width="6" height="10" rx="1"/>',
+  top: '<path d="M3 4h18"/><rect x="6" y="7" width="4" height="12" rx="1"/><rect x="14" y="7" width="4" height="7" rx="1"/>',
+  vcentre: '<path d="M3 12h18"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/>',
+  bottom: '<path d="M3 20h18"/><rect x="6" y="5" width="4" height="12" rx="1"/><rect x="14" y="10" width="4" height="7" rx="1"/>',
+  vdist: '<path d="M4 3h16M4 21h16"/><rect x="7" y="9" width="10" height="6" rx="1"/>'
 };
-let solid = store.get('solid', '#101418');
-const col = document.getElementById('col'), cp = document.getElementById('colpick'); col.style.background = solid; cp.value = solid;
-col.onclick = () => cp.click(); cp.oninput = () => { solid = cp.value; col.style.background = solid; store.set('solid', solid); };
-for (const k in TOOLS) document.getElementById(k).innerHTML = TOOLS[k].map(([id, n, s]) => `<button data-t="${id}">${n}<small>${s}</small></button>`).join('');
-document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const id = b.dataset.t, arg = id === 'solid' ? solid : ''; run(`ct_tool("${id}","${arg}")`).then(status); });
-document.getElementById('stag').onclick = () => run(`ct_tool("stagger","${parseFloat(document.getElementById('frames').value) || 2}")`).then(status);
-col.parentNode.insertBefore(Object.assign(document.createElement('span'), { textContent: 'Solid colour', style: 'color:#8d949b;font-size:11px;align-self:center' }), col.nextSibling);
+var ALT = { left: 'Align left', hcentre: 'Align centre', right: 'Align right', hdist: 'Distribute across', top: 'Align top', vcentre: 'Align middle', bottom: 'Align bottom', vdist: 'Distribute down' };
+$('align').innerHTML = Object.keys(AL).map(function (k) { return '<button data-al="' + k + '" title="' + ALT[k] + '"><svg viewBox="0 0 24 24">' + AL[k] + '</svg></button>'; }).join('');
+each('[data-al]', function (b) { b.onclick = function () { run('ct_align("' + b.dataset.al + '")').then(status); }; });
 
-draw(); status(inAE ? 'Ready.' : 'Preview mode (not inside After Effects).');
-}
+var ST = store.get('stag', { frames: 2, step: 1, rev: false });
+function syncSt() { $('frames').textContent = ST.frames; $('step').textContent = ST.step; $('rev').classList.toggle('on', !!ST.rev); store.set('stag', ST); }
+each('[data-s]', function (b) { b.onclick = function (e) {
+  var k = b.dataset.s, d = +b.dataset.d * (e.shiftKey ? 5 : 1); ST[k] = k === 'step' ? Math.max(1, ST[k] + d) : Math.max(-120, Math.min(120, ST[k] + d)); syncSt(); }; });
+$('rev').onclick = function () { ST.rev = !ST.rev; syncSt(); };
+$('stag').onclick = function () { run('ct_stagger(' + ST.frames + ',' + ST.step + ',' + (ST.rev ? 'true' : 'false') + ')').then(status); };
+syncSt();
+
+var solid = store.get('solid', '#101418');
+var TOOLS = {
+  create: [['null', 'NUL', 'null'], ['adjust', 'ADJ', 'adjust'], ['solid', 'SOL', 'solid'], ['precomp', 'CMP', 'precomp'],
+           ['camera', 'CAM', 'cam + rig'], ['shape', 'SHA', 'shape'], ['text', 'TXT', 'text'], ['dash', 'DSH', 'dashes']],
+  arrange: [['centre', 'ANC', 'anchor'], ['tocentre', 'CTR', 'to centre'], ['parent', 'PAR', 'to null'], ['flip', 'FLP', 'flip'],
+            ['sequence', 'SEQ', 'sequence'], ['trim', 'TRM', 'to work area'], ['clearexpr', 'CLR', 'expressions']],
+  fx: [['mirror', 'MIR', 'mirror'], ['fill', 'FILL', 'fill'], ['blur', 'BLUR', 'blur'], ['tint', 'TINT', 'tint'],
+       ['spring', 'SPR', 'spring'], ['drift', 'DRF', 'drift'], ['back', 'BCK', 'back'], ['bounce', 'BNC', 'bounce']]
+};
+for (var k in TOOLS) $(k).innerHTML = TOOLS[k].map(function (t) { return '<button data-t="' + t[0] + '">' + t[1] + '<small>' + t[2] + (t[0] === 'solid' ? '<span class="sw" id="sw" title="Pick the solid colour"></span>' : '') + '</small></button>'; }).join('');
+var cp = document.createElement('input'); cp.type = 'color'; cp.style.display = 'none'; cp.value = solid; document.body.appendChild(cp);
+function syncSw() { $('sw').style.background = solid; } syncSw();
+$('sw').onclick = function (e) { e.stopPropagation(); cp.click(); };
+cp.oninput = function () { solid = cp.value; store.set('solid', solid); syncSw(); };
+each('[data-t]', function (b) { b.onclick = function () {
+  var id = b.dataset.t, code;
+  if (id === 'dash') code = 'ct_dash()'; else if (id === 'back' || id === 'bounce') code = 'ct_motionExpr("' + id + '")';
+  else code = 'ct_tool("' + id + '","' + (id === 'solid' ? solid : '') + '")';
+  run(code).then(status); }; });
+
+renderMine(); draw(); status(inAE ? 'Ready.' : 'Preview mode (not inside After Effects)');
+})();
 </script>
 </body></html>
