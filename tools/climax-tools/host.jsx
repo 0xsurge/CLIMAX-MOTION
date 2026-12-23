@@ -225,6 +225,8 @@ function ct_align(mode) {   // left | hcentre | right | top | vcentre | bottom |
   app.beginUndoGroup('Climax Tools: align');
   try {
     var B = [], box;
+    var keep = []; for (i = 0; i < sel.length; i++) if (!(sel[i] instanceof CameraLayer) && !(sel[i] instanceof LightLayer)) keep.push(sel[i]);
+    sel = keep; if (!sel.length) { app.endUndoGroup(); return 'Select layers to align (not cameras or lights).'; }
     for (i = 0; i < sel.length; i++) B.push(ct_bounds(sel[i], t));
     if (sel.length === 1) box = { l: 0, t: 0, r: comp.width, b: comp.height };   // one layer: align to the comp
     else { box = { l: B[0].l, t: B[0].t, r: B[0].r, b: B[0].b }; for (i = 1; i < B.length; i++) { box.l = Math.min(box.l, B[i].l); box.t = Math.min(box.t, B[i].t); box.r = Math.max(box.r, B[i].r); box.b = Math.max(box.b, B[i].b); } }
@@ -310,7 +312,7 @@ function ct_motionExpr(kind) {
   var comp = ct_comp(); if (!comp) return 'Open a comp first.';
   var sp = comp.selectedProperties, c = 0, i, expr;
   if (kind === 'back') expr = '// Climax back: one soft overshoot after each keyframe\nvar amp = 0.06, freq = 2.2, decay = 7;\nvar n = 0; if (numKeys > 0) { n = nearestKey(time).index; if (key(n).time > time) n--; }\nif (n < 1) value; else {\n  var t = time - key(n).time, v = velocityAtTime(key(n).time - thisComp.frameDuration / 10);\n  value + v * amp * Math.sin(freq * t * 2 * Math.PI) / Math.exp(decay * t);\n}';
-  else expr = '// Climax bounce: lands and bounces back after each keyframe\nvar e = 0.6, g = 4000, nMax = 6;\nvar n = 0; if (numKeys > 0) { n = nearestKey(time).index; if (key(n).time > time) n--; }\nif (n < 2) value; else {\n  var t = time - key(n).time, v = -velocityAtTime(key(n).time - thisComp.frameDuration / 10) * e;\n  var vl = length(v), vu = (vl > 0) ? normalize(v) : (v instanceof Array ? v * 0 : 0), tCur = 0, segDur = vl / g, tNext = segDur * 2, nb = 1;\n  while (tNext < t && nb <= nMax) { vl *= e; segDur = vl / g; tCur = tNext; tNext += segDur * 2; nb++; }\n  if (nb <= nMax) { var d = t - tCur; value + vu * d * (vl - g * d); } else value;\n}';
+  else expr = '// Climax bounce: lands and bounces back after each keyframe\nvar e = 0.6, g = 4000, nMax = 6;\nvar n = 0; if (numKeys > 0) { n = nearestKey(time).index; if (key(n).time > time) n--; }\nif (n < 2) value; else {\n  var t = time - key(n).time, v = -velocityAtTime(key(n).time - thisComp.frameDuration / 10) * e;\n  var arr = v instanceof Array, vl = arr ? length(v) : Math.abs(v), vu = vl > 0 ? (arr ? normalize(v) : (v > 0 ? 1 : -1)) : (arr ? v * 0 : 0), tCur = 0, segDur = vl / g, tNext = segDur * 2, nb = 1;\n  while (tNext < t && nb <= nMax) { vl *= e; segDur = vl / g; tCur = tNext; tNext += segDur * 2; nb++; }\n  if (nb <= nMax) { var d = t - tCur; value + vu * d * (vl - g * d); } else value;\n}';
   app.beginUndoGroup('Climax Tools: ' + kind);
   try {
     for (i = 0; i < sp.length; i++) if (sp[i].propertyType === PropertyType.PROPERTY && sp[i].canSetExpression && sp[i].numKeys > 1) { sp[i].expression = expr; c++; }

@@ -154,17 +154,32 @@ function tick(now) { var x = scrub !== null ? scrub : Math.min(1, ((now / 1000) 
 requestAnimationFrame(tick);
 var drag = null;
 function pt(e) { var r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal; return [((e.clientX - r.left) / r.width * vb.width + vb.x) / S, 1 - ((e.clientY - r.top) / r.height * vb.height + vb.y) / S]; }
-[h1, h2].forEach(function (h, j) { h.addEventListener('pointerdown', function (e) { drag = j; svg.setPointerCapture(e.pointerId); }); });
-ball.addEventListener('pointerdown', function (e) { drag = 'ball'; svg.setPointerCapture(e.pointerId); });
-svg.addEventListener('pointermove', function (e) {
+// plain mouse events on the window (After Effects panels do not always pass pointer capture through).
+// A press anywhere on the graph grabs the nearest handle; a press on or under the track grabs the scrubber.
+function grab(e) {
+  if (e.button !== undefined && e.button !== 0) return;
+  var p = pt(e);
+  if (p[1] < -0.04) drag = 'ball';
+  else { var d1 = Math.pow(p[0] - B[0], 2) + Math.pow(p[1] - B[1], 2), d2 = Math.pow(p[0] - B[2], 2) + Math.pow(p[1] - B[3], 2); drag = d1 <= d2 ? 0 : 1; }
+  move(e); e.preventDefault();
+}
+function move(e) {
   if (drag === null) return; var p = pt(e), x = Math.max(0, Math.min(1, p[0])), y = Math.max(-0.4, Math.min(1.4, p[1]));
   if (drag === 'ball') { scrub = x; return; }
   if (opt.snap || e.altKey) { x = Math.round(x * 20) / 20; y = Math.round(y * 20) / 20; }
   if (e.shiftKey) y = drag ? 1 : 0;   // shift: flat handle
   B[drag * 2] = Math.round(x * 1000) / 1000; B[drag * 2 + 1] = Math.round(y * 1000) / 1000;
   if (opt.mirror) { var o = 1 - drag; B[o * 2] = Math.round((1 - B[drag * 2]) * 1000) / 1000; B[o * 2 + 1] = Math.round((1 - B[drag * 2 + 1]) * 1000) / 1000; }
-  draw(); });
-svg.addEventListener('pointerup', function () { if (drag !== null && drag !== 'ball') { commit(); if (auto.checked) apply(); } drag = null; scrub = null; });
+  draw(); e.preventDefault();
+}
+function release() { if (drag !== null && drag !== 'ball') { commit(); if (auto.checked) apply(); } drag = null; scrub = null; }
+svg.addEventListener('mousedown', grab);
+window.addEventListener('mousemove', move);
+window.addEventListener('mouseup', release);
+svg.addEventListener('touchstart', function (e) { grab(e.touches[0]); e.preventDefault(); }, { passive: false });
+window.addEventListener('touchmove', function (e) { if (drag !== null) { move(e.touches[0]); e.preventDefault(); } }, { passive: false });
+window.addEventListener('touchend', release);
+svg.style.cursor = 'crosshair';
 bz.addEventListener('change', function () { var n = (bz.value.match(/-?\d*\.?\d+/g) || []).map(Number); if (n.length >= 4) { B = n.slice(0, 4); B[0] = Math.max(0, Math.min(1, B[0])); B[2] = Math.max(0, Math.min(1, B[2])); commit(); } bz.blur(); draw(); });
 
 // ---------- toolbar under the graph ----------
@@ -223,7 +238,12 @@ function renderMine() { var g = $('mine');
     p.onclick = function (e) {
       if (e.target.dataset.del !== undefined) { MINE.splice(+e.target.dataset.del, 1); store.set('mine', MINE); renderMine(); return; }
       B = MINE[+p.dataset.i][1].slice(); commit(); draw(); if (auto.checked) apply(); };
-    p.ondblclick = function () { var n = prompt('Name this curve', MINE[+p.dataset.i][0]); if (n) { MINE[+p.dataset.i][0] = n; store.set('mine', MINE); renderMine(); } }; });
+    p.ondblclick = function () { var j = +p.dataset.i, sp = p.querySelector('span'), inp = document.createElement('input');
+      inp.value = MINE[j][0]; inp.style.cssText = 'width:100%;background:#121519;color:#eceae4;border:1px solid #3b7bff;border-radius:4px;font:inherit;font-size:10px;text-align:center;outline:none';
+      sp.replaceWith(inp); inp.focus(); inp.select();
+      function done(save) { if (save && inp.value.trim()) { MINE[j][0] = inp.value.trim(); store.set('mine', MINE); } renderMine(); }
+      inp.onkeydown = function (e) { e.stopPropagation(); if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); };
+      inp.onblur = function () { done(true); }; inp.onclick = function (e) { e.stopPropagation(); }; }; });
   markPreset(); }
 function markPreset() { each('.pre', function (p) { var list = p.parentNode.id === 'mine' ? MINE : PRESETS, it = list && list[+p.dataset.i]; p.classList.toggle('on', !!it && !!it[1] && same(it[1], B)); }); }
 
@@ -266,10 +286,14 @@ var TOOLS = {
        ['spring', 'SPR', 'spring'], ['drift', 'DRF', 'drift'], ['back', 'BCK', 'back'], ['bounce', 'BNC', 'bounce']]
 };
 for (var k in TOOLS) $(k).innerHTML = TOOLS[k].map(function (t) { return '<button data-t="' + t[0] + '">' + t[1] + '<small>' + t[2] + (t[0] === 'solid' ? '<span class="sw" id="sw" title="Pick the solid colour"></span>' : '') + '</small></button>'; }).join('');
-var cp = document.createElement('input'); cp.type = 'color'; cp.style.display = 'none'; cp.value = solid; document.body.appendChild(cp);
+var SWATCH = ['#101418', '#f4f2ed', '#ffffff', '#000000', '#0c4ce0', '#2fb9c4', '#e0a03b', '#d84a32', '#5fcf8a', '#8d949b'];
+var pal = document.createElement('div'); pal.id = 'pal';
+pal.style.cssText = 'display:none;grid-column:1/-1;grid-template-columns:repeat(10,1fr);gap:4px;padding:6px;background:#1b1f24;border-radius:7px';
+pal.innerHTML = SWATCH.map(function (c) { return '<span data-c="' + c + '" style="height:18px;border-radius:4px;cursor:pointer;border:1px solid #30373e;background:' + c + '"></span>'; }).join('');
+$('create').appendChild(pal);
 function syncSw() { $('sw').style.background = solid; } syncSw();
-$('sw').onclick = function (e) { e.stopPropagation(); cp.click(); };
-cp.oninput = function () { solid = cp.value; store.set('solid', solid); syncSw(); };
+$('sw').onclick = function (e) { e.stopPropagation(); pal.style.display = pal.style.display === 'none' ? 'grid' : 'none'; };
+Array.prototype.forEach.call(pal.querySelectorAll('[data-c]'), function (c) { c.onclick = function () { solid = c.dataset.c; store.set('solid', solid); syncSw(); pal.style.display = 'none'; status('Solid colour set.'); }; });
 each('[data-t]', function (b) { b.onclick = function () {
   var id = b.dataset.t, code;
   if (id === 'dash') code = 'ct_dash()'; else if (id === 'back' || id === 'bounce') code = 'ct_motionExpr("' + id + '")';
