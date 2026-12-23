@@ -338,7 +338,7 @@ function ct_ring() {
     ht.property('ADBE Position').setValue([comp.width / 2, comp.height * 0.35, 0]);
     var fx = hub.property('ADBE Effect Parade');
     function ctl(match, name, val) { var e = fx.addProperty(match); e.name = name; e.property(match + '-0001').setValue(val); return e; }
-    ctl('ADBE Slider Control', 'Radius', Math.round(Math.min(comp.width, comp.height) * 0.38));
+    ctl('ADBE Slider Control', 'Radius', Math.round(comp.width * 0.44));
     ctl('ADBE Angle Control', 'Tilt', 18);
     ctl('ADBE Slider Control', 'Spin speed', 12);
     ctl('ADBE Angle Control', 'Start angle', 0);
