@@ -18,6 +18,11 @@ Our own easing and quick-tools panel. Works in After Effects 2022 (v22) and newe
 ## Tools tab
 - **Align**: left, centre, right, distribute across; top, middle, bottom, distribute down. One layer aligns to the comp.
 - **Stagger**: Frames (gap) and Step (how many layers move together), reverse order, then Stagger. Shift-click ± for 5.
+- **3D > RING**: select your cards (thumbnails, images, text), click RING. It makes a 3D "Ring hub" null, spaces the
+  cards evenly round a circle on it, tilts it toward the camera, adds a glowing "Ring line" and starts a slow spin.
+  Change it on the hub in Effect Controls: Radius, Tilt, Spin speed (degrees per second; 0 stops it, negative reverses),
+  Start angle, Face outward (cards turn with the ring instead of facing the front). Move or scale the hub to place the
+  ring, e.g. above someone's head. Works with any camera, including CAM. To add cards, delete the ring and build again.
 - **Create**: NUL null, ADJ adjustment, SOL solid (click the swatch for its colour), CMP precompose, CAM camera on a rig,
   SHA shape, TXT text, DSH dashes on selected strokes (or a new marching dashed line).
 - **Layer**: ANC anchor to centre, CTR move to comp centre, PAR parent to a new null, FLP flip, SEQ sequence,
