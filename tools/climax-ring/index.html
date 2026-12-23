@@ -1,0 +1,121 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Climax Ring</title>
+<style>
+/* Climax Ring: After Effects 2022+ (CEP 11, Chromium 88) */
+:root{--bg:#121519;--card:#1b1f24;--tile:#23282e;--line:#30373e;--ink:#eceae4;--dim:#8d949b;--acc:#3b7bff;--warn:#e0a03b;--ok:#5fcf8a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font:12px/1.35 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;user-select:none;overflow-x:hidden}
+body{padding:8px}
+svg#ring{width:100%;display:block;background:var(--card);border-radius:10px}
+.lbl{color:var(--dim);font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin:12px 0 6px;display:flex;justify-content:space-between;align-items:center}
+.lbl .note{text-transform:none;letter-spacing:0}
+.row{display:flex;align-items:center;gap:8px;margin:7px 0}
+.row span{width:78px;color:var(--dim);flex:none}
+.row b{width:44px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.chk{display:flex;gap:6px;align-items:center;margin:7px 0;cursor:pointer;color:var(--ink)}
+.chk input{accent-color:var(--acc)}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--tile);border:1px solid var(--line);border-radius:7px;padding:9px 6px;cursor:pointer;flex:1}
+button:hover{border-color:var(--dim)}button:active{transform:translateY(1px)}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff;width:100%}
+.btns{display:flex;gap:5px}
+#status{margin-top:10px;padding:7px 8px;border-radius:7px;background:var(--card);color:var(--dim);font-size:11px;text-align:center;min-height:28px;font-weight:600}
+#status.err{color:var(--warn)}#status.ok{color:var(--ok)}
+#who{font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0}
+</style></head><body>
+
+<svg id="ring" viewBox="0 0 280 150"></svg>
+
+<div class="lbl">New ring <span class="note">select your cards first</span></div>
+<div class="row"><span>Size</span><input type="range" id="b_size" min="15" max="80" step="1"><b id="b_size_v"></b></div>
+<div class="row"><span>Tilt</span><input type="range" id="b_tilt" min="-60" max="60" step="1"><b id="b_tilt_v"></b></div>
+<div class="row"><span>Spin</span><input type="range" id="b_spin" min="-90" max="90" step="1"><b id="b_spin_v"></b></div>
+<label class="chk"><input type="checkbox" id="b_face"> Cards face outward</label>
+<label class="chk"><input type="checkbox" id="b_line"> Glowing ring line</label>
+<button class="go" id="build">Build ring</button>
+
+<div class="lbl">Adjust ring <span id="who">no ring yet</span></div>
+<div class="row"><span>Radius</span><input type="range" id="radius" min="50" max="3000" step="5"><b id="radius_v">-</b></div>
+<div class="row"><span>Tilt</span><input type="range" id="tilt" min="-80" max="80" step="1"><b id="tilt_v">-</b></div>
+<div class="row"><span>Spin speed</span><input type="range" id="spin" min="-120" max="120" step="1"><b id="spin_v">-</b></div>
+<div class="row"><span>Start angle</span><input type="range" id="start" min="-180" max="180" step="1"><b id="start_v">-</b></div>
+<label class="chk"><input type="checkbox" id="face"> Cards face outward</label>
+<label class="chk"><input type="checkbox" id="line"> Ring line</label>
+<div class="btns"><button id="read" title="Load the selected (or first) ring into these sliders">Read ring</button><button id="stop">Stop spin</button></div>
+<div class="btns" style="margin-top:5px"><button id="add" title="Add the selected layers and re-space every card">Add cards</button><button id="remove" title="Delete the hub and line; cards stay where they are now">Remove ring</button></div>
+
+<div id="status"></div>
+
+<script>
+(function () {
+var inAE = !!(window.__adobe_cep__ && window.__adobe_cep__.evalScript);
+function run(code) { return new Promise(function (res) { if (inAE) window.__adobe_cep__.evalScript(code, res); else { console.log('[mock]', code); res(mock(code)); } }); }
+function $(id) { return document.getElementById(id); }
+function status(m) { var s = $('status'); m = m || ''; s.textContent = m; s.className = /^(Error|ERR|Select|Open|No |Unknown|EvalScript)/.test(m) ? 'err' : (/\.$/.test(m) && !/^Preview/.test(m) ? 'ok' : ''); }
+var store = { get: function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } },
+              set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+// preview mode outside After Effects: a pretend ring so the panel can be tried in a browser
+var M = { name: 'Ring hub', Radius: 475, Tilt: 18, 'Spin speed': 12, 'Start angle': 0, 'Face outward': 0, cards: 12, line: 1 };
+function mock(code) {
+  if (/cr_get/.test(code)) return [M.name, M.Radius, M.Tilt, M['Spin speed'], M['Start angle'], M['Face outward'], M.cards, M.line].join('|');
+  var m = code.match(/cr_set\("([^"]+)",(-?[\d.]+)\)/); if (m) { if (m[1] === 'Line') M.line = +m[2]; else M[m[1]] = +m[2]; return m[1] + ': ' + m[2] + '.'; }
+  return 'Preview: ' + code;
+}
+
+// ---------- the little live preview of the ring ----------
+var svg = $('ring'), NS = 'http://www.w3.org/2000/svg', P = { r: 0.44, tilt: 18, spin: 12, start: 0, face: 0, n: 10, line: 1 };
+function el(tag, a) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; }
+function drawRing(now) {
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  var cx = 140, cy = 64, R = 104 * Math.max(0.3, Math.min(1, P.r / 0.6)), zoom = 560, tl = P.tilt * Math.PI / 180, t = now / 1000;
+  function proj(x, z) { var y2 = -z * Math.sin(tl), z2 = z * Math.cos(tl), s = zoom / (zoom + z2); return [cx + x * s, cy + y2 * s, s, z2]; }
+  if (P.line) { var d = ''; for (var k = 0; k <= 64; k++) { var a = k / 64 * 2 * Math.PI, p = proj(R * Math.sin(a), -R * Math.cos(a)); d += (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); } el('path', { d: d, fill: 'none', stroke: '#eceae4', 'stroke-opacity': .45, 'stroke-width': 1.2 }); }
+  var cards = [];
+  for (var i = 0; i < P.n; i++) { var an = (i * 360 / P.n + P.start + P.spin * t) * Math.PI / 180, q = proj(R * Math.sin(an), -R * Math.cos(an)); cards.push({ q: q, i: i, an: an }); }
+  cards.sort(function (a, b) { return b.q[3] - a.q[3]; });
+  cards.forEach(function (c) { var s = c.q[2], w = 13 * s * (P.face ? Math.max(0.15, Math.abs(Math.cos(c.an))) : 1), h = 21 * s;
+    el('rect', { x: c.q[0] - w / 2, y: c.q[1] - h / 2, width: w, height: h, rx: 2, fill: 'hsl(' + (c.i * 360 / P.n) + ',60%,68%)', stroke: '#121519', 'stroke-width': .8 }); });
+  requestAnimationFrame(drawRing);
+}
+requestAnimationFrame(drawRing);
+
+// ---------- new ring settings ----------
+var B = store.get('build', { size: 44, tilt: 18, spin: 12, face: false, line: true });
+function bsync() { $('b_size').value = B.size; $('b_size_v').textContent = B.size + '%'; $('b_tilt').value = B.tilt; $('b_tilt_v').textContent = B.tilt + '°';
+  $('b_spin').value = B.spin; $('b_spin_v').textContent = B.spin + '°/s'; $('b_face').checked = B.face; $('b_line').checked = B.line; store.set('build', B); }
+['size', 'tilt', 'spin'].forEach(function (k) { $('b_' + k).oninput = function () { B[k] = +this.value; bsync(); P.r = B.size / 100; P.tilt = B.tilt; P.spin = B.spin; }; });
+$('b_face').onchange = function () { B.face = this.checked; bsync(); P.face = B.face ? 1 : 0; };
+$('b_line').onchange = function () { B.line = this.checked; bsync(); P.line = B.line ? 1 : 0; };
+bsync(); P.r = B.size / 100; P.tilt = B.tilt; P.spin = B.spin; P.face = B.face ? 1 : 0; P.line = B.line ? 1 : 0;
+$('build').onclick = function () { run('cr_build(' + B.size + ',' + B.tilt + ',' + B.spin + ',' + (B.face ? 'true' : 'false') + ',' + (B.line ? 'true' : 'false') + ')').then(function (r) { status(r); if (/built/.test(r)) read(); }); };
+
+// ---------- live adjust ----------
+var LIVE = { radius: 'Radius', tilt: 'Tilt', spin: 'Spin speed', start: 'Start angle' }, UNIT = { radius: ' px', tilt: '°', spin: '°/s', start: '°' };
+var pending = {}, timer = null;
+function flush() { timer = null; var ks = Object.keys(pending); ks.forEach(function (k) { run('cr_set("' + LIVE[k] + '",' + pending[k] + ')').then(status); }); pending = {}; }
+Object.keys(LIVE).forEach(function (k) { $(k).oninput = function () { $(k + '_v').textContent = this.value + (k === 'radius' ? '' : UNIT[k]);
+  if (k === 'radius') P.r = +this.value / 1080; if (k === 'tilt') P.tilt = +this.value; if (k === 'spin') P.spin = +this.value; if (k === 'start') P.start = +this.value;
+  pending[k] = +this.value; if (!timer) timer = setTimeout(flush, 80); }; });
+$('face').onchange = function () { P.face = this.checked ? 1 : 0; run('cr_set("Face outward",' + (this.checked ? 1 : 0) + ')').then(status); };
+$('line').onchange = function () { P.line = this.checked ? 1 : 0; run('cr_set("Line",' + (this.checked ? 1 : 0) + ')').then(status); };
+$('stop').onclick = function () { $('spin').value = 0; $('spin').oninput.call($('spin')); };
+function read() { run('cr_get()').then(function (r) {
+  if (!r || /^ERR:/.test(r) || r.indexOf('|') < 0) { status((r || '').replace(/^ERR:/, '')); $('who').textContent = 'no ring yet'; return; }
+  var v = r.split('|'); $('who').textContent = v[0] + ' · ' + v[6] + ' cards';
+  $('radius').max = Math.max(3000, Math.ceil(+v[1] * 1.5)); $('radius').value = v[1]; $('radius_v').textContent = Math.round(v[1]);
+  $('tilt').value = v[2]; $('tilt_v').textContent = Math.round(v[2]) + '°'; $('spin').value = v[3]; $('spin_v').textContent = Math.round(v[3]) + '°/s';
+  $('start').value = v[4]; $('start_v').textContent = Math.round(v[4]) + '°'; $('face').checked = +v[5] === 1; $('line').checked = +v[7] === 1; $('line').disabled = false;
+  P.r = +v[1] / 1080; P.tilt = +v[2]; P.spin = +v[3]; P.start = +v[4]; P.face = +v[5]; P.n = Math.max(2, +v[6]); P.line = +v[7] === 1 ? 1 : 0;
+  status('Ring loaded.'); }); }
+$('read').onclick = read;
+$('add').onclick = function () { run('cr_add()').then(function (r) { status(r); if (/Added/.test(r)) read(); }); };
+var armed = false;
+$('remove').onclick = function () { if (!armed) { armed = true; $('remove').textContent = 'Click again'; setTimeout(function () { armed = false; $('remove').textContent = 'Remove ring'; }, 2500); return; }
+  armed = false; $('remove').textContent = 'Remove ring'; run('cr_remove()').then(function (r) { status(r); $('who').textContent = 'no ring yet'; }); };
+
+status(inAE ? 'Select your cards, then Build ring.' : 'Preview mode (not inside After Effects)');
+if (inAE) read();
+})();
+</script>
+</body></html>

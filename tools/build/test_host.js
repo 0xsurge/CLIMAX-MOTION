@@ -54,7 +54,7 @@ function makeComp() {
 const app = { depth: 0, beginUndoGroup() { this.depth = (this.depth || 0) + 1; }, endUndoGroup() { this.depth--; }, project: {} };
 const src = fs.readFileSync(process.argv[2], 'utf8');
 const host = new Function('app', 'CompItem', 'PropertyType', 'PropertyValueType', 'KeyframeInterpolationType', 'KeyframeEase', 'Shape', 'CameraLayer', 'LightLayer',
-  src + '\nreturn { ct_ring, ct_applyEase, ct_readEase, ct_tool, ct_align, ct_stagger, ct_dash, ct_motionExpr };')(app, CompItem, PropertyType, PropertyValueType, KeyframeInterpolationType, KeyframeEase, Shape, CameraLayer, LightLayer);
+  src + '\nreturn { ct_applyEase, ct_readEase, ct_tool, ct_align, ct_stagger, ct_dash, ct_motionExpr };')(app, CompItem, PropertyType, PropertyValueType, KeyframeInterpolationType, KeyframeEase, Shape, CameraLayer, LightLayer);
 let fails = 0;
 function check(label, got, okRe) { const ok = okRe.test(String(got)) && !/^Error/.test(String(got)) && app.depth === 0; if (!ok) fails++; console.log((ok ? 'PASS ' : 'FAIL ') + label.padEnd(34) + ' -> ' + got + (app.depth ? '  [undo group left open]' : '')); }
 
@@ -106,24 +106,4 @@ check('expr back', host.ct_motionExpr('back'), /Back on 1/);
 check('expr bounce', host.ct_motionExpr('bounce'), /Bounce on 1/);
 check('clear after bounce', host.ct_tool('clearexpr', ''), /cleared/);
 check('unknown tool', host.ct_tool('nope', ''), /Unknown/);
-// ring: build it, then evaluate the card expressions to prove they sit on a circle and spin
-comp._sel = []; check('ring, nothing selected', host.ct_ring(), /two or more/);
-const cards = [0, 1, 2, 3, 4, 5].map(k => { const l = new Layer('Card ' + k); comp._layers.push(l); return l; });
-comp._sel = cards.slice(); check('ring of 6', host.ct_ring(), /Ring of 6 built/);
-const hubL = cards[0].parent;
-{ const ok = !!hubL && cards.every(c => c.parent === hubL && c.threeDLayer); if (!ok) fails++; console.log((ok ? 'PASS ' : 'FAIL ') + 'cards parented, 3D'.padEnd(34)); }
-const fxv = { 'Radius': 400, 'Tilt': 18, 'Spin speed': 12, 'Start angle': 0, 'Face outward': 0 };
-function evalExpr(code, time) { const h = { effect: n => () => fxv[n] }; return new Function('parent', 'time', 'degreesToRadians', 'radiansToDegrees', code.replace(/\n([^\n]*)$/, '\nreturn $1'))(h, time, d => d * Math.PI / 180, r => r * 180 / Math.PI); }
-for (const t of [0, 2.5]) {
-  const pts = cards.map(c => evalExpr(c.property('ADBE Transform Group').property('ADBE Position').expression, t));
-  const radii = pts.map(p => Math.hypot(p[0] - 50, p[2])); const angs = pts.map(p => Math.atan2(p[0] - 50, -p[2]) * 180 / Math.PI);
-  const steps = angs.map((a, k) => ((angs[(k + 1) % 6] - a + 360) % 360).toFixed(1));
-  const ok = radii.every(r => Math.abs(r - 400) < 1e-6) && steps.every(st => st === '60.0') && pts.every(p => p[1] === 50);
-  if (!ok) fails++; console.log((ok ? 'PASS ' : 'FAIL ') + ('ring at t=' + t + 's').padEnd(34) + ' -> radius 400, steps ' + steps.join('/') + ', card 1 at ' + angs[0].toFixed(1) + ' deg');
-}
-const lineL = comp._layers.find(l => /^Ring line/.test(l.name));
-{ const d = evalExpr(lineL.property('ADBE Root Vectors Group').property(1).property('ADBE Vectors Group').property(1).property('ADBE Vector Ellipse Size').expression, 0);
-  const ok = d[0] === 800 && lineL.parent === hubL; if (!ok) fails++; console.log((ok ? 'PASS ' : 'FAIL ') + 'ring line diameter = 2 x radius'.padEnd(34) + ' -> ' + d.join(' x ')); }
-fxv['Face outward'] = 1;
-{ const r = evalExpr(cards[1].property('ADBE Transform Group').property('ADBE Rotate Y').expression, 0); const ok = Math.abs(r + 60) < 1e-9; if (!ok) fails++; console.log((ok ? 'PASS ' : 'FAIL ') + 'face outward turns card 2'.padEnd(34) + ' -> ' + r.toFixed(1) + ' deg'); }
 console.log(fails ? fails + ' FAILED' : 'ALL PASSED');

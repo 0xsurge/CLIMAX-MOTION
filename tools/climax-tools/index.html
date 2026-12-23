@@ -80,8 +80,6 @@ button.go:active{transform:translateY(1px)}
     <div class="sq" id="rev" title="Reverse order"><svg viewBox="0 0 24 24"><path d="M7 4v14M4 15l3 3 3-3M17 20V6M14 9l3-3 3 3"/></svg></div>
   </div>
   <div class="tools"><button id="stag" style="grid-column:1/-1">Stagger selected layers</button></div>
-  <div class="lbl">3D <span class="note">select your cards first</span></div>
-  <div class="tools"><button id="ring" style="grid-column:1/-1" title="Lay the selected layers round a tilted, spinning 3D ring">RING<small>cards on a spinning 3D carousel</small></button></div>
   <div class="lbl">Create</div>
   <div class="tools" id="create"></div>
   <div class="lbl">Layer</div>
@@ -302,7 +300,6 @@ each('[data-t]', function (b) { b.onclick = function () {
   else code = 'ct_tool("' + id + '","' + (id === 'solid' ? solid : '') + '")';
   run(code).then(status); }; });
 
-$('ring').onclick = function () { run('ct_ring()').then(status); };
 renderMine(); draw(); status(inAE ? 'Ready.' : 'Preview mode (not inside After Effects)');
 })();
 </script>
