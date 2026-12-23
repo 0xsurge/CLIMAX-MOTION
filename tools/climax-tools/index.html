@@ -1,0 +1,159 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Climax Tools</title>
+<style>
+/* Climax Tools: works in After Effects 2022+ (CEP 11, Chromium 88): no :has, no light-dark, no container queries */
+:root{--bg:#14181c;--tile:#1d2227;--tile2:#252b31;--line:#2f363d;--ink:#eceae4;--dim:#8d949b;--acc:#3b7bff;--acc2:#2fb9c4;--warn:#e0a03b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font:12px/1.35 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;user-select:none;overflow-x:hidden}
+body{padding:10px}
+.tabs{display:flex;gap:4px;margin-bottom:10px}
+.tab{flex:1;padding:7px 0;text-align:center;border-radius:6px;background:var(--tile);color:var(--dim);cursor:pointer;font-weight:600}
+.tab.on{background:var(--ink);color:var(--bg)}
+.view{display:none}.view.on{display:block}
+.graph{background:var(--tile);border-radius:8px;padding:8px;position:relative}
+svg#g{width:100%;display:block;touch-action:none}
+.read{display:flex;justify-content:space-between;align-items:center;margin-top:6px;color:var(--dim);font-family:Menlo,Consolas,monospace;font-size:11px}
+.read input{width:100%;background:transparent;border:0;color:var(--dim);font:inherit;outline:none}
+.read input:focus{color:var(--ink)}
+.row{display:flex;gap:6px;margin-top:8px}
+button{font:inherit;color:var(--ink);background:var(--tile2);border:1px solid var(--line);border-radius:6px;padding:8px 6px;cursor:pointer;flex:1;font-weight:600}
+button:hover{border-color:var(--dim)}button:active{transform:translateY(1px)}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.lbl{color:var(--dim);font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin:12px 0 6px;display:flex;justify-content:space-between;align-items:center}
+.lbl label{text-transform:none;letter-spacing:0;display:flex;gap:4px;align-items:center;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.pre{background:var(--tile);border:1px solid transparent;border-radius:7px;padding:5px 4px 4px;cursor:pointer;text-align:center}
+.pre:hover{border-color:var(--line)}.pre.on{border-color:var(--acc)}
+.pre svg{width:100%;height:30px;display:block}
+.pre span{display:block;color:var(--dim);font-size:10px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pre .x{float:right;color:var(--dim);padding:0 2px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.tools button{padding:9px 2px;font-size:11px}
+.tools button small{display:block;color:var(--dim);font-weight:400;font-size:9px;margin-top:1px}
+.stag{display:flex;gap:5px;align-items:center;margin-top:6px}
+.stag input{width:46px;background:var(--tile);border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:7px 4px;text-align:center}
+.sw{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);cursor:pointer;flex:none}
+#status{margin-top:10px;min-height:16px;color:var(--dim);font-size:11px}
+#status.err{color:var(--warn)}
+</style></head><body>
+<div class="tabs"><div class="tab on" data-v="ease">Ease</div><div class="tab" data-v="tools">Tools</div></div>
+
+<div class="view on" id="ease">
+  <div class="graph">
+    <svg id="g" viewBox="-14 -50 268 340"></svg>
+    <div class="read"><input id="bz" spellcheck="false" title="Type or paste cubic-bezier values"></div>
+  </div>
+  <div class="row"><button class="go" id="apply">Apply to keys</button><button id="readk" title="Read the curve from the selected keyframes">Read</button></div>
+  <div class="lbl">Presets <label><input type="checkbox" id="auto"> apply on click</label></div>
+  <div class="grid" id="presets"></div>
+  <div class="lbl">My curves <span style="cursor:pointer" id="save" title="Save the current curve">+ save</span></div>
+  <div class="grid" id="mine"></div>
+</div>
+
+<div class="view" id="tools">
+  <div class="lbl">Create</div>
+  <div class="tools" id="create"></div>
+  <div class="row"><span class="sw" id="col" title="Solid colour"></span><input type="color" id="colpick" style="display:none"></div>
+  <div class="lbl">Arrange</div>
+  <div class="tools" id="arrange"></div>
+  <div class="stag">Stagger <input id="frames" type="number" value="2" min="-60" max="60"> frames <button id="stag">Stagger</button></div>
+  <div class="lbl">Effects and motion</div>
+  <div class="tools" id="fx"></div>
+</div>
+<div id="status"></div>
+
+<script>
+{
+// ---------- bridge to After Effects (works without CSInterface) ----------
+const inAE = !!(window.__adobe_cep__ && window.__adobe_cep__.evalScript);
+const run = (code) => new Promise(res => inAE ? window.__adobe_cep__.evalScript(code, res) : (console.log('[mock]', code), res('Preview mode: ' + code)));
+const status = (m) => { const s = document.getElementById('status'); s.textContent = m || ''; s.className = /^(Error|ERR|Select|Open|No )/.test(m || '') ? 'err' : ''; };
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+// ---------- tabs ----------
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab,.view').forEach(e => e.classList.remove('on'));
+  t.classList.add('on'); document.getElementById(t.dataset.v).classList.add('on'); store.set('tab', t.dataset.v); });
+{ const t = document.querySelector(`.tab[data-v="${store.get('tab', 'ease')}"]`); if (t) t.click(); }
+
+// ---------- the curve graph ----------
+const S = 240, svg = document.getElementById('g'), NS = 'http://www.w3.org/2000/svg';
+let B = store.get('curve', [0.87, 0, 0.13, 1]);
+const X = v => v * S, Y = v => S - v * S;
+const el = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+el('rect', { x: 0, y: 0, width: S, height: S, fill: 'none', stroke: '#2f363d' });
+for (let i = 1; i < 4; i++) { el('line', { x1: X(i / 4), y1: 0, x2: X(i / 4), y2: S, stroke: '#232930' }); el('line', { x1: 0, y1: Y(i / 4), x2: S, y2: Y(i / 4), stroke: '#232930' }); }
+el('line', { x1: 0, y1: S, x2: S, y2: 0, stroke: '#2f363d', 'stroke-dasharray': '3 4' });
+const arm1 = el('line', { stroke: '#8d949b', 'stroke-width': 1.5 }), arm2 = el('line', { stroke: '#8d949b', 'stroke-width': 1.5 });
+const curve = el('path', { fill: 'none', stroke: '#eceae4', 'stroke-width': 3, 'stroke-linecap': 'round' });
+const dot = el('circle', { r: 5, fill: '#3b7bff' });
+el('circle', { cx: 0, cy: S, r: 4, fill: '#eceae4' }); el('circle', { cx: S, cy: 0, r: 4, fill: '#eceae4' });
+const h1 = el('circle', { r: 9, fill: '#3b7bff', stroke: '#14181c', 'stroke-width': 3, style: 'cursor:grab' });
+const h2 = el('circle', { r: 9, fill: '#2fb9c4', stroke: '#14181c', 'stroke-width': 3, style: 'cursor:grab' });
+const bz = document.getElementById('bz');
+const fmt = v => (Math.round(v * 100) / 100).toString();
+const draw = () => {
+  curve.setAttribute('d', `M0 ${S} C${X(B[0])} ${Y(B[1])} ${X(B[2])} ${Y(B[3])} ${S} 0`);
+  arm1.setAttribute('x1', 0); arm1.setAttribute('y1', S); arm1.setAttribute('x2', X(B[0])); arm1.setAttribute('y2', Y(B[1]));
+  arm2.setAttribute('x1', S); arm2.setAttribute('y1', 0); arm2.setAttribute('x2', X(B[2])); arm2.setAttribute('y2', Y(B[3]));
+  h1.setAttribute('cx', X(B[0])); h1.setAttribute('cy', Y(B[1])); h2.setAttribute('cx', X(B[2])); h2.setAttribute('cy', Y(B[3]));
+  if (document.activeElement !== bz) bz.value = `cubic-bezier(${B.map(fmt).join(', ')})`;
+  store.set('curve', B); markPreset(); };
+// a dot that runs along the curve so you can feel the timing
+const bez = (t, a, b) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
+const solveX = (x) => { let lo = 0, hi = 1; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (bez(m, B[0], B[2]) < x) lo = m; else hi = m; } return (lo + hi) / 2; };
+const tick = (now) => { const p = ((now / 1000) % 1.6) / 1.2; const x = Math.min(1, p), t = solveX(x); dot.setAttribute('cx', X(x)); dot.setAttribute('cy', Y(bez(t, B[1], B[3]))); requestAnimationFrame(tick); };
+requestAnimationFrame(tick);
+// drag handles (x clamps to 0..1, y may overshoot for back curves)
+let drag = null;
+const pt = (e) => { const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal; return [((e.clientX - r.left) / r.width * vb.width + vb.x) / S, 1 - ((e.clientY - r.top) / r.height * vb.height + vb.y) / S]; };
+[h1, h2].forEach((h, i) => h.addEventListener('pointerdown', e => { drag = i; svg.setPointerCapture(e.pointerId); }));
+svg.addEventListener('pointermove', e => { if (drag === null) return; let [x, y] = pt(e); x = Math.max(0, Math.min(1, x)); y = Math.max(-0.2, Math.min(1.2, y));
+  if (e.shiftKey) y = drag ? 1 : 0;   // shift: flat handle
+  B[drag * 2] = Math.round(x * 1000) / 1000; B[drag * 2 + 1] = Math.round(y * 1000) / 1000; draw(); });
+svg.addEventListener('pointerup', () => { drag = null; });
+bz.addEventListener('change', () => { const n = (bz.value.match(/-?\d*\.?\d+/g) || []).map(Number); if (n.length >= 4) { B = n.slice(0, 4); B[0] = Math.max(0, Math.min(1, B[0])); B[2] = Math.max(0, Math.min(1, B[2])); } bz.blur(); draw(); });
+
+// ---------- presets: flat-to-steep strengths, plus the house exponential and a back curve ----------
+const PRESETS = [
+  ['In soft', [0.4, 0, 1, 1]], ['In', [0.6, 0, 1, 1]], ['In hard', [0.85, 0, 1, 1]],
+  ['Out soft', [0, 0, 0.6, 1]], ['Out', [0, 0, 0.4, 1]], ['Out hard', [0, 0, 0.15, 1]],
+  ['Both soft', [0.45, 0, 0.55, 1]], ['Both', [0.7, 0, 0.3, 1]], ['Both hard', [0.87, 0, 0.13, 1]],
+  ['House camera', [0.92, 0, 0.08, 1]], ['Back out', [0.3, 0, 0.2, 1.12]], ['Linear', [0, 0, 1, 1]],
+];
+const mini = (b) => `<svg viewBox="-4 -8 48 46"><path d="M0 30 C${b[0] * 40} ${30 - b[1] * 30} ${b[2] * 40} ${30 - b[3] * 30} 40 0" fill="none" stroke="#eceae4" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const same = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 0.005);
+const auto = document.getElementById('auto'); auto.checked = store.get('auto', false); auto.onchange = () => store.set('auto', auto.checked);
+const pick = (b) => { B = b.slice(); draw(); if (auto.checked) apply(); };
+const renderGrid = (id, list, removable) => { const g = document.getElementById(id);
+  g.innerHTML = list.map(([n, b], i) => `<div class="pre" data-i="${i}">${mini(b)}<span>${removable ? `<b class="x" data-del="${i}">×</b>` : ''}${n.replace(/</g, '&lt;')}</span></div>`).join('') || (removable ? '<div style="color:#8d949b;grid-column:1/-1;font-size:11px">Shape a curve, then + save.</div>' : '');
+  g.querySelectorAll('.pre').forEach(p => p.onclick = (e) => { if (e.target.dataset.del !== undefined) { list.splice(+e.target.dataset.del, 1); store.set('mine', MINE); renderGrid(id, list, removable); return; } pick(list[+p.dataset.i][1]); }); };
+let MINE = store.get('mine', []);
+const markPreset = () => document.querySelectorAll('.pre').forEach(p => { const list = p.parentNode.id === 'mine' ? MINE : PRESETS, it = list[+p.dataset.i]; p.classList.toggle('on', !!it && same(it[1], B)); });
+renderGrid('presets', PRESETS, false); renderGrid('mine', MINE, true);
+document.getElementById('save').onclick = () => { MINE.push(['Curve ' + (MINE.length + 1), B.slice()]); store.set('mine', MINE); renderGrid('mine', MINE, true); markPreset(); };
+
+// ---------- apply / read ----------
+const apply = () => run(`ct_applyEase(${B.join(',')})`).then(status);
+document.getElementById('apply').onclick = apply;
+document.getElementById('readk').onclick = () => run('ct_readEase()').then(r => { if (!r || /^ERR:|Preview/.test(r)) { status((r || '').replace(/^ERR:/, '')); return; } B = r.split(',').map(Number); B[0] = Math.max(0, Math.min(1, B[0])); B[2] = Math.max(0, Math.min(1, B[2])); draw(); status('Read from keyframes.'); });
+
+// ---------- tools ----------
+const TOOLS = {
+  create: [['null', 'Null', 'control'], ['adjust', 'Adjust', 'layer'], ['solid', 'Solid', 'ground'], ['camera', 'Camera', 'on a rig'], ['shape', 'Shape', 'rectangle'], ['text', 'Text', 'centred'], ['precomp', 'Precomp', 'selected']],
+  arrange: [['centre', 'Anchor', 'to centre'], ['tocentre', 'Centre', 'in comp'], ['parent', 'Parent', 'to new null'], ['flip', 'Flip', 'horizontal'], ['sequence', 'Sequence', 'end to end'], ['trim', 'Trim', 'to work area']],
+  fx: [['spring', 'Spring', 'expression'], ['drift', 'Drift', 'never still'], ['clearexpr', 'Clear', 'expressions'], ['fill', 'Fill', 'effect'], ['blur', 'Blur', 'gaussian'], ['tint', 'Tint', 'effect']],
+};
+let solid = store.get('solid', '#101418');
+const col = document.getElementById('col'), cp = document.getElementById('colpick'); col.style.background = solid; cp.value = solid;
+col.onclick = () => cp.click(); cp.oninput = () => { solid = cp.value; col.style.background = solid; store.set('solid', solid); };
+for (const k in TOOLS) document.getElementById(k).innerHTML = TOOLS[k].map(([id, n, s]) => `<button data-t="${id}">${n}<small>${s}</small></button>`).join('');
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const id = b.dataset.t, arg = id === 'solid' ? solid : ''; run(`ct_tool("${id}","${arg}")`).then(status); });
+document.getElementById('stag').onclick = () => run(`ct_tool("stagger","${parseFloat(document.getElementById('frames').value) || 2}")`).then(status);
+col.parentNode.insertBefore(Object.assign(document.createElement('span'), { textContent: 'Solid colour', style: 'color:#8d949b;font-size:11px;align-self:center' }), col.nextSibling);
+
+draw(); status(inAE ? 'Ready.' : 'Preview mode (not inside After Effects).');
+}
+</script>
+</body></html>
