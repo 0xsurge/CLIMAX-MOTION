@@ -1,0 +1,558 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Climax FX</title>
+<style>
+/* Climax FX: After Effects 2022+ (CEP 11, Chromium 88). Same family as Climax Tools and Climax Ring. */
+:root{--bg:#101317;--panel:#171b20;--card:#1d2228;--tile:#242a31;--line:#2e353d;--ink:#eceae4;--dim:#8a929a;--faint:#5d656d;--acc:#3b7bff;--acc2:#2fb9c4;--warn:#e0a03b;--ok:#5fcf8a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:12px/1.35 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;user-select:none;overflow:hidden}
+body{display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+/* tabs */
+#tabs{display:flex;gap:2px;padding:6px 6px 0;border-bottom:1px solid var(--line);flex:none;align-items:flex-end}
+#tabs .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 7px;color:var(--dim);border-radius:7px 7px 0 0;font-size:10px;letter-spacing:.02em;min-width:0}
+#tabs .tab svg{width:18px;height:18px}
+#tabs .tab:hover{color:var(--ink)}
+#tabs .tab.on{color:var(--ink);background:var(--panel);box-shadow:inset 0 -2px 0 var(--acc)}
+#tabs .tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* main */
+#main{flex:1;display:flex;min-height:0;background:var(--panel)}
+#list{width:43%;min-width:150px;max-width:230px;overflow-y:auto;border-right:1px solid var(--line);padding:6px 4px 10px}
+#detail{flex:1;overflow-y:auto;padding:10px 10px 12px;min-width:0}
+.grp{color:var(--faint);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:10px 8px 4px;display:flex;justify-content:space-between}
+.item{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;cursor:pointer}
+.item:hover{background:var(--card)}
+.item.on{background:var(--acc)}
+.item .tx{flex:1;min-width:0}
+.item b{display:block;font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item i{display:block;font-style:normal;font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.on i{color:#dce6ff}
+.star{width:18px;height:18px;flex:none;color:var(--faint);display:flex;align-items:center;justify-content:center;font-size:13px}
+.star.fav{color:var(--warn)}
+.item.on .star{color:#cfe0ff}.item.on .star.fav{color:#ffd07a}
+.del{color:var(--faint);font-size:13px;width:16px}
+/* detail */
+.hd{display:flex;align-items:center;gap:6px}
+.hd h1{font-size:16px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{padding:4px 9px;border-radius:99px;background:var(--tile);border:1px solid var(--line);font-size:11px;font-weight:600;color:var(--ink)}
+.pill:hover{border-color:var(--dim)}
+.desc{color:var(--dim);margin:6px 0 10px;font-size:11.5px;line-height:1.45}
+#stage{position:relative;height:150px;border-radius:12px;background:radial-gradient(120% 90% at 50% 0%,#1f2630 0%,#14181d 70%);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.lbl{color:var(--faint);font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin:12px 0 4px}
+.prm{display:flex;align-items:center;gap:8px;margin:7px 0}
+.prm>span{width:84px;color:var(--dim);flex:none}
+.prm>b{width:50px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;flex:none;font-size:11.5px}
+input[type=range]{flex:1;min-width:0;accent-color:var(--acc)}
+.seg{display:flex;flex:1;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;padding:4px 6px;border-radius:6px;color:var(--dim);font-weight:600;font-size:11px;white-space:nowrap}
+.seg button.on{background:var(--tile);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.sw{display:flex;gap:4px;flex:1;flex-wrap:wrap;align-items:center}
+.sw i{width:16px;height:16px;border-radius:50%;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.15) inset}
+.sw i.on{box-shadow:0 0 0 2px var(--panel),0 0 0 3px var(--ink)}
+.sw input{width:66px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:3px 5px;font:11px ui-monospace,Menlo,monospace}
+.txt{flex:1;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:4px 6px;font:inherit;min-width:0}
+.syms{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;flex:1}
+.syms button{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 0;font-size:12px;color:var(--dim)}
+.syms button.on{border-color:var(--acc);color:var(--ink)}
+.chk{display:flex;align-items:center;gap:6px;margin:7px 0;cursor:pointer}
+.chk input{accent-color:var(--acc)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font:11px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#b9c7d6;white-space:pre-wrap;word-break:break-word;user-select:text;position:relative}
+.cm{color:#6f7b87}
+#graph{width:100%;display:block}
+/* footer */
+#foot{flex:none;border-top:1px solid var(--line);padding:8px;background:var(--bg)}
+#applyRow{display:flex;gap:6px;align-items:center}
+#hint{flex:1;color:var(--dim);font-size:11px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#apply{background:var(--acc);color:#fff;font-weight:700;border-radius:9px;padding:9px 18px}
+#apply:hover{filter:brightness(1.1)}#apply:active{transform:translateY(1px)}
+#status{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:10.5px;color:var(--dim);flex-wrap:wrap}
+#status .dot{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+#status .dot.live{background:var(--ok)}
+#msg{margin-left:auto;font-weight:600;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#msg.err{color:var(--warn)}#msg.ok{color:var(--ok)}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--tile);border:1px solid var(--line);border-radius:99px;padding:1px 4px 1px 8px;color:var(--ink)}
+.chip button{color:var(--dim);font-size:12px;padding:0 3px}
+.chip button:hover{color:var(--warn)}
+#startRow{display:flex;align-items:center;gap:6px;margin-bottom:7px;color:var(--dim);font-size:11px}
+#startRow .seg{flex:none}
+#saveBox{display:none;gap:5px;margin-top:8px}
+#saveBox.on{display:flex}
+/* preview pieces */
+.pv-text{font:700 30px/1.1 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;white-space:nowrap;letter-spacing:-.01em}
+.pv-text span{display:inline-block;transform-origin:50% 85%}
+.card{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#5a95ff,#2fb9c4);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.mini{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#5a95ff,#2fb9c4);position:absolute}
+@media (max-width:380px){#main{flex-direction:column}#list{width:auto;max-width:none;max-height:38%;border-right:0;border-bottom:1px solid var(--line)}}
+</style></head><body>
+
+<div id="tabs"></div>
+<div id="main"><div id="list"></div><div id="detail"></div></div>
+<div id="foot">
+  <div id="startRow">Start at <div class="seg" id="startSeg"><button data-v="in">Layer in-point</button><button data-v="playhead">Playhead</button></div></div>
+  <div id="applyRow"><div id="hint"></div><button id="apply">Apply</button></div>
+  <div id="status"><i class="dot" id="dot"></i><span id="conn">Preview mode</span><span id="chips"></span><span id="msg"></span></div>
+</div>
+
+<script>
+(function () {
+'use strict';
+// ------------------------------------------------------------------ bridge to After Effects
+const inAE = !!(window.__adobe_cep__ && window.__adobe_cep__.evalScript);
+function run(code) { return new Promise(res => { if (inAE) window.__adobe_cep__.evalScript(code, res); else { console.log('[mock]', code); res(/cfx_status/.test(code) ? '2|' : 'Preview: ' + code.slice(0, 60)); } }); }
+const $ = id => document.getElementById(id);
+const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('cfx.' + k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('cfx.' + k, JSON.stringify(v)); } catch (e) {} } };
+function msg(m) { const s = $('msg'); m = m || ''; s.textContent = m; s.title = m; s.className = /^(Error|Select|Open|No |Unknown|EvalScript)/.test(m) ? 'err' : (/\.$/.test(m) && !/^Preview/.test(m) ? 'ok' : ''); }
+const hex2rgb = h => { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16) / 255); };
+
+// ------------------------------------------------------------------ the spring (same maths as the expressions)
+function S(t, d, z) {
+  if (t <= 0) return 0; d = Math.max(0.01, d); if (t >= d * 2.5) return 1;
+  if (z < 1) { const w = 4.6 / (z * d), wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + z * w / wd * Math.sin(wd * t)); }
+  const w2 = 6.6 / d; return 1 - Math.exp(-w2 * t) * (1 + w2 * t);
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const zOf = b => 1 - 0.7 * clamp(b || 0, 0, 100) / 100;
+
+// ------------------------------------------------------------------ settings building blocks
+const pDir = { k: 'dir', t: 'seg', label: 'Direction', opts: [['in', 'In'], ['out', 'Out']], def: 'in' };
+const pDur = d => ({ k: 'dur', t: 'range', label: 'Duration', min: 0.2, max: 3, step: 0.05, def: d, unit: 's' });
+const pBounce = d => ({ k: 'bounce', t: 'range', label: 'Bounce', min: 0, max: 100, step: 1, def: d, unit: '%' });
+const pStag = d => ({ k: 'stagger', t: 'range', label: 'Stagger', min: 0, max: 0.3, step: 0.005, def: d, unit: 's' });
+const pDist = (d, mn, mx) => ({ k: 'dist', t: 'range', label: 'Distance', min: mn == null ? -300 : mn, max: mx || 300, step: 1, def: d, unit: 'px' });
+const pScale = d => ({ k: 'scale0', t: 'range', label: 'Scale start', min: 0, max: 300, step: 1, def: d, unit: '%' });
+const pBlur = d => ({ k: 'blur', t: 'range', label: 'Blur', min: 0, max: 60, step: 1, def: d, unit: 'px' });
+const pAngle = d => ({ k: 'angle', t: 'range', label: 'Angle', min: -360, max: 360, step: 1, def: d, unit: '°' });
+const pColor = (d, label, k) => ({ k: k || 'color', t: 'color', label: label || 'Color', def: d || '#5c9eff' });
+const pRange = (k, label, min, max, step, def, unit) => ({ k, t: 'range', label, min, max, step, def, unit: unit || '' });
+const pSide = (opts, def) => ({ k: 'side', t: 'seg', label: 'From', opts, def });
+const pOrder = { k: 'order', t: 'seg', label: 'Order', opts: [['selection', 'Selection'], ['top', 'Top'], ['center', 'Center'], ['random', 'Random']], def: 'selection' };
+const pLayout = { k: 'layout', t: 'seg', label: 'Layout', opts: [['keep', 'Keep'], ['row', 'Row'], ['grid', 'Grid'], ['diagonal', 'Diagonal'], ['stack', 'Stack']], def: 'keep' };
+const pInterval = d => pRange('interval', 'Interval', 0, 0.5, 0.01, d, 's');
+const LR = [['L', 'Left'], ['R', 'Right']], TB = [['B', 'Bottom'], ['T', 'Top']];
+
+// ------------------------------------------------------------------ every effect (ids and setting keys match host.jsx)
+const T = (id, name, sub, desc, spec, params) => ({ id, tab: 'text', group: 'Text', name, sub, desc, pv: 'text', spec, params });
+const FX = [
+  // EASING
+  { id: 'e-standard', tab: 'ease', group: 'Curves', name: 'Climax Standard', sub: 'Default UI motion', desc: 'A balanced ease in and out for anything that moves on screen. Select two or more keyframes, then Apply.', pv: 'ease', bez: [0.4, 0, 0.2, 1] },
+  { id: 'e-emph', tab: 'ease', group: 'Curves', name: 'Emphasized', sub: 'Pronounced curve', desc: 'A slow start and a long, soft landing, for hero moves you want people to notice.', pv: 'ease', bez: [0.7, 0, 0.1, 1] },
+  { id: 'e-decel', tab: 'ease', group: 'Curves', name: 'Decelerated', sub: 'For entering elements', desc: 'Starts fast and glides to a stop. Use it for things arriving on screen.', pv: 'ease', bez: [0, 0, 0.2, 1] },
+  { id: 'e-accel', tab: 'ease', group: 'Curves', name: 'Accelerated', sub: 'For exiting elements', desc: 'Starts slow and leaves fast. Use it for things leaving the screen.', pv: 'ease', bez: [0.4, 0, 1, 1] },
+  { id: 'e-anticip', tab: 'ease', group: 'Curves', name: 'Anticipate', sub: 'Wind-up before moving', desc: 'Pulls back slightly before it goes. On Position the pull-back is skipped (After Effects cannot go backwards there); on Scale, Rotation and Opacity it shows.', pv: 'ease', bez: [0.36, -0.35, 0.25, 1] },
+  { id: 'e-soft', tab: 'ease', group: 'Springs', name: 'Spring · Soft', sub: 'Gentle overshoot', desc: 'A soft spring between your keyframes: one gentle overshoot, then it settles. Tune Frequency and Decay later in Effect Controls.', pv: 'spring', spring: ['Spring Soft', 1.2, 5] },
+  { id: 'e-bouncy', tab: 'ease', group: 'Springs', name: 'Spring · Bouncy', sub: 'Lively bounce', desc: 'A livelier spring with a couple of visible bounces.', pv: 'spring', spring: ['Spring Bouncy', 2, 4] },
+  { id: 'e-snap', tab: 'ease', group: 'Springs', name: 'Snap', sub: 'Overshoot and settle', desc: 'Fast, with a quick small overshoot that snaps into place. Good for buttons and toggles.', pv: 'spring', spring: ['Snap', 2.5, 8] },
+  { id: 'e-boing', tab: 'ease', group: 'Springs', name: 'Bouncy', sub: 'Soft elastic feel', desc: 'Elastic and playful: several decaying bounces.', pv: 'spring', spring: ['Bouncy', 3, 3] },
+  { id: 'e-custom', tab: 'ease', group: 'Custom', name: 'Custom Curve', sub: 'Drag your own', desc: 'Drag the two handles to shape your own ease, or type the numbers. Saved curves appear in the list.', pv: 'ease', bez: [0.65, 0, 0.35, 1], custom: true },
+
+  // TEXT
+  T('hero', 'Hero Reveal', 'Scale + blur + fade', 'The whole line lands together: it grows from Scale start, sharpens from the blur and fades up. Soft, no stagger.', { basis: 'lines', parts: { scale: 'scale0', blur: 'blur' }, fade: 1 }, [pDir, pDur(0.9), pScale(60), pBlur(14)]),
+  T('slideup', 'Slide Up', 'Position + opacity', 'Each word rises into place with a fade, one after another.', { basis: 'words', parts: { pos: [0, 'dist'] }, fade: 1 }, [pDir, pDur(0.7), pBounce(10), pStag(0.05), pDist(40)]),
+  T('wordstagger', 'Word Stagger', 'Per-word slide + blur', 'Words slide up out of a blur, one at a time.', { basis: 'words', parts: { pos: [0, 'dist'], blur: 'blur' }, fade: 1 }, [pDir, pDur(0.8), pBounce(0), pStag(0.08), pDist(30), pBlur(8)]),
+  T('letterstagger', 'Letter Stagger', 'Per-letter slide + scale', 'Letters slide and grow in, left to right.', { basis: 'chars', parts: { pos: [0, 'dist'], scale: 'scale0' }, fade: 1 }, [pDir, pDur(0.6), pBounce(15), pStag(0.03), pDist(24), pScale(80)]),
+  T('wordbounce', 'Word Bounce', 'Per-word spring scale', 'Each word pops from nothing with a springy overshoot.', { basis: 'words', parts: { scale: 'scale0' }, fade: 1 }, [pDir, pDur(0.7), pBounce(60), pStag(0.08), pScale(0)]),
+  T('burst', 'Burst', 'Letters scale, drop + blur', 'Letters shrink from big, drop and sharpen, flowing first to last.', { basis: 'chars', parts: { scale: 'scale0', pos: [0, 'dist'], blur: 'blur' }, fade: 1 }, [pDir, pDur(0.6), pBounce(20), pStag(0.025), pScale(180), pDist(-20), pBlur(10)]),
+  T('typewriter', 'Typewriter', 'Letters appear one by one', 'Classic typing: each letter switches on in turn. Stagger sets the typing speed.', { basis: 'chars', mode: 'step' }, [pDir, pStag(0.05)]),
+  T('bounceup', 'Bounce Up', 'Per-letter spring up', 'Letters spring up from below with a lively bounce.', { basis: 'chars', parts: { pos: [0, 'dist'] }, fade: 1 }, [pDir, pDur(0.7), pBounce(70), pStag(0.03), pDist(60)]),
+  T('bouncerotate', 'Bounce Rotate', 'Per-letter spin in', 'Each letter swings into place with a rotational spring, pivoting from its baseline.', { basis: 'chars', mode: 'osc', parts: { rot: 'angle' }, fade: 1 }, [pDir, pDur(0.6), pStag(0.04), pAngle(25), pRange('freq', 'Frequency', 0.5, 6, 0.1, 2.5), pRange('decay', 'Decay', 1, 15, 0.5, 6)]),
+  T('softbounce', 'Soft Bounce', 'Soft spring up', 'A gentle spring up, letter by letter.', { basis: 'chars', parts: { pos: [0, 'dist'] }, fade: 1 }, [pDir, pDur(0.8), pBounce(35), pStag(0.035), pDist(30)]),
+  T('textiris', 'Iris', 'Scale down + blur', 'The text shrinks into focus from large and blurred.', { basis: 'lines', parts: { scale: 'scale0', blur: 'blur' }, fade: 1 }, [pDir, pDur(0.8), pScale(140), pBlur(16)]),
+  T('counter', 'Number Counter', 'Eased value tick', 'The text becomes a number that counts from one value to another with a smooth ease. Prefix and suffix stay fixed.', { special: 'counter' }, [pDir, pDur(1.5), pRange('from', 'From', -1000, 10000, 1, 0), pRange('to', 'To', -1000, 100000, 1, 2500), pRange('decimals', 'Decimals', 0, 4, 1, 0), { k: 'prefix', t: 'text', label: 'Prefix', def: '$' }, { k: 'suffix', t: 'text', label: 'Suffix', def: '' }, { k: 'commas', t: 'toggle', label: 'Thousands commas', def: true }]),
+  T('elastic', 'Elastic In', 'Per-letter elastic', 'Letters stretch in with a strong elastic spring.', { basis: 'chars', parts: { scale: 'scale0' }, fade: 1 }, [pDir, pDur(0.9), pBounce(85), pStag(0.03), pScale(0)]),
+  T('scramble', 'Scramble', 'Decode from random', 'Letters flicker through random characters, then lock in one by one.', { special: 'scramble' }, [pDir, pDur(0.5), pStag(0.04), pRange('rate', 'Flicker rate', 4, 30, 1, 20, '/s')]),
+  T('glowreveal', 'Glow Reveal', 'Line sweep, glow', 'A bright sweep runs along the line, lighting each letter in your colour as it appears.', { special: 'glowreveal' }, [pDir, pDur(0.8), pStag(0.03), pColor('#5c9eff')]),
+  T('glideglow', 'Glide Glow', 'Words glide in, glow', 'Words glide in sideways out of a blur and flash in your colour as they land. Optional slow zoom and a soft pill behind the text.', { special: 'glideglow' }, [pDir, pDur(0.9), pBounce(10), pStag(0.07), pDist(-120), pColor('#5c9eff'), pRange('glow', 'Glow', 0, 200, 1, 100, '%'), { k: 'zoom', t: 'toggle', label: 'Slow zoom', def: true }, { k: 'background', t: 'toggle', label: 'Pill behind text', def: false }]),
+  T('wavedrop', 'Wave Drop', 'Words drop in a wave', 'Words drop from above with a little tilt, in a wave.', { basis: 'words', parts: { pos: [0, 'dist'], rot: 'angle' }, fade: 1 }, [pDir, pDur(0.8), pBounce(50), pStag(0.07), pDist(-60), pAngle(8)]),
+  T('prompt', 'Prompt Type', 'Word by word, with caret', 'Types word by word like an AI prompt. The newest word glows in your accent colour and a caret symbol blinks at the end.', { special: 'prompt' }, [pRange('interval', 'Word interval', 2, 30, 1, 10, 'f'), pColor('#5c9eff', 'Accent color'), { k: 'symbol', t: 'symbol', label: 'Symbol', def: 124 }, pRange('symsize', 'Symbol size', 50, 300, 5, 120, '%')]),
+  T('trackin', 'Tracking In', 'Letters gather in', 'Wide letter spacing closes in as the line sharpens. Calm and premium.', { basis: 'lines', parts: { track: 'track', blur: 'blur' }, fade: 1 }, [pDir, pDur(1.2), pRange('track', 'Tracking', -100, 300, 1, 40), pBlur(10)]),
+  T('flipup', 'Flip Up', 'Letters flip in 3D', 'Each letter flips up into place around its own axis.', { basis: 'chars', parts: { rotX: 'angle', pos: [0, 'dist'] }, fade: 1 }, [pDir, pDur(0.7), pBounce(20), pStag(0.03), pAngle(90), pDist(20)]),
+  T('blurfocus', 'Blur Focus', 'Letters focus at random', 'Letters come into focus in a random order.', { basis: 'chars', order: 'random', parts: { blur: 'blur' }, fade: 1 }, [pDir, pDur(0.7), pStag(0.02), pBlur(20)]),
+  T('popletters', 'Pop Letters', 'Random letter pops', 'Letters pop in at random with a spring.', { basis: 'chars', order: 'random', parts: { scale: 'scale0' }, fade: 1 }, [pDir, pDur(0.6), pBounce(50), pStag(0.02), pScale(0)]),
+  T('cascade', 'Cascade', 'From the right', 'Letters slide in from the right, last letter first.', { basis: 'chars', order: 'rev', parts: { pos: ['dist', 0] }, fade: 1 }, [pDir, pDur(0.6), pBounce(15), pStag(0.03), pDist(40)]),
+  T('linerise', 'Line Rise', 'Line by line', 'Each line rises into place, one after another. Best on multi-line text.', { basis: 'lines', parts: { pos: [0, 'dist'] }, fade: 1 }, [pDir, pDur(0.8), pBounce(0), pStag(0.12), pDist(80)]),
+  T('fromcenter', 'From Center', 'Spreads from the middle', 'Letters appear from the middle outwards, rising and growing.', { basis: 'chars', order: 'center', parts: { pos: [0, 'dist'], scale: 'scale0' }, fade: 1 }, [pDir, pDur(0.6), pBounce(20), pStag(0.03), pDist(30), pScale(70)]),
+  T('skewslide', 'Skew Slide', 'Words lean in', 'Words slide in leaning, then straighten as they land.', { basis: 'words', parts: { pos: ['dist', 0], skew: 'skew' }, fade: 1 }, [pDir, pDur(0.7), pBounce(15), pStag(0.06), pDist(60), pRange('skew', 'Skew', -60, 60, 1, -20, '°')]),
+  { id: 'drift', tab: 'text', group: 'Ambient loops', name: 'Drift', sub: 'Any layer · living sway', desc: 'A slow, endless sway so nothing ever sits dead still. Works on any layer.', pv: 'loop', loop: 'drift', params: [pRange('amount', 'Amount', 1, 60, 1, 14, 'px'), pRange('speed', 'Speed', 0.05, 1.5, 0.05, 0.25, 'Hz')] },
+  { id: 'hover', tab: 'text', group: 'Ambient loops', name: 'Hover', sub: 'Any layer · smooth bob', desc: 'A smooth up-and-down bob with a hint of tilt, like an icon hovering. Works on any layer.', pv: 'loop', loop: 'hover', params: [pRange('height', 'Height', 1, 60, 1, 10, 'px'), pRange('speed', 'Speed', 0.1, 2, 0.05, 0.5, 'Hz'), pRange('tilt', 'Tilt', 0, 10, 0.5, 1.5, '°')] },
+
+  // TRANSITIONS
+  { id: 'popin', tab: 'trans', group: 'Transitions', name: 'Pop In', sub: 'Spring scale + fade', desc: 'The layer scales up from zero with a satisfying overshoot. Best on logos, icons and badges.', pv: 'layer', spec: { scale: 1, fade: 1 }, params: [pDir, pDur(0.6), pBounce(45), pScale(0)] },
+  { id: 'whippan', tab: 'trans', group: 'Transitions', name: 'Whip Pan', sub: 'Fast slide + motion blur', desc: 'Shoots in from the side with a motion-blur streak that follows its speed.', pv: 'layer', spec: { pos: 1, dblur: 1, fade: 1 }, params: [pDir, pSide(LR, 'L'), pDur(0.6), pDist(600, 0, 1500)] },
+  { id: 'spinin', tab: 'trans', group: 'Transitions', name: 'Spin In', sub: 'Spring scale + spin', desc: 'Grows and spins into place with a spring.', pv: 'layer', spec: { scale: 1, rot: 1, fade: 1 }, params: [pDir, pDur(0.8), pBounce(30), pScale(0), pAngle(-180)] },
+  { id: 'blurin', tab: 'trans', group: 'Transitions', name: 'Blur', sub: 'Defocus in or out', desc: 'Comes into focus from a soft blur with a slight settle in size.', pv: 'layer', spec: { blur: 1, scale: 1, fade: 1 }, params: [pDir, pDur(0.9), pBlur(40), pScale(108)] },
+  { id: 'zoomin', tab: 'trans', group: 'Transitions', name: 'Zoom In', sub: 'From huge, blurred', desc: 'Lands from far too big and blurred, like the camera finding it.', pv: 'layer', spec: { scale: 1, blur: 1, fade: 1 }, params: [pDir, pDur(0.8), pScale(300), pBlur(30)] },
+  { id: 'iris', tab: 'trans', group: 'Transitions', name: 'Iris', sub: 'Circular wipe', desc: 'Opens from the centre in a soft circle (a mask you can tune).', pv: 'iris', params: [pDir, pDur(0.8), pRange('feather', 'Feather', 0, 200, 1, 40, 'px')] },
+  { id: 'pixelscan', tab: 'trans', group: 'Transitions', name: 'Pixel Scan', sub: 'Digital block reveal', desc: 'Builds in from big pixel blocks that sharpen as a wipe scans across, with a little digital jitter and hue flicker. Tune Block size and Hue shift in Effect Controls.', pv: 'pixel', params: [pDir, pSide(LR, 'L'), pDur(1.2), pRange('block', 'Block size', 4, 120, 1, 40, 'px'), pRange('glitch', 'Glitch shift', 0, 80, 1, 30, 'px'), pRange('hue', 'Hue shift', 0, 180, 1, 90, '°')] },
+  { id: 'halftone', tab: 'trans', group: 'Transitions', name: 'Halftone Reveal', sub: 'Bright dot grid reveal', desc: 'Arrives as a bright grid of dots that fills in to the full image as a wipe moves through.', pv: 'halftone', params: [pDir, pSide(TB, 'B'), pDur(1.2), pRange('dot', 'Dot size', 4, 60, 1, 24, 'px'), pRange('bright', 'Brightness', 0, 3, 0.1, 1.5)] },
+  { id: 'rise', tab: 'trans', group: 'Stagger', name: 'Rise', sub: 'Fade up in sequence', desc: 'Select several layers: they rise and fade in one after another.', pv: 'stagger', spec: { pos: 'B', fade: 1 }, params: [pDir, pDur(0.7), pBounce(10), pInterval(0.08), pDist(60, 0, 600), pOrder, pLayout, pRange('gap', 'Gap', 0, 200, 1, 40, 'px')] },
+  { id: 'drop', tab: 'trans', group: 'Stagger', name: 'Drop', sub: 'Fall in with a bounce', desc: 'Layers fall in from above and bounce as they land, one after another.', pv: 'stagger', spec: { pos: 'T', fade: 1 }, params: [pDir, pDur(0.8), pBounce(55), pInterval(0.08), pDist(200, 0, 1000), pOrder, pLayout, pRange('gap', 'Gap', 0, 200, 1, 40, 'px')] },
+  { id: 'pop', tab: 'trans', group: 'Stagger', name: 'Pop', sub: 'Scale in one by one', desc: 'Layers pop in from nothing, one by one.', pv: 'stagger', spec: { scale: 1, fade: 1 }, params: [pDir, pDur(0.6), pBounce(45), pInterval(0.07), pScale(0), pOrder, pLayout, pRange('gap', 'Gap', 0, 200, 1, 40, 'px')] },
+  { id: 'slide', tab: 'trans', group: 'Stagger', name: 'Slide', sub: 'Enter from the side', desc: 'Layers slide in from the side in sequence.', pv: 'stagger', spec: { pos: 'side', fade: 1 }, params: [pDir, pSide(LR, 'L'), pDur(0.7), pBounce(10), pInterval(0.08), pDist(300, 0, 1500), pOrder, pLayout, pRange('gap', 'Gap', 0, 200, 1, 40, 'px')] },
+  { id: 'fade', tab: 'trans', group: 'Stagger', name: 'Fade', sub: 'Simple opacity', desc: 'A plain fade, one layer after another.', pv: 'stagger', spec: { fade: 1 }, params: [pDir, pDur(0.6), pInterval(0.08), pOrder, pLayout, pRange('gap', 'Gap', 0, 200, 1, 40, 'px')] },
+  { id: 'carousel', tab: 'trans', group: 'Stagger', name: 'Carousel', sub: 'Loop layers across', desc: 'Lines the selected layers up in a row that scrolls forever, wrapping round. Speed lives on a "Carousel" null.', pv: 'carousel', params: [pRange('speed', 'Speed', -600, 600, 5, 120, 'px/s'), pOrder, pRange('gap', 'Gap', 0, 200, 1, 40, 'px')] },
+
+  // GLASS
+  { id: 'liquidglass', tab: 'glass', group: 'Glass', name: 'Liquid Glass', sub: 'Refractive glass card', desc: 'Inserts a glass card that bends and frosts whatever is under it, with a lit rim and a soft shadow. Size, refraction and frost are on its null.', pv: 'glass', params: [pRange('refraction', 'Refraction', 0, 200, 1, 60, '%'), pRange('frost', 'Frost', 0, 60, 1, 18, 'px'), pRange('round', 'Roundness', 0, 300, 1, 48, 'px'), pRange('bright', 'Brightness', -50, 50, 1, 12)] },
+  { id: 'coloredglass', tab: 'glass', group: 'Glass', name: 'Colored Glass', sub: 'Gradient glass plate', desc: 'A glass card tinted with a four-colour gradient. Change each colour and the tint strength on its null.', pv: 'glass', colored: true, params: [pColor('#3388ff', 'Color 1', 'c1'), pColor('#59e6f2', 'Color 2', 'c2'), pColor('#d9f2ff', 'Color 3', 'c3'), pColor('#ffbfd9', 'Color 4', 'c4'), pRange('tint', 'Tint', 0, 100, 1, 55, '%'), pRange('refraction', 'Refraction', 0, 200, 1, 60, '%'), pRange('frost', 'Frost', 0, 60, 1, 18, 'px')] },
+  { id: 'glassobject', tab: 'glass', group: 'Glass', name: 'Glass Object', sub: 'Any layer becomes glass', desc: 'Turns the selected layer itself into bevelled glass, with a lit edge and a soft shadow.', pv: 'glassobj', params: [pRange('soft', 'Softness', 0, 50, 1, 14), pRange('height', 'Height', 0, 100, 1, 40), pRange('refraction', 'Displacement', 0, 300, 1, 120)] },
+
+  // STYLES
+  { id: 'softshadow', tab: 'style', group: 'Styles', name: 'Soft Shadow', sub: 'Drop shadow', desc: 'A large, soft, low-opacity shadow that lifts the layer off the background without looking heavy.', pv: 'style', st: 'shadow', params: [pRange('opacity', 'Opacity', 0, 100, 1, 30, '%'), pRange('dist', 'Distance', 0, 100, 1, 24, 'px'), pRange('soft', 'Softness', 0, 200, 1, 60, 'px')] },
+  { id: 'glow', tab: 'style', group: 'Styles', name: 'Glow', sub: 'Outer glow halo', desc: 'A soft halo of light around the layer.', pv: 'style', st: 'glow', params: [pRange('radius', 'Radius', 1, 200, 1, 30, 'px'), pRange('intensity', 'Intensity', 0, 4, 0.1, 1)] },
+  { id: 'hairline', tab: 'style', group: 'Styles', name: 'Hairline', sub: 'Crisp 1-2 px stroke', desc: 'A thin, crisp outline. Text gets a real stroke, shapes get a stroke, images get a fine light edge.', pv: 'style', st: 'hairline', params: [pRange('width', 'Width', 0.5, 6, 0.5, 1.5, 'px'), pColor('#ffffff')] },
+  { id: 'innerhighlight', tab: 'style', group: 'Styles', name: 'Inner Highlight', sub: 'Top-light bevel', desc: 'A light catching the top edge from inside, like glass or polished plastic.', pv: 'style', st: 'inner', params: [pRange('size', 'Size', 0.5, 10, 0.5, 2.5, 'px'), pRange('strength', 'Strength', 0, 100, 1, 60, '%')] },
+  { id: 'lightsweep', tab: 'style', group: 'Styles', name: 'Light Sweep', sub: 'Moving highlight pass', desc: 'A soft band of light passes across the layer once, the classic product-reveal shine.', pv: 'style', st: 'sweep', params: [pDur(1.5), pRange('width', 'Width', 10, 200, 1, 60, 'px'), pColor('#ffffff')] },
+  { id: 'display', tab: 'style', group: 'Styles', name: 'Display', sub: 'Big title typography', desc: 'Sets text in SF Pro Display Bold with tight tracking and leading for large titles. SF Pro must be installed on your computer; type another font name if you prefer.', pv: 'style', st: 'display', params: [{ k: 'font', t: 'text', label: 'Font', def: 'SFProDisplay-Bold' }, pRange('tracking', 'Tracking', -100, 100, 1, -20)] },
+  { id: 'chrome', tab: 'style', group: 'Styles', name: 'Chrome', sub: 'Silver metallic gradient', desc: 'A polished silver gradient inside the layer\'s shape, with a bright edge.', pv: 'style', st: 'chrome', params: [] },
+  { id: 'liquidcolor', tab: 'style', group: 'Styles', name: 'Liquid Color', sub: 'Flowing gradient fill', desc: 'Four colours that drift and swirl inside the layer\'s shape, forever.', pv: 'style', st: 'liquid', params: [pRange('speed', 'Speed', 0, 2, 0.05, 0.3), pColor('#3373ff', 'Color 1', 'c1'), pColor('#f259bf', 'Color 2', 'c2'), pColor('#4df2d9', 'Color 3', 'c3'), pColor('#ffcc4d', 'Color 4', 'c4')] },
+  { id: 'anamorphic', tab: 'style', group: 'Styles', name: 'Anamorphic Streak', sub: 'Horizontal light streak', desc: 'Adds a long horizontal light streak (a blurred, glowing copy above the layer), like a cinema lens flare.', pv: 'style', st: 'streak', params: [pColor('#4d8cff'), pRange('length', 'Length', 20, 600, 5, 180, 'px'), pRange('opacity', 'Opacity', 0, 100, 1, 80, '%')] },
+
+  // EXPRESSIONS
+  { id: 'wiggle', tab: 'expr', group: 'Expressions', name: 'Wiggle', sub: 'Shake on any property', desc: 'Random, smooth shake. Select a property (or a layer to use its Position).', pv: 'expr', params: [pRange('freq', 'Frequency', 0.1, 20, 0.1, 2, '/s'), pRange('amount', 'Amount', 0, 300, 1, 30)], code: p => `wiggle(${p.freq}, ${p.amount});` },
+  { id: 'bounce', tab: 'expr', group: 'Expressions', name: 'Bounce', sub: 'Spring between keys', desc: 'Replaces the motion between every pair of keyframes with a damped spring: it overshoots and settles inside the keyframe timing.', pv: 'expr', params: [pRange('freq', 'Frequency', 0.2, 6, 0.1, 1.6), pRange('decay', 'Decay', 1, 15, 0.5, 5)],
+    code: p => `var n = 0;\nif (numKeys > 0) { n = nearestKey(time).index; if (key(n).time > time) n--; }\nif (n < 1 || n >= numKeys) value;\nelse {\n  var k1 = key(n), k2 = key(n + 1), d = k2.time - k1.time, t = time - k1.time;\n  var s = 1 - Math.exp(-${p.decay} * t / d) * Math.cos(2 * Math.PI * ${p.freq} * t / d) * (1 - Math.pow(t / d, 4));\n  add(k1.value, mul(sub(k2.value, k1.value), s));\n}` },
+  { id: 'bounceout', tab: 'expr', group: 'Expressions', name: 'Bounce Out', sub: 'Wobble after each key', desc: 'Adds a decaying wobble after each keyframe. Its size comes from how fast the layer was moving, so bigger moves wobble more.', pv: 'expr', params: [pRange('amp', 'Amplitude', 0, 30, 0.5, 5, '%'), pRange('freq', 'Frequency', 0.5, 8, 0.1, 2.5), pRange('decay', 'Decay', 1, 15, 0.5, 6)],
+    code: p => `var n = 0;\nif (numKeys > 0) { n = nearestKey(time).index; if (key(n).time > time) n--; }\nvar t = n > 0 ? time - key(n).time : 0;\nif (n > 0 && t < 2) {\n  var v = velocityAtTime(key(n).time - thisComp.frameDuration / 10);\n  add(value, mul(v, ${p.amp / 100} * Math.sin(${p.freq} * t * 2 * Math.PI) / Math.exp(${p.decay} * t)));\n} else value;` },
+  { id: 'loopout', tab: 'expr', group: 'Expressions', name: 'Loop Out', sub: 'Repeat your keyframes', desc: 'Repeats the keyframed animation after the last key. Needs two or more keyframes.', pv: 'expr', params: [{ k: 'loop', t: 'seg', label: 'Type', opts: [['cycle', 'Cycle'], ['pingpong', 'Ping-pong'], ['offset', 'Offset'], ['continue', 'Continue']], def: 'cycle' }], code: p => `loopOut("${p.loop}");` },
+  { id: 'randomseed', tab: 'expr', group: 'Expressions', name: 'Random Seed', sub: 'Wiggle, unique per layer', desc: 'A wiggle that is different on every layer (seeded by the layer number), so duplicated layers never move in sync.', pv: 'expr', params: [pRange('freq', 'Frequency', 0.1, 10, 0.1, 1.5, '/s'), pRange('amount', 'Amount', 0, 300, 1, 40), pRange('seed', 'Seed', 1, 99, 1, 7)], code: p => `seedRandom(index * ${p.seed}, false);\nwiggle(${p.freq}, ${p.amount});` },
+  { id: 'sinewave', tab: 'expr', group: 'Expressions', name: 'Sine Wave', sub: 'Smooth periodic motion', desc: 'A smooth, regular back-and-forth. On Position it moves up and down.', pv: 'expr', params: [pRange('amp', 'Amplitude', 0, 300, 1, 40), pRange('freq', 'Frequency', 0.05, 5, 0.05, 0.5, 'Hz')],
+    code: p => `var s = ${p.amp} * Math.sin(2 * Math.PI * ${p.freq} * time);\nif (typeof value == "number") value + s;\nelse { var o = mul(value, 0); o[Math.min(1, value.length - 1)] = s; add(value, o); }` },
+  { id: 'hoverfloat', tab: 'expr', group: 'Expressions', name: 'Hover Float', sub: 'Icon-style hover', desc: 'A soft floating motion, mostly up and down with a little sideways drift, different per layer.', pv: 'expr', params: [pRange('height', 'Height', 0, 100, 1, 12, 'px'), pRange('speed', 'Speed', 0.05, 2, 0.05, 0.4, 'Hz')],
+    code: p => `var a = ${p.height}, w = 2 * Math.PI * ${p.speed} * time + index;\nif (typeof value == "number") value + a * Math.sin(w);\nelse { var o = mul(value, 0); o[0] = a * 0.35 * Math.sin(w * 0.7); if (value.length > 1) o[1] = a * Math.sin(w); add(value, o); }` },
+  { id: 'throw', tab: 'expr', group: 'Expressions', name: 'Throw', sub: 'Initial velocity, slows down', desc: 'Throws the layer with a starting speed that friction slowly eats up, from its in-point.', pv: 'expr', params: [pRange('vx', 'Velocity X', -3000, 3000, 10, 900, 'px/s'), pRange('vy', 'Velocity Y', -3000, 3000, 10, -300, 'px/s'), pRange('friction', 'Friction', 0.2, 10, 0.1, 3)],
+    code: p => `var t = Math.max(0, time - inPoint), k = ${p.friction}, m = (1 - Math.exp(-k * t)) / k;\nif (typeof value == "number") value + ${p.vx} * m;\nelse { var o = mul(value, 0); o[0] = ${p.vx} * m; if (value.length > 1) o[1] = ${p.vy} * m; add(value, o); }` },
+
+  // CURSOR
+  { id: 'pixeltap', tab: 'cursor', group: 'Cursor', name: 'Pixel Tap', sub: 'Glowing pixel ring', desc: 'Drops a glowing, pixelated tap ring at the playhead. Drag the new layer to where the tap happens; apply again at another time for another tap.', pv: 'tap', pixel: true, params: [pColor('#5c9eff'), pDur(0.8), pRange('size', 'Size', 40, 600, 5, 160, 'px'), pRange('block', 'Block size', 2, 30, 1, 8, 'px')] },
+  { id: 'ripple', tab: 'cursor', group: 'Cursor', name: 'Tap Ripple', sub: 'Smooth double ring', desc: 'A smooth tap: a dot and two expanding rings, at the playhead.', pv: 'tap', params: [pColor('#5c9eff'), pDur(0.8), pRange('size', 'Size', 40, 600, 5, 160, 'px')] },
+];
+const TABS = [
+  ['ease', 'Easing', '<path d="M3 16C9 16 10 4 17 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="3" cy="16" r="1.6" fill="currentColor"/><circle cx="17" cy="4" r="1.6" fill="currentColor"/>'],
+  ['text', 'Text', '<text x="10" y="15" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" font-family="Arial">Aa</text>'],
+  ['trans', 'Transitions', '<rect x="2.5" y="5" width="9" height="9" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="8.5" y="5" width="9" height="9" rx="2.5" fill="currentColor" opacity=".55"/>'],
+  ['glass', 'Glass', '<rect x="3" y="4" width="14" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 8.5c1-1.6 2.6-2 4-2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>'],
+  ['style', 'Styles', '<path d="M10 2.5l1.8 4.9 4.9 1.8-4.9 1.8L10 15.9 8.2 11 3.3 9.2 8.2 7.4z" fill="currentColor"/>'],
+  ['expr', 'Expressions', '<text x="10" y="14.5" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" font-family="Menlo,monospace">{ }</text>'],
+  ['cursor', 'Cursor', '<path d="M5 3l10 6.2-4.4 1 2.6 5-1.8.9-2.6-5L5 14z" fill="currentColor"/>'],
+];
+const SYMBOLS = [124, 95, 36, 8364, 163, 165, 8381, 37, 9679, 8594, 62, 94, 10022];
+const SWATCHES = ['#ffffff', '#5c9eff', '#2fb9c4', '#59e6a0', '#ffcc4d', '#ff8a4d', '#ff5c8a', '#b98cff'];
+const byId = {}; FX.forEach(f => byId[f.id] = f);
+
+// ------------------------------------------------------------------ state
+let tab = store.get('tab', 'text'), favs = store.get('favs', []), saved = store.get('saved', []), start = store.get('start', 'in');
+let cur = null, vals = {}, presetName = null, t0 = performance.now();
+const lastPick = store.get('pick', {});
+
+function defaults(f) { const v = {}; (f.params || []).forEach(p => v[p.k] = p.def); if (f.bez) v.bez = f.bez.slice(); return v; }
+
+// ------------------------------------------------------------------ tabs and list
+function drawTabs() {
+  $('tabs').innerHTML = TABS.map(([k, l, ic]) => `<button class="tab${k === tab ? ' on' : ''}" data-k="${k}" title="${l}"><svg viewBox="0 0 20 20">${ic}</svg><span>${l}</span></button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { tab = b.dataset.k; store.set('tab', tab); drawTabs(); drawList(); pick(lastPick[tab] || FX.find(f => f.tab === tab).id); });
+}
+function itemHTML(f, extra) {
+  const on = cur && cur.id === f.id && presetName === (extra ? extra.name : null);
+  const fav = favs.includes(f.id);
+  return `<div class="item${on ? ' on' : ''}" data-id="${f.id}"${extra ? ` data-preset="${encodeURIComponent(extra.name)}"` : ''}>
+    <div class="tx"><b>${extra ? extra.name : f.name}</b><i>${extra ? f.name + ' · saved' : f.sub}</i></div>
+    ${extra ? `<button class="del" data-del="${encodeURIComponent(extra.name)}" title="Delete this preset">×</button>` : `<button class="star${fav ? ' fav' : ''}" data-fav="${f.id}" title="Favourite">${fav ? '★' : '☆'}</button>`}</div>`;
+}
+function drawList() {
+  const items = FX.filter(f => f.tab === tab), groups = [];
+  const fv = items.filter(f => favs.includes(f.id)), sv = saved.filter(s => byId[s.id] && byId[s.id].tab === tab);
+  if (fv.length) groups.push(['Favourites', fv.map(f => itemHTML(f))]);
+  if (sv.length) groups.push(['Saved', sv.map(s => itemHTML(byId[s.id], s))]);
+  const order = []; items.forEach(f => { if (!order.includes(f.group)) order.push(f.group); });
+  order.forEach(g => groups.push([g, items.filter(f => f.group === g).map(f => itemHTML(f))]));
+  $('list').innerHTML = groups.map(([g, h]) => `<div class="grp"><span>${g}</span><span>${h.length}</span></div>` + h.join('')).join('');
+  $('list').querySelectorAll('.item').forEach(el => el.onclick = e => {
+    if (e.target.dataset.fav) { const id = e.target.dataset.fav; favs = favs.includes(id) ? favs.filter(x => x !== id) : favs.concat(id); store.set('favs', favs); drawList(); return; }
+    if (e.target.dataset.del) { const n = decodeURIComponent(e.target.dataset.del); saved = saved.filter(s => !(s.name === n && s.id === el.dataset.id)); store.set('saved', saved); if (presetName === n) presetName = null; drawList(); return; }
+    pick(el.dataset.id, el.dataset.preset ? decodeURIComponent(el.dataset.preset) : null);
+  });
+}
+
+// ------------------------------------------------------------------ detail
+function fmt(p, v) { if (p.t !== 'range') return ''; const d = p.step < 0.01 ? 3 : p.step < 0.1 ? 2 : p.step < 1 ? 1 : 0; return (+v).toFixed(d) + (p.unit || ''); }
+function paramHTML(p) {
+  const v = vals[p.k];
+  if (p.t === 'range') return `<div class="prm"><span>${p.label}</span><input type="range" data-k="${p.k}" min="${p.min}" max="${p.max}" step="${p.step}" value="${v}"><b id="v_${p.k}">${fmt(p, v)}</b></div>`;
+  if (p.t === 'seg') return `<div class="prm"><span>${p.label}</span><div class="seg" data-k="${p.k}">${p.opts.map(([o, l]) => `<button data-v="${o}" class="${o === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>`;
+  if (p.t === 'color') return `<div class="prm"><span>${p.label}</span><div class="sw" data-k="${p.k}">${SWATCHES.map(c => `<i style="background:${c}" data-c="${c}" class="${c.toLowerCase() === String(v).toLowerCase() ? 'on' : ''}"></i>`).join('')}<input value="${v}" maxlength="7" spellcheck="false"></div></div>`;
+  if (p.t === 'toggle') return `<label class="chk"><input type="checkbox" data-k="${p.k}"${v ? ' checked' : ''}> ${p.label}</label>`;
+  if (p.t === 'text') return `<div class="prm"><span>${p.label}</span><input class="txt" data-k="${p.k}" value="${String(v).replace(/"/g, '&quot;')}" spellcheck="false"></div>`;
+  if (p.t === 'symbol') return `<div class="prm" style="align-items:flex-start"><span>${p.label}</span><div class="syms" data-k="${p.k}">${SYMBOLS.map(c => `<button data-v="${c}" class="${c === v ? 'on' : ''}">${String.fromCharCode(c)}</button>`).join('')}</div></div>`;
+  return '';
+}
+function pick(id, preset) {
+  cur = byId[id] || FX.find(f => f.tab === tab); presetName = preset || null;
+  vals = defaults(cur);
+  if (preset) { const s = saved.find(x => x.id === cur.id && x.name === preset); if (s) Object.assign(vals, s.vals); }
+  lastPick[tab] = cur.id; store.set('pick', lastPick);
+  const f = cur, isEase = f.tab === 'ease';
+  $('detail').innerHTML = `
+    <div class="hd"><h1>${presetName || f.name}</h1>${f.pv === 'spring' || isEase ? '' : ''}<button class="pill" id="save">Save</button><button class="pill" id="replay">Replay ↻</button></div>
+    <div id="saveBox"><input class="txt" id="saveName" placeholder="Preset name" maxlength="40"><button class="pill" id="saveOk">Save</button></div>
+    <div class="desc">${f.desc}</div>
+    <div id="stage"></div>
+    ${f.pv === 'ease' ? `<div class="lbl">Curve</div><div class="prm"><span>cubic-bezier</span><input class="txt" id="bez" spellcheck="false" style="font-family:ui-monospace,Menlo,monospace;font-size:11px"></div>` : ''}
+    ${(f.params || []).length ? '<div class="lbl">Settings</div>' + f.params.map(paramHTML).join('') : ''}
+    ${f.code ? `<div class="lbl" style="display:flex;justify-content:space-between"><span>Live code</span><button class="pill" id="copy" style="text-transform:none;letter-spacing:0">Copy</button></div><pre id="code"></pre>` : ''}`;
+  wire(); drawList(); setHint(); buildStage(); t0 = performance.now();
+}
+function wire() {
+  const d = $('detail');
+  d.querySelectorAll('input[type=range]').forEach(r => r.oninput = () => { const p = cur.params.find(x => x.k === r.dataset.k); vals[p.k] = +r.value; $('v_' + p.k).textContent = fmt(p, r.value); changed(); });
+  d.querySelectorAll('.seg[data-k]').forEach(s => s.querySelectorAll('button').forEach(b => b.onclick = () => { vals[s.dataset.k] = b.dataset.v; s.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); changed(true); }));
+  d.querySelectorAll('.sw').forEach(s => { const inp = s.querySelector('input');
+    s.querySelectorAll('i').forEach(i => i.onclick = () => { vals[s.dataset.k] = i.dataset.c; inp.value = i.dataset.c; s.querySelectorAll('i').forEach(x => x.classList.toggle('on', x === i)); changed(true); });
+    inp.oninput = () => { if (/^#[0-9a-f]{6}$/i.test(inp.value)) { vals[s.dataset.k] = inp.value; s.querySelectorAll('i').forEach(x => x.classList.toggle('on', x.dataset.c.toLowerCase() === inp.value.toLowerCase())); changed(true); } }; });
+  d.querySelectorAll('input[type=checkbox][data-k]').forEach(c => c.onchange = () => { vals[c.dataset.k] = c.checked; changed(true); });
+  d.querySelectorAll('input.txt[data-k]').forEach(c => c.oninput = () => { vals[c.dataset.k] = c.value; changed(); });
+  d.querySelectorAll('.syms').forEach(s => s.querySelectorAll('button').forEach(b => b.onclick = () => { vals[s.dataset.k] = +b.dataset.v; s.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); changed(true); }));
+  $('replay').onclick = () => { t0 = performance.now(); };
+  $('save').onclick = () => { $('saveBox').classList.toggle('on'); $('saveName').value = presetName || (cur.name + ' ' + (saved.filter(s => s.id === cur.id).length + 1)); $('saveName').focus(); $('saveName').select(); };
+  const doSave = () => { const n = $('saveName').value.trim(); if (!n) return; saved = saved.filter(s => !(s.id === cur.id && s.name === n)).concat({ id: cur.id, name: n, vals: JSON.parse(JSON.stringify(vals)) }); store.set('saved', saved); presetName = n; $('saveBox').classList.remove('on'); drawList(); msg('Saved "' + n + '".'); };
+  $('saveOk').onclick = doSave; $('saveName').onkeydown = e => { if (e.key === 'Enter') doSave(); if (e.key === 'Escape') $('saveBox').classList.remove('on'); };
+  if ($('bez')) { $('bez').value = vals.bez.map(v => +v.toFixed(3)).join(', '); $('bez').oninput = () => { const n = $('bez').value.split(/[ ,]+/).filter(Boolean).map(Number); if (n.length === 4 && n.every(isFinite)) { vals.bez = [clamp(n[0], 0, 1), n[1], clamp(n[2], 0, 1), n[3]]; drawGraph(); } }; }
+  if ($('copy')) $('copy').onclick = () => { const txt = $('code').textContent; const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); msg(ok ? 'Code copied.' : 'Select the code and copy it.'); };
+  updateCode();
+}
+function changed(rebuild) { updateCode(); if (rebuild) { buildStage(); } t0 = performance.now(); }
+function updateCode() { if (cur.code && $('code')) $('code').innerHTML = '<span class="cm">// Climax FX: ' + cur.name + '</span>\n' + cur.code(vals).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function setHint() {
+  const f = cur, h = { text: 'Select one or more text layers', trans: f.group === 'Stagger' ? 'Select two or more layers' : 'Select one or more layers', glass: f.id === 'glassobject' ? 'Select one or more layers' : 'Inserts new layers at the comp centre', style: f.id === 'display' ? 'Select text layers' : 'Select one or more layers',
+    expr: 'Select properties, or layers (uses Position)', cursor: 'Places a tap at the playhead', ease: 'Select two or more keyframes' };
+  $('hint').textContent = (f.id === 'drift' || f.id === 'hover') ? 'Select one or more layers (any kind)' : h[f.tab];
+  $('apply').textContent = (f.tab === 'glass' && f.id !== 'glassobject') || f.tab === 'cursor' ? 'Insert' : 'Apply';
+  $('startRow').style.visibility = (f.tab === 'text' && f.group !== 'Ambient loops') || f.tab === 'trans' ? 'visible' : 'hidden';
+}
+
+// ------------------------------------------------------------------ apply
+function payload() {
+  const o = { start }, f = cur;
+  (f.params || []).forEach(p => { let v = vals[p.k]; if (p.t === 'color') v = hex2rgb(v); o[p.k] = v; });
+  if (f.colored || f.id === 'liquidcolor') o.colors = ['c1', 'c2', 'c3', 'c4'].map(k => hex2rgb(vals[k]));
+  if (f.id === 'whippan' || f.id === 'slide' || f.id === 'pixelscan') o.side = vals.side;
+  return o;
+}
+$('apply').onclick = () => {
+  const f = cur; let code;
+  if (f.tab === 'ease') code = f.spring ? `cfx_springEase(${JSON.stringify(f.spring[0])}, ${f.spring[1]}, ${f.spring[2]})` : `cfx_ease(${vals.bez.join(', ')})`;
+  else code = `cfx_apply(${JSON.stringify(f.id)}, ${JSON.stringify(payload())})`;
+  run(code).then(r => { msg(r); poll(); });
+};
+document.querySelectorAll('#startSeg button').forEach(b => { b.classList.toggle('on', b.dataset.v === start); b.onclick = () => { start = b.dataset.v; store.set('start', start); document.querySelectorAll('#startSeg button').forEach(x => x.classList.toggle('on', x === b)); }; });
+
+// ------------------------------------------------------------------ status: selection and what is already on the layer
+function poll() {
+  run('cfx_status()').then(r => {
+    const m = String(r || '').match(/^(-?\d+)\|(.*)$/); if (!m) return;
+    const n = +m[1], list = m[2] ? m[2].split(',') : [];
+    $('dot').classList.toggle('live', inAE && n >= 0);
+    $('conn').textContent = !inAE ? 'Preview mode (not in After Effects)' : n < 0 ? 'Open a comp' : `Connected · ${n} layer${n === 1 ? '' : 's'} selected`;
+    $('chips').innerHTML = list.map(l => `<span class="chip" title="On the first selected layer">${l}<button data-rm="${l}" title="Remove ${l}">×</button></span>`).join('');
+    $('chips').querySelectorAll('button').forEach(b => b.onclick = () => run(`cfx_remove(${JSON.stringify(b.dataset.rm)})`).then(x => { msg(x); poll(); }));
+  });
+}
+if (inAE) setInterval(poll, 1500);
+
+// ------------------------------------------------------------------ live preview
+let draw = () => {};
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+const SAMPLE = 'Climax FX';
+function loopT(len) { const total = len + 1.1, t = ((performance.now() - t0) / 1000) % total; return t - 0.25; }
+function dirT(t, len) { return vals.dir === 'out' ? (len + 0.1) - t : t; }   // Out: count down to the exit
+function buildStage() {
+  const st = $('stage'); st.innerHTML = ''; st.style.background = ''; const f = cur;
+  draw = () => {};
+  if (f.pv === 'text') buildText(st, f);
+  else if (f.pv === 'loop') { const c = el('div', 'card'); st.appendChild(c); draw = () => { const t = (performance.now() - t0) / 1000;
+    if (f.loop === 'drift') { const a = vals.amount * 0.6, w = vals.speed * 2 * Math.PI; c.style.transform = `translate(${-a * Math.sin(t * w)}px,${-a * 0.6 * Math.sin(t * w * 0.73 + 1)}px)`; }
+    else c.style.transform = `translateY(${vals.height * 0.8 * Math.sin(t * vals.speed * 2 * Math.PI)}px) rotate(${vals.tilt * Math.sin(t * vals.speed * Math.PI)}deg)`; }; }
+  else if (f.pv === 'layer') buildLayer(st, f);
+  else if (f.pv === 'stagger') buildStagger(st, f);
+  else if (f.pv === 'carousel') { const row = []; for (let i = 0; i < 6; i++) { const m = el('div', 'mini'); m.style.filter = `hue-rotate(${i * 40}deg)`; st.appendChild(m); row.push(m); }
+    draw = () => { const t = (performance.now() - t0) / 1000, span = 6 * (30 + vals.gap * 0.3); row.forEach((m, i) => { let x = i * (30 + vals.gap * 0.3) + vals.speed * 0.3 * t; x = ((x % span) + span) % span - span / 2; m.style.transform = `translate(${x}px,0)`; m.style.left = 'calc(50% - 15px)'; m.style.top = 'calc(50% - 15px)'; }); }; }
+  else if (f.pv === 'iris' || f.pv === 'pixel' || f.pv === 'halftone') buildReveal(st, f);
+  else if (f.pv === 'glass') buildGlass(st, f);
+  else if (f.pv === 'glassobj') { st.appendChild(el('div', '', '<div style="width:84px;height:84px;border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(140,180,255,.25));box-shadow:inset 0 2px 1px rgba(255,255,255,.8),inset 0 -6px 14px rgba(40,80,160,.35),0 18px 30px rgba(0,0,0,.45)"></div>')); }
+  else if (f.pv === 'style') buildStyle(st, f);
+  else if (f.pv === 'expr') buildExpr(st, f);
+  else if (f.pv === 'tap') buildTap(st, f);
+  else if (f.pv === 'ease' || f.pv === 'spring') buildEase(st, f);
+}
+function tick() { try { draw(); } catch (e) { console.error(e); } requestAnimationFrame(tick); }
+
+// text preview: the same per-unit springs as the expression selectors
+function buildText(st, f) {
+  const box = el('div', 'pv-text'); st.appendChild(box);
+  const sp = f.spec;
+  if (sp.special === 'counter') { draw = () => { const len = vals.dur * 1.3, t = dirT(loopT(len), len), r = clamp(S(t, vals.dur, 1), 0, 1); let s = (vals.from + (vals.to - vals.from) * r).toFixed(vals.decimals); if (vals.commas) { const q = s.split('.'); q[0] = q[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); s = q.join('.'); } box.textContent = vals.prefix + s + vals.suffix; }; return; }
+  if (sp.special === 'prompt') { const words = 'Make me a launch film'.split(' '); draw = () => { const I = vals.interval / 30, t = loopT(words.length * I + 0.6); const k = clamp(Math.floor(t / I) + 1, 0, words.length);
+      const age = t - (k - 1) * I; box.style.fontSize = '20px';
+      box.innerHTML = words.slice(0, k).map((w, i) => `<span style="color:${i === k - 1 && age < I * 3 ? vals.color : '#fff'}">${w}</span>`).join(' ') + ` <span style="color:${vals.color};transform:scale(${vals.symsize / 100});opacity:${Math.floor(t * 2) % 2 ? 0 : 1}">${String.fromCharCode(vals.symbol)}</span>`; }; return; }
+  // split into units
+  const basis = sp.basis || 'chars', text = SAMPLE, units = [];
+  if (basis === 'lines') { const s = el('span', '', text); box.appendChild(s); units.push(s); }
+  else if (basis === 'words') text.split(' ').forEach((w, i) => { if (i) box.appendChild(document.createTextNode(' ')); const s = el('span', '', w); box.appendChild(s); units.push(s); });
+  else for (const ch of text) { if (ch === ' ') { box.appendChild(el('span', '', '&nbsp;')); continue; } const s = el('span', '', ch); box.appendChild(s); units.push(s); }
+  const n = units.length, order = sp.order || 'fwd';
+  const rnd = units.map((_, i) => { let x = Math.sin((i + 1) * 12.9898) * 43758.5453; return x - Math.floor(x); });
+  const kOf = i => order === 'rev' ? n - 1 - i : order === 'center' ? Math.abs(i - (n - 1) / 2) : order === 'random' ? rnd[i] * (n - 1) : i;
+  const P = sp.parts || {}, vk = k => (typeof k === 'string' ? +vals[k] : (k || 0));
+  if (sp.special === 'scramble') { const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&'; draw = () => { const G = vals.stagger, len = n * G + vals.dur, t = dirT(loopT(len), len);
+      units.forEach((u, i) => { const tt = t - i * G; u.style.opacity = t - i * G * 0.5 >= 0 ? 1 : 0; u.textContent = tt < vals.dur ? chars[Math.floor(Math.abs(Math.sin((i + 1) * 7 + Math.floor(performance.now() / 1000 * vals.rate)) * 1000)) % chars.length] : SAMPLE.replace(/ /g, '')[i]; }); }; return; }
+  draw = () => {
+    const G = vals.stagger != null ? vals.stagger : 0, D = vals.dur || 0.6, Z = zOf(vals.bounce), len = (n - 1) * G + D * 1.2;
+    const t = dirT(loopT(len), len);
+    units.forEach((u, i) => {
+      const o = kOf(i) * G, tt = t - o;
+      let a, fa;
+      if (sp.mode === 'step') { a = tt >= 0 ? 0 : 1; fa = a; }
+      else if (sp.mode === 'osc') { a = tt < 0 ? 1 : Math.exp(-vals.decay * tt) * Math.cos(2 * Math.PI * vals.freq * tt); fa = 1 - clamp(S(tt, D * 0.55, 1), 0, 1); }
+      else { a = 1 - S(tt, D, Z); fa = 1 - clamp(S(tt, D * 0.55, 1), 0, 1); }
+      if (sp.special === 'glowreveal') { fa = 1 - clamp(S(tt, D * 0.4, 1), 0, 1); const glow = tt < 0 ? 0 : Math.exp(-tt * 6 / D); u.style.opacity = 1 - fa; u.style.color = mix('#ffffff', vals.color, glow); u.style.textShadow = `0 0 ${12 * glow}px ${vals.color}`; u.style.filter = `blur(${6 * fa}px)`; return; }
+      if (sp.special === 'glideglow') { const glow = tt < 0 ? 1 : Math.exp(-tt * 5 / D); u.style.transform = `translateX(${vals.dist * 0.3 * a}px)`; u.style.filter = `blur(${8 * Math.max(0, a)}px)`; u.style.opacity = 1 - fa; u.style.color = mix('#ffffff', vals.color, glow); u.style.textShadow = `0 0 ${(vals.glow / 100) * 14 * glow}px ${vals.color}`; box.style.transform = vals.zoom ? `scale(${0.9 + 0.1 * S(t, D * 1.6, Z)})` : ''; box.style.background = vals.background ? 'rgba(255,255,255,.12)' : ''; box.style.padding = vals.background ? '6px 16px' : ''; box.style.borderRadius = '99px'; return; }
+      const tr = [];
+      if (P.pos) tr.push(`translate(${vk(P.pos[0]) * 0.35 * a}px,${vk(P.pos[1]) * 0.35 * a}px)`);
+      if (P.scale) { const s = 100 + (vk(P.scale) - 100) * a; tr.push(`scale(${Math.max(0, s) / 100})`); }
+      if (P.rot) tr.push(`rotate(${vk(P.rot) * a}deg)`);
+      if (P.rotX) tr.push(`perspective(200px) rotateX(${vk(P.rotX) * a}deg)`);
+      if (P.skew) tr.push(`skewX(${vk(P.skew) * a}deg)`);
+      u.style.transform = tr.join(' ');
+      u.style.filter = P.blur ? `blur(${vk(P.blur) * 0.5 * Math.max(0, a)}px)` : '';
+      if (P.track) u.style.letterSpacing = (vk(P.track) * Math.max(-1, a) / 1000) + 'em';
+      u.style.opacity = sp.mode === 'step' ? 1 - a : (sp.fade ? 1 - fa : 1);
+    });
+  };
+}
+function mix(a, b, k) { const A = hex2rgb(a), B = hex2rgb(b); k = clamp(k, 0, 1); return `rgb(${A.map((v, i) => Math.round((v + (B[i] - v) * k) * 255)).join(',')})`; }
+function layerXf(c, sp, a, fa, dbl) {
+  const tr = [], side = sp.pos === 'side' ? vals.side : (sp.pos === 1 ? vals.side : sp.pos);
+  if (sp.pos) { const d = vals.dist * 0.22 * a; tr.push(side === 'L' ? `translateX(${-d}px)` : side === 'R' ? `translateX(${d}px)` : side === 'T' ? `translateY(${-d}px)` : `translateY(${d}px)`); }
+  if (sp.scale) tr.push(`scale(${Math.max(0, 1 + (vals.scale0 / 100 - 1) * a)})`);
+  if (sp.rot) tr.push(`rotate(${vals.angle * a}deg)`);
+  c.style.transform = tr.join(' ');
+  c.style.filter = sp.blur ? `blur(${vals.blur * 0.4 * (sp.fade ? fa : 0)}px)` : (dbl ? `blur(${dbl}px)` : '');
+  c.style.opacity = sp.fade ? 1 - fa : 1;
+}
+function buildLayer(st, f) {
+  const c = el('div', 'card'); st.appendChild(c); const sp = f.spec;
+  draw = () => { const D = vals.dur, Z = zOf(vals.bounce), t = dirT(loopT(D * 1.2), D * 1.2); const a = 1 - S(t, D, Z), fa = 1 - clamp(S(t, D * 0.6, 1), 0, 1);
+    const v = Math.abs((1 - S(t, D, Z)) - (1 - S(t - 1 / 30, D, Z))); layerXf(c, sp, a, fa, sp.dblur ? Math.min(14, v * vals.dist * 0.08) : 0); };
+}
+function layoutPos(i, n) { const how = vals.layout, g = vals.gap * 0.25, w = 30; const cols = how === 'grid' ? Math.ceil(Math.sqrt(n)) : n, rows = Math.ceil(n / cols);
+  if (how === 'grid') return [((i % cols) - (cols - 1) / 2) * (w + g), (Math.floor(i / cols) - (rows - 1) / 2) * (w + g)];
+  if (how === 'diagonal') return [(i - (n - 1) / 2) * (w * 0.6 + g), (i - (n - 1) / 2) * (w * 0.35 + g * 0.5)];
+  if (how === 'stack') return [0, (i - (n - 1) / 2) * g * 0.6];
+  if (how === 'row') return [(i - (n - 1) / 2) * (w + g), 0];
+  return [[-70, -30], [0, -34], [70, -26], [-40, 28], [40, 32]][i];
+}
+function buildStagger(st, f) {
+  const n = 5, ms = []; for (let i = 0; i < n; i++) { const w = el('div'); w.style.cssText = 'position:absolute;left:50%;top:50%'; const m = el('div', 'mini'); m.style.cssText += `;position:relative;left:-15px;top:-15px;filter:hue-rotate(${i * 35}deg)`; w.appendChild(m); st.appendChild(w); ms.push([w, m]); }
+  draw = () => { const D = vals.dur, Z = zOf(vals.bounce), len = (n - 1) * vals.interval + D * 1.2, t = dirT(loopT(len), len);
+    const ord = [0, 1, 2, 3, 4]; if (vals.order === 'center') ord.splice(0, 5, 2, 1, 3, 0, 4); else if (vals.order === 'random') ord.splice(0, 5, 3, 0, 4, 1, 2);
+    ms.forEach(([w, m], i) => { const k = ord.indexOf(i), tt = t - k * vals.interval, a = 1 - S(tt, D, Z), fa = 1 - clamp(S(tt, D * (f.spec.fade && !f.spec.pos && !f.spec.scale ? 1 : 0.6), 1), 0, 1); const p = layoutPos(i, n); w.style.transform = `translate(${p[0]}px,${p[1]}px)`; layerXf(m, f.spec, a, fa); }); };
+}
+function buildReveal(st, f) {
+  const c = el('div', 'card'); c.style.width = c.style.height = '92px'; c.style.borderRadius = '20px'; c.style.background = 'linear-gradient(135deg,#ff8a4d,#ff5c8a 45%,#5c9eff)'; st.appendChild(c);
+  let cv; if (f.pv === 'pixel') { cv = el('canvas'); cv.width = cv.height = 92; cv.style.cssText = 'position:absolute;width:92px;height:92px;border-radius:20px;image-rendering:pixelated'; st.appendChild(cv); }
+  draw = () => { const D = vals.dur, t = dirT(loopT(D * 1.2), D * 1.2), r = clamp(S(t, D, 1), 0, 1);
+    if (f.pv === 'iris') { c.style.clipPath = `circle(${r * 75}% at 50% 50%)`; c.style.webkitMaskImage = ''; }
+    else if (f.pv === 'halftone') { const w = clamp(S(t, D * 0.6, 1), 0, 1), dot = Math.max(1, vals.dot * 0.5 * (1 - r)); const edge = vals.side === 'T' ? 'to bottom' : 'to top';
+      c.style.webkitMaskImage = r > 0.995 ? '' : `radial-gradient(circle, #000 ${35 + 65 * r}%, transparent ${45 + 55 * r}%), linear-gradient(${edge}, #000 ${w * 100}%, transparent ${w * 100 + 15}%)`;
+      c.style.webkitMaskSize = r > 0.995 ? '' : `${dot}px ${dot}px, 100% 100%`; c.style.webkitMaskComposite = 'source-in'; c.style.filter = `brightness(${1 + vals.bright * (1 - r)})`; }
+    else { const ctx = cv.getContext('2d'), w = clamp(S(t, D * 0.7, 1), 0, 1), blocks = r > 0.995 ? 92 : Math.max(1, Math.round(92 / Math.max(1, vals.block * 0.4 * Math.pow(1 - r, 1.5))));
+      const off = document.createElement('canvas'); off.width = off.height = blocks; const o = off.getContext('2d'); const g = o.createLinearGradient(0, 0, blocks, blocks); g.addColorStop(0, '#ff8a4d'); g.addColorStop(0.45, '#ff5c8a'); g.addColorStop(1, '#5c9eff'); o.fillStyle = g; o.fillRect(0, 0, blocks, blocks);
+      ctx.clearRect(0, 0, 92, 92); ctx.imageSmoothingEnabled = false; ctx.filter = `hue-rotate(${r < 0.99 ? Math.sin(performance.now() / 80) * vals.hue * (1 - r) : 0}deg)`; ctx.drawImage(off, 0, 0, 92, 92); ctx.filter = 'none';
+      ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = '#000'; const x = vals.side === 'R' ? 92 * (1 - w) : 0; ctx.fillRect(x, 0, 92 * w, 92); ctx.globalCompositeOperation = 'source-over';
+      c.style.opacity = 0; cv.style.transform = `translateX(${r < 0.97 ? Math.sin(performance.now() / 40) * vals.glitch * 0.1 * (1 - r) : 0}px)`; }
+  };
+}
+function bgBlobs(st) { st.style.background = 'radial-gradient(40% 60% at 25% 40%,#ff5c8a 0,transparent 70%),radial-gradient(40% 60% at 75% 60%,#5c9eff 0,transparent 70%),radial-gradient(30% 40% at 55% 20%,#ffcc4d 0,transparent 70%),#14181d'; }
+function buildGlass(st, f) {
+  bgBlobs(st); const g = el('div'); st.appendChild(g);
+  draw = () => { const tint = f.colored ? `linear-gradient(135deg,${vals.c1},${vals.c2} 40%,${vals.c3} 70%,${vals.c4})` : 'linear-gradient(160deg,rgba(255,255,255,.25),rgba(255,255,255,.06))';
+    g.style.cssText = `width:170px;height:100px;border-radius:${vals.round != null ? vals.round * 0.4 : 20}px;backdrop-filter:blur(${vals.frost * 0.5}px) saturate(${1 + vals.refraction / 150}) brightness(${1 + (vals.bright || 0) / 100});-webkit-backdrop-filter:blur(${vals.frost * 0.5}px);background:${tint};${f.colored ? `opacity:1;` : ''}box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.35),0 16px 30px rgba(0,0,0,.35);transform:translateY(${Math.sin((performance.now() - t0) / 900) * 3}px)`;
+    if (f.colored) g.style.background = tint.replace(/#([0-9a-f]{6})/gi, m => m + Math.round(vals.tint / 100 * 160).toString(16).padStart(2, '0')); };
+}
+function buildStyle(st, f) {
+  const s = f.st, box = el('div'); st.appendChild(box);
+  const base = 'width:96px;height:64px;border-radius:16px;background:linear-gradient(135deg,#5a95ff,#2fb9c4);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700';
+  draw = () => { const t = (performance.now() - t0) / 1000;
+    if (s === 'shadow') { st.style.background = '#e9ecef'; box.style.cssText = base + `;box-shadow:0 ${vals.dist * 0.4}px ${vals.soft * 0.5}px rgba(0,0,0,${vals.opacity / 100})`; }
+    else if (s === 'glow') box.style.cssText = base + `;box-shadow:0 0 ${vals.radius * 0.6}px ${vals.radius * 0.1}px rgba(92,158,255,${clamp(vals.intensity / 2, 0, 1)})`;
+    else if (s === 'hairline') box.style.cssText = base + `;background:#1d2228;box-shadow:inset 0 0 0 ${vals.width}px ${vals.color}`;
+    else if (s === 'inner') box.style.cssText = base + `;box-shadow:inset 0 ${vals.size}px ${vals.size * 0.8}px rgba(255,255,255,${vals.strength / 100}),inset 0 -${vals.size}px ${vals.size}px rgba(0,0,0,.2)`;
+    else if (s === 'sweep') { const p = ((t % (vals.dur + 0.8)) / vals.dur) * 160 - 30; box.style.cssText = base + `;background:linear-gradient(115deg,transparent ${p - vals.width * 0.25}%,${vals.color}aa ${p}%,transparent ${p + vals.width * 0.25}%),linear-gradient(135deg,#5a95ff,#2fb9c4)`; box.textContent = ''; }
+    else if (s === 'display') { box.style.cssText = `font:800 38px/1 "SF Pro Display",-apple-system,"Segoe UI",Arial;letter-spacing:${vals.tracking / 1000}em;color:#fff`; box.textContent = 'Display'; }
+    else if (s === 'chrome') { box.style.cssText = 'font:900 44px/1 -apple-system,"Segoe UI",Arial;background:linear-gradient(180deg,#fafafa 0%,#c9ced6 45%,#6b727d 52%,#d9dde3 100%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))'; box.textContent = 'Chrome'; }
+    else if (s === 'liquid') { const a = t * vals.speed * 2; box.style.cssText = `font:900 44px/1 -apple-system,"Segoe UI",Arial;background:radial-gradient(60% 80% at ${50 + 40 * Math.sin(a)}% ${50 + 40 * Math.cos(a * 0.8)}%,${vals.c1},transparent),radial-gradient(60% 80% at ${50 + 40 * Math.sin(a + 2)}% ${50 + 40 * Math.cos(a + 1.5)}%,${vals.c2},transparent),radial-gradient(60% 80% at ${50 + 40 * Math.sin(a + 4)}% 50%,${vals.c3},transparent),${vals.c4};-webkit-background-clip:text;color:transparent`; box.textContent = 'Liquid'; }
+    else if (s === 'streak') { box.style.cssText = 'position:relative;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 18px #fff'; box.innerHTML = `<i style="position:absolute;left:50%;top:50%;width:${vals.length * 0.9}px;height:4px;transform:translate(-50%,-50%);background:${vals.color};filter:blur(3px);opacity:${vals.opacity / 100};border-radius:4px;box-shadow:0 0 12px ${vals.color}"></i>`; }
+  };
+}
+function buildExpr(st, f) {
+  const dots = []; const n = f.id === 'randomseed' ? 3 : 1;
+  for (let i = 0; i < n; i++) { const d = el('div', 'mini'); d.style.left = `calc(50% - 15px)`; d.style.top = `calc(50% - 15px)`; d.style.filter = `hue-rotate(${i * 60}deg)`; st.appendChild(d); dots.push(d); }
+  const noise = (x, s) => Math.sin(x * 1.3 + s) * 0.6 + Math.sin(x * 2.9 + s * 2) * 0.3 + Math.sin(x * 5.1 + s * 3) * 0.1;
+  draw = () => { const t = (performance.now() - t0) / 1000;
+    dots.forEach((d, i) => { let x = 0, y = 0;
+      if (f.id === 'wiggle' || f.id === 'randomseed') { const a = Math.min(60, vals.amount * 0.5), w = vals.freq; x = a * noise(t * w, i * 5 + (vals.seed || 0)); y = a * noise(t * w + 9, i * 7 + 3); x += (i - (n - 1) / 2) * 60; }
+      else if (f.id === 'bounce' || f.id === 'bounceout' || f.id === 'loopout') { const T2 = 1.6, tt = t % (T2 * 2), seg = tt < T2 ? 0 : 1, u = (tt % T2) / 0.8; const from = seg ? 60 : -60, to = seg ? -60 : 60;
+        if (f.id === 'bounce') { const uu = Math.min(1, u); const s = uu >= 1 ? 1 : 1 - Math.exp(-vals.decay * uu) * Math.cos(2 * Math.PI * vals.freq * uu) * (1 - Math.pow(uu, 4)); x = from + (to - from) * s; }
+        else if (f.id === 'bounceout') { const uu = Math.min(1, u), e = uu * uu * (3 - 2 * uu); x = from + (to - from) * e; if (u > 1) { const tw = (u - 1) * 0.8; x = to + (to - from) * 1.2 * (vals.amp / 100) * Math.sin(vals.freq * tw * 2 * Math.PI) / Math.exp(vals.decay * tw); } }
+        else { const uu = Math.min(1, (t % 0.8) / 0.8), e = uu * uu * (3 - 2 * uu), cyc = Math.floor(t / 0.8);
+          x = vals.loop === 'pingpong' ? (cyc % 2 ? 60 - 120 * e : -60 + 120 * e) : vals.loop === 'offset' ? ((-60 + 40 * (cyc % 4) + 40 * e)) : vals.loop === 'continue' ? Math.min(90, -60 + 120 * e + cyc * 20) : -60 + 120 * e; } }
+      else if (f.id === 'sinewave') y = Math.min(55, vals.amp * 0.6) * Math.sin(2 * Math.PI * vals.freq * t);
+      else if (f.id === 'hoverfloat') { const w = 2 * Math.PI * vals.speed * t; x = vals.height * 0.35 * Math.sin(w * 0.7); y = vals.height * Math.sin(w); }
+      else if (f.id === 'throw') { const tt = t % 2.2, k = vals.friction, m = (1 - Math.exp(-k * tt)) / k; x = -90 + vals.vx * 0.08 * m; y = vals.vy * 0.08 * m; }
+      d.style.transform = `translate(${x}px,${y}px)`; }); };
+}
+function buildTap(st, f) {
+  st.appendChild(el('div', '', '<div style="width:150px;height:44px;border-radius:99px;background:#2a3038;display:flex;align-items:center;padding:0 16px;gap:8px"><i style="flex:1;height:6px;border-radius:3px;background:#59626c"></i><i style="width:10px;height:10px;border-radius:50%;background:#59626c"></i></div>'));
+  const cv = el('canvas'); cv.width = 300; cv.height = 300; cv.style.cssText = 'position:absolute;width:150px;height:150px;left:calc(50% + 10px);top:calc(50% - 75px);' + (f.pixel ? 'image-rendering:pixelated' : ''); st.appendChild(cv);
+  draw = () => { const D = vals.dur, t = loopT(D * 2) , ctx = cv.getContext('2d'), sz = vals.size * 0.55;
+    const B = f.pixel ? Math.max(1, Math.round(vals.block * 0.7)) : 1, W = Math.round(300 / B), off = document.createElement('canvas'); off.width = off.height = W; const o = off.getContext('2d');
+    o.translate(W / 2, W / 2); o.scale(1 / B, 1 / B); o.strokeStyle = o.fillStyle = vals.color;
+    (f.pixel ? [0] : [0, 0.12]).forEach(lag => { const r = S(t - lag, D, 1); if (t - lag <= 0) return; const d = sz * (0.15 + 0.85 * r); o.lineWidth = Math.max(0, sz * 0.09 * (1 - r)) * 2; o.beginPath(); o.arc(0, 0, d, 0, Math.PI * 2); o.stroke(); });
+    const a = S(t, D * 0.35, 0.5), b = S(t - D * 0.3, D * 0.5, 1), dd = sz * 0.28 * Math.max(0, a - b); if (dd > 0) { o.beginPath(); o.arc(0, 0, dd, 0, Math.PI * 2); o.fill(); }
+    ctx.clearRect(0, 0, 300, 300); ctx.imageSmoothingEnabled = false; ctx.shadowColor = vals.color; ctx.shadowBlur = 24; ctx.drawImage(off, 0, 0, 300, 300); };
+}
+// easing graph (drag the handles on Custom Curve; editing any curve turns it into your own)
+function buildEase(st, f) {
+  st.style.height = '190px';
+  st.innerHTML = '<svg id="graph" viewBox="-20 -40 280 270"></svg>';
+  drawGraph();
+  if (f.pv === 'ease') {
+    const svg = $('graph'); let drag = -1;
+    const pt = e => { const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal; const ev = e.touches ? e.touches[0] : e; return [((ev.clientX - r.left) / r.width * vb.width + vb.x) / 240, 1 - ((ev.clientY - r.top) / r.height * vb.height + vb.y) / 200]; };
+    svg.addEventListener('mousedown', e => { const [x, y] = pt(e), b = vals.bez; drag = Math.hypot(x - b[0], y - b[1]) < Math.hypot(x - b[2], y - b[3]) ? 0 : 1; move(e); e.preventDefault(); });
+    const move = e => { if (drag < 0) return; const [x, y] = pt(e); vals.bez[drag * 2] = +clamp(x, 0, 1).toFixed(3); vals.bez[drag * 2 + 1] = +clamp(y, -0.6, 1.6).toFixed(3); if ($('bez')) $('bez').value = vals.bez.join(', '); drawGraph(); };
+    window.addEventListener('mousemove', move); window.addEventListener('mouseup', () => { drag = -1; });
+  }
+  draw = () => { const g = $('graph'); if (!g) return; const ball = g.querySelector('#ball'); if (!ball) return; const t = ((performance.now() - t0) / 1000) % 2.2, u = clamp(t / 1.4, 0, 1);
+    const y = f.pv === 'spring' ? springCurve(u) : bezY(vals.bez, u); ball.setAttribute('cx', u * 240); ball.setAttribute('cy', 200 - y * 200); const tr = g.querySelector('#track'); tr.setAttribute('cx', 248 + 0); tr.setAttribute('cy', 200 - y * 200); };
+}
+function springCurve(u) { const [, fr, de] = cur.spring; return u >= 1 ? 1 : 1 - Math.exp(-de * u) * Math.cos(2 * Math.PI * fr * u) * (1 - Math.pow(u, 6)); }
+function bezY(b, x) { let lo = 0, hi = 1, t = x; for (let i = 0; i < 30; i++) { t = (lo + hi) / 2; const bx = 3 * (1 - t) * (1 - t) * t * b[0] + 3 * (1 - t) * t * t * b[2] + t * t * t; if (bx < x) lo = t; else hi = t; } return 3 * (1 - t) * (1 - t) * t * b[1] + 3 * (1 - t) * t * t * b[3] + t * t * t; }
+function drawGraph() {
+  const g = $('graph'); if (!g) return; const f = cur;
+  let d = ''; for (let i = 0; i <= 80; i++) { const u = i / 80, y = f.pv === 'spring' ? springCurve(u) : bezY(vals.bez, u); d += (i ? 'L' : 'M') + (u * 240).toFixed(1) + ' ' + (200 - y * 200).toFixed(1); }
+  const b = vals.bez || [0, 0, 1, 1], hx = v => v * 240, hy = v => 200 - v * 200;
+  g.innerHTML = `<rect x="0" y="0" width="240" height="200" rx="8" fill="#14181d" stroke="#2e353d"/>
+    ${[50, 100, 150].map(v => `<line x1="0" x2="240" y1="${v}" y2="${v}" stroke="#20262d"/><line y1="0" y2="200" x1="${v * 1.2}" x2="${v * 1.2}" stroke="#20262d"/>`).join('')}
+    ${f.pv === 'ease' ? `<line x1="0" y1="200" x2="${hx(b[0])}" y2="${hy(b[1])}" stroke="#3b7bff" stroke-width="1.4"/><line x1="240" y1="0" x2="${hx(b[2])}" y2="${hy(b[3])}" stroke="#2fb9c4" stroke-width="1.4"/>` : ''}
+    <path d="${d}" fill="none" stroke="#eceae4" stroke-width="2.4" stroke-linecap="round"/>
+    ${f.pv === 'ease' ? `<circle cx="${hx(b[0])}" cy="${hy(b[1])}" r="7" fill="#3b7bff" style="cursor:grab"/><circle cx="${hx(b[2])}" cy="${hy(b[3])}" r="7" fill="#2fb9c4" style="cursor:grab"/>` : ''}
+    <circle id="ball" r="4" fill="#5c9eff"/><circle id="track" r="6" fill="#eceae4"/><line x1="248" x2="248" y1="0" y2="200" stroke="#2e353d" stroke-width="2"/>`;
+}
+
+// ------------------------------------------------------------------ go
+drawTabs(); pick(lastPick[tab] || FX.find(f => f.tab === tab).id); requestAnimationFrame(tick); poll();
+if (!inAE) msg('Preview mode: effects run inside After Effects.');
+window.__cfx = { FX, pick, vals: () => vals, setTab: k => { tab = k; drawTabs(); drawList(); pick(FX.find(f => f.tab === k).id); } };
+})();
+</script>
+</body></html>
