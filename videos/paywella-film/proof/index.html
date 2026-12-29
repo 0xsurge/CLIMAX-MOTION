@@ -1,0 +1,300 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>PayWella proof</title>
+<style>
+@font-face{font-family:U;font-weight:500;src:url(../assets/Urbanist-0.ttf)}
+@font-face{font-family:U;font-weight:700;src:url(../assets/Urbanist-1.ttf)}
+@font-face{font-family:A;font-weight:400;src:url(../assets/Arimo-0.ttf)}
+@font-face{font-family:A;font-weight:700;src:url(../assets/Arimo-1.ttf)}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#151a15}
+#room{position:absolute;inset:0}
+#cam{position:absolute;left:0;top:0;transform-origin:0 0}
+.abs{position:absolute;left:0;top:0;transform-origin:0 0}
+.scr{position:absolute;border-radius:30px;background:#c9cec9;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.scr .bar{position:absolute;left:26px;right:26px;height:22px;border-radius:11px;background:#b3b9b4}
+.scr .lab{position:absolute;left:26px;top:70px;font:700 34px A;color:#5d655f}
+#phone{width:460px;height:992px}
+#shell{position:absolute;inset:0;border-radius:58px;overflow:hidden}
+#ui{position:absolute;inset:0;font-family:A;color:#0F0000}
+.b{position:absolute;border-radius:14px;font-size:15.5px;line-height:1.25;padding:12px 14px 22px}
+.time{position:absolute;right:12px;bottom:6px;font-size:9.5px;color:#556}
+.cap{position:absolute;left:0;top:0;font-family:U;font-weight:500;color:#F4F5EF;white-space:nowrap}
+.cap span{display:inline-block;margin-right:.26em}
+#bub{position:absolute;left:0;top:0}
+</style></head>
+<body>
+<div id="room"></div>
+<div id="cam">
+  <img id="bisi" class="abs" src="../assets/bisi_phone.png">
+  <div id="pile" class="abs"></div>
+  <div id="bub"><svg id="tail" class="abs" width="80" height="80" viewBox="0 0 80 80" style="overflow:visible"><path d="M8 0 L0 70 L60 18 Z" id="tailp"/></svg><div id="body" class="abs" style="overflow:hidden"><div id="lobes" class="abs"></div><div id="dots" class="abs"></div></div></div>
+  <div id="phone" class="abs">
+    <div id="shell">
+      <div id="ui">
+        <!-- status + header -->
+        <div class="abs" style="width:460px;height:172px;background:#F9F8F3"></div>
+        <div class="abs" style="left:38px;top:18px;font:700 17px A">23:59</div>
+        <div class="abs" style="left:170px;top:14px;width:120px;height:34px;border-radius:17px;background:#0F0000"></div>
+        <div class="abs" style="left:390px;top:20px;width:40px;height:16px;border-radius:5px;background:#0F0000;color:#fff;font:700 10px/16px A;text-align:center">100</div>
+        <div class="abs" style="left:22px;top:98px;font:400 26px A">‹</div>
+        <div class="abs" style="left:46px;top:90px;width:52px;height:52px;border-radius:26px;background:#41AE5B"></div>
+        <img id="avmark" class="abs" src="../assets/mark.svg" style="left:59px;top:103px;width:26px;filter:brightness(1.05)">
+        <div class="abs" style="left:110px;top:94px;font:700 22px A">PayWella</div>
+        <div class="abs" style="left:110px;top:122px;font:400 10px A;color:#333">Your money, in your world</div>
+        <div class="abs" style="left:430px;top:96px;font:700 22px A">⋮</div>
+        <div class="abs" style="top:172px;width:460px;height:820px;background:#F1ECE2"></div>
+        <div class="abs" style="top:198px;width:460px;text-align:center;font:400 15px A;letter-spacing:.04em">TODAY</div>
+        <div id="sent" class="b" style="left:173px;top:250px;width:224px;background:#F9FCAD"><span id="senttxt">Send N5,000 to Ada, please</span><div class="time">9:33AM ✓</div></div>
+        <div id="reply" class="b" style="left:37px;top:344px;width:331px;background:#FBF9F2">Of course. Here are the details to check.<div class="time">9:33AM ✓</div></div>
+        <div id="card" class="abs" style="left:37px;top:440px;width:359px;height:350px;border-radius:14px;background:#41AE5B;overflow:hidden;color:#fff">
+          <div id="c0" class="abs" style="left:24px;top:22px;font:700 15px A">↗ Review transfer</div>
+          <div id="c1" class="abs" style="left:0;top:58px;width:359px;height:1px;background:rgba(255,255,255,.35)"></div>
+          <div id="c2" class="abs" style="left:22px;top:74px"><div style="position:absolute;width:42px;height:42px;border-radius:10px;background:#fff"><div style="position:absolute;left:9px;top:9px;width:24px;height:24px;border-radius:12px;border:4px solid #1fbfa0;box-sizing:border-box"></div></div><div style="position:absolute;left:54px;top:2px;font:700 15px A;white-space:nowrap">Ada Maosu</div><div style="position:absolute;left:54px;top:22px;font:400 14px A;white-space:nowrap">Opay Bank · 2027/9:33AM</div></div>
+          <div id="c3" class="abs" style="left:22px;top:140px;width:315px;font:400 14.5px A">Amount<b id="amt" style="position:absolute;right:0">N5,000.00</b></div>
+          <div id="c4" class="abs" style="left:22px;top:166px;width:315px;font:400 14.5px A">Transfer fee<b style="position:absolute;right:0">N10.00</b></div>
+          <div id="c5" class="abs" style="left:0;top:200px;width:359px;height:1px;background:rgba(255,255,255,.35)"></div>
+          <div id="c6" class="abs" style="left:22px;top:222px;width:315px;font:400 14.5px A">Total debt<b id="tot" style="position:absolute;right:0;top:-5px;font:700 21px A;color:#F9FCAD">N5,010.00</b></div>
+          <div id="btn" class="abs" style="left:22px;top:262px;width:315px;height:50px;border-radius:25px;background:#053B00;border:2px solid #0a2a06;box-sizing:border-box;color:#fff;font:700 18px/46px A;text-align:center"><span id="btnA">Approve privately</span><span id="btnB" style="position:absolute;left:0;right:0">✓ Sent to Ada</span></div>
+          <div id="glint" class="abs" style="left:-200px;top:0;width:160px;height:350px;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(249,252,173,.55),rgba(255,255,255,0))"></div>
+        </div>
+        <!-- message bar -->
+        <div class="abs" style="top:888px;width:460px;height:104px;background:#FCF8F4"></div>
+        <div class="abs" style="left:24px;top:900px;font:400 30px A;color:#333">+</div>
+        <div id="field" class="abs" style="left:64px;top:902px;width:318px;height:40px;border-radius:20px;border:1.5px solid #0F0000;box-sizing:border-box;font:400 17px/37px A;padding-left:16px;white-space:nowrap;overflow:hidden"><span id="ph" style="color:#333">Message</span><span id="typed"></span><span id="caret" style="display:inline-block;width:9px;height:20px;background:#41AE5B;vertical-align:-4px;margin-left:1px"></span></div>
+        <div id="sendb" class="abs" style="left:392px;top:899px;width:46px;height:46px;border-radius:23px;background:#41AE5B"><img src="../assets/mark.svg" style="position:absolute;left:12px;top:11px;width:22px"></div>
+        <div id="flytxt" class="abs" style="font:400 15.5px A;white-space:nowrap">Send N5,000 to Ada, please</div>
+        <div class="abs" style="left:160px;top:970px;width:140px;height:5px;border-radius:3px;background:#0F0000"></div>
+        <!-- receipt notification (deck slide 07) -->
+        <div id="note" class="abs" style="left:18px;top:56px;width:424px;height:78px;border-radius:20px;background:rgba(252,250,244,.97);box-shadow:0 12px 30px rgba(0,0,0,.18)">
+          <div style="position:absolute;left:14px;top:15px;width:48px;height:48px;border-radius:12px;background:#053B00"><img src="../assets/mark.svg" style="position:absolute;left:12px;top:11px;width:24px"></div>
+          <div style="position:absolute;left:74px;top:16px;font:700 15px A">Paywella</div>
+          <div style="position:absolute;left:74px;top:38px;font:400 13.5px A;color:#222">Here are the details to your receipt, check now.</div>
+        </div>
+      </div>
+    </div>
+    <div id="bezel" class="abs" style="width:460px;height:992px;border-radius:58px;box-sizing:border-box;border:0 solid #0b0d0b"></div>
+  </div>
+  <div id="bead" class="abs" style="width:18px;height:18px;border-radius:9px;background:#F9FCAD;box-shadow:0 0 18px 6px rgba(249,252,173,.7)"></div>
+  <div id="halo" class="abs"></div>
+  <div id="thumb" class="abs" style="width:64px;height:64px;border-radius:32px;background:rgba(244,245,239,.92);border:3px solid #0F0000;box-sizing:border-box"></div>
+  </div>
+<div id="calm" class="abs" style="width:1100px;height:1080px;background:linear-gradient(90deg,rgba(10,14,10,.78),rgba(10,14,10,0))"></div>
+<div id="caps"></div>
+<script src="motion.js"></script>
+<script>
+const { spring, track, swapAlpha, clamp, lerp, mulberry32 } = Motion;
+const camMove = (t, tc, tau) => t < tc ? 0.5 * Math.exp((t - tc) / tau) : 1 - 0.5 * Math.exp(-(t - tc) / tau);
+const camTrack = (t, keys) => keys.slice(1).reduce((v, k, i) => v + (k.v - keys[i].v) * camMove(t, k.t, k.tau), keys[0].v);
+const $ = id => document.getElementById(id);
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mixc = (a, b, u) => `rgb(${hex(a).map((x, i) => Math.round(lerp(x, hex(b)[i], clamp(u)))).join(',')})`;
+const tr = (el, x, y, s = 1, extra = '') => el.style.transform = `translate(${x}px,${y}px) scale(${s})${extra}`;
+
+// ---------- world layout ----------
+// the illustration: its phone screen (650..917, 313..900) centred on world (0,0)
+const SCR = { x: 650, y: 313, w: 267, h: 587 }, SC = { x: 783.5, y: 606.5 };
+const PH = { x: 330, y: 0 }; // phone centre in world after the morph
+// ---------- the pile of bank screens (plain, unbranded) ----------
+const pileLabels = ['Log in', 'Menu', 'Transfers', 'Select account', 'Enter PIN', 'Loading', 'Loading'];
+pileLabels.forEach((l, i) => {
+  const d = document.createElement('div'); d.className = 'scr'; d.style.width = SCR.w + 'px'; d.style.height = SCR.h + 'px';
+  d.innerHTML = `<div class="lab">${l}</div>` + [0, 1, 2, 3].map(k => `<div class="bar" style="top:${150 + k * 62}px;right:${26 + (k % 2) * 60}px"></div>`).join('') +
+    (i >= 5 ? `<svg style="position:absolute;left:83px;top:330px" width="100" height="100"><circle cx="50" cy="50" r="34" fill="none" stroke="#9aa19c" stroke-width="10"/><circle class="arc" cx="50" cy="50" r="34" fill="none" stroke="#5d655f" stroke-width="10" stroke-linecap="round" stroke-dasharray="60 400" transform="rotate(-90 50 50)"/></svg>` : '');
+  $('pile').appendChild(d);
+});
+const piles = [...$('pile').children];
+// ---------- captions (word timings from the voice) ----------
+const CAPS = [
+  { w: [['Session', .62], ['expired.', .95]], x: 140, y: 480, size: 104, wt: 700, out: 2.2 },
+  { w: [['Your', 2.4], ['money', 2.6], ["shouldn't", 2.86], ['need', 3.2], ['a', 3.4], ['manual.', 3.5]], x: 0, y: 830, size: 60, out: 4.4, centre: true },
+  { w: [['You', 4.74], ['already', 4.86], ['know', 5.12], ['how', 5.42], ['to', 5.68], ['send', 5.8], ['a', 6.0], ['message.', 6.1]], x: 0, y: 830, size: 60, out: 6.95, centre: true },
+  { w: [['So', 7.32], ['just', 7.52], ['say', 7.68], ['it.', 7.92]], x: 140, y: 490, size: 88, wt: 700, out: 9.45 },
+  { w: [['PayWella', 10.0], ['checks', 10.56], ['it', 10.78], ['with', 10.98], ['you.', 11.14]], x: 140, y: 500, size: 64, out: 12.55 },
+  { w: [['You', 12.9], ['approve', 13.08], ['it.', 13.38], ['Privately.', 13.66]], x: 140, y: 500, size: 64, out: 99 },
+];
+CAPS.forEach((c, i) => {
+  const d = document.createElement('div'); d.className = 'cap'; d.style.fontSize = c.size + 'px'; d.style.fontWeight = c.wt || 500; d.style.letterSpacing = '-0.02em';
+  d.innerHTML = c.w.map(([w]) => `<span>${w}</span>`).join(''); $('caps').appendChild(d); c.el = d; c.spans = [...d.children];
+});
+// ---------- the bubble's dots ----------
+$('dots').innerHTML = [0, 1, 2].map(i => `<div class="abs" style="width:40px;height:40px;border-radius:20px;background:#163016;left:${0}px"></div>`).join('');
+const dots = [...$('dots').children];
+// ---------- the pixel halo cells around Approve ----------
+const HC = 26, halo = [], rnd = mulberry32(7);
+for (let ring = 1; ring <= 3; ring++) for (let gx = -ring; gx <= 12 + ring; gx++) for (let gy = -ring; gy <= 2 + ring; gy++) {
+  if (gx > -ring && gx < 12 + ring && gy > -ring && gy < 2 + ring) continue;
+  const c = document.createElement('div'); c.className = 'abs'; c.style.width = c.style.height = (HC - 3) + 'px'; c.style.background = '#F9FCAD'; c.style.borderRadius = '3px';
+  $('halo').appendChild(c); halo.push({ c, gx, gy, ring, drop: rnd() });
+}
+
+window.__ready = false;
+document.fonts.ready.then(() => Promise.all([...document.images].map(im => im.decode().catch(() => 0)))).then(() => { window.seek(0); window.__ready = true; });
+
+window.seek = t => {
+  // ---------------- camera (camMove keys) ----------------
+  const cx = camTrack(t, [{ v: -60 }, { t: 2.9, v: 0, tau: 0.25 }, { t: 7.05, v: 70, tau: 0.16 }, { t: 7.9, v: PH.x - 40, tau: 0.22 }, { t: 9.45, v: 40, tau: 0.2 }, { t: 12.4, v: 60, tau: 0.25 }, { t: 14.6, v: 40, tau: 0.4 }]);
+  const cy = camTrack(t, [{ v: -150 }, { t: 2.9, v: 0, tau: 0.25 }, { t: 7.9, v: 380, tau: 0.22 }, { t: 9.45, v: 0, tau: 0.2 }, { t: 11.2, v: 110, tau: 0.3 }, { t: 14.6, v: 20, tau: 0.4 }]);
+  const zk = camTrack(t, [{ v: 0.98 }, { t: 2.9, v: 1.9, tau: 0.22 }, { t: 5.0, v: 1.75, tau: 0.5 }, { t: 7.05, v: 0.98, tau: 0.16 }, { t: 7.9, v: 1.75, tau: 0.22 }, { t: 9.45, v: 0.98, tau: 0.2 }, { t: 11.2, v: 1.22, tau: 0.3 }, { t: 14.6, v: 1.0, tau: 0.4 }]);
+  const punch = 1 + 0.08 * Math.max(0, 1 - Math.abs(t - 3.2) / 0.07) + 0.06 * Math.max(0, 1 - Math.abs(t - 13.95) / 0.07);
+  const z = zk * punch * (1 + 0.006 * t);
+  const swx = 12 * Math.sin(t * 2 * Math.PI / 5.6), swy = 7 * Math.sin(t * 2 * Math.PI / 7.1 + 1);
+  $('cam').style.transform = `translate(960px,540px) scale(${z}) translate(${-(cx + swx)}px,${-(cy + swy)}px)`;
+
+  // ---------------- room (tint per chapter, flood flash on approve) ----------------
+  const g = spring(t - 3.6, "heavy"); // green arrives with the bubble
+  const flash = t > 13.95 ? Math.max(0, 1 - (t - 13.95) / 0.17) * (t - 13.95 < 0.034 ? 1 : 1) : 0;
+  const c0 = mixc('#1a1f1a', '#06320c', g), c1 = mixc('#0e120e', '#021a05', g);
+  $('calm').style.opacity = 1 - spring(t - 2.6, 'default') + spring(t - 7.2, 'default') * 0.6;
+  $('room').style.background = `radial-gradient(120% 90% at ${(50 + 9 * Math.sin(t * 0.9)).toFixed(2)}% ${(60 + 6 * Math.cos(t * 0.7)).toFixed(2)}%, ${flash ? mixc(c0.replace(/rgb\((\d+),(\d+),(\d+)\)/, (m, a, b, c) => '#' + [a, b, c].map(v => (+v).toString(16).padStart(2, '0')).join('')), '#1f8a3c', flash) : c0}, ${c1})`;
+
+  // ---------------- 1. her shop + the pile of screens (0 - 3.6) ----------------
+  const recede = spring(t - 2.5, 'default');
+  const bs = 1 - 0.1 * recede;
+  $('bisi').style.transform = `translate(${-SC.x * bs}px,${-SC.y * bs}px) scale(${bs})`;
+  $('bisi').style.filter = `saturate(${(0.3 * (1 - recede)).toFixed(3)}) brightness(${(0.55 - 0.45 * recede).toFixed(3)}) blur(${(10 * recede).toFixed(1)}px)`;
+  $('bisi').style.opacity = 1 - spring(t - 2.55, 'default');
+  piles.forEach((p, i) => {
+    const tin = -0.6 + i * 0.16; // already stacking when the film opens
+    const u = spring(t - tin, 'snappy');
+    const col = spring(t - (2.45 + (piles.length - 1 - i) * 0.05), 'default'); // collapse, top screen first
+    const ox = (i * 46) * (1 - col), oy = (-i * 40) * (1 - col) + 60 * (1 - u);
+    const s = (0.6 + 0.4 * u) * (1 - (1 - 22 / SCR.w) * col);
+    p.style.borderRadius = (30 + 110 * col) + 'px';
+    p.style.transform = `translate(${-SCR.w / 2 + ox}px,${-SCR.h / 2 + oy}px) scale(${s})`;
+    p.style.transformOrigin = '50% 50%';
+    p.style.opacity = u > 0.02 ? (t > 3.15 ? 0 : 1) : 0;
+    p.style.background = mixc('#c9cec9', '#41AE5B', col);
+    const arc = p.querySelector('.arc'); if (arc) arc.setAttribute('transform', `rotate(${-90 + 300 * Math.min(t, 1.1) + 20 * Math.sin(t * 9)} 50 50)`); // the loader stalls at "expired"
+  });
+  $('pile').style.transform = 'translate(0,0)';
+
+  // ---------------- 2. the dot becomes the bubble (3.6 - 7.0) ----------------
+  const dotOn = t > 3.15;
+  const bIn = spring(t - 4.4, 'snappy');           // dot -> bubble
+  const mo = spring(t - 6.95, 'default');            // bubble -> phone screen
+  const beat = 1 + 0.35 * Math.pow(Math.max(0, Math.sin((t - 3.2) * 2 * Math.PI * 1.6)), 3) * (1 - bIn);
+  let bw = lerp(22 * beat, 300, bIn), bh = lerp(22 * beat, 172, bIn);
+  bw = lerp(bw, 460, mo); bh = lerp(bh, 992, mo);
+  const br = lerp(bh / 2, 58, mo);
+  const bxw = lerp(0, PH.x, mo), byw = 0;
+  const B = $('body');
+  B.style.width = bw + 'px'; B.style.height = bh + 'px'; B.style.borderRadius = br + 'px';
+  tr($('bub'), bxw - bw / 2, byw - bh / 2);
+  $('bub').style.visibility = dotOn && mo < 0.999 ? 'visible' : 'hidden';
+  // four-lobe living light inside the bubble, turning in surges (rune-labs 1.1, 1.2)
+  const ang = 200 * (t - 4.5) + 14 * Math.sin(2 * Math.PI * (t - 4.5) / 0.8);
+  const L = $('lobes'); L.style.left = (-bw * 0.4) + 'px'; L.style.top = (-bh * 0.4) + 'px'; L.style.width = (bw * 1.8) + 'px'; L.style.height = (bh * 1.8) + 'px';
+  L.style.filter = `blur(${Math.max(6, bh * 0.1)}px)`;
+  L.style.background = `conic-gradient(from ${ang}deg, #6fd08a, #2e9a4c 25%, #6fd08a 50%, #2e9a4c 75%, #6fd08a)`;
+  L.style.opacity = 1 - mo;
+  B.style.background = mixc('#41AE5B', '#F1ECE2', mo);
+  $('tailp').setAttribute('fill', '#3fa85a');
+  const tailS = bIn * (1 - spring(t - 6.95, 'snappy'));
+  tr($('tail'), -bw / 2 + bw * 0.16, bh / 2 - 26, tailS * 1.0);
+  $('tail').style.left = (bw / 2) + 'px'; $('tail').style.top = (bh / 2) + 'px';
+  // typing dots
+  dots.forEach((d, i) => {
+    const wave = Math.pow(Math.max(0, Math.sin((t - 4.9) * 2 * Math.PI * 1.4 - i * 0.9)), 2);
+    const s = bIn * (1 - mo * 3 > 0 ? 1 - mo * 3 : 0);
+    tr(d, bw / 2 - 20 + (i - 1) * 62 * bIn, bh / 2 - 20 - 14 * wave * (t > 4.9), Math.max(s, 0.0001));
+  });
+
+  // ---------------- 3. the phone (7.0 - 16) ----------------
+  const PX = PH.x - 230, PY = -496;
+  const land = spring(t - 7.0, 'default');
+  tr($('phone'), PX, PY);
+  $('phone').style.visibility = mo > 0.999 ? 'visible' : 'hidden';
+  $('bezel').style.borderWidth = (12 * spring(t - 7.25, 'snappy')) + 'px';
+  $('ui').style.opacity = swapAlpha(t, 7.05, 99, 0.2);
+  $('ui').style.transform = `translate(0,${16 * (1 - spring(t - 7.05, 'default'))}px)`;
+  // typing "Send N5,000 to Ada, please" at 2 frames per character (rune-labs 3.1)
+  const msg = 'Send N5,000 to Ada, please';
+  const n = clamp(Math.floor((t - 7.6) * 15), 0, msg.length);
+  const sentT = 9.25;
+  $('typed').textContent = t < sentT ? msg.slice(0, n) : '';
+  $('ph').style.display = n > 0 || t >= sentT ? 'none' : 'inline';
+  $('caret').style.opacity = t < 7.45 ? 0 : (n < msg.length ? 1 : (Math.floor(t * 2) % 2 ? 0.15 : 1));
+  $('caret').style.width = n < msg.length ? '9px' : '2px';
+  // send press: click bloom (the one glow, motivated by the press)
+  const press = 9.12, pr = t - press;
+  const bloom = pr > 0 ? Math.max(0, 1 - pr / 0.33) : 0;
+  $('sendb').style.boxShadow = `0 0 ${36 * bloom}px ${14 * bloom}px rgba(111,208,138,${0.9 * bloom})`;
+  $('sendb').style.transform = `scale(${1 - 0.14 * Math.max(0, 1 - Math.abs(pr) / 0.08)})`;
+  // the typed text flies from the field into the sent bubble (carrier)
+  const fly = spring(t - sentT, 'default');
+  const fx = lerp(80, 187, fly), fy = lerp(911, 262, fly);
+  tr($('flytxt'), fx, fy);
+  $('flytxt').style.visibility = t >= sentT && fly < 0.98 ? 'visible' : 'hidden';
+  $('flytxt').style.fontSize = lerp(17, 15.5, fly) + 'px';
+  const sg = spring(t - (sentT + 0.12), 'snappy');
+  $('sent').style.opacity = t > sentT + 0.1 ? 1 : 0;
+  $('sent').style.transform = `scale(${0.2 + 0.8 * sg})`; $('sent').style.transformOrigin = '100% 100%';
+  $('senttxt').style.opacity = fly > 0.98 ? 1 : 0;
+  // a bead of light carries the message to PayWella's reply (rune-labs 1.5)
+  const bu = clamp(camMove(t, 10.05, 0.08)), bOn = t > 9.75 && t < 10.4;
+  const bx = PX + lerp(380, 60, bu) + 40 * Math.sin(bu * Math.PI), by = PY + lerp(330, 380, bu) - 30 * Math.sin(bu * Math.PI);
+  tr($('bead'), bx - 9, by - 9, bOn ? 1 : 0.0001);
+  const rp = spring(t - 10.3, 'snappy');
+  $('reply').style.opacity = t > 10.28 ? 1 : 0;
+  $('reply').style.transform = `scale(${0.15 + 0.85 * rp})`; $('reply').style.transformOrigin = '0 100%';
+  $('reply').style.boxShadow = `0 0 0 ${3 * Math.max(0, 1 - (t - 10.3) / 0.33) * (t > 10.3)}px rgba(249,252,173,.9)`;
+  // the review card grows from a chip (T9), rows arrive label-first (RL4)
+  const cg = spring(t - 10.85, 'default');
+  const cw = lerp(150, 359, cg), ch = lerp(40, 350, cg);
+  const card = $('card'); card.style.width = cw + 'px'; card.style.height = ch + 'px'; card.style.opacity = t > 10.83 ? 1 : 0;
+  ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'btn'].forEach((id, i) => {
+    const tt = 11.05 + i * 0.1, u = spring(t - tt, 'snappy');
+    const e = $(id); e.style.opacity = swapAlpha(t, tt, 99, 0.1); e.style.transform = `translate(0,${10 * (1 - u)}px)`;
+  });
+  // counters roll up on twos (rune-labs 3.4)
+  const tw = Math.floor(t * 15) / 15;
+  const fmt = v => 'N' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  $('amt').textContent = fmt(5000 * clamp(spring(tw - 11.35, 'heavy')));
+  $('tot').textContent = fmt(5010 * clamp(spring(tw - 11.65, 'heavy')));
+  // gold glint runs along the landed card (motivated: it lands)
+  $('glint').style.transform = `translate(${track(t, [{ v: 0 }, { t: 11.9, v: 760, spring: 'heavy' }])}px,0)`;
+  // pixel halo steps out around Approve (RL1), on twos
+  const hb = { x: PX + 37 + 22, y: PY + 440 + 262 }; // button top-left in world
+  const ht = Math.floor((t - 13.1) * 15) / 15, hOut = t > 14.05;
+  halo.forEach(h => {
+    const on = !hOut && ht > (h.ring - 1) * 0.07 + h.drop * 0.08 && h.drop > 0.18 * h.ring;
+    h.c.style.opacity = on ? 0.9 - 0.25 * h.ring : 0;
+    tr(h.c, hb.x + h.gx * HC + 2, hb.y + h.gy * HC + (h.gy > 0 ? -2 : 2) + 1);
+  });
+  // a thumb comes in and presses Approve
+  const thIn = spring(t - 13.25, 'default'), thOut = spring(t - 14.35, 'default');
+  const pp = 13.95, pr2 = t - pp;
+  const tx = hb.x + 230 + 260 * (1 - thIn) + 240 * thOut, ty = hb.y + 8 + 220 * (1 - thIn) + 200 * thOut;
+  tr($('thumb'), tx, ty, 1 - 0.16 * Math.max(0, 1 - Math.abs(pr2) / 0.09));
+  $('thumb').style.opacity = t > 13.2 && thOut < 0.95 ? 1 : 0;
+  const bl2 = pr2 > 0 ? Math.max(0, 1 - pr2 / 0.33) : 0;
+  $('btn').style.boxShadow = `0 0 ${40 * bl2}px ${16 * bl2}px rgba(249,252,173,${0.85 * bl2})`;
+  const done = spring(t - 14.0, 'snappy');
+  $('btn').style.background = mixc('#053B00', '#F9FCAD', done);
+  $('btn').style.color = mixc('#ffffff', '#053B00', done);
+  $('btnA').style.opacity = 1 - swapAlpha(t, 13.98, 99, 0.06); $('btnA').style.display = done > 0.5 ? 'none' : 'inline';
+  $('btnB').style.opacity = swapAlpha(t, 14.02, 99, 0.14); $('btnB').style.transform = `translate(0,${8 * (1 - done)}px)`;
+  // the receipt arrives as the deck's notification (slide 07)
+  const nt = spring(t - 14.45, 'default');
+  $('note').style.transform = `translate(0,${-150 * (1 - nt)}px)`; $('note').style.opacity = t > 14.4 ? 1 : 0;
+
+  // ---------------- captions: word by word from blur, leave upward ----------------
+  CAPS.forEach(c => {
+    const out = spring(t - c.out, 'snappy');
+    const vis = t > c.w[0][1] - 0.05 && out < 0.99;
+    c.el.style.visibility = vis ? 'visible' : 'hidden';
+    if (!vis) return;
+    let x = c.x, y = c.y;
+    if (c.centre) { x = 960 - c.el.offsetWidth / 2; }
+    tr(c.el, x, y - 50 * out + 4 * Math.sin(t * 1.8));
+    c.el.style.opacity = 1 - out;
+    c.el.style.filter = `blur(${(8 * out).toFixed(1)}px)`;
+    c.spans.forEach((s, i) => {
+      const u = spring(t - c.w[i][1], 'snappy');
+      s.style.opacity = t < c.w[i][1] ? 0 : swapAlpha(t, c.w[i][1], 99, 0.12);
+      s.style.transform = `translate(0,${22 * (1 - u)}px)`;
+      s.style.filter = `blur(${(7 * (1 - u)).toFixed(1)}px)`;
+      s.style.color = (c.w[i][0] === 'PayWella' || c.w[i][0] === 'Privately.') ? '#F9FCAD' : '';
+    });
+  });
+};
+</script></body></html>
