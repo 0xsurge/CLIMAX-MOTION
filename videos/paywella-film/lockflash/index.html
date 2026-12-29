@@ -42,7 +42,7 @@ window.seek = t => {
   stage.style.transform = `scale(${push + land})`;
   // the glow: light the logo itself (masked to the mark and wordmark), bloom on landing, then breathe
   const u = t - tf, on = u >= 0;
-  const bloom = on ? (1 - Math.exp(-u / 0.18)) * (0.55 + 0.45 * Math.exp(-u / 0.6)) : 0;
+  const bloom = on ? (1 - Math.exp(-u / 0.1)) * (0.6 + 0.4 * Math.exp(-u / 0.35)) : 0;
   const breathe = on ? 0.1 * Math.sin(2 * Math.PI * u / 2.4) * (1 - Math.exp(-u / 0.8)) : 0;
   const g = Math.max(0, bloom + breathe);
   glow.style.filter = `blur(${(14 + 20 * g).toFixed(1)}px) brightness(1.4)`;
@@ -51,7 +51,7 @@ window.seek = t => {
   glow2.style.opacity = (0.8 * g).toFixed(3);
   // a soft light pass travels along the logo once it has landed, and again later
   const band = p => { const x = -400 + 2700 * Math.min(1, Math.max(0, p)); return `linear-gradient(105deg, transparent ${x - 170}px, #000 ${x}px, transparent ${x + 170}px)`; };
-  const p1 = (u - 0.3) / 0.9, p2 = (u - 2.0) / 1.1;
+  const p1 = (u - 0.12) / 0.6, p2 = -1;
   const live = on && ((p1 > 0 && p1 < 1) || (p2 > 0 && p2 < 1));
   sweep.style.visibility = live ? 'visible' : 'hidden';
   sweep.style.webkitMaskImage = band(p1 > 0 && p1 < 1 ? p1 : p2);
