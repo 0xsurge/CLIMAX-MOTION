@@ -1,0 +1,166 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>PayWella motion test</title>
+<style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0c150c}
+#view{position:absolute;inset:0;overflow:hidden}
+#cam{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.el{position:absolute;left:0;top:0;transform-origin:0 0}
+.pool{position:absolute;border-radius:50%}
+svg{overflow:visible;display:block}
+</style></head>
+<body><div id="view"><div id="cam">
+  <!-- grounds: far larger than any view, soft, no edges -->
+  <div class="pool" id="g0" style="width:5200px;height:3600px;left:-2600px;top:-1800px;background:radial-gradient(closest-side,#1d311b,#132112 55%,rgba(12,21,12,0) 100%)"></div>
+  <div class="pool" id="g1" style="width:4200px;height:3200px;left:-400px;top:-1600px;background:radial-gradient(closest-side,rgba(40,90,38,.55),rgba(12,21,12,0))"></div>
+  <div class="pool" id="pool" style="width:1300px;height:520px;left:-650px;top:120px;background:radial-gradient(closest-side,rgba(249,252,173,.10),rgba(249,252,173,0))"></div>
+  <img class="el" id="illus" src="assets/illus_phone.png" style="width:1560px;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,transparent 100%)">
+  <div class="el" id="shade" style="width:1500px;height:1500px;border-radius:50%;background:radial-gradient(closest-side,rgba(10,18,10,.86),rgba(10,18,10,0))"></div>
+  <div class="el" id="gbw"></div>
+  <div class="el" id="bub2"></div>
+  <div class="el" id="bub"></div>
+  <div class="el" id="lock"></div>
+</div></div>
+<script src="motion.js"></script>
+<script>
+const { spring, track, swapAlpha, clamp, lerp } = Motion;
+const camMove = (t, tc, tau) => t < tc ? 0.5 * Math.exp((t - tc) / tau) : 1 - 0.5 * Math.exp(-(t - tc) / tau);
+const camTrack = (t, keys) => keys.slice(1).reduce((v, k, i) => v + (k.v - keys[i].v) * camMove(t, k.t, k.tau), keys[0].v);
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const GOLD = [249, 252, 173], GREEN = [80, 187, 109];
+const mix = (a, b, u) => `rgb(${a.map((x, i) => Math.round(lerp(x, b[i], u))).join(',')})`;
+
+// split one outlined-text path into glyph groups (counters join the glyph they sit inside) or into lines
+function subpaths(d) { return d.split(/(?=M)/).filter(s => s.trim()); }
+function bboxOf(svg, d) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); svg.appendChild(p); const b = p.getBBox(); p.remove(); return b; }
+function groupBy(svg, d, axis) {
+  const parts = subpaths(d).map(s => ({ d: s, b: bboxOf(svg, s) }));
+  const lo = p => axis === 'x' ? p.b.x : p.b.y, hi = p => axis === 'x' ? p.b.x + p.b.width : p.b.y + p.b.height;
+  parts.sort((a, b) => lo(a) - lo(b));
+  const groups = [];
+  for (const p of parts) { const g = groups[groups.length - 1]; if (g && lo(p) < g.hi - 2) { g.d += p.d; g.hi = Math.max(g.hi, hi(p)); } else groups.push({ d: p.d, lo: lo(p), hi: hi(p) }); }
+  return groups;
+}
+const load = f => fetch('assets/' + f).then(r => r.text()).then(s => new DOMParser().parseFromString(s, 'image/svg+xml').documentElement);
+
+let L = {};
+(async () => {
+  const [lock, bub, gbw] = await Promise.all([load('lockup.svg'), load('bubble.svg'), load('gbw.svg')]);
+  // lockup: mark body, mark bar, PayWella, tagline (identified by size, not order)
+  const host = document.createElementNS(NS, 'svg'); host.setAttribute('viewBox', '0 0 1090 443'); host.setAttribute('width', 1090); host.setAttribute('height', 443);
+  $('lock').appendChild(host);
+  const ps = [...lock.querySelectorAll('path')].map(p => ({ d: p.getAttribute('d'), b: bboxOf(host, p.getAttribute('d')) }));
+  ps.sort((a, b) => a.b.x - b.b.x || b.b.height - a.b.height);
+  const markParts = ps.filter(p => p.b.x < 440), textParts = ps.filter(p => p.b.x >= 440).sort((a, b) => a.b.y - b.b.y);
+  markParts.sort((a, b) => b.b.height - a.b.height);
+  const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || host).appendChild(e); return e; };
+  const defs = mk('defs', {});
+  L.markG = mk('g', {}); L.markBody = mk('path', { d: markParts[0].d, fill: '#F9FCAD' }, L.markG);
+  L.barG = mk('g', {}, L.markG); mk('path', { d: markParts[1].d, fill: '#F9FCAD' }, L.barG);
+  // light sweep clipped to the mark body
+  const cp = mk('clipPath', { id: 'markclip' }, defs); mk('path', { d: markParts[0].d }, cp);
+  const lg = mk('linearGradient', { id: 'sweep', x1: 0, x2: 1, y1: 0, y2: 0.35 }, defs);
+  [['0', 0], ['.45', 0], ['.5', .9], ['.55', 0], ['1', 0]].forEach(([o, a]) => mk('stop', { offset: o, 'stop-color': '#ffffff', 'stop-opacity': a }, lg));
+  L.sweep = mk('rect', { x: -900, y: -60, width: 900, height: 600, fill: 'url(#sweep)', 'clip-path': 'url(#markclip)' }, L.markG);
+  L.mb = markParts[0].b;
+  L.letters = groupBy(host, textParts[0].d, 'x').map(g => { const e = mk('g', {}); mk('path', { d: g.d, fill: '#F9FCAD' }, e); return e; });
+  const tc = mk('clipPath', { id: 'tagclip' }, defs); const tb = textParts[1].b; mk('rect', { x: tb.x - 20, y: tb.y - 6, width: tb.width + 40, height: tb.height + 14 }, tc);
+  const tw = mk('g', { 'clip-path': 'url(#tagclip)' }); L.tag = mk('path', { d: textParts[1].d, fill: '#F9FCAD' }, tw);
+  L.lockW = 1090; L.lockH = 443;
+  // bubbles (drop Figma's shadow filter; paint our own soft shadow)
+  for (const id of ['bub', 'bub2']) {
+    const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 484 358'); s.setAttribute('width', 484); s.setAttribute('height', 358);
+    const body = mk('path', { d: bub.querySelector('path').getAttribute('d'), fill: '#50BB6D' }, s);
+    const dots = [...bub.querySelectorAll('circle')].map(c => mk('circle', { cx: c.getAttribute('cx'), cy: c.getAttribute('cy'), r: c.getAttribute('r'), fill: '#1d281c' }, s)).sort((a, b) => a.getAttribute('cx') - b.getAttribute('cx'));
+    $(id).appendChild(s); L[id] = { body, dots, cx0: dots.map(d => +d.getAttribute('cx')) };
+  }
+  // GOOD / BETTER / WELLA as three lines
+  const gs = document.createElementNS(NS, 'svg'); gs.setAttribute('viewBox', '0 0 503 394'); gs.setAttribute('width', 503); gs.setAttribute('height', 394); $('gbw').appendChild(gs);
+  L.lines = groupBy(gs, gbw.querySelector('path').getAttribute('d'), 'y').map(g => { const e = document.createElementNS(NS, 'g'); const p = document.createElementNS(NS, 'path'); p.setAttribute('d', g.d); p.setAttribute('fill', '#F9FCAD'); e.appendChild(p); gs.appendChild(e); return e; });
+  await new Promise(r => { const im = $('illus'); im.complete ? r() : im.onload = r; });
+  window.seek(0); window.__ready = true;
+})();
+
+// place an element so local point (ax, ay) sits at world (x, y), scaled s
+const place = (el, x, y, s, ax, ay, extra = '') => { el.style.transform = `translate(${x}px,${y}px) scale(${s}) translate(${-ax}px,${-ay}px)${extra}`; };
+const GX = 1720; // world x of the GOOD BETTER WELLA place
+
+window.seek = t => {
+  // camera: exponential moves (camera-style), slow push, sway that returns to centre and calms at the lockup
+  const cx = camTrack(t, [{ v: 0 }, { t: 3.08, v: GX, tau: 0.11 }, { t: 5.95, v: 0, tau: 0.12 }]);
+  const zk = camTrack(t, [{ v: 1.30 }, { t: 0.9, v: 1.02, tau: 0.42 }, { t: 3.08, v: 0.93, tau: 0.11 }, { t: 3.8, v: 1.0, tau: 0.5 }, { t: 5.95, v: 0.94, tau: 0.12 }, { t: 6.7, v: 1.0, tau: 0.45 }]);
+  const z = zk * (1 + 0.009 * t);
+  const calm = 1 - 0.8 * camMove(t, 7.2, 0.5);
+  const sx = calm * (16 * Math.sin(t * 2 * Math.PI / 5.2)), sy = calm * (9 * Math.sin(t * 2 * Math.PI / 6.8 + 0.9));
+  $('cam').style.transform = `translate(${960}px,${540}px) scale(${z}) translate(${-(cx + sx)}px,${-sy}px)`;
+
+  const LS = 0.94; // lockup scale in world
+  // ---- beat 1: the chat bubble types (0 - 2.3)
+  const B = L.bub;
+  const bIn = spring(t - 0.12, 'snappy');
+  const shrink = spring(t - 2.0, 'default');
+  const bs = (bIn * (1 - 0.38 * shrink)) * 1.9;
+  const merge = spring(t - 1.78, 'snappy');
+  B.dots.forEach((d, i) => {
+    const wave = t < 1.78 ? Math.pow(Math.max(0, Math.sin((t - 0.35) * 2 * Math.PI * 1.4 - i * 0.9)), 2) : 0;
+    const settle = t < 0.35 ? 0 : 1;
+    d.setAttribute('cy', 174 - 16 * wave * settle * (1 - merge));
+    d.setAttribute('cx', lerp(B.cx0[i], B.cx0[1], merge));
+    d.setAttribute('r', 21.3 * (1 + 0.25 * merge * (i === 1)));
+  });
+  B.body.setAttribute('fill', mix(GREEN, GOLD, shrink));
+  const swapT = 2.26;
+  $('bub').style.visibility = t < swapT ? 'visible' : 'hidden';
+  const bob = 4 * Math.sin(t * 2.1);
+  place($('bub'), 0, -6 + bob, Math.max(bs, 0.0001), 242, 176, '');
+
+  // ---- beat 2: bubble becomes the mark (swap at matched size), mark sends its bar (2.26 - 3.4)
+  const mScale0 = 1.9 * 0.62 * (284 / (L.mb.width || 420)); // same width as the shrunk bubble body
+  const mGrow = spring(t - swapT, 'heavy');
+  const punch = 1 + 0.06 * Math.max(0, 1 - Math.abs(t - swapT - 0.07) / 0.07); // 4-frame punch on the morph
+  const markS = t < swapT ? 0 : lerp(mScale0 / LS, 1.5, mGrow) * lerp(1, 1 / 1.5, spring(t - 6.18, 'default')) * punch;
+  const markOff = track(t, [{ v: 0 }, { t: 6.22, v: 1, spring: 'default' }]); // mark slides from centre into the lockup
+  const mcx = L.mb.x + L.mb.width / 2, mcy = L.mb.y + L.mb.height / 2;
+  const offX = lerp(545 - mcx, 0, markOff);
+  L.markG.setAttribute('transform', `translate(${offX + mcx},${mcy}) scale(${markS}) translate(${-mcx},${-mcy})`);
+  // the bar fires right with the camera, then comes home from the left as the camera returns
+  let barX = t < 5.9 ? 3800 * spring(t - 2.92, 'snappy') : -2000 * (1 - spring(t - 5.98, 'default'));
+  L.barG.setAttribute('transform', `translate(${barX},0)`);
+  // light pass along the mark once it is home (motivated: it lands)
+  const sw = track(t, [{ v: -900 }, { t: 7.15, v: 1100, spring: 'heavy' }]);
+  L.sweep.setAttribute('x', sw - 450);
+  L.sweep.style.opacity = t > 7.1 ? 1 - spring(t - 7.9, 'heavy') : 0;
+  // wordmark letters rise in, one by one
+  L.letters.forEach((g, i) => {
+    const tt = 6.36 + i * 0.045, u = spring(t - tt, 'default');
+    const a = swapAlpha(t, tt, 99, 0.14);
+    g.setAttribute('transform', `translate(0,${70 * (1 - u)})`);
+    g.style.opacity = a; g.style.filter = `blur(${(9 * (1 - u)).toFixed(2)}px)`;
+  });
+  const tu = spring(t - 6.95, 'default');
+  L.tag.setAttribute('transform', `translate(0,${60 * (1 - tu)})`);
+  const lfloat = 3 * Math.sin(t * 1.7) * camMove(t, 7, 0.4);
+  place($('lock'), 0, lfloat, LS, 545, 221.5);
+  $('pool').style.opacity = 0.4 + 0.6 * spring(t - 6.3, 'heavy');
+
+  // ---- beat 3: GOOD / BETTER / WELLA with the deck's illustration developing behind (3.1 - 6.1)
+  const fp = spring(t - 3.05, 'heavy');
+  const ill = $('illus');
+  place(ill, GX + 470 - 0.06 * (cx - GX), 30, 0.98 * (1.07 - 0.07 * fp), 1206, 678);
+  ill.style.filter = `blur(${(22 * (1 - fp)).toFixed(2)}px) brightness(${(0.35 + 0.65 * fp).toFixed(3)}) saturate(${(0.5 + 0.5 * fp).toFixed(3)})`;
+  place($('shade'), GX - 430, 0, 1, 750, 750);
+  L.lines.forEach((g, i) => {
+    const tt = 3.22 + i * 0.36, u = spring(t - tt, 'snappy'), out = spring(t - (5.62 + i * 0.06), 'default');
+    const s = 1 + 0.55 * (1 - u);
+    g.style.opacity = swapAlpha(t, tt - 0.01, 99, 0.08) * (1 - out);
+    g.style.filter = `blur(${(14 * (1 - u) + 10 * out).toFixed(2)}px)`;
+    g.setAttribute('transform', `translate(251,${66 + i * 131}) scale(${s}) translate(-251,${-(66 + i * 131)}) translate(0,${-90 * out})`);
+  });
+  const gf = 4 * Math.sin(t * 1.9 + 1);
+  place($('gbw'), GX - 470, gf, 1.42, 251, 197);
+  // a reply bubble pops beside the phone (the opening bubble, answered)
+  const B2 = L.bub2, b2 = spring(t - 4.55, 'snappy') * (1 - spring(t - 5.6, 'snappy'));
+  B2.dots.forEach((d, i) => d.setAttribute('cy', 174 - 16 * Math.pow(Math.max(0, Math.sin((t - 4.6) * 2 * Math.PI * 1.4 - i * 0.9)), 2)));
+  place($('bub2'), GX + 700, -260 + 5 * Math.sin(t * 2.4), Math.max(0.0001, 0.42 * b2), 100, 254);
+};
+</script></body></html>
