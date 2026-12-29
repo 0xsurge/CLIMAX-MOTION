@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>PayWella logo lock flash</title>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:absolute;inset:0;transform-origin:960px 540px}
+#stage img{position:absolute;left:0;top:0;width:1920px;height:1080px;visibility:hidden}</style></head>
+<body><div id="stage"></div>
+<script>
+// Every shot is pre-aligned: the PayWella mark sits at (960,540), upright, 240 px wide.
+const ORDER = 'p_appicon v_1_2117 p_hat_pin v_1_10009 p_billboard v_36_797 p_tote1 v_1_2121 p_keychain v_1_9991 p_letterhead v_1_10301 p_hoarding v_1_380 p_street v_1_2176 p_badge v_1_9997 p_bizcard v_39_8277 p_flag v_1_10293 p_tumbler v_1_2129 p_chat_avatar v_36_811 p_tote2 v_1_9980 v_1_2107 v_39_9111 v_1_10395 v_1_9986 v_1_371 v_1_2168 v_1_2113'.split(' ');
+const FINAL = 'v_41_9211', FPS = 30;
+// shot lengths in frames: the cut accelerates 5 -> 4 -> 3 -> 2, then the lockup holds
+const lens = ORDER.map((_, i) => i < 6 ? 5 : i < 14 ? 4 : i < 24 ? 3 : 2);
+const starts = []; lens.reduce((a, l, i) => (starts[i] = a, a + l), 0);
+const finalStart = starts[starts.length - 1] + lens[lens.length - 1];
+const stage = document.getElementById('stage');
+const imgs = [...ORDER, FINAL].map(n => { const im = new Image(); im.src = '../assets/lock/' + n + '.jpg'; stage.appendChild(im); return im; });
+window.__ready = false;
+Promise.all(imgs.map(im => im.decode())).then(() => { window.seek(0); window.__ready = true; });
+const camMove = (t, tc, tau) => t < tc ? 0.5 * Math.exp((t - tc) / tau) : 1 - 0.5 * Math.exp(-(t - tc) / tau);
+let shown = -1;
+window.seek = t => {
+  const f = Math.floor(t * FPS + 1e-6);
+  let k = imgs.length - 1;
+  if (f < finalStart) { k = 0; while (k + 1 < ORDER.length && f >= starts[k + 1]) k++; }
+  if (k !== shown) { if (shown >= 0) imgs[shown].style.visibility = 'hidden'; imgs[k].style.visibility = 'visible'; shown = k; }
+  // one continuous push around the locked mark, plus a small punch that settles as the lockup lands
+  const tf = finalStart / FPS;
+  const push = 1 + 0.10 * (t / 6) + 0.05 * camMove(t, tf - 0.4, 0.35);
+  const land = t >= tf ? 0.06 * Math.exp(-(t - tf) / 0.12) : 0;
+  stage.style.transform = `scale(${push + land})`;
+};
+</script></body></html>
