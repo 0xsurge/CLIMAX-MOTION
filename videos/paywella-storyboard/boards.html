@@ -1,0 +1,133 @@
+<!doctype html><html><head><meta charset="utf-8"><title>PayWella storyboards</title>
+<style>
+@font-face{font-family:I;font-weight:500;src:url(../paywella-film/assets/Inter-0.ttf)}
+@font-face{font-family:I;font-weight:700;src:url(../paywella-film/assets/Inter-1.ttf)}
+@font-face{font-family:I;font-weight:800;src:url(../paywella-film/assets/Inter-2.ttf)}
+@font-face{font-family:H;font-weight:500;src:url(../paywella-film/assets/Caveat-0.ttf)}
+@font-face{font-family:H;font-weight:700;src:url(../paywella-film/assets/Caveat-1.ttf)}
+html,body{margin:0;background:#121512;font-family:I;color:#F4F5EF}
+.sheet{position:relative;width:2280px;padding:70px 80px 90px;box-sizing:border-box;background:radial-gradient(120% 80% at 50% 0%,#1d241d,#101310)}
+.sheet h1{margin:0;font:800 64px I;letter-spacing:-.03em}
+.sheet h1 span{color:#F9FCAD}
+.sheet .sub{font:500 26px/1.4 I;color:#b9c2b8;margin:14px 0 50px;max-width:1900px}
+.row{display:flex;gap:52px;margin-bottom:56px}
+.beat{width:380px}
+.f{position:relative;width:380px;height:676px;border-radius:26px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.lab{margin-top:18px}
+.lab .t{font:700 22px I;color:#F9FCAD}
+.lab .vo{font:700 24px/1.3 I;margin-top:6px}
+.lab .see{font:500 19px/1.4 I;color:#aab4a9;margin-top:8px}
+.lab .mv{font:500 18px/1.35 I;color:#7fd39a;margin-top:8px}
+.abs{position:absolute}
+.cap{position:absolute;left:0;right:0;text-align:center;font:800 31px/1.12 I;letter-spacing:-.02em;padding:0 30px}
+.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* paper */
+.paper{position:absolute;inset:-20px;background:#f3ecd9;background-image:repeating-linear-gradient(180deg,transparent 0 46px,#9fb6d6 46px 48px);}
+.paper:after{content:"";position:absolute;top:0;bottom:0;left:84px;width:3px;background:#d98b8b}
+.ink{position:absolute;font:700 40px H;color:#1f3d8a}
+/* chat */
+.wa{position:absolute;inset:0;background:#F1ECE2}
+.wah{position:absolute;left:0;right:0;top:0;height:92px;background:#F9F8F3;display:flex;align-items:center;gap:12px;padding:30px 16px 0;box-sizing:border-box}
+.av{width:44px;height:44px;border-radius:22px;background:#41AE5B;display:grid;place-items:center}
+.av img{width:24px}
+.wah b{font:700 19px I;color:#0F0000;display:block}.wah i{font:500 12px I;color:#555;font-style:normal}
+.bub{position:absolute;border-radius:14px;padding:12px 14px 20px;font:500 17px/1.3 I;color:#0F0000;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.bub .tm{position:absolute;right:10px;bottom:4px;font:500 10px I;color:#667}
+.me{background:#F9FCAD;right:16px}.them{background:#FBF9F2;left:16px}
+.tick{color:#2a9df4;font-weight:800}
+.card{position:absolute;left:16px;right:16px;border-radius:16px;background:#41AE5B;color:#fff;padding:16px;font:500 15px/1.6 I}
+.card b{font-weight:700}
+.pin{display:flex;gap:18px;justify-content:center}
+.pin i{width:26px;height:26px;border-radius:13px;border:3px solid #053B00;box-sizing:border-box}
+.pin i.on{background:#053B00}
+.wave{display:flex;align-items:center;gap:4px}
+.wave i{width:6px;border-radius:3px;background:#053B00}
+</style></head><body>
+<div id="out"></div>
+<script>
+const A='../paywella-film/assets/', T='../paywella-test/assets/';
+const paperLines=(rows,opts={})=>`<div class="paper"></div>`+rows.map((r,i)=>`<div class="ink" style="left:${110}px;top:${70+i*48}px;${opts.blur?`filter:blur(${opts.blur*(0.6+((i*7)%5)/5)}px);opacity:${opts.op||1}`:''}">${r}</div>`).join('');
+const days=['Mon','Tue','Wed','Thu','Fri','Sat','Mon','Tue','Wed','Thu','Fri','Sat','Mon'];
+const ticks=n=>days.slice(0,n).map(d=>`${d} &nbsp;₦1,000 &nbsp;✓`);
+const header=`<div class="wah"><span style="font:400 26px I;color:#333">‹</span><div class="av"><img src="${A}mark.svg"></div><div><b>PayWella</b><i>Money you can talk to</i></div></div>`;
+const waveBars=(n,h=40,c='#053B00')=>`<div class="wave">${Array.from({length:n},(_,i)=>`<i style="height:${8+Math.abs(Math.sin(i*1.7)*h)+((i*13)%9)}px;background:${c}"></i>`).join('')}</div>`;
+const lamp=(x,y,r,c='255,196,110',a=.9)=>`<div class="abs" style="inset:0;background:radial-gradient(${r}px ${r}px at ${x}px ${y}px,rgba(${c},${a}),rgba(${c},0))"></div>`;
+const caption=(txt,top,col='#053B00',size=31)=>`<div class="cap" style="top:${top}px;color:${col};font-size:${size}px">${txt}</div>`;
+const lockup=(bg,fg)=>`<div class="abs" style="inset:0;background:${bg}"></div><img class="abs" src="${A}lockup.svg" style="left:50px;top:270px;width:280px;filter:${fg}">`;
+
+const STYLES=[
+{id:'A',name:'The Tick',lens:'object lens · the pick',sub:'The collector\'s pen tick in the Ajo notebook becomes WhatsApp\'s double tick. A tick in pen can fade. This one stays. Problem in tactile macro (paper, ink, rain); the answer in crisp WhatsApp-native UI; the tick folds into the PayWella mark.',
+beats:[
+['0.0–3.0','"Every evening, you save."','Macro: the collector\'s pen ticks ₦1,000 in her Ajo notebook.','slow push into the tick',
+ paperLines(ticks(1)).replace('✓','<span style="font-size:58px">✓</span>')+`<div class="abs" style="left:-40px;top:300px;width:460px;height:420px;background:radial-gradient(closest-side,rgba(0,0,0,.18),transparent)"></div>`+caption('Every evening,<br>you save.',470,'#1d2a1d')],
+['3.0–6.0','"And every evening… a tick in a notebook."','Ticks fill the page, day after day; pages flip.','camera rides down the page',
+ paperLines(ticks(12))+'<div class="abs" style="left:0;right:0;bottom:0;height:230px;background:linear-gradient(rgba(243,236,217,0),#f3ecd9 45%)"></div>'+caption('A tick in<br>a notebook.',560,'#1d2a1d')],
+['6.0–9.0','"But paper forgets."','One raindrop lands. Every tick bleeds and runs.','macro hold; the splash carries the cut',
+ paperLines(ticks(12),{blur:3.5,op:.75})+`<div class="abs" style="left:150px;top:220px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(160,190,230,.35) 45%,rgba(40,70,140,.25) 70%,transparent 72%)"></div>`+[0,1,2,3,4].map(i=>`<div class="abs" style="left:${130+i*45}px;top:${300+i*20}px;width:8px;height:${120+i*30}px;border-radius:4px;background:linear-gradient(#2a4aa0,rgba(42,74,160,0))"></div>`).join('')+'<div class="abs" style="left:0;right:0;bottom:0;height:230px;background:linear-gradient(rgba(243,236,217,0),#f3ecd9 45%)"></div>'+caption('But paper<br>forgets.',560,'#1d2a1d')],
+['9.0–12.0','"You\'ve saved every day. Can you prove it?"','Her face, half-lit, over the smudged page. The guilt beat.','pull out to her',
+ `<img class="cover" src="${A}bisi_phone.png" style="object-position:72% 20%;filter:saturate(.35) brightness(.55)">`+`<div class="abs" style="inset:0;background:linear-gradient(transparent 40%,rgba(10,14,10,.85))"></div>`+caption('You\'ve saved<br>every day.<br><span style="color:#F9FCAD">Can you prove it?</span>',430,'#F4F5EF',34)],
+['12.0–14.5','"Now your tick lives in WhatsApp."','A drop of ink falls off the page and lands as a green double tick ✓✓.','the drop is the carrier; dive into the phone',
+ `<div class="wa"></div>`+header+`<div class="abs" style="left:176px;top:120px;width:22px;height:30px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#2a4aa0"></div><div class="abs" style="left:186px;top:150px;width:2px;height:60px;background:linear-gradient(#2a4aa0,transparent)"></div>`+`<div class="bub me" style="top:250px;font-size:20px">Saved ₦1,000<div class="tm">7:02 PM <span class="tick">✓✓</span></div></div>`+`<div class="abs" style="left:150px;top:350px;font:800 120px I;color:#41AE5B;letter-spacing:-14px">✓✓</div>`+caption('Now your tick<br>lives in WhatsApp.',520)],
+['14.5–18.0','"Just say it. In your language."','Voice note: "Abeg, save ₦1,000 for me." The language swaps: English · Pidgin · Yorùbá · Igbo · Hausa.','the waveform grows across the screen',
+ `<div class="wa"></div>`+header+`<div class="bub me" style="top:150px;width:250px;padding:14px"><div style="display:flex;align-items:center;gap:10px"><span style="font:800 20px I;color:#053B00">▶</span>${waveBars(22,22)}</div><div class="tm">7:02 PM <span class="tick">✓✓</span></div></div>`+`<div class="bub me" style="top:240px;font-size:15px;color:#444">"Abeg, save ₦1,000 for me."</div>`+caption('Just say it.',400)+`<div class="cap" style="top:450px;font:700 22px/1.7 I;color:#2e6b3a">English · Pidgin · <b style="color:#053B00">Yorùbá</b><br>Igbo · Hausa</div>`],
+['18.0–21.0','"Check it. Then approve with your PIN."','The review card; four PIN dots fill under her thumb. Only her PIN moves money.','macro on the PIN dots',
+ `<div class="wa"></div>`+header+`<div class="card" style="top:120px"><b>↗ Review saving</b><br>To: My Ajo wallet<br>Amount <b style="float:right">₦1,000.00</b><br>Fee <b style="float:right">₦0.00</b></div>`+`<div class="abs" style="left:16px;right:16px;top:330px;height:170px;border-radius:16px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.08)"><div style="text-align:center;font:700 18px I;color:#053B00;margin:26px 0 22px">Enter your 4-digit PIN</div><div class="pin"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>`+caption('Approve with<br>your PIN.',540)],
+['21.0–25.0','"Every naira, recorded. In your own wallet."','Receipts stack into a column of double ticks; her balance counts up.','pull out to show the column',
+ `<div class="abs" style="inset:0;background:#F4F5EF"></div>`+[0,1,2,3,4,5].map(i=>`<div class="bub me" style="top:${40+i*62}px;right:${60}px;opacity:${1-i*0.12};font-size:15px">Saved ₦1,000 <span class="tick">✓✓</span></div>`).join('')+`<div class="cap" style="top:430px;font:800 58px I;color:#053B00">₦42,000</div><div class="cap" style="top:500px;font:500 17px I;color:#41785a">example balance</div>`+caption('Every naira,<br>recorded.',555)],
+['25.0–27.5','"Same Ajo. Same collector. Now with proof."','The trusted collector still runs her Ajo; her phone holds the receipt. Each saver saves for herself.','match cut on the tick',
+ `<img class="cover" src="${A}x_36_772.png" style="object-position:40% 30%">`+`<div class="abs" style="inset:0;background:linear-gradient(transparent 45%,rgba(5,59,0,.9))"></div>`+caption('Same Ajo.<br>Same collector.<br><span style="color:#F9FCAD">Now with proof.</span>',455,'#F4F5EF')],
+['27.5–30.0','"PayWella. Money you can talk to."','The double tick folds into the PayWella mark; the wordmark; "Say hi on WhatsApp".','logo lands centred, floats',
+ lockup('radial-gradient(90% 60% at 50% 45%,#0a4a06,#053B00)','none')+caption('Money you can talk to.',420,'#F9FCAD',26)+`<div class="abs" style="left:70px;right:70px;top:500px;height:52px;border-radius:26px;background:#F9FCAD;color:#053B00;font:800 18px/52px I;text-align:center">Say hi on WhatsApp</div><div class="cap" style="top:570px;font:600 16px I;color:#cfe3c6">paywella.app</div>`]
+]},
+{id:'B',name:'In the Dark',lens:'light and colour lens',sub:'Saved cash disappears into the dark: you can\'t see it or count it. PayWella turns the light on, and every naira lands in the light. The same fall is shown twice, into darkness and then into light. Darks stay lifted for dim, low-cost screens.',
+beats:[
+['0.0–3.0','"₦1,000. Every evening."','Lamp light at her stall; her hand drops a folded note into a dark tin.','push in, the note falls',
+ `<div class="abs" style="inset:0;background:#10131c"></div>`+lamp(190,170,300)+`<div class="abs" style="left:110px;top:360px;width:160px;height:200px;border-radius:14px;background:linear-gradient(#2a2e36,#0b0d12);box-shadow:inset 0 10px 20px rgba(0,0,0,.6)"></div><div class="abs" style="left:150px;top:250px;width:80px;height:44px;background:#c9b48a;border-radius:4px;transform:rotate(-14deg)"></div>`+caption('₦1,000.<br>Every evening.',90,'#ffe9c4')],
+['3.0–6.0','"Day 12. Day 63. Day 140."','Notes keep falling into black; a day counter rolls in the dark.','the camera falls with the notes',
+ `<div class="abs" style="inset:0;background:#0d1017"></div>`+[0,1,2].map(i=>`<div class="abs" style="left:${90+i*70}px;top:${150+i*110}px;width:70px;height:38px;background:rgba(201,180,138,${.7-i*.22});border-radius:4px;transform:rotate(${-20+i*25}deg)"></div>`).join('')+`<div class="cap" style="top:430px;font:800 74px I;color:#3a3f4c">Day 140</div>`],
+['6.0–9.0','"Where does it go?"','Inside the tin: nothing but dark and faint edges.','slow drift in the dark',
+ `<div class="abs" style="inset:0;background:radial-gradient(70% 50% at 50% 40%,#1a1e28,#07080c)"></div>`+caption('Where does<br>it go?',290,'#8b93a6',40)],
+['9.0–12.0','"You can\'t see it. You can\'t count it."','Her face, lit only by the lamp, worried.','rack focus from the tin to her',
+ `<img class="cover" src="${A}bisi_phone.png" style="object-position:75% 18%;filter:saturate(.4) brightness(.35) sepia(.4)">`+lamp(300,120,260,'255,190,110',.35)+caption('You can\'t see it.<br>You can\'t count it.',470,'#ffe9c4')],
+['12.0–14.5','"Turn the light on."','Her phone wakes: green light floods her face and the stall.','the phone\'s light changes the room',
+ `<img class="cover" src="${A}bisi_phone.png" style="object-position:48% 30%;filter:saturate(.8) brightness(.75)">`+lamp(190,360,330,'80,187,109',.55)+caption('Turn the<br>light on.',500,'#F9FCAD',40)],
+['14.5–18.0','"Talk to your money, on WhatsApp."','Voice note "Abeg, save ₦1,000 for me" drawn as a line of light.','dive into the phone',
+ `<div class="abs" style="inset:0;background:radial-gradient(80% 60% at 50% 45%,#0e3a14,#06140a)"></div><div class="abs" style="left:30px;top:250px;filter:drop-shadow(0 0 12px #8be39f)">${waveBars(30,60,'#bff2c8')}</div>`+caption('Talk to your money,<br>on WhatsApp.',450,'#F4F5EF')],
+['18.0–21.0','"It checks with you. Only your PIN moves it."','The review card; four PIN dots light one by one.','macro, a glow on the press',
+ `<div class="abs" style="inset:0;background:#081a0c"></div><div class="abs" style="left:30px;right:30px;top:180px;height:180px;border-radius:18px;background:rgba(65,174,91,.18);border:1px solid rgba(191,242,200,.25)"><div style="text-align:center;font:700 19px I;color:#cfeccf;margin:34px 0 26px">Enter your PIN</div><div class="pin">${[1,1,1,0].map(o=>`<i style="border-color:#F9FCAD;${o?'background:#F9FCAD;box-shadow:0 0 16px #F9FCAD':''}"></i>`).join('')}</div></div>`+caption('Only your PIN<br>moves it.',440,'#F4F5EF')],
+['21.0–25.0','"Every naira lands in the light."','The same note falls again, now as light, into a receipt; receipts glow into her balance.','the fall repeats (reprise)',
+ `<div class="abs" style="inset:0;background:radial-gradient(80% 60% at 50% 55%,#2b4a1c,#0b160b)"></div><div class="abs" style="left:155px;top:90px;width:70px;height:38px;border-radius:4px;background:#F9FCAD;box-shadow:0 0 30px 10px rgba(249,252,173,.6);transform:rotate(-12deg)"></div>`+[0,1,2].map(i=>`<div class="bub me" style="top:${210+i*58}px;right:70px;font-size:15px;box-shadow:0 0 22px rgba(249,252,173,.5)">Saved ₦1,000 <span class="tick">✓✓</span></div>`).join('')+caption('Every naira lands<br>in the light.',490,'#F9FCAD')],
+['25.0–30.0','"PayWella. Money you can talk to."','The light gathers into the mark; a cream flood; "Say hi on WhatsApp".','light ending',
+ `<div class="abs" style="inset:0;background:radial-gradient(70% 50% at 50% 42%,#ffffff,#F4F5EF 60%,#e7ecd9)"></div><img class="abs" src="${A}lockup.svg" style="left:50px;top:250px;width:280px;filter:brightness(0) saturate(100%) invert(14%) sepia(90%) saturate(2000%) hue-rotate(95deg)">`+caption('Money you can talk to.',400,'#053B00',26)+`<div class="abs" style="left:70px;right:70px;top:480px;height:52px;border-radius:26px;background:#053B00;color:#F9FCAD;font:800 18px/52px I;text-align:center">Say hi on WhatsApp</div>`]
+]},
+{id:'C',name:'Everyone Gets a Reply',lens:'space and camera lens · runner-up',sub:'She runs her whole life on WhatsApp: customers, family, the Ajo group. Everyone gets a reply, except her savings, which still live on paper. One continuous take from the chat out to the market and back in.',
+beats:[
+['0.0–2.5','chat: "Do you have size 12?"','A customer\'s message pops; she replies with a voice note in a second.','start inside the chat',
+ `<div class="wa"></div><div class="wah"><div class="av" style="background:#c9a77c"></div><div><b>Customer</b><i>online</i></div></div><div class="bub them" style="top:130px;font-size:22px">Do you have size 12?<div class="tm">6:41 PM</div></div><div class="bub me" style="top:220px;width:200px;padding:14px"><div style="display:flex;gap:8px;align-items:center"><span style="color:#053B00">▶</span>${waveBars(16,18)}</div><div class="tm">6:41 PM <span class="tick">✓✓</span></div></div>`+caption('Do you have<br>size 12?',450,'#0F0000')],
+['2.5–5.0','chat: "Mummy, transport money abeg 🙏"','The family group; she sends it.','the chat list scrolls past',
+ `<div class="wa"></div><div class="wah"><div class="av" style="background:#7a8fd1"></div><div><b>Family ❤️</b><i>Tunde, Ada, You</i></div></div><div class="bub them" style="top:130px;font-size:20px">Mummy, transport money abeg 🙏<div class="tm">6:44 PM</div></div><div class="bub me" style="top:230px;font-size:20px">Sent. Safe trip 🙏<div class="tm">6:44 PM <span class="tick">✓✓</span></div></div>`],
+['5.0–8.0','"You run your whole life on WhatsApp."','The chat list, fast and full: customers, family, the Ajo group.','whip scroll',
+ `<div class="wa" style="background:#fff"></div>`+['Customer · size 12','Family ❤️','Ajo group','Iya Kemi · fabric','Customer · delivery','Church group','Supplier'].map((n,i)=>`<div class="abs" style="left:16px;right:16px;top:${40+i*74}px;height:62px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #eee"><div style="width:46px;height:46px;border-radius:23px;background:hsl(${i*47},35%,62%)"></div><div style="font:700 17px I;color:#111">${n}<div style="font:500 13px I;color:#777">✓✓ voice note</div></div></div>`).join('')+caption('You run your whole<br>life on WhatsApp.',570,'#053B00',27)],
+['8.0–11.0','"So why are your savings still on paper?"','Pull out of the phone: beside it on the stall table, the paper notebook. The guilt beat.','pull out to the consequence',
+ `<img class="cover" src="${A}x_36_772.png" style="filter:saturate(.5) brightness(.6)">`+`<div class="abs" style="left:60px;top:300px;width:260px;height:170px;transform:rotate(-8deg);border-radius:6px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.5)"><div style="position:absolute;inset:0;width:200%;height:200%;transform:scale(.5);transform-origin:0 0">${paperLines(ticks(4))}</div></div>`+caption('So why are your savings<br><span style="color:#F9FCAD">still on paper?</span>',520,'#F4F5EF',28)],
+['11.0–13.0','"Give your money a chat too."','A new chat lands on top, pinned: PayWella.','dive back into the phone',
+ `<div class="wa" style="background:#fff"></div><div class="abs" style="left:10px;right:10px;top:60px;height:80px;border-radius:16px;background:#eaf7ec;display:flex;align-items:center;gap:12px;padding:0 12px;box-shadow:0 10px 24px rgba(5,59,0,.15)"><div class="av" style="width:54px;height:54px;border-radius:27px"><img src="${A}mark.svg" style="width:28px"></div><div style="font:800 19px I;color:#053B00">PayWella 📌<div style="font:500 13px I;color:#41785a">Money you can talk to</div></div></div>`+['Customer · size 12','Family ❤️','Ajo group'].map((n,i)=>`<div class="abs" style="left:16px;right:16px;top:${170+i*74}px;height:62px;display:flex;align-items:center;gap:12px;opacity:.5"><div style="width:46px;height:46px;border-radius:23px;background:hsl(${i*47},35%,62%)"></div><div style="font:700 17px I;color:#111">${n}</div></div>`).join('')+caption('Give your money<br>a chat too.',470)],
+['13.0–17.0','voice note: "Abeg, save ₦1,000 for me."','PayWella replies: "Here are the details to check." The reply grows into the card.','the reply grows into the card',
+ `<div class="wa"></div>`+header+`<div class="bub me" style="top:120px;width:220px;padding:14px"><div style="display:flex;gap:8px;align-items:center"><span style="color:#053B00">▶</span>${waveBars(18,18)}</div><div class="tm">7:02 PM <span class="tick">✓✓</span></div></div><div class="bub them" style="top:210px;font-size:16px">Here are the details to check.</div><div class="card" style="top:290px"><b>↗ Review saving</b><br>To: My Ajo wallet<br>Amount <b style="float:right">₦1,000.00</b></div>`+caption('Just say it.',520)],
+['17.0–20.0','"You check it. You approve it, with your PIN."','Four PIN dots fill. Nothing moves without her.','macro',
+ `<div class="wa"></div>`+header+`<div class="abs" style="left:16px;right:16px;top:180px;height:180px;border-radius:16px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.08)"><div style="text-align:center;font:700 18px I;color:#053B00;margin:30px 0 24px">Enter your 4-digit PIN</div><div class="pin"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>`+caption('You approve it.<br>With your PIN.',460)],
+['20.0–24.0','chat: "How much I don save?"','An instant answer: her balance, every contribution listed. She gets a reply too.','reprise: she gets a reply',
+ `<div class="wa"></div>`+header+`<div class="bub me" style="top:120px;font-size:20px">How much I don save?<div class="tm">7:03 PM <span class="tick">✓✓</span></div></div><div class="bub them" style="top:205px;width:250px;font-size:16px">Your Ajo wallet: <b style="font-size:24px;display:block;color:#053B00">₦42,000</b>42 contributions, all recorded.<div class="tm">7:03 PM</div></div>`+`<div class="cap" style="top:395px;font:500 14px I;color:#557">example balance</div>`+caption('Your money<br>answers back.',470)],
+['24.0–30.0','"PayWella. Money you can talk to."','The PayWella profile circle grows into the logo; "Say hi on WhatsApp · paywella.app".','the circle opens into the close',
+ lockup('radial-gradient(60% 40% at 50% 42%,#50BB6D,#053B00 70%)','none')+caption('Money you can talk to.',420,'#F9FCAD',26)+`<div class="abs" style="left:70px;right:70px;top:500px;height:52px;border-radius:26px;background:#F9FCAD;color:#053B00;font:800 18px/52px I;text-align:center">Say hi on WhatsApp</div>`]
+]}];
+
+const out=document.getElementById('out');
+STYLES.forEach(S=>{
+  const el=document.createElement('div'); el.className='sheet'; el.id='sheet'+S.id;
+  let h=`<h1>Style ${S.id} · <span>${S.name}</span> <span style="font:600 26px I;color:#8fa08d;letter-spacing:0">${S.lens}</span></h1><div class="sub">${S.sub}</div>`;
+  for(let r=0;r<S.beats.length;r+=5){ h+='<div class="row">'+S.beats.slice(r,r+5).map((b,i)=>`<div class="beat"><div class="f">${b[4]}</div><div class="lab"><div class="t">${S.id}${r+i+1} · ${b[0]} s</div><div class="vo">${b[1]}</div><div class="see">${b[2]}</div><div class="mv">→ ${b[3]}</div></div></div>`).join('')+'</div>'; }
+  el.innerHTML=h; out.appendChild(el);
+});
+window.__ready=false; document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>0)))).then(()=>window.__ready=true);
+</script></body></html>
