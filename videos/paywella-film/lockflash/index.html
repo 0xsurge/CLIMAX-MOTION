@@ -9,27 +9,19 @@
 // Every shot is pre-aligned: the PayWella mark sits at (960,540), upright, 240 px wide.
 const ORDER = 'p_appicon v_1_2117 p_hat_pin v_1_10009 v_36_797 v_1_2121 p_keychain v_1_9991 v_1_10301 v_1_380 v_1_2176 v_1_9997 v_39_8277 v_1_10293 v_1_2129 v_36_811 v_1_9980 v_1_2107 v_39_9111 v_1_10395 v_1_9986 v_1_371 v_1_2168 v_1_2113'.split(' ');
 const FINAL = 'v_41_9211', FPS = 30;
-// cuts sit on the music's measured grid (124 BPM, first beat 0.0953 s, bars of 4): see audio/bro_beats.json
-const B0 = 0.0953, BEAT = 60 / 123.988, BAR = 4 * BEAT, bar = n => B0 + n * BAR;
-const cutTimes = [0];
-const fill = (t0, t1, step) => { for (let t = t0; t < t1 - 1e-6; t += step) if (t > cutTimes[cutTimes.length - 1] + 1e-6) cutTimes.push(t); };
-fill(B0, bar(2), BEAT);                       // intro: a cut on every beat
-fill(bar(2), bar(3), BEAT / 2);               // eighths
-fill(bar(3), bar(4), BEAT / 4);               // sixteenths, building into the drop
-for (let n = 4; n < 11; n++) { fill(bar(n), bar(n) + 3 * BEAT, BEAT / 2); fill(bar(n) + 3 * BEAT, bar(n + 1), BEAT / 4); } // drop
-fill(bar(11), bar(11) + 3 * BEAT, BEAT); fill(bar(11) + 3 * BEAT, bar(12), BEAT / 4);   // the break breathes
-fill(bar(12), bar(16), BEAT / 4);             // big section: sixteenths
-fill(bar(16), bar(17), BEAT / 8);             // last bar: fastest
-const LAND = bar(17);                          // the lockup lands on this downbeat (33.0 s)
+// five rounds: round 1 speeds up 5->2 frames, round 2 breathes at 4, then 3, 3->2, 2, and the lockup lands
 let seed = 11; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const SEQ = []; let pool = [];
-for (let i = 0; i < cutTimes.length; i++) {
-  if (!pool.length) { pool = ORDER.slice(); for (let j = pool.length - 1; j > 0; j--) { const r = Math.floor(rnd() * (j + 1)); [pool[j], pool[r]] = [pool[r], pool[j]]; } if (pool[0] === SEQ[SEQ.length - 1]) pool.push(pool.shift()); }
-  SEQ.push(i === 0 ? ORDER[0] : pool.shift());
-}
+const shuffle = (arr, last) => { let a; do { a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } } while (a[0] === last); return a; };
+const SEQ = [], lens = [];
+const SLOTS = 35; let deck = [];
+const next = () => { if (!deck.length) { deck = shuffle(ORDER, SEQ[SEQ.length - 1]); } return deck.shift(); };
+const round = (first, lenOf) => { for (let i = 0; i < SLOTS; i++) { SEQ.push(first && i < ORDER.length ? ORDER[i] : next()); lens.push(lenOf(i)); } };
+round(true, i => i < 6 ? 5 : i < 14 ? 4 : i < 24 ? 3 : 2);
+[i => 4, i => 3, i => i < 18 ? 3 : 2, i => 2].forEach(fn => round(false, fn));
+// the last shots before the lockup always end on the plain mark, so the landing reads
 SEQ[SEQ.length - 1] = 'v_1_2113';
-const starts = cutTimes.map(t => Math.round(t * 30));
-const finalStart = Math.round(LAND * 30);
+const starts = []; lens.reduce((a, l, i) => (starts[i] = a, a + l), 0);
+const finalStart = starts[starts.length - 1] + lens[lens.length - 1];
 const stage = document.getElementById('stage');
 const names = [...ORDER, FINAL], imgs = names.map(n => { const im = new Image(); im.src = '../assets/lock4k/' + n + '.jpg'; stage.insertBefore(im, stage.firstChild); return im; });
 const idx = Object.fromEntries(names.map((n, i) => [n, i]));
@@ -47,7 +39,7 @@ window.seek = t => {
   for (const el of [glow, glow2]) el.style.visibility = f >= finalStart ? 'visible' : 'hidden';
   // one continuous push around the locked mark, plus a small punch that settles as the lockup lands
   const tf = finalStart / FPS;
-  const push = 1 + 0.15 * (t / 34) + 0.04 * camMove(t, tf - 0.4, 0.35);
+  const push = 1 + 0.15 * (t / 20) + 0.04 * camMove(t, tf - 0.4, 0.35);
   const land = t >= tf ? 0.06 * Math.exp(-(t - tf) / 0.12) : 0;
   stage.style.transform = `scale(${push + land})`;
   // the glow: light the logo itself (masked to the mark and wordmark), bloom on landing, then breathe
