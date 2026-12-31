@@ -739,41 +739,32 @@ function seek(t, ansU = -1) {
 }
 // ---------- her phone: the story told in real chat UI (PayWella's own chat design) ----------
 const PHN = {w:620, h:1300};
-// Phone UI built on Material Design 3 tokens (m3.material.io, read Dec 2026), not on adjectives. The phone screen is 588 px
-// wide = a 392 dp Android compact phone, so 1 dp = 1.5 px. Type: M3 type scale (size/line height/weight/tracking) in Inter
-// (PayWella's UI face). Shape: M3 corner scale. Spacing: 4 dp grid, 16 dp margins, 8 dp between targets. Targets >= 48 dp.
-// Contrast: text >= 4.5:1, icons and containers >= 3:1 (every pair below was measured).
-const DP = 1.5, dp = v => v*DP + 'px';
-const TS = { // M3 type scale: [size sp, line height, weight, tracking]
-  titleL:[22,28,400,0], titleM:[16,24,500,0.15], bodyL:[16,24,400,0.5], bodyM:[14,20,400,0.25], labelL:[14,20,500,0.1], labelS:[11,16,500,0.5], headS:[24,32,400,0] };
-const ts = k => { const [f, l, w, tr] = TS[k]; return `font-size:${dp(f)};line-height:${dp(l)};font-weight:${w};letter-spacing:${dp(tr)}`; };
-const ONV = '#59615A', TICK = '#2A7F41', READ = '#1B74B0';   // on-surface-variant 5.4-6.4:1; ticks 4.2-5:1; read ticks 4.2-5:1
 const phoneCSS = `<style>
 .phn{position:absolute;width:${PHN.w}px;height:${PHN.h}px;border-radius:92px;background:#111;padding:16px;box-sizing:border-box;box-shadow:0 60px 120px rgba(40,35,20,.2),0 10px 30px rgba(40,35,20,.12)}
-.scr{width:100%;height:100%;border-radius:78px;overflow:hidden;background:#EFEBE1;position:relative;font-family:I;color:#111}
-.phd{position:absolute;left:0;right:0;top:0;height:190px;background:#F8F6F0;display:flex;align-items:flex-end;padding:0 ${dp(16)} ${dp(12)};box-sizing:border-box;gap:${dp(12)};z-index:3}
-.pav{width:${dp(40)};height:${dp(40)};border-radius:50%;overflow:hidden;flex:none;background:${G};display:flex;align-items:center;justify-content:center}.pav img{width:100%;height:100%;object-fit:cover}
-.pnm{${ts('titleL')}}.pst{${ts('bodyM')};color:${ONV}}
-.bb{position:absolute;max-width:${dp(280)};padding:${dp(8)} ${dp(12)} ${dp(6)};border-radius:${dp(16)};${ts('bodyL')};box-sizing:border-box}
-.bin{background:#FAF7F0;left:${dp(16)};border-top-left-radius:${dp(4)};transform-origin:0 100%}.bout{background:#F6F8AC;right:${dp(16)};border-top-right-radius:${dp(4)};transform-origin:100% 100%}
-.btm{display:block;text-align:right;${ts('labelS')};color:${ONV};margin-top:${dp(2)}}
-.cmp{position:absolute;left:0;right:0;bottom:0;min-height:150px;background:#F8F6F0;z-index:3;display:flex;align-items:flex-end;gap:${dp(8)};padding:${dp(8)} ${dp(16)} ${dp(20)};box-sizing:border-box}
-.cmf{flex:1;min-height:${dp(48)};border-radius:${dp(24)};border:${dp(1)} solid #79747E;padding:${dp(12)} ${dp(16)};box-sizing:border-box;${ts('bodyL')};white-space:normal;overflow-wrap:anywhere}
-.snd{width:${dp(48)};height:${dp(48)};border-radius:50%;background:${TICK};flex:none;display:flex;align-items:center;justify-content:center}
-.row{position:absolute;left:0;right:0;height:${dp(72)};display:flex;align-items:center;gap:${dp(16)};padding:0 ${dp(16)};border-bottom:1px solid #E4E0D6;background:#F8F6F0;box-sizing:border-box}
-.rl1{display:flex;justify-content:space-between;align-items:baseline;${ts('bodyL')};font-weight:500}.rl1 span{${ts('labelS')};color:${ONV}}
-.rl2{display:flex;justify-content:space-between;align-items:center;${ts('bodyM')};color:${ONV};white-space:nowrap}
-.bdg{background:${G};color:${DG};${ts('labelS')};font-weight:700;border-radius:${dp(8)};min-width:${dp(16)};height:${dp(16)};padding:0 ${dp(4)};display:flex;align-items:center;justify-content:center}
-.card{position:absolute;left:${dp(16)};right:${dp(40)};background:${G};border-radius:${dp(12)};padding:${dp(16)};color:${DG};box-sizing:border-box;transform-origin:0 0}
-.cl{height:1px;background:rgba(5,59,0,.25);margin:${dp(12)} -${dp(16)}}
-.apv{height:${dp(48)};border-radius:${dp(24)};background:${DG};color:#fff;display:flex;align-items:center;justify-content:center;${ts('labelL')};font-size:${dp(16)}}
+.scr{width:100%;height:100%;border-radius:78px;overflow:hidden;background:#EFEBE1;position:relative;font-family:I}
+.phd{position:absolute;left:0;right:0;top:0;height:190px;background:#F8F6F0;display:flex;align-items:flex-end;padding:0 34px 26px;box-sizing:border-box;gap:20px;z-index:3}
+.pav{width:76px;height:76px;border-radius:50%;overflow:hidden;flex:none;background:${G};display:flex;align-items:center;justify-content:center}.pav img{width:100%;height:100%;object-fit:cover}
+.pnm{font-weight:600;font-size:34px;color:#111}.pst{font-size:22px;color:#6c7a70;margin-top:4px}
+.bb{position:absolute;max-width:440px;padding:22px 26px 14px;border-radius:26px;font-size:31px;line-height:1.25;color:#111;box-sizing:border-box}
+.bin{background:#FAF7F0;left:30px;border-top-left-radius:8px;transform-origin:0 100%}.bout{background:#F6F8AC;right:30px;border-top-right-radius:8px;transform-origin:100% 100%}
+.btm{display:block;text-align:right;font-size:18px;color:#6e766f;margin-top:6px}
+.cmp{position:absolute;left:0;right:0;bottom:0;min-height:150px;padding-top:30px !important;background:#F8F6F0;z-index:3;display:flex;align-items:flex-end;gap:18px;padding:0 30px 30px;box-sizing:border-box}
+.cmf{flex:1;min-height:70px;border-radius:36px;border:2px solid #222;padding:14px 26px;box-sizing:border-box;font-size:30px;line-height:1.3;color:#111;white-space:normal;overflow-wrap:anywhere}
+.snd{width:70px;height:70px;border-radius:50%;background:${G};flex:none;display:flex;align-items:center;justify-content:center}
+.row{position:absolute;left:0;right:0;height:120px;display:flex;align-items:center;gap:22px;padding:0 30px;border-bottom:1px solid #E4E0D6;background:#F8F6F0;box-sizing:border-box}
+.row .pav{width:84px;height:84px}.rl1{display:flex;justify-content:space-between;font-size:30px;font-weight:600;color:#111}.rl1 span{font-weight:400;font-size:21px;color:#7c857e}
+.rl2{display:flex;justify-content:space-between;align-items:center;font-size:25px;color:#6b746d;margin-top:8px;white-space:nowrap}
+.bdg{background:${G};color:#fff;font-weight:700;font-size:20px;border-radius:20px;min-width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+.card{position:absolute;left:30px;right:60px;background:${G};border-radius:26px;padding:28px 30px;color:#fff;box-sizing:border-box;transform-origin:0 0}
+.cl{height:1px;background:rgba(255,255,255,.35);margin:22px -30px}
+.apv{height:84px;border-radius:44px;background:${DG};border:2px solid #F6F8AC;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:34px}
 .pcap{position:absolute;font-family:GSF;font-weight:600;letter-spacing:-.03em;color:#111;white-space:nowrap;line-height:1;z-index:5}
 </style>`;
-const TK = c => `<span style="color:${c === G ? TICK : c === '#3FA2E0' ? READ : c}">✓✓</span>`;
-const SEND = `<svg viewBox="0 0 24 24" style="width:36px;height:36px"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="#fff"/></svg>`;
+const TK = c => `<span style="color:${c}">✓✓</span>`;
+const SEND = `<svg viewBox="0 0 24 24" style="width:34px;height:34px"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="#fff"/></svg>`;
 const HEART = `<svg viewBox="0 0 24 24" style="width:40px;height:40px;vertical-align:-8px;margin-right:12px"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.3 4.3 2.5h2c.7-1.2 2.1-2.5 4.3-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="${G}"/></svg>`;
 const NAMEHEAD = (img, nm, sub, pos = '50% 42%') => `<div class="phd"><div class="pav">${img ? `<img src="${P}${img}" style="object-position:${pos}">` : `<img src="${A}mark.svg" style="width:62%;height:62%;object-fit:contain">`}</div><div><div class="pnm">${nm}</div><div class="pst">${sub}</div></div></div>`;
-const RECORD = `<div class="card" style="position:relative;left:0;right:0;width:${dp(272)}"><div style="${ts('titleM')}">Tolu's school fees</div><div style="${ts('bodyM')};margin-top:${dp(2)}">Saved every evening ✓</div><div style="display:flex;gap:${dp(6)};margin-top:${dp(12)}">${[...Array(10)].map(() => `<i style="width:${dp(16)};height:${dp(16)};border-radius:50%;background:#F6F8AC"></i>`).join('')}</div></div>`;
+const RECORD = `<div class="card" style="position:relative;left:0;right:0;width:440px"><div style="font-weight:700;font-size:28px">Tolu's school fees</div><div style="font-size:24px;opacity:.9;margin-top:6px">Saved every evening ✓</div><div style="display:flex;gap:9px;margin-top:18px">${[...Array(10)].map(() => '<i style="width:24px;height:24px;border-radius:50%;background:#F6F8AC"></i>').join('')}</div></div>`;
 const LROWS = [['collector.jpg', 'Collector', '8:30 PM', 'Ehn, I go bring am next week'], ['her.jpg', 'Aunty Ngozi', '8:12 PM', 'I don send am. God bless'],
   ['fab2.jpg', 'Bus driver', '7:55 PM', 'Transport don pay'], ['table.jpg', 'Light bill', '7:40 PM', 'Paid'], ['girl.jpg', 'Tolu', '8:41 PM', 'E go reach my school fees?']];
 st.insertAdjacentHTML('beforeend', phoneCSS + `
@@ -784,28 +775,28 @@ st.insertAdjacentHTML('beforeend', phoneCSS + `
   <div class="bb bout" id="pt3">We'll see.<span class="btm">8:52 PM <span id="ptk"></span></span></div>
   <div class="bb bout" id="pt4" style="background:transparent;padding:0">${RECORD}</div>
   <div class="bb bin" id="pt5">${HEART}Thank you Mummy<span class="btm">9:02 PM</span></div>
-  <div class="cmp"><div style="width:${dp(48)};height:${dp(48)};display:flex;align-items:center;justify-content:center;font-size:${dp(28)};color:#333">+</div><div class="cmf" id="ptc"></div><div class="snd" id="pts">${SEND}</div></div>
+  <div class="cmp"><div style="font-size:44px;color:#333">+</div><div class="cmf" id="ptc"></div><div class="snd" id="pts">${SEND}</div></div>
 </div></div></div><div class="pcap" id="ptcap"></div></div>
 <div class="sh" id="sPL"><div class="cam" id="camPL"><div class="phn" id="phPL"><div class="scr" style="background:#F8F6F0">
-  <div class="phd" style="height:170px"><div class="pnm" style="${ts('headS')}">Chats</div></div>
-  ${LROWS.map((r, i) => `<div class="row" id="pl${i}" style="top:${170 + i*108}px;${r[1] === 'Tolu' ? 'background:#fff' : ''}"><div class="pav"><img src="${P}${r[0]}"></div><div style="flex:1;min-width:0">
-    <div class="rl1">${r[1]}<span ${r[1] === 'Tolu' ? `style="color:${TICK};font-weight:600"` : ''}>${r[2]}</span></div>
+  <div class="phd" style="height:170px"><div class="pnm" style="font-size:44px">Chats</div></div>
+  ${LROWS.map((r, i) => `<div class="row" id="pl${i}" style="top:${170 + i*120}px;${r[1] === 'Tolu' ? 'background:#fff' : ''}"><div class="pav"><img src="${P}${r[0]}"></div><div style="flex:1;min-width:0">
+    <div class="rl1">${r[1]}<span ${r[1] === 'Tolu' ? `style="color:${G};font-weight:600"` : ''}>${r[2]}</span></div>
     <div class="rl2"><span ${r[1] === 'Tolu' ? 'style="color:#111;font-weight:600"' : ''}>${r[1] === 'Tolu' ? '' : TK(G) + ' '}${r[3]}</span>${r[1] === 'Tolu' ? '<span class="bdg" id="plb">2</span>' : ''}</div></div></div>`).join('')}
 </div></div></div><div class="pcap" id="plcap"></div></div>
 <div class="sh" id="sPW"><div class="cam" id="camPW"><div class="phn" id="phPW"><div class="scr">
   ${NAMEHEAD(null, 'PayWella', 'Your money, in your world')}
   <div class="bb bout" id="pw1">Save ₦1,000 for Tolu's school fees<span class="btm">8:58 PM ${TK(G)}</span></div>
   <div class="bb bin" id="pw2"></div>
-  <div class="card" id="pw3" style="top:600px"><div style="${ts('titleM')}" id="pw3h">↗ Review saving</div><div class="cl"></div>
-    <div style="${ts('bodyL')};font-weight:600">Tolu's school fees</div><div style="${ts('bodyM')}">Every evening</div>
-    <div style="display:flex;justify-content:space-between;${ts('bodyL')};margin-top:${dp(16)}"><span>Amount</span><b>₦1,000.00</b></div><div class="cl"></div>
+  <div class="card" id="pw3" style="top:600px"><div style="font-weight:700;font-size:28px" id="pw3h">↗ Review saving</div><div class="cl"></div>
+    <div style="font-weight:700;font-size:30px">Tolu's school fees</div><div style="font-size:24px;opacity:.9;margin-top:4px">Every evening</div>
+    <div style="display:flex;justify-content:space-between;font-size:26px;margin-top:26px"><span>Amount</span><b>₦1,000.00</b></div><div class="cl"></div>
     <div class="apv" id="pwa">Approve privately</div></div>
   <div class="a" id="pwr" style="left:0;right:0;top:0;bottom:0;z-index:4"></div>
-  <div class="a" id="pwp" style="left:0;right:0;height:520px;bottom:0;z-index:6;background:#F8F6F0;border-radius:${dp(28)} ${dp(28)} 0 0;box-shadow:0 -20px 50px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;padding-top:${dp(16)};box-sizing:border-box">
-    <div style="width:${dp(32)};height:${dp(4)};border-radius:${dp(2)};background:#79747E;margin-bottom:${dp(24)}"></div>
-    <div style="${ts('headS')}">Enter your PIN</div><div style="${ts('bodyM')};color:${ONV};margin-top:${dp(4)}">Only you can approve this</div>
-    <div style="display:flex;gap:${dp(24)};margin-top:${dp(32)}">${[0,1,2,3].map(i => `<i id="pwd${i}" style="width:${dp(16)};height:${dp(16)};border-radius:50%;box-shadow:inset 0 0 0 ${dp(2)} ${TICK}"></i>`).join('')}</div></div>
-  <div class="cmp"><div style="width:${dp(48)};height:${dp(48)};display:flex;align-items:center;justify-content:center;font-size:${dp(28)};color:#333">+</div><div class="cmf" id="pwc"></div><div class="snd" id="pws">${SEND}</div></div>
+  <div class="a" id="pwp" style="left:0;right:0;height:520px;bottom:0;z-index:6;background:#F8F6F0;border-radius:44px 44px 0 0;box-shadow:0 -20px 50px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;padding-top:60px;box-sizing:border-box">
+    <div style="width:80px;height:8px;border-radius:4px;background:#d5d1c6;margin-bottom:40px"></div>
+    <div style="font-size:34px;font-weight:600;color:#111">Enter your PIN</div><div style="font-size:24px;color:#6c7a70;margin-top:10px">Only you can approve this</div>
+    <div style="display:flex;gap:34px;margin-top:56px">${[0,1,2,3].map(i => `<i id="pwd${i}" style="width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 3px ${G}"></i>`).join('')}</div></div>
+  <div class="cmp"><div style="font-size:44px;color:#333">+</div><div class="cmf" id="pwc"></div><div class="snd" id="pws">${SEND}</div></div>
 </div></div></div><div class="pcap" id="pwcap"></div><div class="pcap" id="pwcap2" style="font-weight:500;color:#5d665f"></div></div>`);
 // camera for a phone scene: keys [time, focusX, focusY (screen px inside the phone), zoom, targetX, targetY (frame px)];
 // each move uses the reference glide (quick ease in, long slow tail); the phone sits at (px, py)
@@ -822,31 +813,27 @@ const typeIn = (el, str, u, t0, t1) => { el.innerHTML = u < t0 ? '' : ctyped(str
 function pcap(el, txt, u, t0, x, y, size, col) { el.style.fontSize = size + 'px'; if (col) el.style.color = col; el.style.left = x + 'px'; el.style.top = y + 'px'; typeIn(el, txt, u, t0, t0 + Math.min(0.6, txt.length*0.035)); }
 // the thread on Mummy's phone. ask: her two questions; Mummy starts an answer, deletes it, sends "We'll see."; read.
 // win: next term the same question; Mummy forwards her PayWella record; Tolu: a heart. Both end by pulling out to the whole phone.
-// lay messages out like a real chat: each one starts below the last (M3 spacing: 4 dp within a sender's group, 16 dp between
-// senders); returns each message's centre so the camera aims at the real message, not a guessed coordinate
-function stack(els, top, gaps) { const c = []; els.forEach((e, i) => { if (i) top += gaps[i - 1]; e.style.top = top + 'px'; c.push(top + e.offsetHeight/2); top += e.offsetHeight; }); return c; }
 function phoneThread(u, win) {
   $('sPT').style.display = 'block'; const px = win ? 1080 : CX - PHN.w/2, py = 120;
   Object.assign($('phPT').style, {left:px + 'px', top:py + 'px'});
   const p1 = $('pt1'), p2 = $('pt2'), p3 = $('pt3'), p4 = $('pt4'), p5 = $('pt5'), cm = $('ptc');
-  const [c1, c2, c3] = stack([p1, p2, p3], 230, [4*DP, 16*DP]), [, c4, c5] = stack([p1, p4, p5], 230, [16*DP, 16*DP]);
-  if (!win) stack([p1, p2, p3], 230, [4*DP, 16*DP]);
+  p1.style.top = '230px'; p2.style.top = '390px'; p3.style.top = '540px'; p4.style.top = '400px'; p5.style.top = '690px';
   if (!win) {
     pop(p1, u, 0.05); pop(p2, u, 0.85); pop(p3, u, 3.35); p4.style.opacity = 0; p5.style.opacity = 0;
     // she starts typing an honest answer, stops, deletes it, and types the easy one
     const a = 'We never save rea', del = clamp((u - 2.45)/0.3, 0, 1);
-    if (u < 2.45) cm.innerHTML = u < 1.5 ? '<span style="color:#59615A">Message</span>' : ctyped(a, clamp((u - 1.5)/0.75*a.length, 0, a.length), 2.25, u);
+    if (u < 2.45) cm.innerHTML = u < 1.5 ? '<span style="color:#9aa39c">Message</span>' : ctyped(a, clamp((u - 1.5)/0.75*a.length, 0, a.length), 2.25, u);
     else if (u < 2.8) cm.innerHTML = ctyped(a, a.length*(1 - del), 99, u);
     else if (u < 3.35) cm.innerHTML = ctyped("We'll see.", clamp((u - 2.85)/0.35*10, 0, 10), 3.2, u);
-    else cm.innerHTML = '<span style="color:#59615A">Message</span>';
+    else cm.innerHTML = '<span style="color:#9aa39c">Message</span>';
     $('pts').style.transform = `scale(${u >= 3.3 && u < 3.42 ? 0.86 : 1})`;
-    $('ptk').innerHTML = TK(u > 3.9 ? '#3FA2E0' : ONV);
-    phoneCam($('camPT'), u, px, py, [[0, 300, c1, 1.9, CX, CY], [0.85, 300, (c1 + c2)/2, 1.75, CX, CY], [1.45, 300, 1190, 1.6, CX, CY], [3.35, 400, c3, 1.6, CX, CY], [4.0, 310, 634, 0.8, CX, CY]]);
+    $('ptk').innerHTML = TK(u > 3.9 ? '#3FA2E0' : '#9aa39c');
+    phoneCam($('camPT'), u, px, py, [[0, 300, 300, 1.9, CX, CY], [0.85, 300, 430, 1.75, CX, CY], [1.45, 300, 1190, 1.6, CX, CY], [3.35, 400, 590, 1.6, CX, CY], [4.0, 310, 650, 0.8, CX, CY]]);
     $('ptcap').innerHTML = '';
   } else {
-    pop(p1, u, 0.5); p2.style.opacity = 0; p3.style.opacity = 0; pop(p4, u, 1.5); pop(p5, u, 2.6);
-    cm.innerHTML = '<span style="color:#59615A">Message</span>'; $('pts').style.transform = '';
-    phoneCam($('camPT'), u, px, py, [[0, 300, c1, 1.0, 1080 + 330, CY], [1.5, 340, c4, 1.35, 1400, CY], [2.6, 300, (c4 + c5)/2, 1.35, 1400, CY], [3.4, 310, 634, 0.8, 1400, CY]]);
+    pop(p1, u, 0.5); p2.style.opacity = 0; p3.style.opacity = 0; pop(p4, u, 1.5); p4.style.top = '400px'; pop(p5, u, 2.6); p5.style.top = '640px';
+    cm.innerHTML = '<span style="color:#9aa39c">Message</span>'; $('pts').style.transform = '';
+    phoneCam($('camPT'), u, px, py, [[0, 300, 300, 1.0, 1080 + 330, CY], [1.5, 340, 470, 1.35, 1400, CY], [2.6, 300, 700, 1.35, 1400, CY], [3.4, 310, 650, 0.8, 1400, CY]]);
     pcap($('ptcap'), 'Next term, she asks again.', u, 0.05, 150, CY - 40, 64);
   }
 }
@@ -855,29 +842,29 @@ function phoneList(u) {
   $('sPL').style.display = 'block'; const px = 1080, py = 40; Object.assign($('phPL').style, {left:px + 'px', top:py + 'px'});
   LROWS.forEach((r, i) => pop($('pl'+i), u, 0.15 + i*0.32, true, 60));
   const b = $('plb'), sb = spring(u - 1.75, 'snappy'); b.style.transform = `scale(${sb})`;
-  phoneCam($('camPL'), u, px, py, [[0, 310, 480, 0.95, 1390, CY], [2.3, 310, 656, 1.5, 1380, CY]]);
+  phoneCam($('camPL'), u, px, py, [[0, 310, 520, 0.95, 1390, CY], [2.3, 310, 710, 1.42, 1380, CY]]);
   pcap($('plcap'), 'Small small, it goes.', u, 0.3, 150, CY - 40, 72);
 }
 // PayWella: say it (her words), see it (the details), approve it (her PIN), saved
 function phonePW(u) {
   $('sPW').style.display = 'block'; const px = 1080, py = 60; Object.assign($('phPW').style, {left:px + 'px', top:py + 'px'});
   const w1 = $('pw1'), w2 = $('pw2'), w3 = $('pw3'), cm = $('pwc'), sheet = $('pwp');
+  w1.style.top = '240px'; w2.style.top = '420px';
   const q = "Save ₦1,000 for Tolu's school fees";
-  cm.innerHTML = u < 1.8 ? (u < 0.3 ? '<span style="color:#59615A">Message</span>' : ctyped(q, clamp((u - 0.3)/1.2*q.length, 0, q.length), 1.5, u)) : '<span style="color:#59615A">Message</span>';
+  cm.innerHTML = u < 1.8 ? (u < 0.3 ? '<span style="color:#9aa39c">Message</span>' : ctyped(q, clamp((u - 0.3)/1.2*q.length, 0, q.length), 1.5, u)) : '<span style="color:#9aa39c">Message</span>';
   $('pws').style.transform = `scale(${u >= 1.7 && u < 1.82 ? 0.86 : 1})`;
   pop(w1, u, 1.8);
   w2.innerHTML = u < 2.85 ? [0,1,2].map(i => `<i style="display:inline-block;width:14px;height:14px;margin:8px 5px 8px 0;border-radius:50%;background:#8d988f;opacity:${0.35 + 0.65*Math.max(0, Math.sin(u*9 - i*0.9))}"></i>`).join('') : 'Of course. Here are the details to check.<span class="btm">8:58 PM</span>';
   pop(w2, u, 2.2);
-  const [cw1, , cw3] = stack([w1, w2, w3], 240, [16*DP, 8*DP]), ca = w3.offsetTop + w3.offsetHeight - 40*DP;
   pop(w3, u, 3.4, true, 60);
   // tap Approve, the PIN sheet rises, four dots fill, the sheet drops, the card becomes the saved receipt
   const tap = u >= 5.3 && u < 5.45; $('pwa').style.transform = `scale(${tap ? 0.95 : 1})`;
   const up = spring(u - 5.45, 'default') - spring(u - 6.75, 'default'); sheet.style.transform = `translate(0,${(1 - up)*560}px)`;
-  [0,1,2,3].forEach(i => $('pwd'+i).style.background = u > 5.95 + i*0.17 ? TICK : 'transparent');
+  [0,1,2,3].forEach(i => $('pwd'+i).style.background = u > 5.95 + i*0.17 ? G : 'transparent');
   const saved = u >= 6.9; $('pw3h').textContent = saved ? '✓ Saved' : '↗ Review saving';
   $('pwa').textContent = saved ? 'Saved ✓' : 'Approve privately'; $('pwa').style.background = saved ? '#F6F8AC' : DG; $('pwa').style.color = saved ? DG : '#fff';
   if (saved) { const s = spring(u - 6.9, 'snappy'); w3.style.transform = `scale(${0.97 + 0.03*s})`; }
-  phoneCam($('camPW'), u, px, py, [[0, 300, 1190, 1.55, 1390, CY], [1.8, 360, cw1, 1.5, 1390, CY], [3.4, 300, cw3, 1.15, 1390, CY], [5.1, 300, ca, 1.6, 1390, CY], [5.5, 300, ca, 1.05, 1390, CY], [6.9, 300, cw3, 1.2, 1390, CY]]);
+  phoneCam($('camPW'), u, px, py, [[0, 300, 1190, 1.55, 1390, CY], [1.8, 360, 300, 1.5, 1390, CY], [3.4, 300, 800, 1.15, 1390, CY], [5.1, 300, 1040, 1.6, 1390, CY], [5.5, 300, 1050, 1.05, 1390, CY], [6.9, 300, 800, 1.2, 1390, CY]]);
   const c1 = $('pwcap'), c2 = $('pwcap2');
   if (u < 2.8) { pcap(c1, 'Say it.', u, 0.1, 150, CY - 60, 110); c2.innerHTML = ''; }
   else if (u < 5.2) { pcap(c1, 'See it.', u, 2.85, 150, CY - 60, 110); c2.innerHTML = ''; }
