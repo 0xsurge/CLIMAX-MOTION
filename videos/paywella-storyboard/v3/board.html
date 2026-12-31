@@ -4,8 +4,8 @@
 @font-face{font-family:I;font-weight:800;src:url(../../paywella-film/assets/Inter-2.ttf)}
 @font-face{font-family:H;font-weight:700;src:url(../../paywella-film/assets/Caveat-1.ttf)}
 *{box-sizing:border-box;margin:0}
-body{background:#ECE9E6;font-family:I;color:#1d1d1f}
-.sheet{width:2470px;padding:70px 70px 80px;background:#ECE9E6}
+body{background:#FFFFFF;font-family:I;color:#1d1d1f}
+.sheet{width:2470px;padding:70px 70px 80px;background:#FFFFFF}
 h1{font:800 70px I;letter-spacing:-.035em}h1 span{color:#41AE5B}
 .lede{font:400 25px/1.45 I;color:#444;max-width:1900px;margin:16px 0 22px}
 .pal{display:flex;gap:10px;align-items:center;margin-bottom:46px;font:400 17px I;color:#555}
@@ -13,7 +13,7 @@ h1{font:800 70px I;letter-spacing:-.035em}h1 span{color:#41AE5B}
 .pal b{font:700 15px I;color:#333;margin:0 14px 0 4px;max-width:120px;line-height:1.2}
 .row{display:flex;gap:30px;margin-bottom:46px}
 .beat{width:560px;flex:none}
-.f{position:relative;width:560px;height:315px;border-radius:20px;overflow:hidden;box-shadow:0 16px 36px rgba(60,40,20,.14);background:#ECE9E6}
+.f{position:relative;width:560px;height:315px;border-radius:20px;overflow:hidden;box-shadow:0 0 0 1px #e6e6e6,0 14px 30px rgba(0,0,0,.08);background:#FFFFFF}
 .abs{position:absolute}
 .cap{position:absolute;left:0;right:0;text-align:center;font:700 22px/1.25 I;letter-spacing:-.02em}
 .num{position:absolute;left:12px;top:12px;width:40px;height:40px;border-radius:20px;background:#1d1d1f;color:#fff;font:800 17px/40px I;text-align:center;z-index:9}
@@ -33,7 +33,7 @@ h1{font:800 70px I;letter-spacing:-.035em}h1 span{color:#41AE5B}
 <h1>PayWella · <span>"Everyone except her"</span> · storyboard v3, shot for shot</h1>
 <div class="lede">The reference rebuilt beat for beat, at its own timing (32 s, 16:9): every shot keeps its composition and device (typed centre word with sparkles, carved rings, the orb, the giant "Hey," card, the chat thread, the squares field, the night photo beside a tilted dark panel, the input bar, the file list, the dot grid, the warm photo with a glowing pill, the typed logo, the card ring, the word roll, the two phones, the sticky note on a photo). The story inside is ours: she answers everyone on WhatsApp except the one person she saves for, until PayWella answers. Reference colours carry the film; PayWella green arrives only when PayWella speaks.</div>
 <div class="pal">
-<i style="background:#ECE9E6"></i><b>warm grey · the ground</b>
+<i style="background:#FFFFFF;box-shadow:0 0 0 1px #ddd"></i><b>white · the ground</b>
 <i style="background:#F4CFC6"></i><i style="background:#D9542B"></i><b>blush + terracotta · the habit</b>
 <i style="background:#1E2340"></i><i style="background:#F2B35A"></i><b>indigo + lamp · the guilt</b>
 <i style="background:#8E8B2E"></i><i style="background:#1F5C5A"></i><i style="background:#8C2338"></i><i style="background:#E8742F"></i><b>chat colours · everyone she answers</b>
@@ -45,7 +45,7 @@ h1{font:800 70px I;letter-spacing:-.035em}h1 span{color:#41AE5B}
 const A='../../paywella-film/assets/', P='photos/', U='../v2/ui/', R='ref/r_';
 const mkG='filter:brightness(0) saturate(100%) invert(14%) sepia(90%) saturate(2000%) hue-rotate(95deg)';
 const mkW='filter:brightness(0) invert(1)';
-const W=560,H=315,CX=280,CY=158, G='#ECE9E6';
+const W=560,H=315,CX=280,CY=158, G='#FFFFFF';
 const sp=(n,c='#E8742F',r=70)=>Array.from({length:n},(_,i)=>{const a=i/n*6.283+0.4;return `<i style="position:absolute;width:5px;height:5px;border-radius:3px;background:${c};left:${CX+Math.cos(a)*r*1.9}px;top:${CY+Math.sin(a)*r}px"></i>`}).join('');
 const rings=()=>[[310,122],[222,87],[140,55],[70,28]].map(([rx,ry],i)=>`<div class="abs" style="left:${CX-rx}px;top:${CY-ry}px;width:${rx*2}px;height:${ry*2}px;border-radius:50%;background:radial-gradient(closest-side,#F6D3EC 80%,#F08A6A 89%,#D5321E 96%,#F6D3EC 100%);box-shadow:inset 0 ${-8+i}px 16px rgba(213,50,30,.35),0 12px 22px rgba(213,50,30,.22)"></div>`).join('');
 const bar=(txt,btn='#1d1d1f',extra='')=>`<div class="abs" style="left:110px;top:${CY-28}px;width:340px;height:56px;background:#fff;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.08);display:flex;align-items:center;padding:0 10px 0 18px;font:400 15px I;color:#333">${extra}<span style="flex:1">${txt}</span><i style="width:34px;height:34px;border-radius:9px;background:${btn};display:grid;place-items:center;color:#fff;font:700 16px I;font-style:normal">↑</i></div>`;
@@ -59,7 +59,7 @@ const phone=(src,x,y,w,rot)=>`<img class="abs" src="${U}${src}.png" style="left:
 const ground=c=>`<div class="abs" style="inset:0;background:${c}"></div>`;
 const B=[
 ['0.0–1.5','"Every evening…"','"₦1,000" types itself in the centre, character by character, beside a terracotta coin; tiny dots orbit it. The habit is introduced like a brand.','logo typing with orbiting dots, 0:01','0.8',
- ground('#EFE6E5')+sp(6,'#E8742F',38)+`<div class="abs" style="left:${CX-80}px;top:${CY-20}px;display:flex;align-items:center;gap:10px;font:800 34px I;letter-spacing:-.03em"><i style="width:30px;height:30px;border-radius:15px;background:linear-gradient(#E8742F 50%,#D5321E 50%);display:inline-block"></i><span>₦1,00<span style="color:#E8742F">0</span><span style="font-weight:300;color:#999">|</span></span></div>`],
+ ground('#FFFFFF')+sp(6,'#E8742F',38)+`<div class="abs" style="left:${CX-80}px;top:${CY-20}px;display:flex;align-items:center;gap:10px;font:800 34px I;letter-spacing:-.03em"><i style="width:30px;height:30px;border-radius:15px;background:linear-gradient(#E8742F 50%,#D5321E 50%);display:inline-block"></i><span>₦1,00<span style="color:#E8742F">0</span><span style="font-weight:300;color:#999">|</span></span></div>`],
 ['1.5–2.75','"…you save."','The camera drops through carved blush and terracotta rings; "Day after day." types in the inner ring, white, small.','carved rings, 0:03','2.2',
  ground('#F6D3EC')+rings()+sp(8,'#fff',100)+`<div class="cap" style="top:${CY-9}px;font-size:14px;color:#fff">Day after day.</div>`],
 ['2.75–3.75','"Then she asks:"','A soft glowing orb grows on grey: it resolves into Tolu\'s face, blurred warm halo around it.','the gradient orb grows, 0:05','3.3',
@@ -87,13 +87,13 @@ const B=[
 ['22.25–24.0','"Only your PIN moves it."','The input bar again: "Save my ₦1,000 for today." It sends; "Approve privately" and four PIN dots fill below it.','input bar typing, 0:25','23.1',
  ground(G)+bar('Save my ₦1,000 for today|','#41AE5B')+`<div class="abs" style="left:160px;top:${CY+46}px;width:240px;height:38px;border-radius:19px;background:#053B00;border:2px solid #F9FCAD;color:#fff;font:800 14px/34px I;text-align:center">Approve privately · ● ● ● ●</div>`],
 ['24.0–26.0','"PayWella."','The PayWella mark lands, the name types letter by letter, tiny dots orbit: the same move as the opening "₦1,000".','typed logo, 0:26','25.0',
- ground('#FBFBF8')+sp(6,'#41AE5B',40)+`<img src="${A}lockup.svg" style="position:absolute;left:${CX-110}px;top:${CY-34}px;width:220px;${mkG}">`],
+ ground('#FFFFFF')+sp(6,'#41AE5B',40)+`<img src="${A}lockup.svg" style="position:absolute;left:${CX-110}px;top:${CY-34}px;width:220px;${mkG}">`],
 ['26.0–27.5','"Your money, in your words."','Her WhatsApp chats and PayWella receipts fly in a ring around the line, like the reference\'s editor cards.','ring of cards around a line, 0:28','26.8',
- ground('#FBFBF8')+Array.from({length:9},(_,i)=>{const a=i/9*6.283;return `<div class="abs" style="left:${CX+Math.cos(a)*215-38}px;top:${CY+Math.sin(a)*110-24}px;width:76px;height:48px;border-radius:6px;background:${['#1f1d24','#F6F8B0','#41AE5B','#1f1d24','#fff','#E8742F','#1f1d24','#053B00','#F2C3A5'][i]};transform:rotate(${(i%3-1)*8}deg);box-shadow:0 8px 16px rgba(0,0,0,.15);padding:6px 7px;font:600 8px/1.35 I;color:${[0,3,6,7,2].includes(i)?'#fff':'#1d1d1f'}">${['Customer · voice note ✓✓','Saved ₦1,000 ✓✓','Your Ajo: ₦96,000','Family ❤️ ✓✓','Receipt no. 0097','Supplier · Alaba ✓✓','Church women ✓✓','Approve privately','Ẹ kú alẹ́ · Ndewo · Sannu'][i]}</div>`}).join('')+`<div class="cap" style="top:${CY-12}px;font-weight:500">Your money, in your words.</div>`],
+ ground('#FFFFFF')+Array.from({length:9},(_,i)=>{const a=i/9*6.283;return `<div class="abs" style="left:${CX+Math.cos(a)*215-38}px;top:${CY+Math.sin(a)*110-24}px;width:76px;height:48px;border-radius:6px;background:${['#1f1d24','#F6F8B0','#41AE5B','#1f1d24','#fff','#E8742F','#1f1d24','#053B00','#F2C3A5'][i]};transform:rotate(${(i%3-1)*8}deg);box-shadow:0 8px 16px rgba(0,0,0,.15);padding:6px 7px;font:600 8px/1.35 I;color:${[0,3,6,7,2].includes(i)?'#fff':'#1d1d1f'}">${['Customer · voice note ✓✓','Saved ₦1,000 ✓✓','Your Ajo: ₦96,000','Family ❤️ ✓✓','Receipt no. 0097','Supplier · Alaba ✓✓','Church women ✓✓','Approve privately','Ẹ kú alẹ́ · Ndewo · Sannu'][i]}</div>`}).join('')+`<div class="cap" style="top:${CY-12}px;font-weight:500">Your money, in your words.</div>`],
 ['27.5–28.5','(the languages roll by on the music)','A vertical word roll; one word sharp in the middle as the languages roll past.','word roll, 0:29','28.0',
- ground('#F4F1EE')+`<div class="abs" style="left:0;right:0;top:20px;text-align:center;font:500 26px/1.32 I;letter-spacing:-.02em;color:#cbc5be">English<br>Pidgin<br><span style="color:#1d1d1f;font-size:40px;line-height:1.15">Yorùbá</span><br>Igbo<br>Hausa</div>`],
+ ground('#FFFFFF')+`<div class="abs" style="left:0;right:0;top:20px;text-align:center;font:500 26px/1.32 I;letter-spacing:-.02em;color:#cbc5be">English<br>Pidgin<br><span style="color:#1d1d1f;font-size:40px;line-height:1.15">Yorùbá</span><br>Igbo<br>Hausa</div>`],
 ['28.5–29.75','"Say hi on WhatsApp."','Two real PayWella screens flank the words: her question answered, and the saved receipt.','two phones flank the words, 0:30','29.1',
- ground('#F4F1EE')+`<div class="abs" style="left:60px;top:${CY-12}px;font:700 22px I">Say hi</div>`+phone('ui_ask',170,22,128,-3)+phone('ui_saved',308,30,128,3)+`<div class="abs" style="left:448px;top:${CY-12}px;font:700 22px I">on WhatsApp</div>`],
+ ground('#FFFFFF')+`<div class="abs" style="left:60px;top:${CY-12}px;font:700 22px I">Say hi</div>`+phone('ui_ask',170,22,128,-3)+phone('ui_saved',308,30,128,3)+`<div class="abs" style="left:448px;top:${CY-12}px;font:700 22px I">on WhatsApp</div>`],
 ['29.75–32.0','(music out)','Sticky note on a real market table photo: "★ paywella.app" written as if by hand.','sticky note on a photo, 0:31','31.0',
  `<img class="photo" src="${P}table.jpg" style="object-position:40% 60%"><div class="abs" style="left:150px;top:${CY-26}px;width:260px;padding:12px 16px;background:#F9FCAD;transform:rotate(-2deg);box-shadow:0 10px 20px rgba(0,0,0,.25);font:700 32px H;color:#053B00">★ paywella.app</div>`]
 ];

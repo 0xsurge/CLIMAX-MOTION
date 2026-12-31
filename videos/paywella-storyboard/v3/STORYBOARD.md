@@ -4,12 +4,12 @@
 
 ## What we took from the reference (and what we didn't)
 The reference is a 32 s, voice-led launch for an AI app builder. The voice speaks the whole time, and each phrase gets its own
-2–3 s visual idea on a warm grey ground (#E9E7EB). Colour arrives in bursts and leaves again: blush and red rings, a
+2–3 s visual idea on a light ground (we use pure white). Colour arrives in bursts and leaves again: blush and red rings, a
 field of mustard, rust and olive dots, a scatter of olive, teal, crimson and orange squares. A chat bar and bubbles are the hero
 UI. Two real photos (a man by a lamp at night, a woman in warm window light) carry the human feeling. It closes on a typed
 logo and a sticky note.
 
-**Grammar we take:** voice-led pacing, one idea per phrase · the warm grey ground between colour bursts · chat UI as the
+**Grammar we take:** voice-led pacing, one idea per phrase · a white ground between colour bursts · chat UI as the
 hero · real photos only for the emotional beats · the squares field joined by thin lines · the dot grid that fills ·
 the tilted dark panel · the vertical word roll · the typed logo and the sticky-note CTA.
 
@@ -26,7 +26,7 @@ Every screen is PayWella's real chat design.
 ## Colour score (the reference's palette, with brand colour held back)
 | Beat | Colour | Meaning |
 |---|---|---|
-| ground | warm grey #ECE9E6 | the everyday |
+| ground | white #FFFFFF | the everyday |
 | 1 | blush #F4CFC6 + terracotta #D9542B rings | the habit, the ripple of every evening |
 | 4 | indigo #1E2340 + lamp amber #F2B35A | the guilt, night |
 | 5–6 | olive, teal, crimson, orange squares, then all drained to grey except one amber | everyone she answers / except her |
