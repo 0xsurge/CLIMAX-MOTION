@@ -914,27 +914,51 @@ function jarShot(u) {
   cam.style.transform = `translate(${fx - (fx - px)*z/z0}px,${fy - (fy + 50)*z/z0}px) scale(${z})`;
   pcap($('jrcap'), 'Small small, it stays.', u, 0.1, 150, CY - 40, 72);
 }
+// Part A tells the story on her phone (the guilt); Part B shows PayWella in the reverse-engineered reference UI.
 const SEGS = [
+  // ---- Part A: the story (WhatsApp, the pain, the guilt)
   [1.8, u => run(u, 0, 1.47, 1.8, 1.0)],                                   // "Mummy,"
   [1.2, u => run(u, 2.81, 3.70, 1.2, 3.6)],                                // the orb becomes Tolu
-  [7.2, u => phoneThread(u*5.0/7.2, false)],                                       // her phone: the questions, "We'll see.", read; pull out
+  [7.2, u => phoneThread(u*5.0/7.2, false)],                               // her phone: the questions, "We'll see.", read; pull out
   [1.6, u => run(u, 3.70, 4.31, 1.6, 4.28)],                               // "We'll see." on the giant card
   [1.8, u => run(u, 1.47, 2.81, 1.8, 2.6)],                                // "Every parent has said it."
-  [4.6, u => phoneList(u*3.8/4.6)],                                                // her chats: small small, it goes; Tolu unread
+  [4.6, u => phoneList(u*3.8/4.6)],                                        // her chats: small small, it goes; Tolu unread
   [2.0, u => run(u, 20.86, 22.14, 2.0, 21.9)],                             // "And on fees day…"
   [2.4, u => shotST(u, 'You never stopped saving.', 'Nobody kept count.', false, 120, '#111')],
+  // ---- the turn
   [2.3, u => shotST(u, 'PayWella', 'keeps count. In the WhatsApp you already use.', true)],
-  [8.4, u => phonePW(u)],                                                  // say it, see it, approve it, saved
-  [6.2, u => phoneThread(u*4.4/6.2, true)],                                        // next term: the record, the heart
+  // ---- Part B: PayWella in the reference UI
+  [3.2, u => run(u, 22.14, 24.03, 3.2, 23.9, 'h15')],                      // types the saving, approves with the PIN
+  [1.8, u => run(u, 9.11, 10.64, 1.8)],                                    // "Every evening": the field answers
+  [2.4, u => run(u, 15.94, 17.89, 2.4)],                                   // the savings page
+  [2.0, u => run(u, 17.89, 19.58, 2.0)],                                   // "Every naira, written down."
+  [1.6, u => run(u, 19.58, 20.86, 1.6)],                                   // "Counting your days"
   [1.8, u => jarShot(u)],                                                  // the jar: small small, it stays
+  [1.6, u => run(u, 26.09, 27.41, 1.6)],                                   // the ring: "Your money, in your words."
   [1.6, u => run(u, 27.41, 28.36, 1.6, 28.2)],                             // the roll stops on "Look."
   [2.0, u => shotST(u, 'Never say \u201cwe\u2019ll see\u201d again.', 'Say hi on WhatsApp.', false, 110, '#111')],
+  [1.6, u => run(u, 28.36, 29.64, 1.6)],                                   // two screens: "Say hi on WhatsApp"
   [2.4, u => run(u, 24.03, 26.09, 2.4)],                                   // lockup
   [3.6, u => run(u, 29.64, 32.4, 3.6, 31.8)],                              // the note
 ];
+// Glue: from the turn on, every cut is carried by PayWella's own dart in the one gradient (deep green -> green -> butter).
+// It crosses the frame through the cut (a camera-style ease in-out over 0.56 s) with a soft gradient streak behind it.
+// (not into or out of the lockup: the logo keeps its own dart landing)
+const GLUE_FROM = 8, LOCK = SEGS.length - 2, CUTS = []; { let acc = 0; SEGS.forEach(([d], i) => { if (i >= GLUE_FROM && i !== LOCK && i !== LOCK + 1) CUTS.push(acc); acc += d; }); }
+st.insertAdjacentHTML('beforeend', `<div class="a" id="glueTr" style="z-index:50;height:${150*K/2.6}px;width:${1100*K/2.6}px;border-radius:999px;background:linear-gradient(90deg,rgba(65,174,91,0),${G} 60%,${BUT});filter:blur(${14*K/2.6}px);display:none"></div>
+<div class="a" id="glueD" style="z-index:51;width:${560*K/2.6}px;height:${560*67/250*K/2.6}px;background:linear-gradient(100deg,${DG},${G} 45%,${BUT});-webkit-mask:url(${A}dart.svg) 0 0/100% 100% no-repeat;mask:url(${A}dart.svg) 0 0/100% 100% no-repeat;display:none"></div>`);
+function glue(T) {
+  const d = $('glueD'), tr = $('glueTr'); d.style.display = tr.style.display = 'none';
+  const half = 0.28, c = CUTS.find(c => T > c - half && T < c + half); if (c === undefined) return;
+  const x = (T - (c - half))/(2*half), p = x < 0.5 ? 0.5*Math.pow(2, 20*x - 10) : 1 - 0.5*Math.pow(2, -20*x + 10);   // exponential in-out
+  const dw = 560*K/2.6, dh = dw*67/250, cx = -dw + (W + 2*dw)*p, cy = CY + 40*K/2.6*Math.sin(Math.PI*x);
+  Object.assign(d.style, {display:'block', left:cx - dw/2 + 'px', top:cy - dh/2 + 'px'});
+  const tw = 1100*K/2.6, th = 150*K/2.6;
+  Object.assign(tr.style, {display:'block', left:cx - tw + dw*0.1 + 'px', top:cy - th/2 + 'px', opacity: Math.sin(Math.PI*x)});
+}
 window.seek = T => {
   st.querySelectorAll('.sh').forEach(e => { e.style.display = 'none'; e.style.transform = ''; });
-  X.h15 = -1; $('capG').innerHTML = '';
+  X.h15 = -1; $('capG').innerHTML = ''; glue(T);
   for (let i = 0; i < SEGS.length; i++) { const [d, f] = SEGS[i]; if (T < d || i === SEGS.length - 1) return f(Math.min(T, d)); T -= d; }
 };
 const ff = (name, url, desc) => new FontFace(name, `url(${url})`, desc).load().then(f => document.fonts.add(f)).catch(() => 0);
