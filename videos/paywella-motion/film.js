@@ -273,7 +273,26 @@ function shot9(t) {
   d9.style.transform = `scale(${sz/120*0.55})`; d9.firstChild.style.transform = `rotate(${rot}deg)`; d9.style.opacity = t >= 13.92 ? 1 : 0;
   const pth = d9.querySelector('path'); pth.style.fill = '#fff'; pth.style.stroke = '#fff';
 }
-function shot10(t) {
+$('cam10').insertAdjacentHTML('beforeend', `<div class="a" id="ans10" style="inset:0;display:none">
+  <div class="a" id="sq10" style="background:#DDF3E2;border-radius:24px 24px 6px 24px;padding:18px 28px;font-family:I;font-size:40px;color:#0d2a17;white-space:nowrap;transform-origin:100% 100%">${'PayWella, how much I don save?'}</div>
+  <div class="a" id="rr10" style="display:flex;align-items:center;gap:18px;transform-origin:0 50%">
+    <div style="width:64px;height:64px;border-radius:50%;background:${G};display:flex;align-items:center;justify-content:center;flex:none"><div class="dart" style="position:relative;transform:scale(.36)">${ARW.replace('<path', '<path fill="#fff" stroke="#fff"')}</div></div>
+    <div style="background:#fff;border-radius:24px 24px 24px 6px;box-shadow:0 0 0 1.5px #e6eae6,0 12px 30px rgba(20,40,25,.07);padding:18px 28px;font-family:I;font-size:40px;color:#111;white-space:nowrap" id="rt10"></div></div>
+</div>`);
+// PayWella's answer to her question (inserted after the send): her line becomes a sent bubble, PayWella replies
+const ANS = 2.4, ANSQ = 'PayWella, how much I don save?', ANSR = "Nothing saved yet for Tolu's school fees.";
+function answer10(u) {
+  const a = $('ans10'); a.style.display = u >= 0 ? 'block' : 'none'; if (u < 0) return;
+  const bw = 441*K, bx = CX - bw/2, by = 206*K - 51*K/2;
+  // sent bubble: lifts out of the composer to the right, settles above it
+  const up = gl(u, 0.12, 0.06, 0.3, 0.4), sq = $('sq10');
+  Object.assign(sq.style, {right:(W - bx - bw) + 'px', top:lerp(by, by - 118*K, up) + 'px', transform:`scale(${lerp(0.94, 1, up)})`, opacity: clamp(u/0.05, 0, 1)});
+  // reply: pops from its avatar on the left, then types
+  const rp = spring(u - 0.42, 'default'), rr = $('rr10'), n = clamp((u - 0.55)/0.75*ANSR.length, 0, ANSR.length);
+  Object.assign(rr.style, {left:bx + 'px', top:(by - 60*K) + 'px', transform:`scale(${rp})`});
+  $('rt10').innerHTML = ctyped(ANSR, Math.max(1, n), 1.3, u);
+}
+function shot10(t, ansU = -1) {
   $('s10').style.display = 'block';
   // bar 441 x 51 ref, centred at y 206; slides right 14.5 -> 15.0 (tau .12) then holds; rises 15.72 -> 15.94 (ease-in)
   const sx = (-22 + 22*eo(t, 14.5, 0.1, 0.35, 0.45) + 1.5*ex(t, 14.8, 0.6))*K, sy = (-36*ei(t, 15.94, 0.07))*K;
@@ -282,11 +301,12 @@ function shot10(t) {
   Object.assign($('bar10').style, {left:bx+'px', top:by+'px', width:bw+'px', height:bh+'px'});
   Object.assign($('ch10').style, {left:bx + 14*K + 'px', top:by + bh + 9*K + 'px'});
   const q = 'PayWella, how much I don save?', n = clamp((t - 14.53)/(15.3 - 14.53)*q.length, 0, q.length);
-  $('tx10').innerHTML = ctyped(q, n, 15.3, t);
+  $('tx10').innerHTML = ansU >= 0 ? '' : ctyped(q, n, 15.3, t); answer10(ansU);
+  if (ansU >= 0) pre($('cam10'), 1 + 0.03*eo(ansU, 0, 0.3, 1.2, 0.5), 0, 40*K*eo(ansU, 0.1, 0.15, 0.6, 0.4));
   // pointer from the lower right (15.06) to send (15.39); press 15.5; send flips green on alternate frames to 15.83
   const mv = spring(t - 15.0, 'default'), sbx = bx + bw - 10*K - 13*K, sby = by + bh/2;
-  Object.assign($('cur10').style, {left:lerp(W*0.92, sbx - 4, mv)+'px', top:lerp(H*0.72, sby + 4, mv)+'px', opacity: t > 15.0 ? 1 : 0, transform:`scale(${t >= 15.5 && t < 15.6 ? 0.88 : 1})`});
-  const fl = t >= 15.5 && t < 15.86 ? 1 - Math.floor((t - 15.5)/0.11) % 2 : 0;
+  Object.assign($('cur10').style, {left:lerp(W*0.92, sbx - 4, mv)+'px', top:lerp(H*0.72, sby + 4, mv)+'px', opacity: t > 15.0 && (ansU < 0 || ansU < 0.3) ? 1 : 0, transform:`scale(${t >= 15.5 && t < 15.6 ? 0.88 : 1})`});
+  const fl = ansU < 0 && t >= 15.5 && t < 15.86 ? 1 - Math.floor((t - 15.5)/0.11) % 2 : 0;
   $('sb10').style.background = fl ? G : DG; $('sb10').style.transform = `scale(${t >= 15.5 && t < 15.6 ? 0.9 : 1})`;
   const d = $('d10'); d.style.transform = `scale(${26*K/120*0.6})`; d.firstChild.style.transform = 'rotate(-90deg)';
   const p = d.querySelector('path'); p.style.fill = '#fff'; p.style.stroke = '#fff';
@@ -523,7 +543,7 @@ function shot20(t) {
   $('tx20').textContent = q.slice(0, Math.floor(n));
 }
 
-function seek(t) {
+function seek(t, ansU = -1) {
   st.querySelectorAll('.sh').forEach(e => e.style.display = 'none');
   if (t < 1.47) {
     // ---- shot 1: mark alone at centre; dots pop right (0.17), left+top (0.28), bottom (0.39); text types on twos
@@ -584,7 +604,7 @@ function seek(t) {
   else if (t < 10.64) shot7(t);
   else if (t < 11.5) shot8(t);
   else if (t < 14.47) shot9(t);
-  else if (t < 15.94) shot10(t);
+  else if (t < 15.94) shot10(t, ansU);
   else if (t < 17.89) shot11(t);
   else if (t < 19.58) shot12(t);
   else if (t < 20.86) shot13(t);
@@ -596,7 +616,8 @@ function seek(t) {
   else if (t < 29.64) shot19(t);
   else shot20(t);
 }
-window.seek = seek;
+const SLOW = 1.2, TI = 15.56;
+window.seek = T => { const a = TI*SLOW; if (T < a) seek(T/SLOW, -1); else if (T < a + ANS) seek(TI, T - a); else seek(TI + (T - a - ANS)/SLOW, ANS); };
 const ff = (name, url, desc) => new FontFace(name, `url(${url})`, desc).load().then(f => document.fonts.add(f)).catch(() => 0);
 window.__preload = [ff('GSF', FD + 'GoogleSansFlex.ttf', {weight:'100 1000'}), ff('I', A + 'Inter-0.ttf', {weight:'400'}), ff('I', A + 'Inter-1.ttf', {weight:'600 700'}), ff('CV', A + 'Caveat-0.ttf'),
   ...[...st.querySelectorAll('img')].map(i => i.decode().catch(() => 0))];
