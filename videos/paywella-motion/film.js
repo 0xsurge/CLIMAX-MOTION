@@ -520,7 +520,6 @@ st.insertAdjacentHTML('beforeend', `
 </div></div>`);
 function shot16(t) {
   $('s16').style.display = 'block';
-  $('cam16').style.transform = `scale(${1 + 0.075*(1 - ex(t, 24.06, 0.2))})`;
   // the lockup: 520 px wide; mark wipes up at centre (24.06 -> 24.4); the arrowhead flies into its notch;
   // the lockup slides left as the wordmark types on (24.6 -> 24.94, letter by letter), centred by 25.0
   const lw = 650, lh = lw*443/1090, sl = gl(t, 24.58, 0.06, 0.25, 0.5), mw = lw*420/1090;
@@ -534,6 +533,11 @@ function shot16(t) {
   // the carrier arrives from the left and its tip lands in the mark's notch (350, 175 of the lockup), then sinks into it
   const ar = spring(t - 23.98, 'default'), nx = lx + 350/1090*lw, ny = ly + 175/443*lh;
   dart($('d16'), lerp(-200, nx - 40, ar), lerp(CY + 120, ny, ar), 110, lerp(-25, 0, ar), t < 24.3 ? 1 : 0, G);
+  // axial jump cut: first we are close on the notch as the arrow slots into the mark (a slow push, x2.4 -> x2.6);
+  // hard cut at 24.45 to the wide lockup, which settles from x1.04 with the reference glide while the name types on
+  const c16 = $('cam16'); c16.style.transformOrigin = '0 0';
+  if (t < 24.45) { const z = 2.4 + 0.2*eo(t, 24.03, 0.2, 0.6, 0.5); c16.style.transform = `translate(${CX - nx*z}px,${CY - ny*z}px) scale(${z})`; }
+  else { const z = 1 + 0.04*(1 - eo(t, 24.45, 0.1, 0.5, 0.45)); c16.style.transform = `translate(${CX - CX*z}px,${CY - CY*z}px) scale(${z})`; }
 }
 function shot17(t) {
   $('s17').style.display = 'block';
