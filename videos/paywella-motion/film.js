@@ -588,7 +588,7 @@ function shot20(t) {
   Object.assign($('nt20').style, {left:nx+'px', top:ny+'px', width:nw+'px', height:nh+'px', transform:`rotate(-2deg) scaleX(${ns})`});
   const q = '★ paywella.app', n = clamp((t - 29.72)/(30.94 - 29.72)*q.length, 1, q.length);
   $('tx20').textContent = q.slice(0, Math.floor(n));
-  const qb = 'Never say “we\'ll see” again.'; $('tb20').textContent = qb.slice(0, Math.floor(clamp((t - 30.3)/0.9*qb.length, 0, qb.length)));
+  const qb = 'Say hi on WhatsApp.'; $('tb20').textContent = qb.slice(0, Math.floor(clamp((t - 30.3)/0.9*qb.length, 0, qb.length)));
 }
 
 $('s5').firstChild.insertAdjacentHTML('beforeend', `<div class="a D" id="b5b" style="width:470px;background:#fff;border-radius:12px;box-shadow:0 0 0 1.5px #ececec,0 14px 36px rgba(20,40,25,.06);padding:24px 32px;font-size:44px;line-height:1.12;letter-spacing:-.01em;transform-origin:0 0"></div>
@@ -727,6 +727,139 @@ function seek(t, ansU = -1) {
   else if (t < 29.64) shot19(t);
   else shot20(t);
 }
+// ---------- her phone: the story told in real chat UI (PayWella's own chat design) ----------
+const PHN = {w:620, h:1300};
+const phoneCSS = `<style>
+.phn{position:absolute;width:${PHN.w}px;height:${PHN.h}px;border-radius:92px;background:#111;padding:16px;box-sizing:border-box;box-shadow:0 60px 120px rgba(40,35,20,.2),0 10px 30px rgba(40,35,20,.12)}
+.scr{width:100%;height:100%;border-radius:78px;overflow:hidden;background:#EFEBE1;position:relative;font-family:I}
+.phd{position:absolute;left:0;right:0;top:0;height:190px;background:#F8F6F0;display:flex;align-items:flex-end;padding:0 34px 26px;box-sizing:border-box;gap:20px;z-index:3}
+.pav{width:76px;height:76px;border-radius:50%;overflow:hidden;flex:none;background:${G};display:flex;align-items:center;justify-content:center}.pav img{width:100%;height:100%;object-fit:cover}
+.pnm{font-weight:600;font-size:34px;color:#111}.pst{font-size:22px;color:#6c7a70;margin-top:4px}
+.bb{position:absolute;max-width:440px;padding:22px 26px 14px;border-radius:26px;font-size:31px;line-height:1.25;color:#111;box-sizing:border-box}
+.bin{background:#FAF7F0;left:30px;border-top-left-radius:8px;transform-origin:0 100%}.bout{background:#F6F8AC;right:30px;border-top-right-radius:8px;transform-origin:100% 100%}
+.btm{display:block;text-align:right;font-size:18px;color:#6e766f;margin-top:6px}
+.cmp{position:absolute;left:0;right:0;bottom:0;height:150px;background:#F8F6F0;z-index:3;display:flex;align-items:center;gap:18px;padding:0 30px 30px;box-sizing:border-box}
+.cmf{flex:1;height:70px;border-radius:36px;border:2px solid #222;display:flex;align-items:center;padding:0 26px;font-size:30px;color:#111;white-space:nowrap;overflow:hidden}
+.snd{width:70px;height:70px;border-radius:50%;background:${G};flex:none;display:flex;align-items:center;justify-content:center}
+.row{position:absolute;left:0;right:0;height:120px;display:flex;align-items:center;gap:22px;padding:0 30px;border-bottom:1px solid #E4E0D6;background:#F8F6F0;box-sizing:border-box}
+.row .pav{width:84px;height:84px}.rl1{display:flex;justify-content:space-between;font-size:30px;font-weight:600;color:#111}.rl1 span{font-weight:400;font-size:21px;color:#7c857e}
+.rl2{display:flex;justify-content:space-between;align-items:center;font-size:25px;color:#6b746d;margin-top:8px;white-space:nowrap}
+.bdg{background:${G};color:#fff;font-weight:700;font-size:20px;border-radius:20px;min-width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+.card{position:absolute;left:30px;right:60px;background:${G};border-radius:26px;padding:28px 30px;color:#fff;box-sizing:border-box;transform-origin:0 0}
+.cl{height:1px;background:rgba(255,255,255,.35);margin:22px -30px}
+.apv{height:84px;border-radius:44px;background:${DG};border:2px solid #F6F8AC;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:34px}
+.pcap{position:absolute;font-family:GSF;font-weight:600;letter-spacing:-.03em;color:#111;white-space:nowrap;line-height:1;z-index:5}
+</style>`;
+const TK = c => `<span style="color:${c}">✓✓</span>`;
+const SEND = `<svg viewBox="0 0 24 24" style="width:34px;height:34px"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="#fff"/></svg>`;
+const HEART = `<svg viewBox="0 0 24 24" style="width:40px;height:40px;vertical-align:-8px;margin-right:12px"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.3 4.3 2.5h2c.7-1.2 2.1-2.5 4.3-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="${G}"/></svg>`;
+const NAMEHEAD = (img, nm, sub, pos = '50% 42%') => `<div class="phd"><div class="pav">${img ? `<img src="${P}${img}" style="object-position:${pos}">` : `<img src="${A}mark.svg" style="width:62%;height:62%;object-fit:contain">`}</div><div><div class="pnm">${nm}</div><div class="pst">${sub}</div></div></div>`;
+const RECORD = `<div class="card" style="position:relative;left:0;right:0;width:440px"><div style="font-weight:700;font-size:28px">Tolu's school fees</div><div style="font-size:24px;opacity:.9;margin-top:6px">Saved every evening ✓</div><div style="display:flex;gap:9px;margin-top:18px">${[...Array(10)].map(() => '<i style="width:24px;height:24px;border-radius:50%;background:#F6F8AC"></i>').join('')}</div></div>`;
+const LROWS = [['collector.jpg', 'Collector', '8:30 PM', 'Ehn, I go bring am next week'], ['her.jpg', 'Aunty Ngozi', '8:12 PM', 'I don send am. God bless'],
+  ['fab2.jpg', 'Bus driver', '7:55 PM', 'Transport don pay'], ['table.jpg', 'Light bill', '7:40 PM', 'Paid'], ['girl.jpg', 'Tolu', '8:41 PM', 'E go reach my school fees?']];
+st.insertAdjacentHTML('beforeend', phoneCSS + `
+<div class="sh" id="sPT"><div class="cam" id="camPT"><div class="phn" id="phPT"><div class="scr">
+  ${NAMEHEAD('girl.jpg', 'Tolu', 'online')}
+  <div class="bb bin" id="pt1">Mummy, how much we don save?<span class="btm">8:41 PM</span></div>
+  <div class="bb bin" id="pt2">E go reach my school fees?<span class="btm">8:41 PM</span></div>
+  <div class="bb bout" id="pt3">We'll see.<span class="btm">8:52 PM <span id="ptk"></span></span></div>
+  <div class="bb bout" id="pt4" style="background:transparent;padding:0">${RECORD}</div>
+  <div class="bb bin" id="pt5">${HEART}Thank you Mummy<span class="btm">9:02 PM</span></div>
+  <div class="cmp"><div style="font-size:44px;color:#333">+</div><div class="cmf" id="ptc"></div><div class="snd" id="pts">${SEND}</div></div>
+</div></div></div><div class="pcap" id="ptcap"></div></div>
+<div class="sh" id="sPL"><div class="cam" id="camPL"><div class="phn" id="phPL"><div class="scr" style="background:#F8F6F0">
+  <div class="phd" style="height:170px"><div class="pnm" style="font-size:44px">Chats</div></div>
+  ${LROWS.map((r, i) => `<div class="row" id="pl${i}" style="top:${170 + i*120}px;${r[1] === 'Tolu' ? 'background:#fff' : ''}"><div class="pav"><img src="${P}${r[0]}"></div><div style="flex:1;min-width:0">
+    <div class="rl1">${r[1]}<span ${r[1] === 'Tolu' ? `style="color:${G};font-weight:600"` : ''}>${r[2]}</span></div>
+    <div class="rl2"><span ${r[1] === 'Tolu' ? 'style="color:#111;font-weight:600"' : ''}>${r[1] === 'Tolu' ? '' : TK(G) + ' '}${r[3]}</span>${r[1] === 'Tolu' ? '<span class="bdg" id="plb">2</span>' : ''}</div></div></div>`).join('')}
+</div></div></div><div class="pcap" id="plcap"></div></div>
+<div class="sh" id="sPW"><div class="cam" id="camPW"><div class="phn" id="phPW"><div class="scr">
+  ${NAMEHEAD(null, 'PayWella', 'Your money, in your world')}
+  <div class="bb bout" id="pw1">Save ₦1,000 for Tolu's school fees<span class="btm">8:58 PM ${TK(G)}</span></div>
+  <div class="bb bin" id="pw2"></div>
+  <div class="card" id="pw3" style="top:600px"><div style="font-weight:700;font-size:28px" id="pw3h">↗ Review saving</div><div class="cl"></div>
+    <div style="font-weight:700;font-size:30px">Tolu's school fees</div><div style="font-size:24px;opacity:.9;margin-top:4px">Every evening</div>
+    <div style="display:flex;justify-content:space-between;font-size:26px;margin-top:26px"><span>Amount</span><b>₦1,000.00</b></div><div class="cl"></div>
+    <div class="apv" id="pwa">Approve privately</div></div>
+  <div class="a" id="pwr" style="left:0;right:0;top:0;bottom:0;z-index:4"></div>
+  <div class="a" id="pwp" style="left:0;right:0;height:520px;bottom:0;z-index:6;background:#F8F6F0;border-radius:44px 44px 0 0;box-shadow:0 -20px 50px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;padding-top:60px;box-sizing:border-box">
+    <div style="width:80px;height:8px;border-radius:4px;background:#d5d1c6;margin-bottom:40px"></div>
+    <div style="font-size:34px;font-weight:600;color:#111">Enter your PIN</div><div style="font-size:24px;color:#6c7a70;margin-top:10px">Only you can approve this</div>
+    <div style="display:flex;gap:34px;margin-top:56px">${[0,1,2,3].map(i => `<i id="pwd${i}" style="width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 3px ${G}"></i>`).join('')}</div></div>
+  <div class="cmp"><div style="font-size:44px;color:#333">+</div><div class="cmf" id="pwc"></div><div class="snd" id="pws">${SEND}</div></div>
+</div></div></div><div class="pcap" id="pwcap"></div><div class="pcap" id="pwcap2" style="font-weight:500;color:#5d665f"></div></div>`);
+// camera for a phone scene: keys [time, focusX, focusY (screen px inside the phone), zoom, targetX, targetY (frame px)];
+// each move uses the reference glide (quick ease in, long slow tail); the phone sits at (px, py)
+function phoneCam(cam, u, px, py, keys) {
+  let [, fx, fy, z, tx, ty] = keys[0];
+  for (let i = 1; i < keys.length; i++) { const [tk, kx, ky, kz, ktx, kty] = keys[i], g = gl(u, tk, 0.1, 0.45, 0.45);
+    fx += (kx - fx)*g; fy += (ky - fy)*g; z *= Math.pow(kz/z, g); tx += (ktx - tx)*g; ty += (kty - ty)*g; }
+  const sx = px + 16 + fx, sy = py + 16 + fy;
+  cam.style.transformOrigin = '0 0'; cam.style.transform = `translate(${tx - sx*z}px,${ty - sy*z}px) scale(${z})`;
+}
+const pop = (el, u, t0, show = true, dy = 40) => { const s = spring(u - t0, 'snappy'); Object.assign(el.style, {opacity: show && u >= t0 ? 1 : 0, transform:`translate(0,${(1 - s)*dy}px) scale(${0.6 + 0.4*s})`}); };
+const typeIn = (el, str, u, t0, t1) => { el.innerHTML = u < t0 ? '' : ctyped(str, clamp((u - t0)/(t1 - t0)*str.length, 0, str.length), t1, u); };
+function pcap(el, txt, u, t0, x, y, size, col) { el.style.fontSize = size + 'px'; if (col) el.style.color = col; el.style.left = x + 'px'; el.style.top = y + 'px'; typeIn(el, txt, u, t0, t0 + Math.min(0.6, txt.length*0.035)); }
+// the thread on Mummy's phone. ask: her two questions; Mummy starts an answer, deletes it, sends "We'll see."; read.
+// win: next term the same question; Mummy forwards her PayWella record; Tolu: a heart. Both end by pulling out to the whole phone.
+function phoneThread(u, win) {
+  $('sPT').style.display = 'block'; const px = win ? 1080 : CX - PHN.w/2, py = 120;
+  Object.assign($('phPT').style, {left:px + 'px', top:py + 'px'});
+  const p1 = $('pt1'), p2 = $('pt2'), p3 = $('pt3'), p4 = $('pt4'), p5 = $('pt5'), cm = $('ptc');
+  p1.style.top = '230px'; p2.style.top = '390px'; p3.style.top = '540px'; p4.style.top = '400px'; p5.style.top = '690px';
+  if (!win) {
+    pop(p1, u, 0.05); pop(p2, u, 0.85); pop(p3, u, 3.35); p4.style.opacity = 0; p5.style.opacity = 0;
+    // she starts typing an honest answer, stops, deletes it, and types the easy one
+    const a = 'We never save rea', del = clamp((u - 2.45)/0.3, 0, 1);
+    if (u < 2.45) cm.innerHTML = u < 1.5 ? '<span style="color:#9aa39c">Message</span>' : ctyped(a, clamp((u - 1.5)/0.75*a.length, 0, a.length), 2.25, u);
+    else if (u < 2.8) cm.innerHTML = ctyped(a, a.length*(1 - del), 99, u);
+    else if (u < 3.35) cm.innerHTML = ctyped("We'll see.", clamp((u - 2.85)/0.35*10, 0, 10), 3.2, u);
+    else cm.innerHTML = '<span style="color:#9aa39c">Message</span>';
+    $('pts').style.transform = `scale(${u >= 3.3 && u < 3.42 ? 0.86 : 1})`;
+    $('ptk').innerHTML = TK(u > 3.9 ? '#3FA2E0' : '#9aa39c');
+    phoneCam($('camPT'), u, px, py, [[0, 300, 300, 1.9, CX, CY], [0.85, 300, 430, 1.75, CX, CY], [1.45, 300, 1190, 1.6, CX, CY], [3.35, 400, 590, 1.6, CX, CY], [4.0, 310, 650, 0.8, CX, CY]]);
+    $('ptcap').innerHTML = '';
+  } else {
+    pop(p1, u, 0.5); p2.style.opacity = 0; p3.style.opacity = 0; pop(p4, u, 1.5); p4.style.top = '400px'; pop(p5, u, 2.6); p5.style.top = '640px';
+    cm.innerHTML = '<span style="color:#9aa39c">Message</span>'; $('pts').style.transform = '';
+    phoneCam($('camPT'), u, px, py, [[0, 300, 300, 1.0, 1080 + 330, CY], [1.5, 340, 470, 1.35, 1400, CY], [2.6, 300, 700, 1.35, 1400, CY], [3.4, 310, 650, 0.8, 1400, CY]]);
+    pcap($('ptcap'), 'Next term, she asks again.', u, 0.05, 150, CY - 40, 64);
+  }
+}
+// her chats: everyone's request answered and paid, one after another; Tolu's message last, unread
+function phoneList(u) {
+  $('sPL').style.display = 'block'; const px = 1080, py = 40; Object.assign($('phPL').style, {left:px + 'px', top:py + 'px'});
+  LROWS.forEach((r, i) => pop($('pl'+i), u, 0.15 + i*0.32, true, 60));
+  const b = $('plb'), sb = spring(u - 1.75, 'snappy'); b.style.transform = `scale(${sb})`;
+  phoneCam($('camPL'), u, px, py, [[0, 310, 520, 0.95, 1390, CY], [2.3, 310, 710, 1.55, 1390, CY]]);
+  pcap($('plcap'), 'Small small, it goes.', u, 0.3, 150, CY - 40, 72);
+}
+// PayWella: say it (her words), see it (the details), approve it (her PIN), saved
+function phonePW(u) {
+  $('sPW').style.display = 'block'; const px = 1080, py = 60; Object.assign($('phPW').style, {left:px + 'px', top:py + 'px'});
+  const w1 = $('pw1'), w2 = $('pw2'), w3 = $('pw3'), cm = $('pwc'), sheet = $('pwp');
+  w1.style.top = '240px'; w2.style.top = '420px';
+  const q = "Save ₦1,000 for Tolu's school fees";
+  cm.innerHTML = u < 1.8 ? (u < 0.3 ? '<span style="color:#9aa39c">Message</span>' : ctyped(q, clamp((u - 0.3)/1.2*q.length, 0, q.length), 1.5, u)) : '<span style="color:#9aa39c">Message</span>';
+  $('pws').style.transform = `scale(${u >= 1.7 && u < 1.82 ? 0.86 : 1})`;
+  pop(w1, u, 1.8);
+  w2.innerHTML = u < 2.85 ? [0,1,2].map(i => `<i style="display:inline-block;width:14px;height:14px;margin:8px 5px 8px 0;border-radius:50%;background:#8d988f;opacity:${0.35 + 0.65*Math.max(0, Math.sin(u*9 - i*0.9))}"></i>`).join('') : 'Of course. Here are the details to check.<span class="btm">8:58 PM</span>';
+  pop(w2, u, 2.2);
+  pop(w3, u, 3.4, true, 60);
+  // tap Approve, the PIN sheet rises, four dots fill, the sheet drops, the card becomes the saved receipt
+  const tap = u >= 5.3 && u < 5.45; $('pwa').style.transform = `scale(${tap ? 0.95 : 1})`;
+  const up = spring(u - 5.45, 'default') - spring(u - 6.75, 'default'); sheet.style.transform = `translate(0,${(1 - up)*560}px)`;
+  [0,1,2,3].forEach(i => $('pwd'+i).style.background = u > 5.95 + i*0.17 ? G : 'transparent');
+  const saved = u >= 6.9; $('pw3h').textContent = saved ? '✓ Saved' : '↗ Review saving';
+  $('pwa').textContent = saved ? 'Saved ✓' : 'Approve privately'; $('pwa').style.background = saved ? '#F6F8AC' : DG; $('pwa').style.color = saved ? DG : '#fff';
+  if (saved) { const s = spring(u - 6.9, 'snappy'); w3.style.transform = `scale(${0.97 + 0.03*s})`; }
+  phoneCam($('camPW'), u, px, py, [[0, 300, 1190, 1.55, 1390, CY], [1.8, 360, 300, 1.5, 1390, CY], [3.4, 300, 800, 1.15, 1390, CY], [5.1, 300, 1040, 1.6, 1390, CY], [5.5, 300, 1050, 1.05, 1390, CY], [6.9, 300, 800, 1.2, 1390, CY]]);
+  const c1 = $('pwcap'), c2 = $('pwcap2');
+  if (u < 2.8) { pcap(c1, 'Say it.', u, 0.1, 150, CY - 60, 110); c2.innerHTML = ''; }
+  else if (u < 5.2) { pcap(c1, 'See it.', u, 2.85, 150, CY - 60, 110); c2.innerHTML = ''; }
+  else { pcap(c1, 'Approve it.', u, 5.2, 150, CY - 60, 110, DG); pcap(c2, 'Nothing moves without your PIN.', u, 5.6, 154, CY + 80, 38); }
+  if (u < 5.2) c1.style.color = '#111';
+}
 // ---------- the film: script A ("We'll see"), as segments [duration, render(u)] ----------
 // run(): plays an existing shot's own time span [a, b] at 1/1.2 speed; when the segment is longer, the shot holds at h
 // (its local hold time goes to X[key]) while the whole frame keeps a slow breathing push, so nothing freezes.
@@ -741,21 +874,17 @@ function run(u, a, b, dur, h = null, key = null) {
 const SEGS = [
   [1.8, u => run(u, 0, 1.47, 1.8, 1.0)],                                   // "Mummy,"
   [1.2, u => run(u, 2.81, 3.70, 1.2, 3.6)],                                // the orb becomes Tolu
-  [4.6, u => shot5n(u, 'ask')],                                            // her questions; "We'll see."
+  [5.0, u => phoneThread(u, false)],                                       // her phone: the questions, "We'll see.", read; pull out
   [1.6, u => run(u, 3.70, 4.31, 1.6, 4.28)],                               // "We'll see." on the giant card
   [1.8, u => run(u, 1.47, 2.81, 1.8, 2.6)],                                // "Every parent has said it."
-  [6.9, u => run(u, 9.11, 14.47, 6.9, 13.5)],                              // every evening; the notebook; small small, it goes
+  [3.8, u => phoneList(u)],                                                // her chats: small small, it goes; Tolu unread
   [2.0, u => run(u, 20.86, 22.14, 2.0, 21.9)],                             // "And on fees day…"
   [2.4, u => shotST(u, 'You never stopped saving.', 'Nobody kept count.', false, 120, '#111')],
   [2.3, u => shotST(u, 'PayWella', 'keeps count. In the WhatsApp you already use.', true)],
-  [2.0, u => { run(u, 22.14, 23.45, 2.0, 23.3); cap('Say it.', u - 0.1, 70*K, DG); }],
-  [2.4, u => { run(u, 15.94, 17.89, 2.4, 17.6); cap('See it.', u - 0.1, CY - 15*K, DG, 30, W*0.86); }],
-  [2.2, u => { run(u, 23.45, 24.03, 2.2, 23.9, 'h15'); cap('Approve it.', u - 0.05, 34*K, DG, 24); }],
-  [2.1, u => run(u, 17.89, 19.58, 2.1, 19.4)],                             // "Every naira, written down."
-  [1.6, u => run(u, 19.58, 20.86, 1.6, 20.7)],                             // one dot per evening
-  [4.2, u => { shot5n(u, 'win'); cap('Next term, she asks again.', u - 0.05, 30*K, '#111', 24); }],
+  [8.4, u => phonePW(u)],                                                  // say it, see it, approve it, saved
+  [4.4, u => phoneThread(u, true)],                                        // next term: the record, the heart
   [1.6, u => run(u, 27.41, 28.36, 1.6, 28.2)],                             // the roll stops on "Look."
-  [1.8, u => run(u, 28.36, 29.64, 1.8, 29.45)],                            // Say hi | on WhatsApp
+  [2.0, u => shotST(u, 'Never say \u201cwe\u2019ll see\u201d again.', 'Say hi on WhatsApp.', false, 110, '#111')],
   [2.4, u => run(u, 24.03, 26.09, 2.4)],                                   // lockup
   [3.6, u => run(u, 29.64, 32.4, 3.6, 31.8)],                              // the note
 ];
