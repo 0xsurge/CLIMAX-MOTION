@@ -39,7 +39,7 @@ const shim = (t, t0, speed, cyc, hw, dark, light) => { const c = ((t - t0)*speed
 const spokes = (t, d, col) => `<svg width="${d}" height="${d}" viewBox="0 0 30 30">${Array.from({length:12}, (_, i) => { const k = (i - Math.floor(t*12) % 12 + 12) % 12;
   return `<line x1="15" y1="3.5" x2="15" y2="9" stroke="${col}" stroke-width="2.6" stroke-linecap="round" opacity="${(0.15 + 0.85*(1 - k/12)).toFixed(2)}" transform="rotate(${i*30} 15 15)"/>`; }).join('')}</svg>`;
 const orbHTML = `<div class="a" style="inset:0" data-swirl></div><img data-face src="${P}girl.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%">`;
-$('orb').innerHTML = orbHTML; $('o4').innerHTML = orbHTML;
+$('orb').innerHTML = orbHTML; $('o4').innerHTML = orbHTML.replace(`${P}girl.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%`, `${P}mum.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 22%`);
 const glow = (el, cx, cy, d) => Object.assign(el.style, {left:cx-d+'px', top:cy-d+'px', width:2*d+'px', height:2*d+'px', borderRadius:'50%', background:'radial-gradient(closest-side,rgba(40,60,45,.10),rgba(40,60,45,.035) 60%,rgba(40,60,45,0))'});
 const dart = (el, x, y, w, rot = 0, op = 1, col = G) => { const d = w*0.75; el.style.transform = `translate(${x-60}px,${y-60}px) scale(${d/120})`; el.firstChild.style.transform = `rotate(${rot}deg)`; el.style.opacity = op; const p = el.querySelector('path'); p.style.fill = col; p.style.stroke = col; };
 // typing: the newest character shows in the accent until the next one lands; settles 2 frames after the last
@@ -107,10 +107,10 @@ function well(t) {
   cx2.putImageData(img, 0, 0);
   // text types in the inner well; the arrow is its full stop (no dots: removed at the user's request)
   let h = '';
-  const txt = 'you save.', n = clamp((t - 1.66)/(2.40 - 1.66)*txt.length, 0, txt.length), fs = r1*0.21;
+  const txt = 'Every parent has said it.', n = clamp((t - 1.66)/(2.40 - 1.66)*txt.length, 0, txt.length), fs = r1*0.21;
   h += `<div class="a D" id="t2" style="font-size:${fs}px;font-weight:600;color:${DG};white-space:nowrap;line-height:1;left:0;top:${cyw - fs*0.55}px">${typed(txt, n, 2.40, t)}</div>`;
   $('o2').innerHTML = h + `<div class="dart" id="d2">${ARW}</div>`;
-  const t2 = $('t2'); t2.textContent = txt; const full = t2.offsetWidth; t2.innerHTML = typed(txt, n, 2.40, t);
+  const t2 = $('t2'); t2.textContent = 'you save.'; const wMax = t2.offsetWidth*1.5; t2.textContent = txt; const fit = Math.min(1, wMax/t2.offsetWidth); t2.style.fontSize = fs*fit + 'px'; const full = t2.offsetWidth; t2.innerHTML = typed(txt, n, 2.40, t);
   const aw = fs*1.25, gx = CX - (full + fs*0.35 + aw)/2; t2.style.left = gx + 'px';
   const tw = n > 0 ? t2.offsetWidth : 0, land = spring(dt, 'snappy');
   dart($('d2'), lerp(CX + 460, gx + tw + fs*0.35 + aw/2, land), lerp(-90, cyw, land), lerp(150, aw/0.75, land), lerp(112, 0, spring(dt - 0.04, 'default')));
@@ -193,7 +193,7 @@ function shot7(t) {
     L += `<line x1="${lerp(x1,x2,q)}" y1="${lerp(y1,y2,q)}" x2="${lerp(x1,x2,p)}" y2="${lerp(y1,y2,p)}" stroke="#9AA39C" stroke-width="2.4"/>`; });
   $('ln7').innerHTML = L;
   // the composer collapses into the pill, which types "Answering" (9.22 -> 9.44)
-  const pw = 400, ph = 124, pl = $('pill7'), ps = spring(t - 9.11, 'snappy'), word = 'Answering', nn = clamp((t - 9.2)/(9.44 - 9.2)*word.length, 0, word.length);
+  const pw = 400, ph = 124, pl = $('pill7'), ps = spring(t - 9.11, 'snappy'), word = 'Every evening', nn = clamp((t - 9.2)/(9.55 - 9.2)*word.length, 0, word.length);
   const spin = spokes(t, 34, '#9a9a9a'), sh = shim(t, 9.26, 215*K, 168*K, 45*K, '#1c1c1c', '#c4c4c4');
   pl.innerHTML = spin + `<span>${word}</span>`; pl.style.width = 'auto'; const pwf = pl.offsetWidth; pl.innerHTML = spin + `<span style="${sh}">${word.slice(0, Math.floor(nn))}</span>`;
   Object.assign(pl.style, {left:CX - lerp(1156, pwf, ps)/2 + 'px', top:CY - ph/2 + 'px', width:lerp(1156, pwf, ps)+'px', height:lerp(162, ph, ps)+'px', padding:'0 34px', boxSizing:'border-box'});
@@ -205,8 +205,9 @@ function shot7(t) {
 
 // ================= shots 8-10 (10.61-15.94), measured from the reference =================
 const HERQ = 15;   // the square that is her chat (ref [307,276,47,46], left of centre, low)
-const ROWS = [['Orders', PAL[2], ['Paid ✓','Delivered','Thank you','Sent']], ['Customers', PAL[3], ['Price?','Yes ma','Tomorrow','Ok']],
-              ['Suppliers', BUT, ['Bale ready','Account?','Pickup','Done']], ['Tolu', '#F2B33D', null]];
+// where the evening's money goes: everyone's request gets answered and paid; Tolu's row stays empty
+const ROWS = [['Transport', PAL[2], ['Abeg','Bus fare','Sent ✓','Thanks']], ['Aunty Ngozi', PAL[3], ['Help me','Small','Sent ✓','God bless']],
+              ['Collector', BUT, ['Friday','I go bring','Next week','Sorry']], ['Tolu', '#F2B33D', null]];
 st.insertAdjacentHTML('beforeend', `
 <div class="sh" id="s8" style="background:#0A2414"><div class="cam" id="cam8">
   ${SQ.map((q,i)=>`<div class="a" id="e${i}" style="border-radius:6px;overflow:hidden">${i===HERQ?`<img src="${P}girl.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 42%">`:''}</div>`).join('')}
@@ -215,11 +216,21 @@ st.insertAdjacentHTML('beforeend', `
   <div class="a" id="ph9" style="overflow:hidden;border-radius:4px"><img src="${P}night.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 30%"></div>
   <div class="a" id="pn9" style="background:#0B2616;border-radius:4px;overflow:hidden;transform-origin:0 50%"><div class="a" style="left:0;top:0;right:0;height:${58*K}px;background:#143A22"></div>
     <div class="a" style="left:0;top:0;right:0;height:${54*K}px;background:#123522"></div>
+    <div class="a" id="nb9" style="display:none;inset:0;z-index:3;background:#FBF7EC repeating-linear-gradient(180deg,transparent 0,transparent ${33*K - 1.5}px,#D8E3EC ${33*K - 1.5}px,#D8E3EC ${33*K}px);background-position:0 ${43*K}px">
+      <div class="a" style="left:${46*K}px;top:0;bottom:0;width:${1.4*K}px;background:#E8B4AE"></div>
+      <div class="a" id="nh9" style="left:${58*K}px;top:${12*K}px;font-family:CV;font-size:${27*K}px;color:#1d2a44;white-space:nowrap;line-height:1"></div>
+      ${[0,1,2,3,4,5].map(i => `<div class="a" id="nd${i}" style="left:${12*K}px;top:${(58 + i*33)*K}px;font-family:CV;font-size:${17*K}px;color:#4b5670;white-space:nowrap;line-height:1"></div>
+        <div class="a" id="na${i}" style="left:${58*K}px;top:${(55 + i*33)*K}px;font-family:CV;font-size:${22*K}px;color:#1d2a44;white-space:nowrap;line-height:1"></div>
+        <div class="a" id="ns${i}" style="left:${54*K}px;top:${(67 + i*33)*K}px;width:${64*K}px;height:${2.2*K}px;background:#1d2a44;transform-origin:0 50%;border-radius:2px"></div>
+        <div class="a" id="nr${i}" style="left:${132*K}px;top:${(55 + i*33)*K}px;font-family:CV;font-size:${21*K}px;color:#9a3b2f;white-space:nowrap;line-height:1"></div>`).join('')}
+      <div class="a" id="nt9" style="left:${58*K}px;top:${(55 + 6*33 + 6)*K}px;font-family:CV;font-size:${25*K}px;color:#1d2a44;white-space:nowrap;line-height:1"></div>
+    </div>
     <div class="a" id="hd9" style="left:${30*K}px;top:${13*K}px;font-family:GSF;font-weight:400;font-size:${34*K}px;color:#fff;white-space:nowrap;line-height:1.1"></div>
     ${ROWS.map((r,i)=>`<div class="a" id="ri${i}" style="left:${30*K}px;top:${(80+i*52)*K}px;width:${22*K}px;height:${22*K}px;border-radius:${4*K}px;background:${r[1]}"></div>
       <div class="a" id="rl${i}" style="left:${62*K}px;top:${(75+i*52)*K}px;font-family:I;font-size:${13*K}px;color:#fff;white-space:nowrap"></div>
       ${[0,1,2,3].map(j=>`<div class="a" id="rp${i}_${j}" style="left:${(62+j*64)*K}px;top:${(96+i*52)*K}px;width:${56*K}px;height:${12*K}px;border-radius:${6*K}px;font-family:I;font-size:${6.2*K}px;line-height:${12*K}px;text-align:center;white-space:nowrap;color:#fff"></div>`).join('')}`).join('')}
   </div>
+  <div class="a" id="nbk9" style="left:0;top:0;width:0;height:0"></div>
   <div class="a" id="bt9" style="border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center"><div class="dart" id="d9" style="position:relative">${ARW}</div></div>
 </div></div>
 <div class="sh" id="s10"><div class="cam" id="cam10">
@@ -272,6 +283,18 @@ function shot9(t) {
   const d9 = $('d9'), rot = -90 + 45*spring(t - 14.12, 'snappy') + 45*spring(t - 14.22, 'snappy');
   d9.style.transform = `scale(${sz/120*0.55})`; d9.firstChild.style.transform = `rotate(${rot}deg)`; d9.style.opacity = t >= 13.92 ? 1 : 0;
   const pth = d9.querySelector('path'); pth.style.fill = '#fff'; pth.style.stroke = '#fff';
+  bt9.style.opacity = 0;
+  // her notebook: a line written per evening; then, one by one, the money goes (struck through, the reason written beside it)
+  const NB = [['Mon', null], ['Tue', 'transport'], ['Wed', null], ['Thu', 'Aunty Ngozi'], ['Fri', 'collector: "Friday"'], ['Sat', 'light bill']];
+  const hq = "Tolu's school fees"; $('nh9').textContent = hq.slice(0, Math.floor(clamp((t - 11.52)/0.5*hq.length, 0, hq.length)));
+  let k = 0;
+  NB.forEach(([d, why], i) => { const tw = 11.7 + i*0.12, a = '₦1,000';
+    $('nd'+i).textContent = t > tw ? d : ''; $('na'+i).textContent = a.slice(0, Math.floor(clamp((t - tw)/0.12*a.length, 0, a.length)));
+    if (why) { const ts = 12.35 + k*0.3; k++; const p = clamp((t - ts)/0.1, 0, 1);
+      $('ns'+i).style.transform = `scaleX(${p})`; $('ns'+i).style.opacity = p > 0 ? 1 : 0;
+      $('nr'+i).textContent = why.slice(0, Math.floor(clamp((t - ts - 0.08)/0.22*why.length, 0, why.length))); }
+    else { $('ns'+i).style.opacity = 0; $('nr'+i).textContent = ''; } });
+  const tq = 'Total: ?'; $('nt9').textContent = tq.slice(0, Math.floor(clamp((t - 13.6)/0.25*tq.length, 0, tq.length)));
 }
 $('cam10').insertAdjacentHTML('beforeend', `<div class="a" id="ans10" style="inset:0;display:none">
   <div class="a" id="sq10" style="background:#DDF3E2;border-radius:24px 24px 6px 24px;padding:18px 28px;font-family:I;font-size:40px;color:#0d2a17;white-space:nowrap;transform-origin:100% 100%">${'PayWella, how much I don save?'}</div>
@@ -304,7 +327,7 @@ function shotPW(u) {
   const mw = 150, gap = 40, gx = CX - (mw + gap + nw)/2, y1 = CY - 70, land = spring(u, 'snappy');
   dart($('d9b'), lerp(CX + 700, gx + mw/2, land), lerp(-120, y1 + 4, land), lerp(190, mw, land), lerp(112, 0, spring(u - 0.04, 'default')));
   Object.assign(n9.style, {left:gx + mw + gap + 'px', top:y1 - 85 + 'px'}); Object.assign(l9.style, {left:CX - lw/2 + 'px', top:CY + 70 + 'px'});
-  pre($('cam9b'), 1 + 0.045*eo(u, 0, 0.35, 1.6, 0.6), -14*K*eo(u, 0, 0.4, 1.6, 0.5), -6*K*eo(u, 0.2, 0.4, 1.6, 0.5));
+  $('cam9b').style.transform = ''; pre($('cam9b'), 1 + 0.045*eo(u, 0, 0.35, 1.6, 0.6), -14*K*eo(u, 0, 0.4, 1.6, 0.5), -6*K*eo(u, 0.2, 0.4, 1.6, 0.5));
 }
 function shot10(t, ansU = -1) {
   $('s10').style.display = 'block';
@@ -357,7 +380,7 @@ st.insertAdjacentHTML('beforeend', `
   <div class="a" id="pl13" style="background:#fff;border-radius:${14*K}px;box-shadow:0 12px 40px rgba(20,40,25,.12);display:flex;align-items:center;justify-content:center;gap:${10*K}px;font-family:I;font-size:${23.5*K}px;color:#111;white-space:nowrap;padding:0 ${22*K}px"></div>
 </div></div>
 <div class="sh" id="s14" style="background:#111"><div class="cam" id="cam14">
-  <div class="a" style="inset:0;overflow:hidden"><img id="im14" src="${P}guilt.jpg" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%;filter:brightness(.85)"></div>
+  <div class="a" style="inset:0;overflow:hidden"><img id="im14" src="${P}school.jpg" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%;filter:brightness(.85)"></div>
   <div class="a" id="sk14" style="border-radius:999px;filter:blur(${10*K}px)"></div>
   <div class="a" id="tx14" style="font-family:GSF;font-weight:500;font-size:${26.5*K}px;color:#fff;white-space:nowrap;letter-spacing:-.01em"></div>
 </div></div>
@@ -400,7 +423,7 @@ function shot12(t) {
   const sc = [18.31,18.59,18.81,18.92,19.03,19.09,19.14,19.2,19.25,19.36,19.47,19.53].reduce((a, ts) => a + ex(t, ts, 0.018), 0);
   LOG.forEach((f, i) => { const e = $('lg'+i), y = 207 + (i - 16 + sc)*49, d = Math.abs(y - 207)/49, ch = e.querySelector('.ch');
     e.style.top = (y - 16)*K + 'px'; Object.assign(ch.style, {background: d < 0.5 ? '#E6EBE7' : 'transparent', color: d < 0.5 ? '#222' : '#b3b9b5'}); });
-  const cq = 'Every naira, recorded.', ws = spring(t - 18.0, 'default');
+  const cq = 'Every naira, written down.', ws = spring(t - 18.0, 'default');
   $('wash12').style.transform = `translate(${(1 - ws)*W*0.35}px,0)`;
   $('cap12').innerHTML = ctyped(cq, clamp((t - 18.1)/0.6*cq.length, 0, cq.length), 18.7, t);
   $('cap12').style.transform = `translate(${-6*K*eo(t, 18.1, 0.3, 1.2, 0.5)}px,0)`;
@@ -423,7 +446,7 @@ function shot14(t) {
   $('cam14').style.transform = `translate(${(-9*(1 - ex(t, 20.89, 0.6)) + 5*ei(t, 22.17, 0.1))*K}px,${-13*K*(1 - ex(t, 20.89, 0.3))}px)`;
   $('im14').style.transform = `scale(${1.06 + 0.04*ex(t,20.86,1.4)}) translate(${-8*ex(t,20.86,1.4)}px,0)`;
   // a soft butter-green streak sweeps in from the left (20.9 -> 21.2) and leaves the words behind it
-  const tx = 'Tonight, show her.', e0 = $('tx14'); e0.textContent = tx; const tw0 = e0.offsetWidth, sw = eo(t, 20.9, 0.12, 0.3, 0.3), x = lerp(-300*K, CX + tw0/2 + 90*K, sw);
+  const tx = 'And on fees day…', e0 = $('tx14'); e0.textContent = tx; const tw0 = e0.offsetWidth, sw = eo(t, 20.9, 0.12, 0.3, 0.3), x = lerp(-300*K, CX + tw0/2 + 90*K, sw);
   Object.assign($('sk14').style, {left:x - 160*K + 'px', top:(181 - 16)*K + 'px', width:200*K + 'px', height:32*K + 'px',
     background:`linear-gradient(90deg, rgba(249,252,173,0), rgba(249,252,173,.85) 60%, rgba(65,174,91,.9))`, opacity: 1 - ex(t, 21.15, 0.15)});
   const e = $('tx14'); e.textContent = tx; const tw = e.offsetWidth;
@@ -441,7 +464,7 @@ function shot15(t) {
   Object.assign($('bar15').style, {left:bx+'px', top:by+'px', width:bw+'px', height:bh+'px'});
   const gl = 1 - ex(t, 22.2, 0.18);
   Object.assign($('gl15').style, {left:bx + bw*0.55 + 'px', top:by - 6*K + 'px', width:bw*0.5 + 'px', height:bh + 12*K + 'px', background:`linear-gradient(90deg, rgba(249,252,173,0), ${BUT}, ${G})`, opacity:gl});
-  const q = "Yes. Save ₦20,000 for Tolu's school fees.", n = clamp((t - 22.2)/(23.4 - 22.2)*q.length, 0, q.length);
+  const q = "Save ₦1,000 for Tolu's school fees.", n = clamp((t - 22.2)/(23.4 - 22.2)*q.length, 0, q.length);
   $('tx15').innerHTML = ctyped(q, n, 23.4, t);
   const fl = t >= 23.61 && t < 23.9 ? 1 - Math.floor((t - 23.61)/0.11) % 2 : 0;
   $('sb15').style.background = fl ? G : DG; $('sb15').style.transform = `scale(${t >= 23.61 && t < 23.7 ? 0.9 : 1})`;
@@ -462,7 +485,7 @@ function shot15(t) {
 const LK = A + 'lockup.svg';
 const lockPart = (id, col) => `<div class="a" id="${id}" style="background:${col};-webkit-mask:url(${LK}) 0 0/100% 100% no-repeat;mask:url(${LK}) 0 0/100% 100% no-repeat"></div>`;
 const RING = [['chat','Price?'], ['img','fab1.jpg'], ['rcpt','Saved today'], ['img','girl.jpg'], ['chat','Yes ma'], ['img','table.jpg'], ['rcpt','School fees'], ['img','fab3.jpg'], ['chat','How much I don save?'], ['img','together.jpg']];
-const ROLL = ['English','Pidgin','Yorùbá','Igbo','Hausa','Voice notes','English','Pidgin','Yorùbá','Igbo','Hausa','Your own words'];
+const ROLL = ['Maybe', 'Next month', "We'll see.", 'Later', 'Small small', "We'll see.", 'Maybe', 'Next month', "We'll see.", 'Later', "We'll see.", 'Look.'];
 st.insertAdjacentHTML('beforeend', `
 <img src="${LK}" style="display:none">
 <div class="sh" id="s16"><div class="cam" id="cam16">
@@ -565,9 +588,67 @@ function shot20(t) {
   Object.assign($('nt20').style, {left:nx+'px', top:ny+'px', width:nw+'px', height:nh+'px', transform:`rotate(-2deg) scaleX(${ns})`});
   const q = '★ paywella.app', n = clamp((t - 29.72)/(30.94 - 29.72)*q.length, 1, q.length);
   $('tx20').textContent = q.slice(0, Math.floor(n));
-  const qb = 'Save. Track. Ask. All on WhatsApp.'; $('tb20').textContent = qb.slice(0, Math.floor(clamp((t - 30.3)/0.9*qb.length, 0, qb.length)));
+  const qb = 'Never say “we\'ll see” again.'; $('tb20').textContent = qb.slice(0, Math.floor(clamp((t - 30.3)/0.9*qb.length, 0, qb.length)));
 }
 
+$('s5').firstChild.insertAdjacentHTML('beforeend', `<div class="a D" id="b5b" style="width:470px;background:#fff;border-radius:12px;box-shadow:0 0 0 1.5px #ececec,0 14px 36px rgba(20,40,25,.06);padding:24px 32px;font-size:44px;line-height:1.12;letter-spacing:-.01em;transform-origin:0 0"></div>
+  <div class="a" id="sn5" style="font-family:I;font-size:26px;color:#53A7D8;white-space:nowrap"></div>
+  <div class="a D" id="hr5" style="background:#fff;border-radius:12px;box-shadow:0 0 0 1.5px #ececec,0 14px 36px rgba(20,40,25,.06);padding:24px 32px;font-size:44px;line-height:1.12;white-space:nowrap;transform-origin:0 0;display:flex;align-items:center;gap:18px"><svg viewBox="0 0 24 24" style="width:44px;height:44px"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.3 4.3 2.5h2c.7-1.2 2.1-2.5 4.3-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="${G}"/></svg><span>Thank you Mummy</span></div>`);
+st.insertAdjacentHTML('beforeend', `<div class="a D" id="capG" style="left:0;top:0;z-index:60;font-size:${30*K}px;font-weight:600;color:#111;letter-spacing:-.03em;white-space:nowrap;line-height:1"></div>`);
+// caption overlay: one line, centred, typed (the step names and "Next term…")
+function cap(txt, u, y, col = '#111', size = 30, xc = CX) { const c = $('capG'); c.style.fontSize = size*K + 'px'; c.style.color = col; c.textContent = txt; const w = c.offsetWidth;
+  c.innerHTML = ctyped(txt, clamp(u/0.5*txt.length, 0, txt.length), 0.5, u); c.style.left = xc - w/2 + 'px'; c.style.top = y + 'px'; }
+// the thread. ask: her two questions, Mummy types for a long time, then "We'll see."; her ticks turn blue; no reply comes.
+// win: next term the same question; Mummy sends the record; Tolu answers with a heart.
+function shot5n(u, mode) {
+  const s5 = $('s5'); s5.style.display = 'block'; const cam = s5.firstChild, L = CX - 430, R = CX + 430, win = mode === 'win';
+  const b = $('b5'), bb = $('b5b'), r = $('r5'), m = $('m5'), o = $('o5'), sn = $('sn5'), hr = $('hr5');
+  const q1 = 'Mummy, how much we don save?', q2 = 'E go reach my school fees?';
+  const n1 = win ? clamp((u - 0.5)/0.7*q1.length, 0, q1.length) : clamp(7 + u/0.7*(q1.length - 7), 7, q1.length);
+  b.innerHTML = typed(q1, n1, win ? 1.2 : 0.7, u);
+  const y1 = CY - 150; Object.assign(b.style, {left:L + 'px', top:y1 + 'px', opacity: win && u < 0.5 ? 0 : 1});
+  Object.assign(o.style, {left:L - 106 + 'px', top:y1 + 12 + 'px', opacity: win && u < 0.5 ? 0 : 1});
+  const hb = b.offsetHeight + 28;
+  // second bubble (ask) / record card (win)
+  const t2 = win ? 1.6 : 1.0, s2 = spring(u - t2, 'snappy');
+  bb.style.display = win ? 'none' : 'block'; hr.style.display = win ? 'flex' : 'none';
+  if (!win) { bb.innerHTML = u > t2 ? ctyped(q2, clamp((u - t2 - 0.05)/0.7*q2.length, 1, q2.length), t2 + 0.75, u) : '';
+    Object.assign(bb.style, {left:L + 'px', top:y1 + hb + 'px', transform:`scale(${0.92 + 0.08*s2})`, opacity: u >= t2 ? 1 : 0}); }
+  const yR = win ? y1 + hb : y1 + hb + bb.offsetHeight + 28, tR = win ? 1.6 : 1.9, sR = spring(u - tR, 'snappy');
+  r.style.width = 'auto'; r.style.height = 'auto';
+  if (win) { r.style.background = '#E4F4E8'; r.innerHTML = `<div style="font-weight:600;color:${DG}">Tolu's school fees</div><div style="font-family:I;font-size:32px;color:#3c5a44;margin-top:10px">Saved every evening ✓</div><div style="display:flex;gap:10px;margin-top:16px">${[...Array(10)].map(() => `<i style="width:26px;height:26px;border-radius:50%;background:${G}"></i>`).join('')}</div>`; }
+  else { r.style.background = '#E6ECE7';
+    r.innerHTML = u < 3.1 ? [0,1,2].map(i => `<i style="display:inline-block;width:16px;height:16px;margin:12px 6px 12px 0;border-radius:50%;background:#8d988f;opacity:${0.35 + 0.65*Math.max(0, Math.sin(u*9 - i*0.9))}"></i>`).join('')
+      : ctyped("We'll see.", clamp((u - 3.1)/0.35*10, 1, 10), 3.45, u); }
+  const rw = r.offsetWidth, rh = r.offsetHeight;
+  Object.assign(r.style, {left:R - 110 - rw + 'px', top:yR + 'px', transformOrigin:'100% 0', transform:`scale(${0.92 + 0.08*sR})`, opacity: u >= tR ? 1 : 0});
+  Object.assign(m.style, {left:R - 84 + 'px', top:yR + rh - 84 + 'px', transform:`scale(${sR})`});
+  sn.textContent = !win && u > 3.8 ? '✓✓ Seen' : ''; Object.assign(sn.style, {left:R - 110 - sn.offsetWidth + 'px', top:yR + rh + 12 + 'px'});
+  // win: her heart
+  const tH = 2.7, sH = spring(u - tH, 'snappy');
+  if (win) Object.assign(hr.style, {left:L + 'px', top:yR + rh + 28 + 'px', transform:`scale(${0.92 + 0.08*sH})`, opacity: u >= tH ? 1 : 0});
+  // camera: the thread scrolls up as each message lands (reference glide), then a slow push in
+  // the conversation is kept centred: it starts on the first bubble and glides up as each message lands (reference glide)
+  const g1 = gl(u, win ? 1.65 : 1.05, 0.06, 0.3, 0.45), g2 = gl(u, win ? 2.75 : 1.95, 0.06, 0.3, 0.45);
+  const sy = win ? 126 + 60 - 90*g1 - 86*g2 : 126 - 55*g1 - 85*g2;
+  const z = 1.35*(1 + 0.05*eo(u, win ? 2.8 : 3.1, 0.4, 1.5, 0.6));
+  cam.style.transform = ''; pre(cam, z, -8*K*eo(u, 0, 0.5, 2, 0.5), sy*1.35, CX, CY);
+  // the arrow comes to Mummy's typing, hovers, and falls when "We'll see." is seen
+  const ar = spring(u - 2.0, 'default'), fall = Math.max(0, u - 3.9), ax = R - 110 - rw - lerp(260, 90, ar) - fall*80, ay = yR + rh/2 + 1400*fall*fall;
+  dart($('d5'), ax, ay, 80, 180 - 75*spring(u - 3.9, 'default'), !win && u >= 2.0 ? 1 : 0);
+}
+// a statement in white space: top line (display) and bottom line (support); the arrow lands beside the top line when dartOn
+function shotST(u, nm, ln, dartOn, fsz = 170, col = DG) {
+  $('s9b').style.display = 'block';
+  const n9 = $('n9b'), l9 = $('l9b'); n9.style.fontSize = fsz + 'px'; n9.style.color = col;
+  n9.textContent = nm; const nw = n9.offsetWidth; l9.textContent = ln; const lw = l9.offsetWidth;
+  const nn = stepChars(u, [...nm].map((_, k) => 0.18 + k*Math.min(0.055, 0.7/nm.length))), t1 = 0.18 + 0.7 + 0.1, nl = clamp((u - t1)/0.7*ln.length, 0, ln.length);
+  n9.innerHTML = typed(nm, nn, t1, u) || ''; l9.innerHTML = nl > 0 ? ctyped(ln, nl, t1 + 0.7, u) : '';
+  const mw = dartOn ? 150 : 0, gap = dartOn ? 40 : 0, gx = CX - (mw + gap + nw)/2, y1 = CY - 70, land = spring(u, 'snappy');
+  dart($('d9b'), lerp(CX + 700, gx + mw/2, land), lerp(-120, y1 + 4, land), lerp(190, mw, land), lerp(112, 0, spring(u - 0.04, 'default')), dartOn ? 1 : 0);
+  Object.assign(n9.style, {left:gx + mw + gap + 'px', top:y1 - fsz/2 + 'px'}); Object.assign(l9.style, {left:CX - lw/2 + 'px', top:CY + 70 + 'px'});
+  $('cam9b').style.transform = ''; pre($('cam9b'), 1 + 0.045*eo(u, 0, 0.35, 1.6, 0.6), -14*K*eo(u, 0, 0.4, 1.6, 0.5), -6*K*eo(u, 0.2, 0.4, 1.6, 0.5));
+}
 function seek(t, ansU = -1) {
   st.querySelectorAll('.sh').forEach(e => e.style.display = 'none');
   if (X.pw >= 0 && X.pw < 2.2) { shotPW(X.pw); return; }
@@ -577,14 +658,14 @@ function seek(t, ansU = -1) {
     $('s1').style.display = 'block';
     const zoom = 1 + 0.03*ex(t, 0.45, 0.9) + 0.196*ei(t, 1.444, 0.13);   // ref keeps spreading slowly through the hold
     $('s1').firstChild.style.transform = `translate(${-30*ex(t, 0.5, 0.7)}px,${-8*ex(t, 0.5, 0.7)}px) scale(${zoom})`;
-    const txt = 'Every evening,', times = [...txt].map((_, k) => 0.111 + k*0.05), n = stepChars(t, times);
+    const txt = 'Mummy,', times = [...txt].map((_, k) => 0.111 + k*0.05), n = stepChars(t, times);
     const el = $('t1'); el.innerHTML = typed(txt, n, times[times.length - 1], t) || '';
     const tw = n ? el.offsetWidth : 0, mw = 150, gap = n ? 34 : 0;
     const gx = CX - (mw + gap + tw)/2 + (n ? 0 : 18);                 // recentres as each character lands (no easing: steps, like the ref)
     dart($('d1'), gx + mw/2, CY + 4, mw, 0);
     el.style.left = gx + mw + gap + 'px'; el.style.top = CY - 52 + "px";
     const dots = [[0,-1,0.278],[1,0,0.167],[0,1,0.389],[-1,0,0.278]];
-    dots.forEach(([a,b,t0],i)=>{ const d=$('x'+i), s=spring(t - t0, 'snappy'); d.style.left=CX+a*600+'px'; d.style.top=CY+b*160+'px'; d.style.transform=`scale(${s})`; d.style.background='radial-gradient(circle at 40% 35%,#fffbe6,#ecd47a 75%)'; d.style.boxShadow='0 2px 6px rgba(60,50,10,.18)'; });
+    dots.forEach(([a,b,t0],i)=>{ const d=$('x'+i), s=spring(t - t0, 'snappy'); d.style.left=CX+a*420+'px'; d.style.top=CY+b*160+'px'; d.style.transform=`scale(${s})`; d.style.background='radial-gradient(circle at 40% 35%,#fffbe6,#ecd47a 75%)'; d.style.boxShadow='0 2px 6px rgba(60,50,10,.18)'; });
   } else if (t < 2.81) { $('s2').style.display = 'block'; well(t);
   } else if (t < 3.70) {
     // ---- shot 3: orb grows d = 71 + 120(1 - e^-(t-2.833)/0.25) ref px; swirl, then Tolu develops inside
@@ -601,8 +682,8 @@ function seek(t, ansU = -1) {
     $('s4').style.display = 'block';
     const z = 1 + 0.2*Math.exp(-(t - 3.722)/0.05), drift = -13*K*ex(t, 3.80, 0.16);
     $('s4').firstChild.style.transform = `translate(${drift}px,0) scale(${z})`;
-    const txt = 'Mummy,', times = [3.833, 3.889, 3.972, 4.056, 4.139, 4.222], n = stepChars(t, times), t4 = $('t4');
-    t4.innerHTML = 'Mummy,'; const full = t4.offsetWidth; t4.innerHTML = txt.slice(0, n);
+    const txt = "We'll see.", times = [...txt].map((_, k) => 3.80 + k*0.045), n = stepChars(t, times), t4 = $('t4');
+    t4.style.fontSize = '250px'; t4.innerHTML = txt; const full = t4.offsetWidth; t4.innerHTML = txt.slice(0, n);
     const cw = 130 + full + 150, od = 183, gap = 55, total = od + gap + cw, x0 = CX - total/2;
     const o = $('o4'); Object.assign(o.style, {left:x0+'px', top:CY-od/2+'px', width:od+'px', height:od+'px'}); glow($('g4'), x0+od/2, CY, od*0.9);
     swirl(o.querySelector('[data-swirl]'), t);
@@ -646,11 +727,43 @@ function seek(t, ansU = -1) {
   else if (t < 29.64) shot19(t);
   else shot20(t);
 }
-const SLOW = 1.2, INS = [['h5', 5.6, 1.5], ['pw', 14.47, 2.2], ['ans', 15.56, ANS], ['h15', 23.9, 1.5]];
-window.seek = T => { let rem = T, cur = 0; INS.forEach(([k]) => X[k] = -1);
-  for (const [k, at, len] of INS) { const seg = (at - cur)*SLOW; if (rem < seg) return seek(cur + rem/SLOW, X.ans);
-    rem -= seg; cur = at; if (rem < len) { X[k] = rem; return seek(at, X.ans); } rem -= len; X[k] = len; }
-  seek(cur + rem/SLOW, X.ans); };
+// ---------- the film: script A ("We'll see"), as segments [duration, render(u)] ----------
+// run(): plays an existing shot's own time span [a, b] at 1/1.2 speed; when the segment is longer, the shot holds at h
+// (its local hold time goes to X[key]) while the whole frame keeps a slow breathing push, so nothing freezes.
+function run(u, a, b, dur, h = null, key = null) {
+  const span = (b - a)*1.2; let t, hl = -1;
+  if (dur <= span || h === null) t = a + (b - a)*u/dur;
+  else { const ex0 = dur - span, p = (h - a)*1.2; if (u < p) t = a + u/1.2; else if (u < p + ex0) { t = h; hl = u - p; } else { t = h + (u - p - ex0)/1.2; hl = ex0; } }
+  if (key) X[key] = hl; seek(t);
+  if (hl > 0) { const sh = [...st.querySelectorAll('.sh')].find(e => e.style.display === 'block'), e = eo(hl, 0, 0.4, 1.4, 0.6);
+    if (sh) sh.style.transform = `translate(0,${-5*K*e}px) scale(${1 + 0.025*e})`; }
+}
+const SEGS = [
+  [1.8, u => run(u, 0, 1.47, 1.8, 1.0)],                                   // "Mummy,"
+  [1.2, u => run(u, 2.81, 3.70, 1.2, 3.6)],                                // the orb becomes Tolu
+  [4.6, u => shot5n(u, 'ask')],                                            // her questions; "We'll see."
+  [1.6, u => run(u, 3.70, 4.31, 1.6, 4.28)],                               // "We'll see." on the giant card
+  [1.8, u => run(u, 1.47, 2.81, 1.8, 2.6)],                                // "Every parent has said it."
+  [6.9, u => run(u, 9.11, 14.47, 6.9, 13.5)],                              // every evening; the notebook; small small, it goes
+  [2.0, u => run(u, 20.86, 22.14, 2.0, 21.9)],                             // "And on fees day…"
+  [2.4, u => shotST(u, 'You never stopped saving.', 'Nobody kept count.', false, 120, '#111')],
+  [2.3, u => shotST(u, 'PayWella', 'keeps count. In the WhatsApp you already use.', true)],
+  [2.0, u => { run(u, 22.14, 23.45, 2.0, 23.3); cap('Say it.', u - 0.1, 70*K, DG); }],
+  [2.4, u => { run(u, 15.94, 17.89, 2.4, 17.6); cap('See it.', u - 0.1, CY - 15*K, DG, 30, W*0.86); }],
+  [2.2, u => { run(u, 23.45, 24.03, 2.2, 23.9, 'h15'); cap('Approve it.', u - 0.05, 34*K, DG, 24); }],
+  [2.1, u => run(u, 17.89, 19.58, 2.1, 19.4)],                             // "Every naira, written down."
+  [1.6, u => run(u, 19.58, 20.86, 1.6, 20.7)],                             // one dot per evening
+  [4.2, u => { shot5n(u, 'win'); cap('Next term, she asks again.', u - 0.05, 30*K, '#111', 24); }],
+  [1.6, u => run(u, 27.41, 28.36, 1.6, 28.2)],                             // the roll stops on "Look."
+  [1.8, u => run(u, 28.36, 29.64, 1.8, 29.45)],                            // Say hi | on WhatsApp
+  [2.4, u => run(u, 24.03, 26.09, 2.4)],                                   // lockup
+  [3.6, u => run(u, 29.64, 32.4, 3.6, 31.8)],                              // the note
+];
+window.seek = T => {
+  st.querySelectorAll('.sh').forEach(e => { e.style.display = 'none'; e.style.transform = ''; });
+  X.h15 = -1; $('capG').innerHTML = '';
+  for (let i = 0; i < SEGS.length; i++) { const [d, f] = SEGS[i]; if (T < d || i === SEGS.length - 1) return f(Math.min(T, d)); T -= d; }
+};
 const ff = (name, url, desc) => new FontFace(name, `url(${url})`, desc).load().then(f => document.fonts.add(f)).catch(() => 0);
 window.__preload = [ff('GSF', FD + 'GoogleSansFlex.ttf', {weight:'100 1000'}), ff('I', A + 'Inter-0.ttf', {weight:'400'}), ff('I', A + 'Inter-1.ttf', {weight:'600 700'}), ff('CV', A + 'Caveat-0.ttf'),
   ...[...st.querySelectorAll('img')].map(i => i.decode().catch(() => 0))];
