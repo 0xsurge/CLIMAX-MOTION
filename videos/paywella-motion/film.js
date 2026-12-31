@@ -49,13 +49,15 @@ const RAMPD = [[255,255,255],[205,234,211],[132,203,148],[56,160,86],[22,112,52]
 const LUTD = Array.from({length:256}, (_, i) => { const f = i/255*4, j = Math.min(3, Math.floor(f)), k = f - j, a = RAMPD[j], b = RAMPD[j+1]; return [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, a[2]+(b[2]-a[2])*k]; });
 const LIP = [23,115,58];
 const RIM = [18,92,46];
+const LSTOP = [[236,247,238],[214,238,196],[176,222,128],[132,200,72],[96,176,52]];
+const LIME = Array.from({length:256}, (_, i) => { const f = i/255*4, j = Math.min(3, Math.floor(f)), k = f - j, a = LSTOP[j], b = LSTOP[j+1]; return [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, a[2]+(b[2]-a[2])*k]; });
 const WSTOP = [[236,247,238],[196,234,204],[132,212,152],[66,184,104],[34,158,78]];
 const WELL = Array.from({length:256}, (_, i) => { const f = i/255*4, j = Math.min(3, Math.floor(f)), k = f - j, a = WSTOP[j], b = WSTOP[j+1]; return [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, a[2]+(b[2]-a[2])*k]; });
 function well(t) {
   const dt = t - 1.50;
-  const w = (85 + 115*(1 - Math.exp(-dt/0.28))) * K;                                  // inner well width: push x2.3
+  const w = (209 - 75*Math.exp(-dt/0.18)) * K;                                       // inner well width, ref: 144 @1.56, 205 @2.2, 209 @2.73                                  // inner well width: push x2.3
   const ratio = 0.37 + 0.06*ex(t, 1.50, 0.06) + Math.min(0.27*ei(t, 2.83, 0.2), 0.33);  // low angle held, then tilt up
-  const r1 = w/2, cyw = CY + 4, R = [10, 6.6, 3.1, 1];
+  const r1 = w/2, cyw = CY + 4, R = [9.8, 5.1, 2.7, 1];
   const rip = R.map((m, i) => spring(dt - 0.06 - (3-i)*0.045, 'snappy'));             // our twist: ripple from the arrow, inner first
   const rx = R.map((m, i) => r1*m*(0.93 + 0.07*rip[i]));
   const ss = (e0, e1, v) => { const k = clamp((v - e0)/(e1 - e0), 0, 1); return k*k*(3 - 2*k); };
@@ -73,17 +75,17 @@ function well(t) {
       // depth, measured on the reference: every step is a raised slab. (1) a front WALL hangs under the near rim, strongest at the
       // rim and fading down over ~12% of the ring's width, ending at left and right in a crisp vertical silhouette;
       // (2) inside each rim the colour hugs the far side and the sides and is gone at the front; deeper on the right
-      const lit = clamp(0.6 + 0.38*cs + 0.22*sn + 0.22*Math.max(0, -sn), 0.2, 1);
-      const uIn = k < 4 ? clamp(1 - (hi - q)/(span*0.75), 0, 1) : 0;
-      let v = Math.pow(uIn, 2.4)*lit*(1 - 0.7*ss(0.15, 0.85, sn));
+      const lit = clamp(0.72 + 0.3*cs + 0.12*sn + 0.25*Math.max(0, -sn), 0.42, 1);
+      const uIn = k < 4 ? clamp(1 - (hi - q)/(span*0.9), 0, 1) : 0;
+      let v = Math.pow(uIn, 1.8)*lit*(1 - ss(-0.05, 0.6, sn));   // inside colour only on the far side and sides; pale at the front
       const ysp = (y + 0.5)/DPR, adx = Math.abs(dx);
       let onWall = false;
       for (let i = 1; i <= 4; i++) { const r = RS[i]; if (adx >= r) continue;
-        const yb = cyw + Math.sqrt(r*r - adx*adx)*ratio, d = ysp - yb, hw = 0.2*r*(0.55 + ratio);
-        if (d > 0 && d < hw) { const lw = clamp(0.62 + 0.4*dx/r, 0.3, 1), wv = Math.pow(1 - d/hw, 1.15)*lw*1.12;
-          if (wv > v) v = wv; onWall = true;
-          const ed = (r - adx)*(DPR > 1 ? 1 : 1); if (ed < 1.2 && d < hw*0.85) v = Math.max(v, 0.9*lw); } }
-      let c = WELL[Math.round(clamp(v, 0, 1)*255)];
+        const yb = cyw + Math.sqrt(r*r - adx*adx)*ratio, d = ysp - yb, hw = 0.3*r*(0.55 + ratio);
+        if (d > 0 && d < hw) { const lw = clamp(0.72 + 0.32*dx/r, 0.45, 1), wv = Math.pow(1 - d/hw, 1.25)*lw*1.15;
+          if (wv > v) v = wv; onWall = true; } }
+      const vi = Math.round(clamp(v, 0, 1)*255), hl = clamp(0.5 + 0.55*cs, 0, 1);
+      let c = [lerp(LIME[vi][0], WELL[vi][0], hl), lerp(LIME[vi][1], WELL[vi][1], hl), lerp(LIME[vi][2], WELL[vi][2], hl)];
       let dmin = 1e9; for (let i = 1; i <= 4; i++) { const dd = (q - RS[i])*sc; if (Math.abs(dd) < Math.abs(dmin)) dmin = dd; }
       if (Math.abs(dmin) < 1.3) { const f = ss(0.3, 1.3, Math.abs(dmin)); c = [lerp(RIM[0], c[0], f), lerp(RIM[1], c[1], f), lerp(RIM[2], c[2], f)]; }
       else if (dmin < -1.3 && dmin > -3.4 && sn > 0.1) { const f = 0.75*(1 - ss(1.3, 3.4, -dmin)); c = [lerp(c[0], 255, f), lerp(c[1], 255, f), lerp(c[2], 255, f)]; }
