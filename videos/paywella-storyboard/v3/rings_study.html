@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:I;font-weight:400;src:url(../../paywella-film/assets/Inter-0.ttf)}
+@font-face{font-family:I;font-weight:700;src:url(../../paywella-film/assets/Inter-1.ttf)}
+@font-face{font-family:I;font-weight:800;src:url(../../paywella-film/assets/Inter-2.ttf)}
+@font-face{font-family:H;font-weight:700;src:url(../../paywella-film/assets/Caveat-1.ttf)}
+*{box-sizing:border-box;margin:0}body{background:#fff;font-family:I;color:#1d1d1f}
+.sheet{width:2470px;padding:70px}
+h1{font:800 60px I;letter-spacing:-.03em}h1 span{color:#41AE5B}
+.lede{font:400 23px/1.5 I;color:#444;max-width:2200px;margin:14px 0 36px}
+.row{display:flex;gap:22px;margin-bottom:14px;align-items:flex-start}
+.lbl{width:150px;font:800 18px/1.3 I;color:#7a6f63;padding-top:8px}
+.cell{width:420px}.f{position:relative;width:420px;height:236px;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px #e6e6e6}
+.f img.rf{width:100%;height:100%;object-fit:cover;display:block}
+.t{font:700 16px I;margin:8px 0 2px}.n{font:400 14px/1.4 I;color:#555}
+.abs{position:absolute}
+.charts{display:flex;gap:40px;margin:40px 0 0 172px}
+.notes{margin:40px 0 0 172px;font:400 20px/1.55 I;color:#333;max-width:2100px}.notes b{color:#053B00}
+</style></head><body><div class="sheet" id="sheet">
+<h1>Shot 2 study: <span>the ring well</span>, measured frame by frame</h1>
+<div class="lede">Reference 1.46–2.94 s, every frame read at 18 fps. Top: the reference. Bottom: our green-and-white shot at the same moments, built on the same measured camera curves, with a reason of its own: the PayWella arrow has just dived in, and the rings are the ripple of one evening's ₦1,000 landing. They settle into a stepped well, and the camera tilts until the well is a perfect circle that cuts straight to Tolu's orb.</div>
+<div id="rows"></div><div class="charts" id="charts"></div>
+<div class="notes">
+<b>Structure.</b> Four sunken terraces, radii ≈ 1 : 3.1 : 6.6 : 10, the fourth off-frame. Each step has a sharp rim on its upper edge and a colour fall-off of about 40 px into the floor. Small dots sit on each terrace at 12, 3, 6 and 9 o'clock, riding with the geometry. One short line types in the inner well.<br>
+<b>Camera, push.</b> Opens wide on the hard cut, then pushes 2.3× with a hard exponential ease-out: inner well 85 → 117 → 141 px in the first 0.17 s, then creeping to 195 px by the end.<br>
+<b>Camera, tilt.</b> Holds a low angle (ellipse height/width ≈ 0.40) for 0.8 s, then tilts up with an accelerating ease-in: 0.43 → 0.46 → 0.59 → ~0.70 at the cut. The well is becoming a circle.<br>
+<b>Exit.</b> Hard cut at 2.94 s onto a circle (the orb) at the same screen position: a shape match cut. <b>Ours:</b> same curves; the circle the well becomes is Tolu's orb.<br>
+<b>Ours, different on purpose.</b> Green and white instead of pink and red. The rings settle in, staggered outer → inner, as a ripple from the arrow's landing, rather than standing still. The rims use PayWella green fading to white with a deep-green far wall; the dots are green; "Day after day." types in deep green. The arrow is the full stop.
+</div></div>
+<script>
+const A='../../paywella-film/assets/';
+const fG='filter:brightness(0) saturate(100%) invert(56%) sepia(60%) saturate(560%) hue-rotate(88deg) brightness(.95)';
+const W=420,H=236,REF=736;
+// measured: time, inner-well width (px at 736 wide), height/width ratio, settle (0..1 how far rings have dropped in)
+const K=[[1.51,85,.37,.35],[1.68,141,.43,.8],[2.23,184,.43,1],[2.73,195,.59,1]];
+function well(w,ratio,settle,txt,cy=H*.5){
+  const s=W/REF, r1=w*s/2, R=[10,6.6,3.1,1];
+  let h=`<div class="abs" style="inset:0;background:#fff"></div>`;
+  R.forEach((m,i)=>{const rx=r1*m, ry=rx*ratio, drop=(1-settle)*(4-i)*10, wall=Math.max(4,ry*0.16);
+   // wall crescent: rim ellipse, then the floor ellipse shifted down by the wall height
+   h+=`<div class="abs" style="left:${W/2-rx}px;top:${cy-ry-drop}px;width:${rx*2}px;height:${ry*2}px;border-radius:50%;background:linear-gradient(180deg,#1E7A3A 0%,#41AE5B 4%,#8ED29E 14%,#D3EFD9 30%,#fff 50%);box-shadow:0 0 0 1px #41AE5B,0 6px 14px rgba(5,59,0,.08)"></div>`;
+   h+=`<div class="abs" style="left:${W/2-rx*0.985}px;top:${cy-ry*0.985-drop+wall}px;width:${rx*2*0.985}px;height:${ry*2*0.985}px;border-radius:50%;background:radial-gradient(closest-side,#fff 76%,#F3FBF4 92%,#DDF2E1 100%)"></div>`;
+   if(i<3){const d=r1*(m+R[i+1])/2; [[0,-1],[1,0],[0,1],[-1,0]].forEach(([a,b])=>{h+=`<i style="position:absolute;width:5px;height:5px;border-radius:3px;background:#41AE5B;left:${W/2+a*d-2}px;top:${cy+wall*.5+b*d*ratio-2-drop}px"></i>`});}
+  });
+  const fs=Math.max(8,r1*0.2);
+  h+=`<div class="abs" style="left:0;right:0;top:${cy+r1*ratio*0.16-fs*0.6}px;text-align:center;font:700 ${fs}px I;color:#053B00">${txt}</div>`;
+  return h;}
+const RF=['03','06','16','25','27'];
+const ours=[
+ well(...K[0].slice(1),'Day')+`<img class="abs" src="${A}dart.svg" style="left:${W/2-12}px;top:${H/2-60}px;width:24px;transform:rotate(90deg);${fG}">`,
+ well(...K[1].slice(1),'Day after'),
+ well(...K[2].slice(1),'Day after day'),
+ well(...K[3].slice(1),'Day after day.')+`<img class="abs" src="${A}dart.svg" style="left:${W/2+42}px;top:${H/2+8}px;width:14px;${fG}">`,
+ `<div class="abs" style="inset:0;background:#fff"></div><div class="abs" style="left:${W/2-52}px;top:${H/2-52}px;width:104px;height:104px;border-radius:52px;overflow:hidden;box-shadow:0 0 0 8px rgba(65,174,91,.18),0 0 40px 14px rgba(65,174,91,.25)"><img src="photos/tolu.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 30%"></div>`];
+const cap=['1.51 s · the cut lands wide','1.68 s · 70% of the push done','2.23 s · push creeping, low angle held','2.73 s · tilting up fast, well rounding','2.84 s · hard cut: circle → orb'];
+const capN=['inner well 85 px · h/w 0.37 · ours: rings still dropping in from the arrow\'s landing','141 px · 0.43 · rings settled; "Day after" typing','184 px · 0.43 · dots ride the terraces','195 px · 0.59 · well nearly a circle; the arrow is the full stop','same screen position, same size: Tolu\'s orb'];
+let h='<div class="row"><div class="lbl">REFERENCE</div>'+RF.map((r,i)=>`<div class="cell"><div class="f"><img class="rf" src="ref/rings/r_${r}.jpg"></div><div class="t">${cap[i]}</div></div>`).join('')+'</div>';
+h+='<div class="row"><div class="lbl" style="color:#41AE5B">OURS<br>green · white</div>'+ours.map((o,i)=>`<div class="cell"><div class="f">${o}</div><div class="n">${capN[i]}</div></div>`).join('')+'</div>';
+document.getElementById('rows').innerHTML=h;
+// charts
+const sc=[[1.51,85],[1.57,117],[1.68,141],[1.79,157],[1.90,166],[2.07,177],[2.23,184],[2.40,191],[2.51,189],[2.62,192],[2.73,195]];
+const tl=[[1.51,.37],[1.68,.43],[1.79,.43],[1.90,.42],[2.07,.42],[2.23,.43],[2.40,.46],[2.51,.49],[2.62,.53],[2.73,.59],[2.84,.70]];
+function chart(pts,ymin,ymax,title,col){const w=900,hh=260,X=t=>(t-1.45)/(2.95-1.45)*w,Y=v=>hh-(v-ymin)/(ymax-ymin)*hh;
+ return `<div><div style="font:800 18px I;margin-bottom:8px">${title}</div><svg width="${w+20}" height="${hh+40}" style="overflow:visible"><line x1="0" y1="${hh}" x2="${w}" y2="${hh}" stroke="#ccc"/><path d="M${pts.map(p=>X(p[0])+' '+Y(p[1])).join(' L')}" fill="none" stroke="${col}" stroke-width="4"/>${pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="${col}"/>`).join('')}${[1.5,1.75,2,2.25,2.5,2.75].map(t=>`<text x="${X(t)}" y="${hh+24}" font-family="I" font-size="14" fill="#888" text-anchor="middle">${t}s</text>`).join('')}<line x1="${X(2.94)}" y1="0" x2="${X(2.94)}" y2="${hh}" stroke="#d1281f" stroke-dasharray="5 5"/><text x="${X(2.94)-6}" y="16" font-family="H" font-weight="700" font-size="24" fill="#d1281f" text-anchor="end">cut to orb</text></svg></div>`;}
+document.getElementById('charts').innerHTML=chart(sc,60,210,'PUSH · inner well width (px of 736): fast exponential ease-out','#41AE5B')+chart(tl,.3,.75,'TILT · ellipse height/width: held, then accelerating ease-in to a circle','#053B00');
+window.__ready=false;document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>0)))).then(()=>window.__ready=true);
+</script></body></html>

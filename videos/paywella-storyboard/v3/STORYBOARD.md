@@ -84,3 +84,6 @@ The mark is a speech bubble plus a dart. The dart is the film's one carrier. It 
 - Monospace log list; mustard dot rows slide in from the right.
 - Light streak sweeps across the warm photo to reveal the words; a pink glow sits under the last composer.
 - Logo on pure white with four tiny dots in a cross; crop-mark dots around the phones; a sticky note that writes itself.
+
+## Shot 2, measured frame by frame (rings_study.jpg)
+Reference 1.46–2.94 s read at 18 fps. Four sunken terraces, radii about 1 : 3.1 : 6.6 : 10. Camera: hard cut in wide, push 2.3× with a hard exponential ease-out (inner well 85 → 141 px in 0.17 s, then creeping to 195 px). The low angle (ellipse height/width ≈ 0.42) holds for 0.8 s, then an accelerating tilt up to ≈ 0.70. Hard cut at 2.94 s onto a circle in the same place: a shape match cut. Ours: green and white only. The rings settle in outer → inner as the ripple of the arrow's landing, and the circle the well becomes is Tolu's orb, haloed in green.
