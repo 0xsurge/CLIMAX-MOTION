@@ -98,8 +98,8 @@ function seek(t) {
     // ---- shot 1: mark alone at centre; dots pop right (0.17), left+top (0.28), bottom (0.39); text types on twos
     // 0.11-0.56 while the group re-centres in steps; hold; from 1.0 s an accelerating zoom to x1.2 into the cut.
     $('s1').style.display = 'block';
-    const zoom = 1 + 0.196*ei(t, 1.444, 0.13);
-    $('s1').firstChild.style.transform = `scale(${zoom})`;
+    const zoom = 1 + 0.03*ex(t, 0.45, 0.9) + 0.196*ei(t, 1.444, 0.13);   // ref keeps spreading slowly through the hold
+    $('s1').firstChild.style.transform = `translate(${-30*ex(t, 0.5, 0.7)}px,${-8*ex(t, 0.5, 0.7)}px) scale(${zoom})`;
     const txt = '₦1,000', times = [0.111, 0.222, 0.278, 0.389, 0.444, 0.5], n = stepChars(t, times);
     const el = $('t1'); el.innerHTML = typed(txt, n, 0.5, t) || '';
     const tw = n ? el.offsetWidth : 0, mw = 120, gap = n ? 26 : 0;
@@ -133,7 +133,7 @@ function seek(t) {
     // ---- shot 5: axial jump cut out; question keeps typing (to 5.0); thread scrolls up 61 ref px as the reply lands
     // (5.03, tau 0.12); creeps up; then accelerates up out of shot (ease-in to 6.22). Reply stays empty (our twist).
     $('s5').style.display = 'block';
-    const sx = 7*K*ex(t, 4.33, 0.12), sy = -61*K*ex(t, 5.03, 0.12) - 11*K*ex(t, 5.6, 0.5) - 60*K*ei(t, 6.22, 0.06);
+    const sx = 7*K*ex(t, 4.33, 0.12) + 6*K*ex(t, 4.45, 0.8), sy = -6*K*ex(t, 4.4, 0.7) - 61*K*ex(t, 5.03, 0.12) - 11*K*ex(t, 5.6, 0.5) - 60*K*ei(t, 6.22, 0.06);
     $('s5').firstChild.style.transform = `translate(${sx}px,${sy}px)`;
     const q = 'Mummy, how much we don save?', n = Math.max(7, clamp(7 + (t - 4.36)/(5.0 - 4.36)*(q.length - 7), 0, q.length));
     const b = $('b5'), bx = 184*K, by = 186*K - 55; b.innerHTML = typed(q, n, 5.0, t);
