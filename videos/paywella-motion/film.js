@@ -505,7 +505,7 @@ st.insertAdjacentHTML('beforeend', `
 </div></div>
 <div class="sh" id="s19" style="background:#F1F6F1"><div class="cam" id="cam19">
   <div class="a" id="ph19a" style="border-radius:${10*K}px;overflow:hidden;box-shadow:0 24px 60px rgba(10,30,18,.18)"><img src="${A}chat_ui.png" style="width:100%;height:100%;object-fit:cover;object-position:50% 0">
-    <div class="a" style="left:${136/921*100}%;top:${1048/1985*100}%;width:${90/921*100}%;height:${76/1985*100}%;background:#fff;border-radius:18%;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:60%;height:60%"><path d="M3 9l9-5 9 5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" fill="none" stroke="${G}" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+    <div class="a" style="left:${134/921*100}%;top:${1034/1985*100}%;width:${92/921*100}%;height:${92/1985*100}%;background:#fff;border-radius:18%;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:60%;height:60%"><path d="M3 9l9-5 9 5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" fill="none" stroke="${G}" stroke-width="1.8" stroke-linecap="round"/></svg></div>
     <div class="a" style="left:${236/921*100}%;top:${1082/1985*100}%;width:${430/921*100}%;height:${38/1985*100}%;background:#41AE5B;font-family:I;color:#fff;white-space:nowrap;display:flex;align-items:center" id="bk19">Bank transfer</div></div>
   <div class="a" id="ph19b" style="border-radius:${10*K}px;overflow:hidden;background:#000;box-shadow:0 24px 60px rgba(10,30,18,.18)"><img src="${A}x_1_10005.png" style="width:100%;height:100%;object-fit:cover"></div>
   <div class="a" id="tl19" style="font-family:GSF;font-weight:600;font-size:${27*K}px;color:#111;white-space:nowrap"></div>
@@ -576,7 +576,7 @@ function shot19(t) {
   $('cam19').style.left = gsh + 'px';
   const ax = lerp(CX - pw/2, CX + gap/2, sp), bx = lerp(CX - pw/2, CX - pw - gap/2, sp);
   Object.assign($('ph19a').style, {left:ax+'px', top:CY - ph/2 + 'px', width:pw+'px', height:ph+'px', zIndex:2});
-  $('bk19').style.fontSize = ph*0.0151*1985/1985 * 1.25 + 'px'; $('bk19').style.paddingLeft = '4%';
+  $('bk19').style.fontSize = ph*0.0156 + 'px'; $('bk19').style.paddingLeft = '0.9%';   // matches the 31 px line under the name, aligned to it
   Object.assign($('ph19b').style, {left:bx+'px', top:CY - ph/2 + 'px', width:pw+'px', height:ph+'px', zIndex:1});
   const L = 'Say hi', R = 'on WhatsApp', nl = clamp((t - 28.7)/0.25*L.length, 0, L.length), nr = clamp((t - 28.98)/0.45*R.length, 0, R.length);
   const tl = $('tl19'), tr = $('tr19'); tl.innerHTML = typed(L, nl, 28.95, t); tr.innerHTML = typed(R, nr, 29.43, t);
