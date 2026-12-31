@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:I;font-weight:400;src:url(../../paywella-film/assets/Inter-0.ttf)}
+@font-face{font-family:I;font-weight:700;src:url(../../paywella-film/assets/Inter-1.ttf)}
+@font-face{font-family:I;font-weight:800;src:url(../../paywella-film/assets/Inter-2.ttf)}
+@font-face{font-family:H;font-weight:700;src:url(../../paywella-film/assets/Caveat-1.ttf)}
+*{box-sizing:border-box;margin:0}
+body{background:#ECE9E6;font-family:I;color:#1d1d1f}
+.sheet{width:2280px;padding:70px 70px 80px;background:#ECE9E6}
+h1{font:800 70px I;letter-spacing:-.035em}h1 span{color:#41AE5B}
+.lede{font:400 25px/1.45 I;color:#444;max-width:1900px;margin:16px 0 22px}
+.pal{display:flex;gap:10px;align-items:center;margin-bottom:46px;font:400 17px I;color:#555}
+.pal i{display:inline-block;width:44px;height:44px;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.pal b{font:700 15px I;color:#333;margin:0 14px 0 4px;max-width:120px;line-height:1.2}
+.row{display:flex;gap:28px;margin-bottom:46px}
+.beat{width:340px;flex:none}
+.f{position:relative;width:340px;height:604px;border-radius:20px;overflow:hidden;box-shadow:0 16px 36px rgba(60,40,20,.14);background:#ECE9E6}
+.abs{position:absolute}
+.cap{position:absolute;left:0;right:0;text-align:center;font:700 22px/1.25 I;letter-spacing:-.02em}
+.num{position:absolute;left:12px;top:12px;width:40px;height:40px;border-radius:20px;background:#1d1d1f;color:#fff;font:800 17px/40px I;text-align:center;z-index:9}
+.lab{margin-top:14px}
+.lab .t{font:800 17px I;color:#7a6f63}
+.lab .vo{font:700 21px/1.28 I;margin-top:6px}
+.lab .a{font:400 16px/1.42 I;color:#555;margin-top:6px}
+.ref{display:flex;gap:10px;align-items:center;margin-top:10px}
+.ref img{width:120px;border-radius:8px;opacity:.9}
+.ref span{font:400 14px/1.35 I;color:#888}
+.pill{position:absolute;left:50%;transform:translateX(-50%);background:#fff;border-radius:30px;padding:10px 18px;font:400 15px I;color:#333;box-shadow:0 8px 20px rgba(0,0,0,.08);white-space:nowrap}
+.bub{position:absolute;background:#fff;border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.06)}
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.1)}
+.duo{position:absolute;inset:0;mix-blend-mode:screen}
+.duo2{position:absolute;inset:0;mix-blend-mode:multiply}
+</style></head><body><div class="sheet" id="sheet">
+<h1>PayWella · <span>"Everyone except her"</span> · storyboard v3</h1>
+<div class="lede">The reference's grammar (voice-led, warm grey ground, colour in 2-second bursts, chat UI as the hero, real photos as the emotional beats, a typed logo close), rebuilt around our guilt arc: she answers everyone on WhatsApp except the one person she saves for. Brand green and gold appear only when PayWella answers, and on the close. 30 s · 9:16 · voice + music, no sound effects.</div>
+<div class="pal">
+<i style="background:#ECE9E6"></i><b>warm grey · the ground</b>
+<i style="background:#F4CFC6"></i><i style="background:#D9542B"></i><b>blush + terracotta · the habit</b>
+<i style="background:#1E2340"></i><i style="background:#F2B35A"></i><b>indigo + lamp · the guilt</b>
+<i style="background:#8E8B2E"></i><i style="background:#1F5C5A"></i><i style="background:#8C2338"></i><i style="background:#E8742F"></i><b>chat colours · everyone she answers</b>
+<i style="background:#EDC46A"></i><i style="background:#A8452A"></i><b>mustard + rust · days recorded</b>
+<i style="background:#41AE5B"></i><i style="background:#053B00"></i><i style="background:#F9FCAD"></i><b>PayWella · the answer</b>
+</div>
+<div id="rows"></div></div>
+<script>
+const A='../../paywella-film/assets/', SK='../v2/sketch/', R='ref/r_';
+const mkG='filter:brightness(0) saturate(100%) invert(14%) sepia(90%) saturate(2000%) hue-rotate(95deg)';
+const mkW='filter:brightness(0) invert(1)';
+const rings=()=>{let h='';[[300,170],[220,124],[140,80],[70,40]].forEach(([w,hh],i)=>{h+=`<div class="abs" style="left:${170-w}px;top:${300-hh*0.62}px;width:${w*2}px;height:${hh*1.24}px;border-radius:50%;background:radial-gradient(closest-side,#F4CFC6 82%,#E9885F 90%,#C8341C 97%,#F4CFC6 100%);box-shadow:inset 0 ${-10+i}px 18px rgba(200,52,28,.35),0 14px 24px rgba(200,52,28,.25)"></div>`});return h;};
+const dots=(n,c)=>Array.from({length:n},(_,i)=>`<i style="position:absolute;width:5px;height:5px;border-radius:3px;background:${c};left:${(i*97)%320+10}px;top:${(i*163)%560+20}px;opacity:.8"></i>`).join('');
+const squares=(grey,except)=>{const C=['#8E8B2E','#1F5C5A','#8C2338','#E8742F','#F2C3A5','#C8263A','#D9A43A','#2F4F6F','#B4563A','#6E7F3A'];let h='<svg class="abs" style="inset:0" width="340" height="604">';const P=[];for(let i=0;i<22;i++){P.push([(i*131+37)%300+20,(i*211+53)%520+40,14+(i*7)%22]);}
+P.forEach((p,i)=>{if(!(except&&i===7))h+=`<line x1="170" y1="302" x2="${p[0]}" y2="${p[1]}" stroke="${grey?'#cfcac4':'#9a948d'}" stroke-width="1"/>`;});h+='</svg>';
+P.forEach((p,i)=>{const isT=except&&i===7;h+=`<div class="abs" style="left:${p[0]-p[2]/2}px;top:${p[1]-p[2]/2}px;width:${p[2]+(isT?20:0)}px;height:${p[2]+(isT?20:0)}px;border-radius:5px;background:${isT?'#F2B35A':grey?'#d8d3cd':C[i%C.length]};${isT?'box-shadow:0 0 0 3px #F2B35A,0 0 34px #F2B35A;overflow:hidden':''}">${isT?`<img src="${SK}tolu.png" style="width:100%;height:100%;object-fit:cover;object-position:60% 35%;filter:grayscale(1) sepia(.6) saturate(2)">`:''}</div>${isT?`<div class="abs" style="left:${p[0]-20}px;top:${p[1]+30}px;font:700 13px I;color:#8a5a14">Tolu · no reply</div>`:''}`;});return h;};
+const B=[
+['0.0–3.0','"Every evening, you save ₦1,000."','A drop lands in the centre of terracotta rings: the ripple of the habit. The line types inside the inner ring.','rings, 0:02',
+ `<div class="abs" style="inset:0;background:#F4CFC6"></div>${rings()}${dots(14,'#fff')}<div class="cap" style="top:288px;font-size:15px;color:#fff">₦1,000. Every evening.</div>`],
+['3.0–5.5','"And every evening, it goes into a notebook."','Macro: one blue pen tick fills the frame, then the camera pulls back hard until it is one tick in a column, a small page in a big grey space.','"Hey," macro → pull-back, 0:05',
+ `<div class="abs" style="left:95px;top:150px;width:150px;height:200px;background:#f7f1e1;border-radius:6px;box-shadow:0 14px 30px rgba(0,0,0,.12);background-image:repeating-linear-gradient(180deg,transparent 0 17px,#b9c8de 17px 18px)">${Array.from({length:9},(_,i)=>`<div style="position:absolute;left:14px;top:${4+i*18}px;font:700 15px H;color:#1f3d8a">₦1,000 ✓</div>`).join('')}</div><div class="abs" style="left:205px;top:330px;width:96px;height:96px;border-radius:14px;background:#f7f1e1;box-shadow:0 10px 24px rgba(0,0,0,.15);overflow:hidden;border:2px solid #fff"><div style="font:700 120px/1 H;color:#1f3d8a;margin:-14px 0 0 14px">✓</div></div><div class="abs" style="left:150px;top:300px;font:700 24px H;color:#d1281f">starts here ↘</div><div class="cap" style="top:400px;color:#1d1d1f">into a notebook.</div>`],
+['5.5–8.5','Tolu: "Mummy, how much we don save?"','Her daughter\'s photo in a small round avatar; her question types big in a white bubble, then shrinks into a chat thread.','avatar orb + "Hey," bubble, 0:06',
+ `<div class="abs" style="left:28px;top:250px;width:64px;height:64px;border-radius:32px;overflow:hidden;box-shadow:0 0 0 3px #fff,0 10px 20px rgba(0,0,0,.15)"><img src="${SK}tolu.png" style="width:100%;height:100%;object-fit:cover;object-position:60% 35%;filter:grayscale(1) sepia(.5) saturate(2) hue-rotate(-10deg)"></div><div class="bub" style="left:104px;top:220px;width:210px;padding:18px 20px;font:700 26px/1.15 I;letter-spacing:-.02em">Mummy, how much we don save?</div>`],
+['8.5–11.0','"And you don\'t know."','Hard cut to a real photo: her face at night, one lamp. Indigo shadows, amber light. The words sit small under her eyes.','night photo by a lamp, 0:12',
+ `<img class="photo" src="${SK}s05.png" style="object-position:50% 40%"><div class="duo" style="background:linear-gradient(180deg,#1E2340,#1E2340)"></div><div class="duo2" style="background:radial-gradient(70% 50% at 55% 35%,#F2B35A,#3a2a20)"></div><div class="cap" style="top:470px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)">And you don't know.</div>`],
+['11.0–14.5','"You answer everyone on WhatsApp."','Her chats burst out as a field of coloured squares (customers, family, church, supplier), each joined to her by a thin line. Pill: "✓✓ Answered".','"Connecting" squares field, 0:10',
+ `${squares(false,false)}<div class="pill" style="top:284px">✓✓ Answered</div>`],
+['14.5–16.5','"Everyone… except her."','Every square drains to grey. One stays lit in lamp amber, the only one with no line to her. The film\'s quietest beat.','the same field, drained (our twist)',
+ `${squares(true,true)}<div class="pill" style="top:284px;background:#1d1d1f;color:#fff">Everyone except her.</div>`],
+['16.5–19.0','"Now your money can answer."','The turn. PayWella\'s green orb (the mark, lit from inside) speaks; her voice note glows: "How much I don save?" and the answer lands.','glossy AI orb + chat, 0:05',
+ `<div class="abs" style="left:28px;top:170px;width:60px;height:60px;border-radius:30px;background:radial-gradient(circle at 35% 30%,#bff2c8,#41AE5B 55%,#053B00);box-shadow:0 0 30px rgba(65,174,91,.6);display:grid;place-items:center"><img src="${A}mark.svg" style="width:30px;${mkW}"></div>
+ <div class="bub" style="left:120px;top:250px;width:196px;height:52px;background:#F6F8B0;display:flex;align-items:center;gap:6px;padding:0 14px">${'<i style="display:inline-block;width:3px;background:#053B00;border-radius:2px;height:'+'14px"></i>'.repeat(1)}${Array.from({length:22},(_,i)=>`<i style="display:inline-block;width:3px;border-radius:2px;background:#053B00;height:${6+Math.abs(Math.sin(i*1.7))*20}px"></i>`).join('')}</div>
+ <div class="bub" style="left:24px;top:320px;width:240px;padding:14px 16px;font:400 15px/1.4 I">Your Ajo wallet: <b style="font:800 26px I;display:block;color:#053B00">₦96,000</b>96 evenings, every one recorded.</div>`],
+['19.0–22.0','"Every naira. Every evening. Recorded."','A mustard field fills with dots, one per evening, row by row in rust, olive and brown, the newest row in PayWella green. Pill counts: "96 evenings ✓✓".','"Building app" dot grid, 0:19',
+ `<div class="abs" style="inset:0;background:#EDC46A"></div><div class="abs" style="left:14px;top:40px;display:grid;grid-template-columns:repeat(8,36px);gap:4px">${Array.from({length:104},(_,i)=>`<i style="display:block;width:36px;height:36px;border-radius:18px;background:${i>=96?'transparent':i>=88?'#41AE5B':['#A8452A','#7B7A2E','#6B3A2A'][Math.floor(i/8)%3]}"></i>`).join('')}</div><div class="pill" style="top:520px">✓✓ 96 evenings recorded</div>`],
+['22.0–25.0','"Same Ajo. Same collector. Only your PIN moves it."','Split: real photo of the collector at her stall above; below, the Review card tilts in on a dark panel, rows fill, four PIN dots fill, "Approve privately" presses.','photo + tilted dark "Automations" panel, 0:16',
+ `<img class="photo" src="${SK}s12.png" style="height:46%;object-position:50% 40%;filter:grayscale(1) sepia(.6) saturate(1.6)"><div class="abs" style="left:18px;right:18px;top:250px;height:330px;border-radius:18px;background:#1b1f1c;transform:skewY(-4deg);padding:20px;color:#fff;box-shadow:0 20px 40px rgba(0,0,0,.3)"><div style="font:700 22px I;margin-bottom:14px">↗ Review saving</div>${[['To','My Ajo wallet','#E8742F'],['Ajo','Baba Sule\'s Ajo','#D9A43A'],['Amount','₦1,000.00','#41AE5B']].map(([k,v,c])=>`<div style="display:flex;align-items:center;gap:10px;margin:10px 0"><i style="width:18px;height:18px;border-radius:5px;background:${c}"></i><span style="font:400 14px I;flex:1;color:#cfd">${k}</span><b style="font:700 14px I">${v}</b></div>`).join('')}<div style="display:flex;gap:12px;justify-content:center;margin:16px 0">${[1,1,1,1].map(()=>'<i style="width:16px;height:16px;border-radius:8px;background:#F9FCAD"></i>').join('')}</div><div style="background:#053B00;border:2px solid #F9FCAD;border-radius:24px;text-align:center;font:800 16px/40px I">Approve privately</div></div>`],
+['25.0–27.0','"Tonight, show her."','Real photo, warm light: Tolu leans on her shoulder, both reading the phone. A soft green glow behind the words.','"On your idea" photo + glow, 0:21',
+ `<img class="photo" src="${SK}s11.png" style="filter:grayscale(1) sepia(.7) saturate(1.5) brightness(1.05)"><div class="abs" style="left:70px;right:70px;top:452px;height:50px;border-radius:30px;background:radial-gradient(closest-side,rgba(110,220,140,.9),rgba(110,220,140,0));filter:blur(6px)"></div><div class="cap" style="top:462px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.5)">Tonight, show her.</div>`],
+['27.0–28.5','"In your language."','A vertical word roll; one word sharp in the middle as the rest roll past: English, Pidgin, Yorùbá, Igbo, Hausa.','word roll, 0:27',
+ `<div class="abs" style="left:0;right:0;top:170px;text-align:center;font:700 30px/1.35 I;letter-spacing:-.02em;color:#c9c3bc">English<br>Pidgin<br><span style="color:#1d1d1f;font-size:40px">Yorùbá</span><br>Igbo<br>Hausa<br>English</div>${dots(6,'#E8742F')}`],
+['28.5–30.0','"PayWella. Money you can talk to."','The mark lands, the name types letter by letter, tiny dots orbit. A gold sticky note writes itself: "Say hi on WhatsApp".','typed logo + sticky note, 0:25 & 0:31',
+ `<div class="abs" style="inset:0;background:#F4F5EF"></div>${dots(8,'#41AE5B')}<img src="${A}lockup.svg" style="position:absolute;left:50px;top:220px;width:240px;${mkG}"><div class="cap" style="top:350px;font-size:19px;color:#053B00">Money you can talk to.</div><div class="abs" style="left:60px;right:60px;top:420px;padding:14px;background:#F9FCAD;transform:rotate(-3deg);box-shadow:0 10px 20px rgba(0,0,0,.12);font:700 30px H;color:#053B00;text-align:center">Say hi on WhatsApp<div style="font:400 14px I">paywella.app</div></div>`]
+];
+let h='';for(let r=0;r<B.length;r+=6){h+='<div class="row">'+B.slice(r,r+6).map((b,j)=>{const i=r+j;const rt=['2.6','4.0','3.2','11.6','10.0','10.0','3.2','19.8','14.0','21.0','27.5','25.3'][i];return `<div class="beat"><div class="f"><div class="num">${i+1}</div>${b[4]}</div><div class="lab"><div class="t">${b[0]} s</div><div class="vo">${b[1]}</div><div class="a">${b[2]}</div><div class="ref"><img src="${R}${rt}.jpg"><span>from the reference:<br>${b[3]}</span></div></div></div>`}).join('')+'</div>';}
+document.getElementById('rows').innerHTML=h;
+window.__ready=false;document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>0)))).then(()=>window.__ready=true);
+</script></body></html>
