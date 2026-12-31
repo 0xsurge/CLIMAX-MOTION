@@ -8,6 +8,8 @@ const A = '../paywella-film/assets/', P = '../paywella-storyboard/v3/photos/', F
 const G = '#41AE5B', DG = '#053B00', BUT = '#F9FCAD';
 const ex = (t, tc, tau) => t < tc ? 0 : 1 - Math.exp(-(t - tc)/tau);   // ease-out from tc
 const ei = (t, tc, tau) => Math.exp(Math.min(0, t - tc)/tau);          // ease-in reaching 1 at tc
+const mv = (t, tp, tau) => t < tp ? 0.5*Math.exp((t - tp)/tau) : 1 - 0.5*Math.exp(-(t - tp)/tau);   // camMove: exponential in-out, speed peak at tp
+const pre = (el, s, tx, ty, ox = W/2, oy = H/2) => { el.style.transform = `translate(${(1 - s)*(W/2 - ox) + tx}px,${(1 - s)*(H/2 - oy) + ty}px) scale(${s}) ` + el.style.transform; };   // measured reference camera layered over a shot
 const ARW = `<svg viewBox="0 0 120 120"><path d="M112 60L10 22L40 60L10 98Z" stroke-width="5" stroke-linejoin="round"/></svg>`;   // bare arrowhead: no shaft, no circle
 const DPR = window.devicePixelRatio || 1, PW = Math.round(W*DPR), PH = Math.round(H*DPR);   // ring canvas drawn at device resolution (sharp at --scale=2)
 const st = document.getElementById('stage');
@@ -168,7 +170,7 @@ function shot6(t) {
 function shot7(t) {
   $('s7').style.display = 'block';
   const z = 1 + 0.035*ex(t, 9.11, 1.2), dxc = -14*ex(t, 9.2, 1.0);
-  $('cam7').style.transform = `translate(${dxc}px,0) scale(${z})`;
+  $('cam7').style.transform = `translate(${dxc}px,0) scale(${z})`; pre($('cam7'), 1, 0, (20*(1 - ex(t, 9.11, 0.08)) + 10*(1 - ex(t, 9.11, 0.25)))*K);
   SQ.forEach((q, i) => { const e = $('q'+i), s = spring(t - SQT[i], 'snappy');
     Object.assign(e.style, {left:q[0]*K+'px', top:q[1]*K+'px', width:q[2]*K+'px', height:q[3]*K+'px', transform:`scale(${s})`});
     const gd = sqGrad(q, i, t), gl = e.querySelector('.gr7'); gl.style.background = gd.bg; gl.style.opacity = gd.op; });
@@ -222,7 +224,7 @@ function shot8(t) {
   // hard flip to the dark ground: every chat drains to a dim green; hers stays lit and grows (her photo inside)
   $('s8').style.display = 'block';
   const z = 1 + 0.05*ex(t, 10.61, 0.9);
-  $('cam8').style.transform = `translate(${10*ex(t,10.61,0.9)}px,${-6*ex(t,10.61,0.9)}px) scale(${z})`;
+  $('cam8').style.transform = `scale(${(1 + 0.15*ex(t, 10.64, 0.3))/1.15})`;
   SQ.forEach((q, i) => { const e = $('e'+i), her = i === HERQ, g = her ? spring(t - 10.68, 'default') : 0, sz = (her ? 1 + 4.2*g : 1);
     const cx = lerp((q[0] + q[2]/2)*K, CX, g), cy = lerp((q[1] + q[3]/2)*K, CY, g), w = q[2]*K*sz, h = q[3]*K*sz, dim = clamp((t - 10.61)/0.12, 0, 1);
     Object.assign(e.style, {left:cx - w/2 + 'px', top:cy - h/2 + 'px', width:w+'px', height:h+'px', background: her ? '#F2B33D' : lerp(0,1,dim) > 0.5 ? '#2A4D35' : sqCol(q),
@@ -232,14 +234,14 @@ function shot9(t) {
   $('s9').style.display = 'block';
   const dt = t - 11.5;
   // camera: slow creep; push-in 12.2 (tau .15); rise and drift right 13.0 -> 13.7; dive to the button 13.9
-  const cr = ex(t, 11.5, 1), push = ex(t, 12.2, 0.15), rise = ex(t, 13.0, 0.25), dive = ex(t, 13.9, 0.2);
-  const z = 1 + 0.03*cr + 0.22*push + 0.2*rise + 0.15*dive;
+  const cr = ex(t, 11.5, 0.6), push = mv(t, 12.31, 0.08), rise = mv(t, 12.85, 0.14), dive = mv(t, 13.67, 0.2);
+  const z = 1 + 0.05*cr + 0.22*push + 0.2*rise + 0.15*dive;
   const tx = (-10*cr - 212*push - 114*rise - 51*dive)*K, ty = (-4*cr - 55*push - 42*rise - 140*dive)*K;
   $('cam9').style.transform = `translate(${tx}px,${ty}px) scale(${z})`; $('cam9').style.transformOrigin = '0 0';
   $('ph9').style.filter = `blur(${10*rise}px)`;
   Object.assign($('ph9').style, {left:49*K+'px', top:48*K+'px', width:310*K+'px', height:322*K+'px'});
   $('ph9').firstChild.style.transform = `scale(${1.08 - 0.06*ex(t, 11.5, 2)})`;
-  const tilt = ex(t, 12.2, 0.2) - 0.6*ex(t, 13.6, 0.3);
+  const tilt = mv(t, 12.31, 0.08) - 0.6*mv(t, 13.67, 0.2);
   Object.assign($('pn9').style, {left:370*K+'px', top:46*K+'px', width:330*K+'px', height:330*K+'px', transform:`skewY(${-6*tilt}deg) scaleX(${1 - 0.08*tilt})`});
   const hd = 'Chats', nh = clamp((t - 11.52)/(12.2 - 11.52)*hd.length, 0, hd.length);
   $('hd9').innerHTML = typed(hd, Math.max(1, nh), 12.2, t);
@@ -325,14 +327,14 @@ st.insertAdjacentHTML('beforeend', `
 </div></div>`);
 function shot11(t) {
   $('s11').style.display = 'block';
-  $('cam11').style.transform = `translate(${-6*ex(t,15.94,1.2)*K}px,${-4*ex(t,16.9,1)*K}px) scale(${1 + 0.02*ex(t,15.94,1.5) + 0.03*ex(t,16.9,0.9)})`;
+  $('cam11').style.transform = `translate(${-6*ex(t,15.94,1.2)*K}px,${-4*ex(t,16.9,1)*K}px) scale(${1 + 0.02*ex(t,15.94,1.5) + 0.03*ex(t,16.9,0.9)})`; pre($('cam11'), 1, 0, 17*K*ei(t, 17.89, 0.2));
   // icons pop in a row (16.0 -> 16.4, centre out), spread to 76-px pitch; at 16.83 the page grows behind and they drop into its foot
-  const pg = spring(t - 16.8, 'default'), sett = spring(t - 16.86, 'default');
+  const pg = spring(t - 16.68, 'default'), sett = spring(t - 16.73, 'default');
   ICN.forEach((c, i) => { const e = $('ic11_'+i), d = Math.abs(i - 3.5), on = spring(t - (16.0 + d*0.06), 'snappy'), spread = ex(t, 16.1, 0.12);
     const x0 = CX + (i - 3.5)*lerp(45, 76, spread)*K, y0 = 188*K, x1 = (165 + i*57)*K, y1 = 340*K, sc = lerp(1, 28/39, sett);
     Object.assign(e.style, {left:lerp(x0 - 19.5*K, x1 - 14*K, sett)+'px', top:lerp(y0, y1, sett)+'px', width:39*K+'px', transform:`scale(${on*sc})`, transformOrigin:'0 0', zIndex:3}); });
   const L = lerp(101, 138, pg), R = lerp(634, 597, pg), T = lerp(4, 45, pg), B = lerp(413, 397, pg);
-  Object.assign($('pg11').style, {left:L*K+'px', top:T*K+'px', width:(R-L)*K+'px', height:(B-T)*K+'px', opacity: t >= 16.8 ? 1 : 0});
+  Object.assign($('pg11').style, {left:L*K+'px', top:T*K+'px', width:(R-L)*K+'px', height:(B-T)*K+'px', opacity: t >= 16.68 ? 1 : 0});
   // the green block pops in the middle (16.92) and flies to its corner; hero and grid land 17.0 -> 17.2; "School fees" types 17.14 -> 17.5
   const bp = spring(t - 16.84, 'snappy'), bf = spring(t - 17.0, 'default'), ox = 138, oy = 45;
   const bx = lerp(256, 153, bf) - ox, by = lerp(200, 76, bf) - oy, bw = lerp(112, 103, bf), bh = lerp(108, 138, bf);
@@ -347,12 +349,12 @@ function shot11(t) {
 }
 function shot12(t) {
   $('s12').style.display = 'block';
-  $('cam12').style.transform = `translate(${-8*ex(t,17.89,1.4)*K}px,0) scale(${1 + 0.03*ex(t,17.89,1.6)})`;
+  $('cam12').style.transform = `translate(0,${-7*K*(1 - ex(t, 17.89, 0.12))}px)`;
   // the log scrolls up a row every 0.14 s; the row at the centre line is bold "Saving", above it "Saving" grey, below "Saved"
-  const sc = (t - 17.89)/0.14;
-  LOG.forEach((f, i) => { const e = $('lg'+i), y = 207 + (i - 4 - sc)*49, d = Math.abs(y - 207)/49, w = e.querySelector('.lw');
+  const sc = [18.31,18.59,18.81,18.92,19.03,19.09,19.14,19.2,19.25,19.36,19.47,19.53].reduce((a, ts) => a + ex(t, ts, 0.018), 0);
+  LOG.forEach((f, i) => { const e = $('lg'+i), y = 207 + (i - 16 + sc)*49, d = Math.abs(y - 207)/49, w = e.querySelector('.lw');
     e.style.top = (y - 16)*K + 'px'; const c = d < 0.5 ? '#111' : '#a9b0ab'; e.style.color = c; e.querySelector('div').style.color = d < 0.5 ? DG : '#a9b0ab';
-    w.textContent = y < 200 ? 'Saved' : 'Saving'; w.style.fontWeight = d < 0.5 ? 700 : 400; w.style.color = d < 0.5 ? '#111' : '#a9b0ab'; });
+    w.textContent = y < 200 ? 'Saving' : 'Saved'; w.style.fontWeight = d < 0.5 ? 700 : 400; w.style.color = d < 0.5 ? '#111' : '#a9b0ab'; });
 }
 function shot13(t) {
   $('s13').style.display = 'block';
@@ -368,6 +370,7 @@ function shot13(t) {
 }
 function shot14(t) {
   $('s14').style.display = 'block';
+  $('cam14').style.transform = `translate(${(-9*(1 - ex(t, 20.89, 0.6)) + 5*ei(t, 22.17, 0.1))*K}px,${-13*K*(1 - ex(t, 20.89, 0.3))}px)`;
   $('im14').style.transform = `scale(${1.06 + 0.04*ex(t,20.86,1.4)}) translate(${-8*ex(t,20.86,1.4)}px,0)`;
   // a soft butter-green streak sweeps in from the left (20.9 -> 21.2) and leaves the words behind it
   const sw = ex(t, 20.9, 0.12), x = lerp(-300, 460, sw)*K, tx = 'Tonight, show her.';
@@ -381,8 +384,9 @@ function shot15(t) {
   $('s15').style.display = 'block';
   // bar 448 x 55 ref at y 206; at 23.11 an axial cut in x1.8 about the send key; creeps right after
   const cut = t >= 23.11, z = cut ? 1.8 : 1, ox = cut ? 0.5*W - (CX + 224*K - 25*K)*1.8 : 0, oy = cut ? 0.53*H - 206*K*1.8 : 0;
-  const cr = cut ? 10*ex(t, 23.11, 0.8)*K : 4*ex(t, 22.17, 1)*K;
-  $('cam15').style.transform = `translate(${ox + cr}px,${oy}px) scale(${z})`; $('cam15').style.transformOrigin = '0 0';
+  $('cam15').style.transform = `translate(${ox}px,${oy}px) scale(${z})`; $('cam15').style.transformOrigin = '0 0';
+  if (!cut) pre($('cam15'), 1 + 0.022*ei(t, 23.11, 0.07), (-16*(1 - ex(t, 22.17, 0.25)) - 8*ei(t, 23.11, 0.07))*K, 0, 0, 0);
+  else pre($('cam15'), (1 + 0.085*ex(t, 23.11, 0.13))/1.085, 35*K*(1 - ex(t, 23.11, 0.15)), -27*K*ei(t, 24.06, 0.12), 0, 0);
   const bw = 448*K, bh = 55*K, bx = CX - bw/2, by = 206*K - bh/2;
   Object.assign($('bar15').style, {left:bx+'px', top:by+'px', width:bw+'px', height:bh+'px'});
   const gl = 1 - ex(t, 22.2, 0.18);
@@ -438,7 +442,7 @@ st.insertAdjacentHTML('beforeend', `
 </div></div>`);
 function shot16(t) {
   $('s16').style.display = 'block';
-  $('cam16').style.transform = `translate(${-6*ex(t,24.06,1.6)*K}px,${-3*ex(t,24.06,1.6)*K}px) scale(${1 + 0.03*ex(t,24.06,1.8)})`;
+  $('cam16').style.transform = `scale(${1 + 0.075*(1 - ex(t, 24.06, 0.2))})`;
   // the lockup: 520 px wide; mark wipes up at centre (24.06 -> 24.4); the arrowhead flies into its notch;
   // the lockup slides left as the wordmark types on (24.6 -> 24.94, letter by letter), centred by 25.0
   const lw = 650, lh = lw*443/1090, sl = spring(t - 24.58, 'default'), mw = lw*420/1090;
@@ -468,29 +472,29 @@ function shot18(t) {
   $('s18').style.display = 'block';
   $('cam18').style.transform = `scale(${1 + 0.03*ex(t,27.44,1)})`;
   // the roll decelerates (one word per 0.11 s, landing at 27.94) on "Your own words"
-  const pos = (ROLL.length - 1)*ex(t, 27.38, 0.2), rh = 57*K;
-  ROLL.forEach((w, i) => { const e = $('rw'+i), d = i - pos, y = CY + d*rh*1.0 - rh/2, f = Math.abs(d);
-    Object.assign(e.style, {top:y+'px', color: f < 0.5 ? DG : '#b8c4bb', fontWeight: f < 0.5 ? 600 : 500, opacity: f > 6 ? 0 : 1, filter:`blur(${Math.min(3, 18*Math.abs(ex(t + 0.02, 27.38, 0.2) - ex(t, 27.38, 0.2))) }px)`}); });
+  const pos = [[27.53,1],[27.58,2],[27.64,2],[27.69,1],[27.75,2],[27.86,2],[27.97,1]].reduce((a, [ts, k]) => a + k*ex(t, ts, 0.018), 0), rh = 57*K;
+  ROLL.forEach((w, i) => { const e = $('rw'+i), d = i - pos, y = CY - d*rh - rh/2, f = Math.abs(d);
+    Object.assign(e.style, {top:y+'px', color: f < 0.5 ? DG : '#b8c4bb', fontWeight: f < 0.5 ? 600 : 500, opacity: f > 6 ? 0 : 1}); });
   const hw = $('rw' + (ROLL.length - 1)).firstChild ? 0 : 0, mw = (() => { const e = $('rw' + (ROLL.length - 1)); e.style.width = 'auto'; const w = e.offsetWidth; e.style.width = W + 'px'; return w; })();
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx, sy], i) => { const s = spring(t - (27.7 + i*0.04), 'snappy');
     Object.assign($('rd'+i).style, {left:CX + sx*(mw/2 + 10*K) + 'px', top:CY + sy*36*K + 'px', transform:`scale(${s})`}); });
 }
 function shot19(t) {
   $('s19').style.display = 'block';
-  $('cam19').style.transform = `translate(${-4*ex(t,28.39,1.2)*K}px,0) scale(${1 + 0.03*ex(t,28.39,1.2)})`;
+  $('cam19').style.transform = `translate(0,${-38*K*ei(t, 29.67, 0.1)}px) scale(${1 + 0.025*ex(t, 29.03, 0.06)})`;
   // one phone at centre (28.39); corner dots; "Say hi" types left (28.7); the second screen slides in beside it (28.94); "on WhatsApp" types right
-  const pw = 132*K, ph = 285*K, sp = spring(t - 28.94, 'default'), gap = 6*K;
+  const pw = 132*K, ph = 285*K, sp = mv(t, 28.86, 0.055), gap = 6*K;
   const tl0 = $('tl19'), tr0 = $('tr19'); tl0.textContent = 'Say hi'; tr0.textContent = 'on WhatsApp'; const gsh = (tl0.offsetWidth - tr0.offsetWidth)/2*sp;
   $('cam19').style.left = gsh + 'px';
-  const ax = lerp(CX - pw/2, CX - pw - gap/2, sp), bx = CX + gap/2;
-  Object.assign($('ph19a').style, {left:ax+'px', top:CY - ph/2 + 'px', width:pw+'px', height:ph+'px'});
+  const ax = lerp(CX - pw/2, CX + gap/2, sp), bx = lerp(CX - pw/2, CX - pw - gap/2, sp);
+  Object.assign($('ph19a').style, {left:ax+'px', top:CY - ph/2 + 'px', width:pw+'px', height:ph+'px', zIndex:2});
   $('bk19').style.fontSize = ph*0.0151*1985/1985 * 1.25 + 'px'; $('bk19').style.paddingLeft = '4%';
-  Object.assign($('ph19b').style, {left:bx+'px', top:CY - ph/2 + 'px', width:pw+'px', height:ph+'px', opacity: sp > 0.01 ? 1 : 0, transform:`translateX(${(1 - sp)*-pw*0.6}px) scale(${0.9 + 0.1*sp})`});
+  Object.assign($('ph19b').style, {left:bx+'px', top:CY - ph/2 + 'px', width:pw+'px', height:ph+'px', zIndex:1});
   const L = 'Say hi', R = 'on WhatsApp', nl = clamp((t - 28.7)/0.25*L.length, 0, L.length), nr = clamp((t - 28.98)/0.45*R.length, 0, R.length);
   const tl = $('tl19'), tr = $('tr19'); tl.innerHTML = typed(L, nl, 28.95, t); tr.innerHTML = typed(R, nr, 29.43, t);
-  const gx = lerp(ax, ax, 1), right = lerp(CX + pw/2, bx + pw, sp);
-  tl.style.left = ax - 26*K - tl.offsetWidth + 'px'; tl.style.top = CY - 16*K + 'px'; tr.style.left = right + 26*K + 'px'; tr.style.top = CY - 16*K + 'px';
-  const l = ax - 14*K, r = right + 14*K, tp = CY - ph/2 - 14*K, bt = CY + ph/2 + 14*K;
+  const lft = Math.min(ax, bx), right = Math.max(ax, bx) + pw;
+  tl.style.left = lft - 26*K - tl.offsetWidth + 'px'; tl.style.top = CY - 16*K + 'px'; tr.style.left = right + 26*K + 'px'; tr.style.top = CY - 16*K + 'px';
+  const l = lft - 14*K, r = right + 14*K, tp = CY - ph/2 - 14*K, bt = CY + ph/2 + 14*K;
   [[l,tp],[r,tp],[l,bt],[r,bt]].forEach(([x, y], i) => Object.assign($('cd'+i).style, {left:x+'px', top:y+'px', transform:`scale(${spring(t - (28.42 + i*0.03), 'snappy')})`}));
 }
 function shot20(t) {
@@ -499,7 +503,8 @@ function shot20(t) {
   const cut = t >= 30.83, z = cut ? 1.47 : 1, nx = 241*K, ny = 211*K, nw = 256*K, nh = 54*K;
   const fx = nx + 20*K, fy = ny + nh/2, cr = ex(t, cut ? 30.83 : 29.67, 1.2);
   $('cam20').style.transformOrigin = `${fx}px ${fy}px`;
-  $('cam20').style.transform = `translate(${(cut ? 181*K - nx : 0) - 6*K*cr}px,${(cut ? 230*K - fy : 0) - 3*K*cr}px) scale(${z*(1 + 0.02*cr)})`;
+  $('cam20').style.transform = `translate(${cut ? 181*K - nx : 0}px,${cut ? 230*K - fy : 0}px) scale(${z})`;
+  pre($('cam20'), cut ? (1 + 0.038*ex(t, 30.83, 0.15))/1.038 : 1 + 0.02*ei(t, 30.83, 0.12), 0, cut ? 0 : 44*K*(1 - ex(t, 29.67, 0.33)), fx, fy);
   $('im20').style.transform = `scale(${1.04 - 0.02*ex(t, 29.67, 2)})`;
   const ns = spring(t - 29.7, 'snappy');
   Object.assign($('nt20').style, {left:nx+'px', top:ny+'px', width:nw+'px', height:nh+'px', transform:`rotate(-2deg) scaleX(${ns})`});
