@@ -70,14 +70,23 @@ function well(t) {
       const RS = [0, r0, r1_, r2, r3, r3*1.35];
       let k = 0; while (k < 4 && q > RS[k+1]) k++;
       const lo = RS[k], hi = RS[k+1], span = hi - lo;
-      // measured on the reference: saturation falls linearly from the rim across ~75% of each step, the same on every side;
-      // deeper on the right and bottom; floor is a pale tint, not white; dark rim line with a 1 px bright lip above it
-      const uIn = k < 4 ? clamp(1 - (hi - q)/(span*0.75), 0, 1) : 0;
+      // depth, measured on the reference: every step is a raised slab. (1) a front WALL hangs under the near rim, strongest at the
+      // rim and fading down over ~12% of the ring's width, ending at left and right in a crisp vertical silhouette;
+      // (2) inside each rim the colour hugs the far side and the sides and is gone at the front; deeper on the right
       const lit = clamp(0.6 + 0.38*cs + 0.22*sn + 0.22*Math.max(0, -sn), 0.2, 1);
-      let c = WELL[Math.round(clamp(Math.pow(uIn, 2.4)*lit, 0, 1)*255)];
+      const uIn = k < 4 ? clamp(1 - (hi - q)/(span*0.75), 0, 1) : 0;
+      let v = Math.pow(uIn, 2.4)*lit*(1 - 0.7*ss(0.15, 0.85, sn));
+      const ysp = (y + 0.5)/DPR, adx = Math.abs(dx);
+      let onWall = false;
+      for (let i = 1; i <= 4; i++) { const r = RS[i]; if (adx >= r) continue;
+        const yb = cyw + Math.sqrt(r*r - adx*adx)*ratio, d = ysp - yb, hw = 0.2*r*(0.55 + ratio);
+        if (d > 0 && d < hw) { const lw = clamp(0.62 + 0.4*dx/r, 0.3, 1), wv = Math.pow(1 - d/hw, 1.15)*lw*1.12;
+          if (wv > v) v = wv; onWall = true;
+          const ed = (r - adx)*(DPR > 1 ? 1 : 1); if (ed < 1.2 && d < hw*0.85) v = Math.max(v, 0.9*lw); } }
+      let c = WELL[Math.round(clamp(v, 0, 1)*255)];
       let dmin = 1e9; for (let i = 1; i <= 4; i++) { const dd = (q - RS[i])*sc; if (Math.abs(dd) < Math.abs(dmin)) dmin = dd; }
       if (Math.abs(dmin) < 1.3) { const f = ss(0.3, 1.3, Math.abs(dmin)); c = [lerp(RIM[0], c[0], f), lerp(RIM[1], c[1], f), lerp(RIM[2], c[2], f)]; }
-      else if (dmin > 1.3 && dmin < 3.2) { const f = 0.7*(1 - ss(1.3, 3.2, dmin)); c = [lerp(c[0], 255, f), lerp(c[1], 255, f), lerp(c[2], 255, f)]; }
+      else if (dmin < -1.3 && dmin > -3.4 && sn > 0.1) { const f = 0.75*(1 - ss(1.3, 3.4, -dmin)); c = [lerp(c[0], 255, f), lerp(c[1], 255, f), lerp(c[2], 255, f)]; }
       px[o] = c[0]; px[o+1] = c[1]; px[o+2] = c[2]; px[o+3] = 255;
     }
   }
