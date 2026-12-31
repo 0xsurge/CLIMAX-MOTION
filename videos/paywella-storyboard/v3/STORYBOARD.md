@@ -70,3 +70,17 @@ Photos: free Pixabay photos (Pixabay Content License, commercial use allowed), s
 1. Do we shoot or license real photos for beats 3, 4, 9 and 10, or go fully animated?
 2. Should a native speaker check the Pidgin lines?
 3. Should we keep the example numbers, or use a neutral line ("every evening, recorded")?
+
+## The thread: PayWella's arrow
+The mark is a speech bubble plus a dart. The dart is the film's one carrier. It types "₦1,000" (1), dives into the rings (2), orbits Tolu (3), is the caret on "Mummy," (4), then droops and falls at her empty reply (5). It draws the lines between everyone she answers (6), circles Tolu's chat and can't land (7), and points at Tolu's empty row (8). Then it becomes **WhatsApp's own send arrow**: WhatsApp's send button is a green circle with an arrow, so every time she presses send she fires PayWella's arrow (9, 14). It leads the icons (10), marks today in the log (11), turns each evening green (12) and leads the light sweep (13). It launches after her PIN (14) and slots into the bubble's notch to complete the mark (15). Finally it points at each language (17) and signs off on the sticky note (19).
+
+## Measured effects carried over from the reference
+- Typing everywhere; the letter being typed shows in the accent colour (ours: PayWella green), then settles to black.
+- Hard cuts about every 1.5 s, no fades; the camera never stops inside a shot.
+- **Axial cut (punch-in) on the composer, measured:** wide bar small and centred, drifting right, 22.2–23.1 s. Then a hard cut mid-word to ×1.6 with the left side cropped off-frame; the typing continues across the cut. The camera keeps pushing ×1.6 → ×1.9 in 0.45 s, easing out. Send is pressed (button flips colour), then the next hard cut. Used on beats 9 and 14.
+- Hand cursor, send button colour flip on press, spinner pills ("Connecting", "Building app").
+- Squares explode from a pill with motion blur, big blurred squares near the camera, tiny photos inside some squares.
+- Dark panel swings in 3D; an orange arrow button rotates ↑ → →.
+- Monospace log list; mustard dot rows slide in from the right.
+- Light streak sweeps across the warm photo to reveal the words; a pink glow sits under the last composer.
+- Logo on pure white with four tiny dots in a cross; crop-mark dots around the phones; a sticky note that writes itself.
