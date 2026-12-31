@@ -114,7 +114,7 @@ st.insertAdjacentHTML('beforeend', `
 <div class="sh" id="s6"><div class="cam">
   <div class="a" id="bar6" style="background:#fff;border-radius:28px;box-shadow:0 0 0 1.5px #ececec,0 18px 44px rgba(20,40,25,.07);overflow:hidden">
     ${FAB.map((f,i)=>`<div class="a" id="sl${i}" style="width:136px;height:112px;border-radius:14px;overflow:hidden;background:#EEF1EE"><img src="${P}${f}" style="width:100%;height:100%;object-fit:cover"></div>`).join('')}
-    <div class="a" id="tx6" style="font-family:I;font-size:33px;color:#111;white-space:nowrap;line-height:1"></div>
+    <div class="a" id="tx6" style="font-family:I;font-size:43px;color:#111;white-space:nowrap;line-height:1"></div>
     <div class="a" id="sb6" style="width:92px;height:92px;border-radius:50%;background:${G}"><div class="dart" id="d6" style="left:-14px;top:-14px">${ARW}</div></div>
   </div>
   <div class="a" id="drag6">${FAB.map((f,i)=>`<div class="a" style="left:${i*26}px;top:${i*30}px;width:150px;height:112px;border-radius:12px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.18)"><img src="${P}${f}" style="width:100%;height:100%;object-fit:cover"></div>`).join('')}<div class="a" style="left:150px;top:118px">${HAND}</div></div>
@@ -123,7 +123,7 @@ st.insertAdjacentHTML('beforeend', `
 <div class="sh" id="s7"><div class="cam" id="cam7">
   <svg class="a" id="ln7" width="${W}" height="${H}" style="left:0;top:0"></svg>
   ${SQ.map((q,i)=>`<div class="a sq7" id="q${i}" style="border-radius:6px;display:flex;align-items:center;justify-content:center">${i%2?'':`<svg viewBox="0 0 24 24" style="width:38%;height:38%"><path d="M4 5h16v10H9l-5 4z" fill="rgba(255,255,255,.85)"/></svg>`}</div>`).join('')}
-  <div class="a" id="pill7" style="background:#fff;border-radius:16px;box-shadow:0 0 0 1.5px #ececec,0 12px 30px rgba(20,40,25,.08);font-family:I;font-size:33px;color:#111;white-space:nowrap;display:flex;align-items:center;gap:16px;padding:0 34px"></div>
+  <div class="a" id="pill7" style="background:#fff;border-radius:16px;box-shadow:0 0 0 1.5px #ececec,0 12px 30px rgba(20,40,25,.08);font-family:I;font-size:57px;color:#111;white-space:nowrap;display:flex;align-items:center;gap:18px;padding:0 34px"></div>
   ${[0,1,2].map(i=>`<div class="a" id="fq${i}" style="border-radius:16px;filter:blur(18px)"></div>`).join('')}
 </div></div>`);
 // green palette for the field, by the reference square's lightness: deep, brand, light, pale, butter
@@ -142,7 +142,7 @@ function shot6(t) {
   Object.assign($('bar6').style, {left:bx+'px', top:by+'px', width:bw+'px', height:bh+'px'});
   // text types on the reference's rate, 6.28 -> 7.10 (our line is shorter)
   const msg = 'Yes ma, your order go reach you today.', n = clamp((t - 6.28)/(7.10 - 6.28)*msg.length, 0, msg.length);
-  const tx = $('tx6'); tx.innerHTML = typed(msg, n, 7.10, t); Object.assign(tx.style, {left:'46px', top:(bh - 62*K/2 - 17)+'px'});
+  const tx = $('tx6'); tx.innerHTML = typed(msg, n, 7.10, t); Object.assign(tx.style, {left:'46px', top:(bh - 62*K/2 - 22)+'px'});
   const sb = $('sb6'); Object.assign(sb.style, {left:(bw - 92 - 36)+'px', top:(bh - 62*K/2 - 46)+'px'});
   // press at 8.56: the button flips colour on alternate frames to 8.83, and the arrowhead fires out to the customer
   const fl = t >= 8.58 && t < 8.86 ? Math.floor((t - 8.58)/0.056) % 2 : 0;
@@ -175,8 +175,8 @@ function shot7(t) {
   // the composer collapses into the pill, which types "Answering" (9.22 -> 9.44)
   const pw = 400, ph = 124, pl = $('pill7'), ps = spring(t - 9.11, 'snappy'), word = 'Answering', nn = clamp((t - 9.2)/(9.44 - 9.2)*word.length, 0, word.length);
   const spin = `<svg width="30" height="30" viewBox="0 0 30 30" style="transform:rotate(${t*540}deg)"><circle cx="15" cy="15" r="11" fill="none" stroke="#cfd6d1" stroke-width="4"/><path d="M15 4a11 11 0 0 1 11 11" fill="none" stroke="${G}" stroke-width="4" stroke-linecap="round"/></svg>`;
-  pl.innerHTML = spin + `<span>${word.slice(0, Math.floor(nn))}</span>`;
-  Object.assign(pl.style, {left:CX - pw/2 + 'px', top:CY - ph/2 + 'px', width:lerp(1156, pw, ps)+'px', height:lerp(162, ph, ps)+'px', marginLeft:lerp(-378, 0, ps)+'px', padding:'0 34px', boxSizing:'border-box'});
+  pl.innerHTML = spin + `<span>${word}</span>`; pl.style.width = 'auto'; const pwf = pl.offsetWidth; pl.innerHTML = spin + `<span>${word.slice(0, Math.floor(nn))}</span>`;
+  Object.assign(pl.style, {left:CX - lerp(1156, pwf, ps)/2 + 'px', top:CY - ph/2 + 'px', width:lerp(1156, pwf, ps)+'px', height:lerp(162, ph, ps)+'px', padding:'0 34px', boxSizing:'border-box'});
   // big blurred foreground squares sweep past (9.2 -> 9.65)
   [[ -0.1, 0.18, 300, '#1F7A3A', 1], [0.82, 0.8, 360, '#0B4D1F', -1], [0.3, -0.2, 240, G, 1]].forEach(([fx, fy, sz, c, dir], i) => {
     const e = $('fq'+i), p = clamp((t - 9.18 - i*0.04)/0.5, 0, 1);
@@ -195,9 +195,9 @@ st.insertAdjacentHTML('beforeend', `
   <div class="a" id="ph9" style="overflow:hidden;border-radius:4px"><img src="${P}night.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 30%"></div>
   <div class="a" id="pn9" style="background:#0B2616;border-radius:4px;overflow:hidden;transform-origin:0 50%">
     <div class="a" style="left:0;top:0;right:0;height:${54*K}px;background:#123522"></div>
-    <div class="a" id="hd9" style="left:${30*K}px;top:${13*K}px;font-family:GSF;font-weight:400;font-size:${25*K}px;color:#fff;white-space:nowrap;line-height:1.1"></div>
+    <div class="a" id="hd9" style="left:${30*K}px;top:${13*K}px;font-family:GSF;font-weight:400;font-size:${34*K}px;color:#fff;white-space:nowrap;line-height:1.1"></div>
     ${ROWS.map((r,i)=>`<div class="a" id="ri${i}" style="left:${30*K}px;top:${(80+i*52)*K}px;width:${22*K}px;height:${22*K}px;border-radius:${4*K}px;background:${r[1]}"></div>
-      <div class="a" id="rl${i}" style="left:${62*K}px;top:${(77+i*52)*K}px;font-family:I;font-size:${11*K}px;color:#fff;white-space:nowrap"></div>
+      <div class="a" id="rl${i}" style="left:${62*K}px;top:${(75+i*52)*K}px;font-family:I;font-size:${13*K}px;color:#fff;white-space:nowrap"></div>
       ${[0,1,2,3].map(j=>`<div class="a" id="rp${i}_${j}" style="left:${(62+j*64)*K}px;top:${(96+i*52)*K}px;width:${56*K}px;height:${12*K}px;border-radius:${6*K}px;font-family:I;font-size:${6.2*K}px;line-height:${12*K}px;text-align:center;white-space:nowrap;color:#fff"></div>`).join('')}`).join('')}
   </div>
   <div class="a" id="bt9" style="border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center"><div class="dart" id="d9" style="position:relative">${ARW}</div></div>
@@ -285,7 +285,7 @@ st.insertAdjacentHTML('beforeend', `
   <div class="a" id="pg11" style="background:#fff;border-radius:${8*K}px;box-shadow:0 0 0 1.5px #ececec,0 30px 80px rgba(20,40,25,.08);overflow:hidden">
     <div class="a" style="left:${16*K}px;top:${10*K}px;font-family:GSF;font-weight:600;font-size:${11*K}px;color:#111">PayWella</div>
     <div class="a" style="right:${16*K}px;top:${13*K}px;font-family:I;font-size:${5.5*K}px;color:#555;display:flex;gap:${12*K}px"><span>Savings</span><span>History</span><span>Help</span></div>
-    <div class="a" id="bk11" style="background:${G};overflow:hidden"><div class="dart" id="d11">${ARW}</div><div class="a" id="tx11" style="left:${9*K}px;bottom:${8*K}px;font-family:GSF;font-weight:600;font-size:${33*K}px;line-height:.92;color:#fff;letter-spacing:-.02em"></div></div>
+    <div class="a" id="bk11" style="background:${G};overflow:hidden"><div class="dart" id="d11">${ARW}</div><div class="a" id="tx11" style="left:${9*K}px;bottom:${8*K}px;font-family:GSF;font-weight:600;font-size:${28*K}px;line-height:.95;color:#fff;letter-spacing:-.02em"></div></div>
     <div class="a" id="hr11" style="overflow:hidden"><img src="${P}together.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 40%"></div>
     ${['girl.jpg','table.jpg','fab2.jpg','phone.jpg'].map((f,i)=>`<div class="a" id="gr11_${i}" style="overflow:hidden"><img src="${P}${f}" style="width:100%;height:100%;object-fit:cover;object-position:50% 35%"></div>`).join('')}
   </div>
@@ -293,25 +293,25 @@ st.insertAdjacentHTML('beforeend', `
 </div></div>
 <div class="sh" id="s12"><div class="cam" id="cam12">
   ${LOG.map((f,i)=>`<div class="a" id="lg${i}" style="left:0;top:0;width:${W}px;height:${49*K}px">
-    <div class="a" style="left:${141*K}px;top:${10*K}px;font-family:${MONO};font-size:${19*K}px;line-height:1">₦</div>
-    <div class="a lw" style="left:${185*K}px;top:${10*K}px;font-family:${MONO};font-size:${19*K}px;line-height:1"></div>
+    <div class="a" style="left:${141*K}px;top:${10*K}px;font-family:${MONO};font-size:${22*K}px;line-height:1">₦</div>
+    <div class="a lw" style="left:${185*K}px;top:${10*K}px;font-family:${MONO};font-size:${22*K}px;line-height:1"></div>
     <div class="a" style="left:${312*K}px;top:${7*K}px;padding:${5*K}px ${7*K}px;border-radius:${3*K}px;background:#EEF2EF;font-family:I;font-size:${11*K}px;color:#333;white-space:nowrap">Daily save · ${DAYS[i % 6]}</div>
     <div class="a" style="left:${(598 + (i*37 % 50))*K}px;top:${-2*K}px;width:${46*K}px;height:${34*K}px;overflow:hidden"><img src="${P}${f}" style="width:100%;height:100%;object-fit:cover"></div></div>`).join('')}
 </div></div>
 <div class="sh" id="s13"><div class="cam" id="cam13">
   ${DOTC.map((c,r)=>[...Array(13)].map((_,j)=>`<i class="a dt13" id="dt${r}_${j}" style="width:${52*K}px;height:${52*K}px;border-radius:50%;background:${c}"></i>`).join('')).join('')}
-  <div class="a" id="pl13" style="background:#fff;border-radius:${14*K}px;box-shadow:0 12px 40px rgba(20,40,25,.12);display:flex;align-items:center;justify-content:center;gap:${10*K}px;font-family:I;font-size:${20*K}px;color:#111;white-space:nowrap"></div>
+  <div class="a" id="pl13" style="background:#fff;border-radius:${14*K}px;box-shadow:0 12px 40px rgba(20,40,25,.12);display:flex;align-items:center;justify-content:center;gap:${10*K}px;font-family:I;font-size:${23.5*K}px;color:#111;white-space:nowrap;padding:0 ${22*K}px"></div>
 </div></div>
 <div class="sh" id="s14" style="background:#111"><div class="cam" id="cam14">
   <div class="a" style="inset:0;overflow:hidden"><img id="im14" src="${P}guilt.jpg" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%;filter:brightness(.85)"></div>
   <div class="a" id="sk14" style="border-radius:999px;filter:blur(${10*K}px)"></div>
-  <div class="a" id="tx14" style="font-family:GSF;font-weight:500;font-size:${24*K}px;color:#fff;white-space:nowrap;letter-spacing:-.01em"></div>
+  <div class="a" id="tx14" style="font-family:GSF;font-weight:500;font-size:${26.5*K}px;color:#fff;white-space:nowrap;letter-spacing:-.01em"></div>
 </div></div>
 <div class="sh" id="s15"><div class="cam" id="cam15">
   <div class="a" id="gl15" style="border-radius:${24*K}px;filter:blur(${16*K}px)"></div>
   <div class="a" id="bar15" style="background:#fff;border-radius:${10*K}px;box-shadow:0 0 0 1.5px #e9ece9,0 14px 36px rgba(20,40,25,.07)">
     <div class="a" style="left:${13*K}px;top:50%;margin-top:${-8*K}px;font-family:I;font-size:${13*K}px;color:#9aa39c;line-height:${16*K}px">+</div>
-    <div class="a" id="tx15" style="left:${30*K}px;top:50%;margin-top:${-8*K}px;font-family:I;font-size:${12.5*K}px;color:#111;white-space:nowrap;line-height:${16*K}px"></div>
+    <div class="a" id="tx15" style="left:${30*K}px;top:50%;margin-top:${-8*K}px;font-family:I;font-size:${15*K}px;color:#111;white-space:nowrap;line-height:${16*K}px"></div>
     <svg class="a" viewBox="0 0 24 24" style="right:${50*K}px;top:50%;margin-top:${-6*K}px;width:${12*K}px;height:${12*K}px"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="#9aa39c" stroke-width="1.8"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="#9aa39c" stroke-width="1.8" stroke-linecap="round"/></svg>
     <div class="a" id="sb15" style="right:${10*K}px;top:50%;width:${30*K}px;height:${30*K}px;margin-top:${-15*K}px;border-radius:${7*K}px;background:${DG};display:flex;align-items:center;justify-content:center"><div class="dart" id="d15" style="position:relative">${ARW}</div></div>
   </div>
@@ -357,7 +357,8 @@ function shot13(t) {
     const x = (32 + j*61)*K, y = (22 + r*65)*K; Object.assign(e.style, {left:x - 26*K + dir*(1 - s)*160*K + 'px', top:y - 26*K + 'px', transform:`scale(${s})`}); } });
   const pl = $('pl13'), ps = spring(t - 19.66, 'snappy'), w = 'Counting your days', n = clamp((t - 19.7)/0.3*w.length, 0, w.length);
   pl.innerHTML = `<svg width="${16*K}" height="${16*K}" viewBox="0 0 30 30" style="transform:rotate(${t*540}deg)"><circle cx="15" cy="15" r="11" fill="none" stroke="#cfd6d1" stroke-width="4"/><path d="M15 4a11 11 0 0 1 11 11" fill="none" stroke="${G}" stroke-width="4" stroke-linecap="round"/></svg><span>${w.slice(0, Math.floor(n))}</span>`;
-  Object.assign(pl.style, {left:CX - 140*K + 'px', top:(213 - 30)*K + 'px', width:280*K+'px', height:60*K+'px', transform:`scale(${ps})`, zIndex:3});
+  const cur13 = pl.innerHTML; pl.innerHTML = cur13.replace(/<span>.*<\/span>/, `<span>${w}</span>`); pl.style.width = 'auto'; pl.style.left = '0px'; const pw13 = pl.offsetWidth; pl.innerHTML = cur13;
+  Object.assign(pl.style, {left:CX - pw13/2 + 'px', top:(213 - 30)*K + 'px', width:pw13+'px', height:60*K+'px', boxSizing:'border-box', transform:`scale(${ps})`, zIndex:3});
 }
 function shot14(t) {
   $('s14').style.display = 'block';
@@ -409,32 +410,32 @@ st.insertAdjacentHTML('beforeend', `
     r[0]==='img' ? `<img src="${P}${r[1]}" style="width:100%;height:100%;object-fit:cover">` :
     r[0]==='chat' ? `<div style="position:absolute;left:${10*K}px;top:${14*K}px;padding:${5*K}px ${8*K}px;border-radius:${8*K}px;background:#DCF8C6;font-family:I;font-size:${8*K}px;color:#111;white-space:nowrap">${r[1]}</div><div style="position:absolute;left:${10*K}px;top:${44*K}px;width:${60*K}px;height:${10*K}px;border-radius:${5*K}px;background:#1E3A28"></div><div style="position:absolute;left:${10*K}px;top:${60*K}px;width:${84*K}px;height:${10*K}px;border-radius:${5*K}px;background:#1E3A28"></div>` :
     `<div style="position:absolute;left:${10*K}px;top:${12*K}px;width:${22*K}px;height:${22*K}px;border-radius:${5*K}px;background:${G}"></div><div style="position:absolute;left:${10*K}px;top:${44*K}px;font-family:I;font-size:${9*K}px;color:#fff">${r[1]}</div><div style="position:absolute;left:${10*K}px;top:${64*K}px;font-family:I;font-size:${7*K}px;color:${BUT}">✓✓ Recorded</div>`}</div>`).join('')}
-  <div class="a" id="tx17" style="font-family:GSF;font-weight:500;font-size:${17*K}px;color:#111;white-space:nowrap;letter-spacing:-.01em;z-index:5"></div>
+  <div class="a" id="tx17" style="font-family:GSF;font-weight:500;font-size:${27*K}px;color:#111;white-space:nowrap;letter-spacing:-.01em;z-index:5"></div>
 </div></div>
 <div class="sh" id="s18" style="background:#F1F6F1"><div class="cam" id="cam18">
-  ${ROLL.map((w,i)=>`<div class="a rl18" id="rw${i}" style="left:0;width:${W}px;text-align:center;font-family:GSF;font-weight:500;font-size:${24*K}px;line-height:1;white-space:nowrap">${w}</div>`).join('')}
-  ${[0,1,2,3].map(i=>`<i class="a" id="rd${i}" style="width:${3.5*K}px;height:${3.5*K}px;border-radius:50%;background:${i%2?DG:G}"></i>`).join('')}
+  ${ROLL.map((w,i)=>`<div class="a rl18" id="rw${i}" style="left:0;width:${W}px;text-align:center;font-family:GSF;font-weight:500;font-size:${52*K}px;line-height:1;white-space:nowrap">${w}</div>`).join('')}
+  ${[0,1,2,3].map(i=>`<i class="a" id="rd${i}" style="width:${6.5*K}px;height:${6.5*K}px;margin:${-3.25*K}px 0 0 ${-3.25*K}px;border-radius:50%;background:${G}"></i>`).join('')}
 </div></div>
 <div class="sh" id="s19" style="background:#F1F6F1"><div class="cam" id="cam19">
   <div class="a" id="ph19a" style="border-radius:${10*K}px;overflow:hidden;box-shadow:0 24px 60px rgba(10,30,18,.18)"><img src="${A}chat_ui.png" style="width:100%;height:100%;object-fit:cover;object-position:50% 0">
     <div class="a" style="left:${136/921*100}%;top:${1048/1985*100}%;width:${90/921*100}%;height:${76/1985*100}%;background:#fff;border-radius:18%;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:60%;height:60%"><path d="M3 9l9-5 9 5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" fill="none" stroke="${G}" stroke-width="1.8" stroke-linecap="round"/></svg></div>
     <div class="a" style="left:${236/921*100}%;top:${1082/1985*100}%;width:${430/921*100}%;height:${38/1985*100}%;background:#41AE5B;font-family:I;color:#fff;white-space:nowrap;display:flex;align-items:center" id="bk19">Bank transfer</div></div>
   <div class="a" id="ph19b" style="border-radius:${10*K}px;overflow:hidden;background:#000;box-shadow:0 24px 60px rgba(10,30,18,.18)"><img src="${A}x_1_10005.png" style="width:100%;height:100%;object-fit:cover"></div>
-  <div class="a" id="tl19" style="font-family:GSF;font-weight:600;font-size:${20*K}px;color:#111;white-space:nowrap"></div>
-  <div class="a" id="tr19" style="font-family:GSF;font-weight:600;font-size:${20*K}px;color:#111;white-space:nowrap"></div>
-  ${[0,1,2,3].map(i=>`<i class="a" id="cd${i}" style="width:${3.5*K}px;height:${3.5*K}px;border-radius:50%;background:${G}"></i>`).join('')}
+  <div class="a" id="tl19" style="font-family:GSF;font-weight:600;font-size:${27*K}px;color:#111;white-space:nowrap"></div>
+  <div class="a" id="tr19" style="font-family:GSF;font-weight:600;font-size:${27*K}px;color:#111;white-space:nowrap"></div>
+  ${[0,1,2,3].map(i=>`<i class="a" id="cd${i}" style="width:${6.5*K}px;height:${6.5*K}px;margin:${-3.25*K}px 0 0 ${-3.25*K}px;border-radius:50%;background:${G}"></i>`).join('')}
 </div></div>
 <div class="sh" id="s20" style="background:#222"><div class="cam" id="cam20">
   <div class="a" style="inset:0;overflow:hidden"><img id="im20" src="${P}table.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;filter:brightness(.92)"></div>
   <div class="a" id="nt20" style="background:${BUT};box-shadow:0 10px 26px rgba(0,0,0,.28);transform-origin:0 50%">
-    <div class="a" id="tx20" style="left:${10*K}px;top:50%;transform:translateY(-52%);font-family:CV;font-size:${30*K}px;color:#1F4A12;white-space:nowrap;line-height:1"></div></div>
+    <div class="a" id="tx20" style="left:${10*K}px;top:50%;transform:translateY(-52%);font-family:CV;font-size:${34*K}px;color:#1F4A12;white-space:nowrap;line-height:1"></div></div>
 </div></div>`);
 function shot16(t) {
   $('s16').style.display = 'block';
   $('cam16').style.transform = `translate(${-6*ex(t,24.06,1.6)*K}px,${-3*ex(t,24.06,1.6)*K}px) scale(${1 + 0.03*ex(t,24.06,1.8)})`;
   // the lockup: 520 px wide; mark wipes up at centre (24.06 -> 24.4); the arrowhead flies into its notch;
   // the lockup slides left as the wordmark types on (24.6 -> 24.94, letter by letter), centred by 25.0
-  const lw = 520, lh = lw*443/1090, sl = spring(t - 24.58, 'default'), mw = lw*420/1090;
+  const lw = 650, lh = lw*443/1090, sl = spring(t - 24.58, 'default'), mw = lw*420/1090;
   const x0 = CX - mw/2, x1 = CX - lw/2, lx = lerp(x0, x1, sl), ly = CY - lh/2;
   const wipe = ex(t, 24.06, 0.1);
   const lettersR = [538, 626, 710, 852, 934, 964, 996, 1090];   // right edge of each letter of the wordmark (measured)
@@ -455,23 +456,26 @@ function shot17(t) {
     const x = CX + Math.cos(a)*300*K, y = CY + z*150*K - 10*K, sc = (0.78 + 0.28*(z + 1)/2)*on;
     Object.assign(e.style, {left:x - 65*K + 'px', top:y - 50*K + 'px', transform:`scale(${sc}) skewY(${-Math.cos(a)*6}deg)`, zIndex: Math.round(10 + z*5)}); });
   const q = 'Your money, in your words.', n = clamp((t - 26.17)/(27.2 - 26.17)*q.length, 0, q.length);
-  const e = $('tx17'); e.innerHTML = typed(q, n, 27.2, t); e.style.left = CX - e.offsetWidth/2 + 'px'; e.style.top = CY - 11*K + 'px';
+  const e = $('tx17'); e.innerHTML = typed(q, n, 27.2, t); e.style.left = CX - e.offsetWidth/2 + 'px'; e.style.top = CY - 17*K + 'px';
 }
 function shot18(t) {
   $('s18').style.display = 'block';
   $('cam18').style.transform = `scale(${1 + 0.03*ex(t,27.44,1)})`;
   // the roll decelerates (one word per 0.11 s, landing at 27.94) on "Your own words"
-  const pos = (ROLL.length - 1)*ex(t, 27.38, 0.2), rh = 29*K;
+  const pos = (ROLL.length - 1)*ex(t, 27.38, 0.2), rh = 57*K;
   ROLL.forEach((w, i) => { const e = $('rw'+i), d = i - pos, y = CY + d*rh*1.0 - rh/2, f = Math.abs(d);
-    Object.assign(e.style, {top:y+'px', color: f < 0.5 ? DG : '#b8c4bb', fontWeight: f < 0.5 ? 700 : 500, transform:`scale(${f < 0.5 ? 1.12 : 1})`, opacity: f > 6 ? 0 : 1, filter:`blur(${Math.min(3, 18*Math.abs(ex(t + 0.02, 27.38, 0.2) - ex(t, 27.38, 0.2))) }px)`}); });
-  [[-190,-14],[190,-14],[-190,14],[190,14]].forEach(([dx, dy], i) => { const s = spring(t - (27.7 + i*0.04), 'snappy');
-    Object.assign($('rd'+i).style, {left:CX + dx*K + 'px', top:CY + dy*K + 'px', transform:`scale(${s})`}); });
+    Object.assign(e.style, {top:y+'px', color: f < 0.5 ? DG : '#b8c4bb', fontWeight: f < 0.5 ? 600 : 500, opacity: f > 6 ? 0 : 1, filter:`blur(${Math.min(3, 18*Math.abs(ex(t + 0.02, 27.38, 0.2) - ex(t, 27.38, 0.2))) }px)`}); });
+  const hw = $('rw' + (ROLL.length - 1)).firstChild ? 0 : 0, mw = (() => { const e = $('rw' + (ROLL.length - 1)); e.style.width = 'auto'; const w = e.offsetWidth; e.style.width = W + 'px'; return w; })();
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx, sy], i) => { const s = spring(t - (27.7 + i*0.04), 'snappy');
+    Object.assign($('rd'+i).style, {left:CX + sx*(mw/2 + 10*K) + 'px', top:CY + sy*36*K + 'px', transform:`scale(${s})`}); });
 }
 function shot19(t) {
   $('s19').style.display = 'block';
   $('cam19').style.transform = `translate(${-4*ex(t,28.39,1.2)*K}px,0) scale(${1 + 0.03*ex(t,28.39,1.2)})`;
   // one phone at centre (28.39); corner dots; "Say hi" types left (28.7); the second screen slides in beside it (28.94); "on WhatsApp" types right
   const pw = 132*K, ph = 285*K, sp = spring(t - 28.94, 'default'), gap = 6*K;
+  const tl0 = $('tl19'), tr0 = $('tr19'); tl0.textContent = 'Say hi'; tr0.textContent = 'on WhatsApp'; const gsh = (tl0.offsetWidth - tr0.offsetWidth)/2*sp;
+  $('cam19').style.left = gsh + 'px';
   const ax = lerp(CX - pw/2, CX - pw - gap/2, sp), bx = CX + gap/2;
   Object.assign($('ph19a').style, {left:ax+'px', top:CY - ph/2 + 'px', width:pw+'px', height:ph+'px'});
   $('bk19').style.fontSize = ph*0.0151*1985/1985 * 1.25 + 'px'; $('bk19').style.paddingLeft = '4%';
@@ -479,7 +483,7 @@ function shot19(t) {
   const L = 'Say hi', R = 'on WhatsApp', nl = clamp((t - 28.7)/0.25*L.length, 0, L.length), nr = clamp((t - 28.98)/0.45*R.length, 0, R.length);
   const tl = $('tl19'), tr = $('tr19'); tl.innerHTML = typed(L, nl, 28.95, t); tr.innerHTML = typed(R, nr, 29.43, t);
   const gx = lerp(ax, ax, 1), right = lerp(CX + pw/2, bx + pw, sp);
-  tl.style.left = ax - 40*K - tl.offsetWidth + 'px'; tl.style.top = CY - 10*K + 'px'; tr.style.left = right + 40*K + 'px'; tr.style.top = CY - 10*K + 'px';
+  tl.style.left = ax - 26*K - tl.offsetWidth + 'px'; tl.style.top = CY - 16*K + 'px'; tr.style.left = right + 26*K + 'px'; tr.style.top = CY - 16*K + 'px';
   const l = ax - 14*K, r = right + 14*K, tp = CY - ph/2 - 14*K, bt = CY + ph/2 + 14*K;
   [[l,tp],[r,tp],[l,bt],[r,bt]].forEach(([x, y], i) => Object.assign($('cd'+i).style, {left:x+'px', top:y+'px', transform:`scale(${spring(t - (28.42 + i*0.03), 'snappy')})`}));
 }
