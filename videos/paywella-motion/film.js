@@ -896,7 +896,7 @@ function jarShot(u) {
   const z = z0*(1 + 0.06*eo(u, 0, 1.2, 2.5, 0.5)), fx = 1360, fy = 560;
   cam.style.transformOrigin = '0 0';
   cam.style.transform = `translate(${fx - (fx - px)*z/z0}px,${fy - (fy + 50)*z/z0}px) scale(${z})`;
-  pcap($('jrcap'), 'Small small, it stays.', u, 0.2, 150, CY - 40, 72);
+  pcap($('jrcap'), 'Small small, it stays.', u, 0.1, 150, CY - 40, 72);
 }
 const SEGS = [
   [1.8, u => run(u, 0, 1.47, 1.8, 1.0)],                                   // "Mummy,"
@@ -910,7 +910,7 @@ const SEGS = [
   [2.3, u => shotST(u, 'PayWella', 'keeps count. In the WhatsApp you already use.', true)],
   [8.4, u => phonePW(u)],                                                  // say it, see it, approve it, saved
   [4.4, u => phoneThread(u, true)],                                        // next term: the record, the heart
-  [3.6, u => jarShot(u)],                                                  // the jar: small small, it stays
+  [1.8, u => jarShot(u)],                                                  // the jar: small small, it stays
   [1.6, u => run(u, 27.41, 28.36, 1.6, 28.2)],                             // the roll stops on "Look."
   [2.0, u => shotST(u, 'Never say \u201cwe\u2019ll see\u201d again.', 'Say hi on WhatsApp.', false, 110, '#111')],
   [2.4, u => run(u, 24.03, 26.09, 2.4)],                                   // lockup
