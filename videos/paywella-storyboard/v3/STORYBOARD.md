@@ -87,3 +87,38 @@ The mark is a speech bubble plus a dart. The dart is the film's one carrier. It 
 
 ## Shot 2, measured frame by frame (rings_study.jpg)
 Reference 1.46–2.94 s read at 18 fps. Four sunken terraces, radii about 1 : 3.1 : 6.6 : 10. Camera: hard cut in wide, push 2.3× with a hard exponential ease-out (inner well 85 → 141 px in 0.17 s, then creeping to 195 px). The low angle (ellipse height/width ≈ 0.42) holds for 0.8 s, then an accelerating tilt up to ≈ 0.70. Hard cut at 2.94 s onto a circle in the same place: a shape match cut. Ours: green and white only. The rings settle in outer → inner as the ripple of the arrow's landing, and the circle the well becomes is Tolu's orb, haloed in green.
+
+## Full frame-by-frame study (all 574 frames, 18 fps)
+The reference has **20 shots**, not 19: an image-drag composer (6.22–9.06) sits between the thread and the squares. The board now follows the exact frame times:
+
+| # | Reference | Time (s) | Ours |
+|---|---|---|---|
+| 1 | logo types | 0.00–1.44 | arrow, then four dots, then "₦1,000" types |
+| 2 | ring well | 1.50–2.78 | green-and-white well |
+| 3 | orb, liquid swirl | 2.83–3.67 | green/butter swirl resolves into Tolu |
+| 4 | giant "Hey," | 3.72–4.28 | "Mummy," |
+| 5 | **axial cut out** mid-typing, thread | 4.33–6.17 | her question, empty grey reply |
+| 6 | composer, hand drags images, send flip | 6.22–9.06 | she answers a customer; the arrow fires to them |
+| 7 | squares burst, "Connecting" | 9.11–10.61 | her chats in greens, "Answering" |
+| 8 | dark forest dashboard | 10.67–11.44 | field drains, Tolu amber |
+| 9 | photo + 3D panel, arrow button | 11.50–14.44 | night photo + deep-green Chats panel |
+| 10 | composer, hand presses send | 14.50–15.89 | "How much I don save?" |
+| 11 | icons → page | 15.94–17.83 | Ajo wallet |
+| 12 | monospace list | 17.89–19.56 | savings log |
+| 13 | dot rows, "Building app" | 19.61–20.83 | white ground, green dots, rings filled by the arrow |
+| 14 | light streak reveals words | 20.89–22.11 | butter-green streak, "Tonight, show her." |
+| 15 | composer, glow, **axial cut in** | 22.17–24.00 | "Save my ₦1,000", PIN |
+| 16 | logo on white | 24.06–26.06 | the arrow completes the mark |
+| 17 | 3D card ring | 26.11–27.39 | chats and receipts |
+| 18 | word roll | 27.44–28.33 | languages |
+| 19 | phones, corner dots | 28.39–29.61 | "Say hi / on WhatsApp" |
+| 20 | sticky note, **axial cut in** | 29.67–31.83 | "paywella.app" |
+
+**Recurring devices:**
+- typing in almost every shot, at 1 character per 1–3 frames;
+- typing that carries across axial jump cuts (4.33 out ×4, 23.11 in ×1.6, 30.83 in ×1.6);
+- send presses that flip colour over 3–4 frames (8.56, 15.50, 23.61);
+- a camera that drifts in every shot, with no static frame;
+- each shot hands over by a hard cut, often to a matching shape.
+
+**Colour:** green and white throughout, so nothing reads as the reference's pink, orange or mustard. Lamp amber is kept for Tolu only.
