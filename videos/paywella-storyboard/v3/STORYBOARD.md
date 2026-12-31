@@ -1,6 +1,6 @@
 # PayWella · "Everyone except her" · storyboard v3
 
-30 s · 9:16 (1:1 centre crop) · Kokoro female voice + music · no sound effects.
+32 s · 16:9 (matching the reference) · Kokoro female voice + music · no sound effects.
 
 ## What we took from the reference (and what we didn't)
 The reference is a 32 s, voice-led launch for an AI app builder. The voice speaks the whole time, and each phrase gets its own
@@ -33,21 +33,30 @@ Every screen is PayWella's real chat design.
 | 8 | mustard #EDC46A field, rust, olive and brown dots | days recorded |
 | 7, 8 (newest row), 9, 12 | PayWella green #41AE5B, deep #053B00, butter #F9FCAD | only when PayWella answers, and on the close |
 
-## Beats
-| # | Time | Voice | Picture | Taken from the reference |
+## Beats (shot for shot, on the reference's measured cut points)
+| # | Time | Voice | Our shot | Reference shot it rebuilds |
 |---|---|---|---|---|
-| 1 | 0.0–3.0 | "Every evening, you save ₦1,000." | A drop lands in terracotta rings; the line types in the inner ring | rings 0:02 |
-| 2 | 3.0–5.5 | "And every evening, it goes into a notebook." | Macro on one pen tick, a hard pull-back to a small page in grey space | "Hey," macro → pull-back 0:03–0:05 |
-| 3 | 5.5–8.5 | Tolu: "Mummy, how much we don save?" | Daughter's photo in a round avatar; her question big in a white bubble | avatar + bubble 0:03 |
-| 4 | 8.5–11.0 | "And you don't know." | Hard cut: her face at night by one lamp, indigo and amber | night photo 0:11 |
-| 5 | 11.0–14.5 | "You answer everyone on WhatsApp." | Her chats burst out as coloured squares joined to her by thin lines; pill "✓✓ Answered" | squares field 0:10 |
-| 6 | 14.5–16.5 | "Everyone… except her." | Every square drains to grey; one stays amber, Tolu's, with no line. The quietest beat; music drops | our twist on the same field |
-| 7 | 16.5–19.0 | "Now your money can answer." | PayWella's green orb; her voice note "How much I don save?"; the answer lands | orb + chat 0:03 |
-| 8 | 19.0–22.0 | "Every naira. Every evening. Recorded." | A mustard field fills with one dot per evening; the newest row turns PayWella green | dot grid 0:19 |
-| 9 | 22.0–25.0 | "Same Ajo. Same collector. Only your PIN moves it." | Collector photo above; the tilted dark Review card below; PIN dots fill; "Approve privately" | photo + tilted panel 0:14 |
-| 10 | 25.0–27.0 | "Tonight, show her." | Warm photo, Tolu on her shoulder reading the phone; a soft green glow behind the words | warm photo + glow 0:21 |
-| 11 | 27.0–28.5 | "In your language." | Word roll: English, Pidgin, Yorùbá, Igbo, Hausa | word roll 0:27 |
-| 12 | 28.5–30.0 | "PayWella. Money you can talk to." | The mark lands, the name types, a butter sticky note: "Say hi on WhatsApp", paywella.app | typed logo + sticky note 0:25 / 0:31 |
+| 1 | 0.0–1.5 | "Every evening…" | "₦1,000" types in the centre beside a terracotta coin, dots orbit | logo typing with orbiting dots |
+| 2 | 1.5–2.75 | "…you save." | Carved blush and terracotta rings, "Day after day." in the inner ring | carved rings with text inside |
+| 3 | 2.75–3.75 | "Then she asks:" | A glowing orb grows and resolves into Tolu's face | gradient orb grows |
+| 4 | 3.75–6.5 | Tolu: "Mummy, how much we don save?" | Tolu's orb left, giant white card "Mummy," then the chat thread | orb + giant "Hey," card |
+| 5 | 6.5–9.2 | "And you don't know." | Her reply bubble: grey, empty, a caret blinking. Nothing comes | thread with the grey reply bubble |
+| 6 | 9.2–10.75 | "You answer everyone on WhatsApp." | Squares field of her chats, lines to her photo, pill "✓✓ Answering" | "Connecting" squares field |
+| 7 | 10.75–11.5 | "…except her." | Every square drains to grey; Tolu's stays amber, no line | (our twist on the same field) |
+| 8 | 11.5–14.5 | "Because the money you save can't answer for itself." | Night photo by a lamp, left; her chats on a tilted dark panel, coloured rows; Tolu's row empty | night photo + tilted dark panel |
+| 9 | 14.5–16.0 | "Now it can. Ask PayWella." | Input bar: her voice note "How much I don save?", send turns PayWella green | input bar, send flips colour |
+| 10 | 16.0–18.0 | "It answers in seconds," | Receipt icons pop in a row and assemble into her Ajo wallet card | app icons → page assembles |
+| 11 | 18.0–19.5 | "every naira, recorded." | Log list "✓✓ Saved ₦1,000 · Today…" with tiny photo thumbnails | "Writing /components" list |
+| 12 | 19.5–21.0 | (music swells) | Mustard dot grid, one dot per evening, newest row green; pill "Recording every evening" | "Building app" dot grid |
+| 13 | 21.0–22.25 | "Tonight, show her." | Warm photo, mother and daughter, words on a glowing pill | warm photo + glowing pill |
+| 14 | 22.25–24.0 | "Only your PIN moves it." | Input bar "Save my ₦1,000 for today" → "Approve privately ● ● ● ●" | input bar typing |
+| 15 | 24.0–26.0 | "PayWella." | Mark lands, name types, dots orbit (mirrors shot 1) | typed logo |
+| 16 | 26.0–27.5 | "Your money, in your words." | Ring of her chats and receipts around the line | ring of editor cards |
+| 17 | 27.5–28.5 | (languages on the music) | Word roll: English, Pidgin, Yorùbá, Igbo, Hausa | word roll |
+| 18 | 28.5–29.75 | "Say hi on WhatsApp." | Two real PayWella screens flank the words | two phones flank the words |
+| 19 | 29.75–32.0 | (music out) | Sticky note "★ paywella.app" on a real market-table photo | sticky note on a photo |
+
+Photos: free Pixabay photos (Pixabay Content License, commercial use allowed), sources in photos/SOURCES.txt; they stand in for a real shoot or licensed Nigerian photography.
 
 ## Brief check
 - The user approves with a PIN (beat 9); PayWella never moves money by itself.
@@ -55,7 +64,7 @@ Every screen is PayWella's real chat design.
 - No bank or partner names.
 - Numbers: ₦96,000 and "96 evenings" are **example values** and need your real figures or a neutral replacement. No user counts, awards or testimonials.
 - Inter covers ₦ and the Yoruba, Igbo and Hausa letters.
-- The photos on the board are sketch stand-ins for real Nigerian talent.
+- Photos are Pixabay stand-ins; the final film needs a real shoot or licensed photos of Nigerian people.
 
 ## Open questions
 1. Do we shoot or license real photos for beats 3, 4, 9 and 10, or go fully animated?
