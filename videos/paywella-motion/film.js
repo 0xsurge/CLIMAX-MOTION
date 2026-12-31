@@ -17,19 +17,19 @@ st.innerHTML = `<style>
 .cam{position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:${CX}px ${CY}px}
 .a{position:absolute}
 .dart{position:absolute;left:0;top:0;width:120px;height:120px;transform-origin:50% 50%}.dart svg{position:absolute;inset:0;width:100%;height:100%}
-.dot{position:absolute;width:15px;height:15px;border-radius:8px;margin:-7.5px 0 0 -7.5px;box-shadow:0 0 10px rgba(65,174,91,.35)}
+.dot{position:absolute;width:19px;height:19px;border-radius:10px;margin:-9.5px 0 0 -9.5px;box-shadow:0 0 10px rgba(65,174,91,.35)}
 .D{font-family:GSF,I;font-optical-sizing:auto}
 .orb{border-radius:50%;overflow:hidden;-webkit-mask:radial-gradient(closest-side,#000 90%,transparent 100%)}
 </style>
 <div class="sh" id="s1"><div class="cam"><div class="a D" id="t1" style="font-size:104px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;line-height:1"></div><div class="dart" id="d1">${ARW}</div>${[0,1,2,3].map(i=>`<i class="dot" id="x${i}"></i>`).join('')}</div></div>
 <div class="sh" id="s2"><canvas id="cv" width="${Math.round(W*DPR)}" height="${Math.round(H*DPR)}" class="a" style="left:0;top:0;width:${W}px;height:${H}px"></canvas><div class="a" id="o2" style="inset:0"></div></div>
 <div class="sh" id="s3"><div class="cam"><div class="a" id="g3"></div><div class="a orb" id="orb"></div></div></div>
-<div class="sh" id="s4"><div class="cam"><div class="a" id="g4"></div><div class="a orb" id="o4"></div><div class="a" id="card4" style="background:#fff;border-radius:40px;box-shadow:0 0 0 1.5px #ececec,0 24px 60px rgba(20,40,25,.07)"><div class="a D" id="t4" style="font-size:308px;font-weight:400;letter-spacing:-.035em;white-space:nowrap;line-height:1"></div></div><div class="dart" id="d4">${ARW}</div></div></div>
-<div class="sh" id="s5"><div class="cam"><div class="a" style="width:84px;height:84px;border-radius:50%;overflow:hidden" id="o5"><img src="${P}girl.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 42%"></div><div class="a D" id="b5" style="width:550px;background:#fff;border-radius:22px;box-shadow:0 0 0 1.5px #ececec,0 14px 36px rgba(20,40,25,.06);padding:30px 36px;font-size:36px;line-height:1.12;font-weight:400;letter-spacing:-.01em"></div><div class="a" id="m5" style="width:84px;height:84px;border-radius:50%;overflow:hidden;transform-origin:50% 50%"><img src="${P}mum.jpg" style="width:100%;height:100%;object-fit:cover;object-position:55% 22%"></div><div class="a" id="r5" style="width:558px;height:141px;border-radius:22px;background:#E6ECE7;transform-origin:0 0"></div><div class="dart" id="d5">${ARW}</div></div></div>`;
+<div class="sh" id="s4"><div class="cam"><div class="a" id="g4"></div><div class="a orb" id="o4"></div><div class="a" id="card4" style="background:#fff;border-radius:22px;box-shadow:0 0 0 1.5px #ececec,0 24px 60px rgba(20,40,25,.07)"><div class="a D" id="t4" style="font-size:308px;font-weight:400;letter-spacing:-.035em;white-space:nowrap;line-height:1"></div></div><div class="dart" id="d4">${ARW}</div></div></div>
+<div class="sh" id="s5"><div class="cam"><div class="a" style="width:84px;height:84px;border-radius:50%;overflow:hidden" id="o5"><img src="${P}girl.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 42%"></div><div class="a D" id="b5" style="width:470px;background:#fff;border-radius:12px;box-shadow:0 0 0 1.5px #ececec,0 14px 36px rgba(20,40,25,.06);padding:24px 32px;font-size:44px;line-height:1.12;font-weight:400;letter-spacing:-.01em"></div><div class="a" id="m5" style="width:84px;height:84px;border-radius:50%;overflow:hidden;transform-origin:50% 50%"><img src="${P}mum.jpg" style="width:100%;height:100%;object-fit:cover;object-position:55% 22%"></div><div class="a" id="r5" style="width:558px;height:146px;border-radius:12px;background:#E6ECE7;transform-origin:0 0"></div><div class="dart" id="d5">${ARW}</div></div></div>`;
 const $ = id => document.getElementById(id);
 const orbHTML = `<div class="a" style="inset:0" data-swirl></div><img data-face src="${P}girl.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%">`;
 $('orb').innerHTML = orbHTML; $('o4').innerHTML = orbHTML;
-const glow = (el, cx, cy, d) => Object.assign(el.style, {left:cx-d+'px', top:cy-d+'px', width:2*d+'px', height:2*d+'px', borderRadius:'50%', background:'radial-gradient(closest-side,rgba(65,174,91,.26),rgba(65,174,91,.08) 60%,rgba(65,174,91,0))'});
+const glow = (el, cx, cy, d) => Object.assign(el.style, {left:cx-d+'px', top:cy-d+'px', width:2*d+'px', height:2*d+'px', borderRadius:'50%', background:'radial-gradient(closest-side,rgba(40,60,45,.10),rgba(40,60,45,.035) 60%,rgba(40,60,45,0))'});
 const dart = (el, x, y, w, rot = 0, op = 1, col = G) => { const d = w*0.75; el.style.transform = `translate(${x-60}px,${y-60}px) scale(${d/120})`; el.firstChild.style.transform = `rotate(${rot}deg)`; el.style.opacity = op; const p = el.querySelector('path'); p.style.fill = col; p.style.stroke = col; };
 // typing: the newest character shows in the accent until the next one lands; settles 2 frames after the last
 const typed = (str, n, tEnd, t) => { n = Math.floor(n); const s = str.slice(0, n); if (!s) return ''; if (n >= str.length && t > tEnd + 0.11) return s; return `${s.slice(0,-1)}<span style="color:${G}">${s.slice(-1)}</span>`; };
@@ -119,22 +119,25 @@ function seek(t) {
     dart($('d1'), gx + mw/2, CY + 4, mw, 0);
     el.style.left = gx + mw + gap + 'px'; el.style.top = CY - 52 + "px";
     const dots = [[0,-1,0.278],[1,0,0.167],[0,1,0.389],[-1,0,0.278]];
-    dots.forEach(([a,b,t0],i)=>{ const d=$('x'+i), s=spring(t - t0, 'snappy'); d.style.left=CX+a*370+'px'; d.style.top=CY+b*160+'px'; d.style.transform=`scale(${s})`; d.style.background=G; });
+    dots.forEach(([a,b,t0],i)=>{ const d=$('x'+i), s=spring(t - t0, 'snappy'); d.style.left=CX+a*370+'px'; d.style.top=CY+b*160+'px'; d.style.transform=`scale(${s})`; d.style.background='radial-gradient(circle at 40% 35%,#fffbe6,#ecd47a 75%)'; d.style.boxShadow='0 2px 6px rgba(60,50,10,.18)'; });
   } else if (t < 2.81) { $('s2').style.display = 'block'; well(t);
   } else if (t < 3.70) {
     // ---- shot 3: orb grows d = 71 + 120(1 - e^-(t-2.833)/0.25) ref px; swirl, then Tolu develops inside
     $('s3').style.display = 'block'; const dt = t - 2.833;
-    const d = (71 + 120*ex(t, 2.833, 0.25))*K*0.86, o = $('orb'), cx = CX - 4*K*Math.sin(dt*2), cy = CY + 2;
+    const d = (75 + 125*ex(t, 2.833, 0.2))*K, o = $('orb'), cx = CX - 4*K*Math.sin(dt*2), cy = CY + 2;
     Object.assign(o.style, {left:cx-d/2+'px', top:cy-d/2+'px', width:d+'px', height:d+'px'}); glow($('g3'), cx, cy, d);
-    swirl(o.querySelector('[data-swirl]'), t);
-    const f = o.querySelector('[data-face]'), dev = spring(dt - 0.36, 'heavy'); f.style.opacity = dev; f.style.transform = `scale(${1.3 - 0.3*dev})`;
+    o.querySelector('[data-swirl]').style.display = 'none';
+    // ref: a heavily blurred photo whose colours drift like liquid; ours then focuses into her smile
+    const f = o.querySelector('[data-face]'), dev = spring(dt - 0.3, 'heavy');
+    f.style.opacity = 1; f.style.filter = `blur(${(1 - dev)*d*0.045}px) saturate(${1.4 - 0.4*dev})`;
+    f.style.transform = `translate(${(1 - dev)*d*0.12*Math.sin(t*3.1)}px,${(1 - dev)*d*0.1*Math.cos(t*2.3)}px) scale(${2.4 - 1.4*dev}) rotate(${(1 - dev)*70*Math.sin(t*1.6)}deg)`;
   } else if (t < 4.31) {
     // ---- shot 4: lands x1.2 zoomed, settles in 0.15 s; drifts left 13 ref px (decelerating); "Mummy," types huge
     $('s4').style.display = 'block';
     const z = 1 + 0.2*Math.exp(-(t - 3.722)/0.05), drift = -13*K*ex(t, 3.80, 0.16);
     $('s4').firstChild.style.transform = `translate(${drift}px,0) scale(${z})`;
     const txt = 'Mummy,', times = [3.833, 3.889, 3.972, 4.056, 4.139, 4.222], n = stepChars(t, times), t4 = $('t4');
-    t4.innerHTML = 'Mummy,'; const full = t4.offsetWidth; t4.innerHTML = typed(txt, n, 4.222, t);
+    t4.innerHTML = 'Mummy,'; const full = t4.offsetWidth; t4.innerHTML = txt.slice(0, n);
     const cw = 130 + full + 150, od = 183, gap = 55, total = od + gap + cw, x0 = CX - total/2;
     const o = $('o4'); Object.assign(o.style, {left:x0+'px', top:CY-od/2+'px', width:od+'px', height:od+'px'}); glow($('g4'), x0+od/2, CY, od*0.9);
     swirl(o.querySelector('[data-swirl]'), t);
