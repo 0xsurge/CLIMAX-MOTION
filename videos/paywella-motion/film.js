@@ -29,6 +29,12 @@ st.innerHTML = `<style>
 <div class="sh" id="s4"><div class="cam"><div class="a" id="g4"></div><div class="a orb" id="o4"></div><div class="a" id="card4" style="background:#fff;border-radius:22px;box-shadow:0 0 0 1.5px #ececec,0 24px 60px rgba(20,40,25,.07)"><div class="a D" id="t4" style="font-size:308px;font-weight:400;letter-spacing:-.035em;white-space:nowrap;line-height:1"></div></div><div class="dart" id="d4">${ARW}</div></div></div>
 <div class="sh" id="s5"><div class="cam"><div class="a" style="width:84px;height:84px;border-radius:50%;overflow:hidden" id="o5"><img src="${P}girl.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 42%"></div><div class="a D" id="b5" style="width:470px;background:#fff;border-radius:12px;box-shadow:0 0 0 1.5px #ececec,0 14px 36px rgba(20,40,25,.06);padding:24px 32px;font-size:44px;line-height:1.12;font-weight:400;letter-spacing:-.01em"></div><div class="a" id="m5" style="width:84px;height:84px;border-radius:50%;overflow:hidden;transform-origin:50% 50%"><img src="${P}mum.jpg" style="width:100%;height:100%;object-fit:cover;object-position:55% 22%"></div><div class="a" id="r5" style="width:558px;height:146px;border-radius:12px;background:#E6ECE7;transform-origin:0 0"></div><div class="dart" id="d5">${ARW}</div></div></div>`;
 const $ = id => document.getElementById(id);
+// loading-text shimmer, measured on the reference pills: a light band sweeps left to right across the letters, over and over
+const shim = (t, t0, speed, cyc, hw, dark, light) => { const c = ((t - t0)*speed % cyc + cyc) % cyc - 30*K;
+  return `background:linear-gradient(90deg, ${dark} ${c - hw}px, ${light} ${c}px, ${dark} ${c + hw}px);-webkit-background-clip:text;background-clip:text;color:transparent`; };
+// reference spinner: twelve spokes, fading tail, stepping one spoke per tick
+const spokes = (t, d, col) => `<svg width="${d}" height="${d}" viewBox="0 0 30 30">${Array.from({length:12}, (_, i) => { const k = (i - Math.floor(t*12) % 12 + 12) % 12;
+  return `<line x1="15" y1="3.5" x2="15" y2="9" stroke="${col}" stroke-width="2.6" stroke-linecap="round" opacity="${(0.15 + 0.85*(1 - k/12)).toFixed(2)}" transform="rotate(${i*30} 15 15)"/>`; }).join('')}</svg>`;
 const orbHTML = `<div class="a" style="inset:0" data-swirl></div><img data-face src="${P}girl.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%">`;
 $('orb').innerHTML = orbHTML; $('o4').innerHTML = orbHTML;
 const glow = (el, cx, cy, d) => Object.assign(el.style, {left:cx-d+'px', top:cy-d+'px', width:2*d+'px', height:2*d+'px', borderRadius:'50%', background:'radial-gradient(closest-side,rgba(40,60,45,.10),rgba(40,60,45,.035) 60%,rgba(40,60,45,0))'});
@@ -182,8 +188,8 @@ function shot7(t) {
   $('ln7').innerHTML = L;
   // the composer collapses into the pill, which types "Answering" (9.22 -> 9.44)
   const pw = 400, ph = 124, pl = $('pill7'), ps = spring(t - 9.11, 'snappy'), word = 'Answering', nn = clamp((t - 9.2)/(9.44 - 9.2)*word.length, 0, word.length);
-  const spin = `<svg width="30" height="30" viewBox="0 0 30 30" style="transform:rotate(${t*540}deg)"><circle cx="15" cy="15" r="11" fill="none" stroke="#cfd6d1" stroke-width="4"/><path d="M15 4a11 11 0 0 1 11 11" fill="none" stroke="${G}" stroke-width="4" stroke-linecap="round"/></svg>`;
-  pl.innerHTML = spin + `<span>${word}</span>`; pl.style.width = 'auto'; const pwf = pl.offsetWidth; pl.innerHTML = spin + `<span>${word.slice(0, Math.floor(nn))}</span>`;
+  const spin = spokes(t, 34, '#9a9a9a'), sh = shim(t, 9.26, 215*K, 168*K, 45*K, '#1c1c1c', '#c4c4c4');
+  pl.innerHTML = spin + `<span>${word}</span>`; pl.style.width = 'auto'; const pwf = pl.offsetWidth; pl.innerHTML = spin + `<span style="${sh}">${word.slice(0, Math.floor(nn))}</span>`;
   Object.assign(pl.style, {left:CX - lerp(1156, pwf, ps)/2 + 'px', top:CY - ph/2 + 'px', width:lerp(1156, pwf, ps)+'px', height:lerp(162, ph, ps)+'px', padding:'0 34px', boxSizing:'border-box'});
   // big blurred foreground squares sweep past (9.2 -> 9.65)
   [[ -0.1, 0.18, 300, `linear-gradient(135deg, ${BUT}, ${G})`, 1], [0.82, 0.8, 360, `linear-gradient(135deg, ${G}, #0B4D1F)`, -1], [0.3, -0.2, 240, `linear-gradient(135deg, #7CCB8E, #1F7A3A)`, 1]].forEach(([fx, fy, sz, c, dir], i) => {
@@ -364,8 +370,8 @@ function shot13(t) {
     const tt = 19.64 + [0.12, 0.0, 0.3, 0.06, 0.2, 0.36, 0.26][r] + ord*0.025, s = spring(t - tt, 'snappy');
     const x = (32 + j*61)*K, y = (22 + r*65)*K; Object.assign(e.style, {left:x - 26*K + dir*(1 - s)*160*K + 'px', top:y - 26*K + 'px', transform:`scale(${s})`}); } });
   const pl = $('pl13'), ps = spring(t - 19.66, 'snappy'), w = 'Counting your days', n = clamp((t - 19.7)/0.3*w.length, 0, w.length);
-  pl.innerHTML = `<svg width="${16*K}" height="${16*K}" viewBox="0 0 30 30" style="transform:rotate(${t*540}deg)"><circle cx="15" cy="15" r="11" fill="none" stroke="#cfd6d1" stroke-width="4"/><path d="M15 4a11 11 0 0 1 11 11" fill="none" stroke="${G}" stroke-width="4" stroke-linecap="round"/></svg><span>${w.slice(0, Math.floor(n))}</span>`;
-  const cur13 = pl.innerHTML; pl.innerHTML = cur13.replace(/<span>.*<\/span>/, `<span>${w}</span>`); pl.style.width = 'auto'; pl.style.left = '0px'; const pw13 = pl.offsetWidth; pl.innerHTML = cur13;
+  pl.innerHTML = `${spokes(t, 16*K, '#9a9a9a')}<span style="${shim(t, 19.85, 240*K, 190*K, 40*K, '#555', '#b0b0b0')}">${w.slice(0, Math.floor(n))}</span>`;
+  const cur13 = pl.innerHTML; pl.innerHTML = cur13.replace(/<span[^>]*>.*<\/span>/, `<span>${w}</span>`); pl.style.width = 'auto'; pl.style.left = '0px'; const pw13 = pl.offsetWidth; pl.innerHTML = cur13;
   Object.assign(pl.style, {left:CX - pw13/2 + 'px', top:(213 - 30)*K + 'px', width:pw13+'px', height:60*K+'px', boxSizing:'border-box', transform:`scale(${ps})`, zIndex:3});
 }
 function shot14(t) {
