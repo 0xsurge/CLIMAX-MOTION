@@ -748,8 +748,8 @@ const phoneCSS = `<style>
 .bb{position:absolute;max-width:440px;padding:22px 26px 14px;border-radius:26px;font-size:31px;line-height:1.25;color:#111;box-sizing:border-box}
 .bin{background:#FAF7F0;left:30px;border-top-left-radius:8px;transform-origin:0 100%}.bout{background:#F6F8AC;right:30px;border-top-right-radius:8px;transform-origin:100% 100%}
 .btm{display:block;text-align:right;font-size:18px;color:#6e766f;margin-top:6px}
-.cmp{position:absolute;left:0;right:0;bottom:0;height:150px;background:#F8F6F0;z-index:3;display:flex;align-items:center;gap:18px;padding:0 30px 30px;box-sizing:border-box}
-.cmf{flex:1;height:70px;border-radius:36px;border:2px solid #222;display:flex;align-items:center;padding:0 26px;font-size:30px;color:#111;white-space:nowrap;overflow:hidden}
+.cmp{position:absolute;left:0;right:0;bottom:0;min-height:150px;padding-top:30px !important;background:#F8F6F0;z-index:3;display:flex;align-items:flex-end;gap:18px;padding:0 30px 30px;box-sizing:border-box}
+.cmf{flex:1;min-height:70px;border-radius:36px;border:2px solid #222;padding:14px 26px;box-sizing:border-box;font-size:30px;line-height:1.3;color:#111;white-space:normal;overflow-wrap:anywhere}
 .snd{width:70px;height:70px;border-radius:50%;background:${G};flex:none;display:flex;align-items:center;justify-content:center}
 .row{position:absolute;left:0;right:0;height:120px;display:flex;align-items:center;gap:22px;padding:0 30px;border-bottom:1px solid #E4E0D6;background:#F8F6F0;box-sizing:border-box}
 .row .pav{width:84px;height:84px}.rl1{display:flex;justify-content:space-between;font-size:30px;font-weight:600;color:#111}.rl1 span{font-weight:400;font-size:21px;color:#7c857e}
@@ -802,8 +802,9 @@ st.insertAdjacentHTML('beforeend', phoneCSS + `
 // each move uses the reference glide (quick ease in, long slow tail); the phone sits at (px, py)
 function phoneCam(cam, u, px, py, keys) {
   let [, fx, fy, z, tx, ty] = keys[0];
-  for (let i = 1; i < keys.length; i++) { const [tk, kx, ky, kz, ktx, kty] = keys[i], g = gl(u, tk, 0.1, 0.45, 0.45);
+  for (let i = 1; i < keys.length; i++) { const [tk, kx, ky, kz, ktx, kty] = keys[i], g = gl(u, tk, 0.32, 0.9, 0.45);
     fx += (kx - fx)*g; fy += (ky - fy)*g; z *= Math.pow(kz/z, g); tx += (ktx - tx)*g; ty += (kty - ty)*g; }
+  z *= 1 + 0.012*u; tx += 14*Math.sin(u*0.55); ty += 8*Math.sin(u*0.4 + 1);   // slow push + sway that returns to centre
   const sx = px + 16 + fx, sy = py + 16 + fy;
   cam.style.transformOrigin = '0 0'; cam.style.transform = `translate(${tx - sx*z}px,${ty - sy*z}px) scale(${z})`;
 }
@@ -841,7 +842,7 @@ function phoneList(u) {
   $('sPL').style.display = 'block'; const px = 1080, py = 40; Object.assign($('phPL').style, {left:px + 'px', top:py + 'px'});
   LROWS.forEach((r, i) => pop($('pl'+i), u, 0.15 + i*0.32, true, 60));
   const b = $('plb'), sb = spring(u - 1.75, 'snappy'); b.style.transform = `scale(${sb})`;
-  phoneCam($('camPL'), u, px, py, [[0, 310, 520, 0.95, 1390, CY], [2.3, 310, 710, 1.55, 1390, CY]]);
+  phoneCam($('camPL'), u, px, py, [[0, 310, 520, 0.95, 1390, CY], [2.3, 310, 710, 1.42, 1380, CY]]);
   pcap($('plcap'), 'Small small, it goes.', u, 0.3, 150, CY - 40, 72);
 }
 // PayWella: say it (her words), see it (the details), approve it (her PIN), saved
@@ -901,15 +902,15 @@ function jarShot(u) {
 const SEGS = [
   [1.8, u => run(u, 0, 1.47, 1.8, 1.0)],                                   // "Mummy,"
   [1.2, u => run(u, 2.81, 3.70, 1.2, 3.6)],                                // the orb becomes Tolu
-  [5.0, u => phoneThread(u, false)],                                       // her phone: the questions, "We'll see.", read; pull out
+  [7.2, u => phoneThread(u*5.0/7.2, false)],                                       // her phone: the questions, "We'll see.", read; pull out
   [1.6, u => run(u, 3.70, 4.31, 1.6, 4.28)],                               // "We'll see." on the giant card
   [1.8, u => run(u, 1.47, 2.81, 1.8, 2.6)],                                // "Every parent has said it."
-  [3.8, u => phoneList(u)],                                                // her chats: small small, it goes; Tolu unread
+  [4.6, u => phoneList(u*3.8/4.6)],                                                // her chats: small small, it goes; Tolu unread
   [2.0, u => run(u, 20.86, 22.14, 2.0, 21.9)],                             // "And on fees day…"
   [2.4, u => shotST(u, 'You never stopped saving.', 'Nobody kept count.', false, 120, '#111')],
   [2.3, u => shotST(u, 'PayWella', 'keeps count. In the WhatsApp you already use.', true)],
   [8.4, u => phonePW(u)],                                                  // say it, see it, approve it, saved
-  [4.4, u => phoneThread(u, true)],                                        // next term: the record, the heart
+  [6.2, u => phoneThread(u*4.4/6.2, true)],                                        // next term: the record, the heart
   [1.8, u => jarShot(u)],                                                  // the jar: small small, it stays
   [1.6, u => run(u, 27.41, 28.36, 1.6, 28.2)],                             // the roll stops on "Look."
   [2.0, u => shotST(u, 'Never say \u201cwe\u2019ll see\u201d again.', 'Say hi on WhatsApp.', false, 110, '#111')],
