@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>PayWella: savings in the WhatsApp you already use</title>
+<meta name="description" content="You never stopped saving. Nobody kept count. PayWella keeps count, in the WhatsApp you already use.">
+<style>
+/* Built to Apple's Human Interface Guidelines: one family, the iOS type scale, one accent, 4/8 spacing,
+   44 px targets, contrast checked in light and dark. Brand files load at runtime from the brand folder
+   (ASSETS below); they are not part of this page. */
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Inter, Arial, sans-serif;
+  --bg: #ffffff; --bg-2: #f2f2f7; --bg-3: #ffffff;
+  --label: #000000;
+  --label-2: rgba(60,60,67,.75);       /* Apple's .60 measures 3.4:1 on white; .75 gives 5.2:1 */
+  --separator: rgba(60,60,67,.29);
+  --accent: #41AE5B;                   /* PayWella green: the fill of the one primary button */
+  --on-accent: #053B00;                /* PayWella dark green on the fill: 4.55:1 */
+  --accent-text: #1E7B3A;              /* same hue, for interactive text and borders: 5.3:1 on white */
+  --glass: rgba(255,255,255,.72);
+  --s4: .25rem; --s8: .5rem; --s12: .75rem; --s16: 1rem; --s20: 1.25rem; --s24: 1.5rem; --s32: 2rem;
+  --s40: 2.5rem; --s48: 3rem; --s64: 4rem; --s80: 5rem;
+  --margin: var(--s16);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000; --bg-2: #1c1c1e; --bg-3: #2c2c2e;
+    --label: #ffffff; --label-2: rgba(235,235,245,.60); --separator: rgba(84,84,88,.65);
+    --accent-text: #41AE5B;            /* 7.4:1 on black, 6.0:1 on #1c1c1e */
+    --glass: rgba(28,28,30,.72);
+  }
+}
+@media (min-width: 600px) { :root { --margin: var(--s24); } }
+@media (min-width: 900px) { :root { --margin: var(--s32); } }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: var(--s64); }
+body { margin: 0; background: var(--bg); color: var(--label); font-family: var(--font);
+  font-size: 1.0625rem; line-height: 1.375rem; font-weight: 400; }  /* Body 17/22 */
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 12px; }
+
+/* Type scale (size / line height px): Apple iOS Large (default) text styles */
+.t-hero { font-size: 3rem; line-height: 1.08; font-weight: 700; letter-spacing: -0.02em; margin: 0; overflow-wrap: break-word; }
+.t-large { font-size: 2.125rem; line-height: 2.5625rem; font-weight: 700; margin: 0; }   /* 34/41 */
+.t-title1 { font-size: 1.75rem; line-height: 2.125rem; font-weight: 700; margin: 0; }    /* 28/34 */
+.t-title3 { font-size: 1.25rem; line-height: 1.5625rem; font-weight: 600; margin: 0; }   /* 20/25 */
+.t-headline { font-size: 1.0625rem; line-height: 1.375rem; font-weight: 600; margin: 0; }/* 17/22 */
+.t-body { font-size: 1.0625rem; line-height: 1.375rem; margin: 0; }                      /* 17/22 */
+.t-callout { font-size: 1rem; line-height: 1.3125rem; margin: 0; }                       /* 16/21 */
+.t-subhead { font-size: .9375rem; line-height: 1.25rem; margin: 0; }                     /* 15/20 */
+.t-footnote { font-size: .8125rem; line-height: 1.125rem; margin: 0; }                   /* 13/18 */
+.t-caption { font-size: .75rem; line-height: 1rem; margin: 0; }                          /* 12/16 */
+.secondary { color: var(--label-2); }
+@media (min-width: 900px) { .t-hero { font-size: 4rem; } }
+
+.wrap { max-width: calc(1100px + 2 * var(--margin)); margin: 0 auto; padding: 0 var(--margin); }
+.measure { max-width: 34em; }   /* about 65 characters of 17 px body */
+
+/* Navigation bar: the only glass on the page (floating controls layer) */
+.nav { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--separator); }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .nav { background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+}
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--s24); min-height: 3.25rem; flex-wrap: wrap; padding-top: var(--s4); padding-bottom: var(--s4); }
+.brand { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.lockup { width: 6.5rem; height: 2.5rem; background: var(--label);
+  -webkit-mask: var(--lockup) center / contain no-repeat; mask: var(--lockup) center / contain no-repeat; }
+.nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s8); }
+.nav a.link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 var(--s12);
+  text-decoration: none; color: var(--label); border-radius: 12px; }
+.nav a.link:hover { color: var(--accent-text); }
+
+/* Buttons: one filled primary, one bordered secondary */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s8); min-height: 44px;
+  max-width: 100%; text-align: center; padding: var(--s12) var(--s24); border-radius: 999px; font: inherit; font-weight: 600; text-decoration: none;
+  transition: background-color 250ms ease-out, color 250ms ease-out, border-color 250ms ease-out; }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { background: #4cba66; }
+.btn-bordered { border: 2px solid var(--accent-text); color: var(--accent-text); }
+.btn-bordered:hover { background: var(--bg-2); }
+.btn svg { width: 1.25rem; height: 1.25rem; flex: none; }
+
+/* Sections */
+section { padding: var(--s64) 0; }
+.grouped { background: var(--bg-2); }
+.eyebrow { margin-bottom: var(--s12); }
+.stack > * + * { margin-top: var(--s16); }
+
+/* Hero */
+.hero { padding: var(--s48) 0 var(--s64); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s48); align-items: center; }
+.hero .actions { display: flex; flex-wrap: wrap; gap: var(--s12); margin-top: var(--s32); }
+.hero .note { margin-top: var(--s16); }
+@media (min-width: 900px) { .hero { padding: var(--s80) 0; } .hero .wrap { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--s64); } }
+
+/* Product picture: the PayWella chat, built from the approved film screens */
+.phone { justify-self: center; width: min(100%, 22.5rem); border-radius: 3rem; padding: .625rem; background: #111;
+  box-shadow: 0 24px 48px rgba(0,0,0,.12); }
+.screen { border-radius: 2.5rem; overflow: hidden; background: #EFEBE1; color: #111; font-size: .9375rem; line-height: 1.25rem; }
+.chat-head { display: flex; align-items: center; gap: var(--s12); padding: var(--s32) var(--s16) var(--s12); background: #F8F6F0; }
+.avatar { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--accent) center / 62% no-repeat; background-image: var(--mark); flex: none; }
+.chat-head > div { min-width: 0; overflow-wrap: anywhere; }
+.chat-name { font-weight: 600; font-size: 1.0625rem; line-height: 1.375rem; }
+.chat-sub { font-size: .75rem; line-height: 1rem; color: #56625a; }
+.thread { padding: var(--s16) var(--s12) var(--s24); display: grid; gap: var(--s8); }
+.bubble { max-width: 82%; padding: var(--s8) var(--s12) var(--s4); border-radius: 16px; }
+.bubble .time { display: block; text-align: right; font-size: .6875rem; line-height: .8125rem; color: #5c645d; margin-top: 2px; }
+.out { justify-self: end; background: #F6F8AC; border-top-right-radius: 4px; }
+.in { justify-self: start; background: #FAF7F0; border-top-left-radius: 4px; }
+.review { justify-self: start; width: 88%; background: var(--accent); color: #053B00; border-radius: 16px; overflow: hidden; }
+.review > div { padding: var(--s12) var(--s16); }
+.review > div + div { border-top: 1px solid rgba(5,59,0,.2); }
+.review .row { display: flex; justify-content: space-between; gap: var(--s12); }
+.approve { display: block; text-align: center; padding: var(--s8); border-radius: 999px; background: #053B00; color: #fff;
+  font-weight: 700; border: 2px solid #F6F8AC; }
+
+/* Steps */
+.steps { list-style: none; padding: 0; margin: var(--s40) 0 0; display: grid; gap: var(--s16);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.card { background: var(--bg-3); border-radius: 20px; padding: var(--s24); }
+.num { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%;
+  border: 2px solid var(--label); font-weight: 600; font-size: .9375rem; margin-bottom: var(--s16); }
+
+/* Safety */
+.facts { list-style: none; padding: 0; margin: var(--s40) 0 0; display: grid; gap: var(--s32);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.facts svg { width: 1.75rem; height: 1.75rem; color: var(--label); margin-bottom: var(--s12); }
+
+/* Closing */
+.close { text-align: left; }
+.close .btn { margin-top: var(--s24); }
+footer { padding: var(--s24) 0 var(--s40); border-top: 1px solid var(--separator); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+<script>
+  // Brand files stay in the brand folder; set this to where lockup.svg and mark.svg are served.
+  const ASSETS = '../../videos/paywella-film/assets/';
+  document.documentElement.style.setProperty('--lockup', `url(${ASSETS}lockup.svg)`);
+  document.documentElement.style.setProperty('--mark', `url(${ASSETS}mark.svg)`);
+</script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="PayWella home"><span class="lockup" aria-hidden="true"></span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a class="link" href="#how">How it works</a></li>
+        <li><a class="link" href="#safety">Safety</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="t-subhead secondary eyebrow">Savings on WhatsApp</p>
+        <h1 class="t-hero">Never say “we’ll see” again.</h1>
+        <p class="t-body secondary measure" style="margin-top:var(--s20)">You never stopped saving. Nobody kept count.
+          PayWella keeps count, in the WhatsApp you already use.</p>
+        <div class="actions">
+          <!-- Replace # with the PayWella WhatsApp link (wa.me/…) -->
+          <a class="btn btn-primary" href="#">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C7 3 3 6.6 3 11c0 2.4 1.2 4.5 3 6l-.8 3.6 3.9-2c.9.3 1.9.4 2.9.4 5 0 9-3.6 9-8s-4-8-9-8z"/></svg>
+            Say hi on WhatsApp
+          </a>
+          <a class="btn btn-bordered" href="#how">See how it works</a>
+        </div>
+      </div>
+
+      <div class="phone" role="img" aria-label="A WhatsApp chat with PayWella. You write: Save ₦1,000 for Tolu’s school fees. PayWella answers with the details to check and an Approve privately button.">
+        <div class="screen" aria-hidden="true">
+          <div class="chat-head"><span class="avatar"></span><div><div class="chat-name">PayWella</div><div class="chat-sub">Your money, in your world</div></div></div>
+          <div class="thread">
+            <div class="bubble out">Save ₦1,000 for Tolu’s school fees<span class="time">8:58 PM ✓✓</span></div>
+            <div class="bubble in">Of course. Here are the details to check.<span class="time">8:58 PM</span></div>
+            <div class="review">
+              <div><strong>↗ Review saving</strong></div>
+              <div><strong>Tolu’s school fees</strong><br>Every evening
+                <div class="row" style="margin-top:var(--s12)"><span>Amount</span><strong>₦1,000.00</strong></div></div>
+              <div><span class="approve">Approve privately</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grouped" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 class="t-large" id="how-h">Say it. See it. Approve it.</h2>
+      <p class="t-body secondary measure" style="margin-top:var(--s12)">Saving with PayWella is a chat you already know how to have.</p>
+      <ol class="steps">
+        <li class="card"><span class="num" aria-hidden="true">1</span>
+          <h3 class="t-title3">Say it</h3>
+          <p class="t-callout secondary" style="margin-top:var(--s8)">Tell PayWella what you are saving for, in your own words.</p></li>
+        <li class="card"><span class="num" aria-hidden="true">2</span>
+          <h3 class="t-title3">See it</h3>
+          <p class="t-callout secondary" style="margin-top:var(--s8)">PayWella shows you the details to check before anything happens.</p></li>
+        <li class="card"><span class="num" aria-hidden="true">3</span>
+          <h3 class="t-title3">Approve it</h3>
+          <p class="t-callout secondary" style="margin-top:var(--s8)">You approve with your PIN. Every saving is recorded in the chat.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="safety" aria-labelledby="safety-h">
+    <div class="wrap">
+      <h2 class="t-large" id="safety-h">Nothing moves without your PIN.</h2>
+      <ul class="facts">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <h3 class="t-headline">Only you approve</h3>
+          <p class="t-callout secondary" style="margin-top:var(--s4)">PayWella prepares the details. Money moves only when you enter your PIN.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <h3 class="t-headline">Held by our licensed bank partner</h3>
+          <p class="t-callout secondary" style="margin-top:var(--s4)">Your savings are kept by our licensed bank partner.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8.5 9h7M8.5 13h7M8.5 17h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <h3 class="t-headline">Every saving counted</h3>
+          <p class="t-callout secondary" style="margin-top:var(--s4)">Each saving is kept as a record you can see in the chat.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="grouped close" aria-labelledby="close-h">
+    <div class="wrap">
+      <h2 class="t-large" id="close-h">You never stopped saving.</h2>
+      <p class="t-body secondary measure" style="margin-top:var(--s12)">Now someone keeps count. Start with a hi.</p>
+      <!-- Replace # with the PayWella WhatsApp link (wa.me/…) -->
+      <a class="btn btn-bordered" href="#">Open WhatsApp</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><p class="t-footnote secondary">© PayWella</p></div>
+</footer>
+</body>
+</html>
