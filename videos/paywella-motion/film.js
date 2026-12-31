@@ -739,6 +739,9 @@ function seek(t, ansU = -1) {
 }
 // ---------- her phone: the story told in real chat UI (PayWella's own chat design) ----------
 const PHN = {w:620, h:1300};
+// HIG = true: the phone UI follows Apple's Human Interface Guidelines (type scale, contrast, 44 pt targets, spacing
+// on the 4/8 pt scale, motion that eases out without overshoot). false = the approved v6 look.
+const HIG = new URLSearchParams(location.search).get('hig') === '1' || window.HIG_ON === true;
 const phoneCSS = `<style>
 .phn{position:absolute;width:${PHN.w}px;height:${PHN.h}px;border-radius:92px;background:#111;padding:16px;box-sizing:border-box;box-shadow:0 60px 120px rgba(40,35,20,.2),0 10px 30px rgba(40,35,20,.12)}
 .scr{width:100%;height:100%;border-radius:78px;overflow:hidden;background:#EFEBE1;position:relative;font-family:I}
@@ -759,12 +762,23 @@ const phoneCSS = `<style>
 .cl{height:1px;background:rgba(255,255,255,.35);margin:22px -30px}
 .apv{height:84px;border-radius:44px;background:${DG};border:2px solid #F6F8AC;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:34px}
 .pcap{position:absolute;font-family:GSF;font-weight:600;letter-spacing:-.03em;color:#111;white-space:nowrap;line-height:1;z-index:5}
-</style>`;
+${HIG ? `
+.pnm{font-size:28px;font-weight:600}.pst{font-size:21px;color:#5a5f66}
+.bb{font-size:28px;line-height:36px;padding:20px 26px 13px;border-radius:26px}
+.btm{font-size:18px;line-height:21px;color:#5a5f66;margin-top:4px}
+.cmp{gap:20px;padding:0 26px 26px;padding-top:26px !important}
+.cmf{min-height:72px;font-size:28px;line-height:36px;padding:16px 26px}
+.snd{width:72px;height:72px}
+.rl1{font-size:28px}.rl1 span{font-size:21px;color:#5a5f66}.rl2{font-size:24px;color:#5a5f66}
+.bdg{color:${DG};font-size:20px;min-width:39px;height:39px;border-radius:20px}
+.card{padding:26px;color:${DG}}.card .cl{background:rgba(5,59,0,.22);margin:20px -26px}
+.apv{height:84px;font-size:28px;font-weight:600}
+` : ''}</style>`;
 const TK = c => `<span style="color:${c}">✓✓</span>`;
 const SEND = `<svg viewBox="0 0 24 24" style="width:34px;height:34px"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="#fff"/></svg>`;
 const HEART = `<svg viewBox="0 0 24 24" style="width:40px;height:40px;vertical-align:-8px;margin-right:12px"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.3 4.3 2.5h2c.7-1.2 2.1-2.5 4.3-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="${G}"/></svg>`;
 const NAMEHEAD = (img, nm, sub, pos = '50% 42%') => `<div class="phd"><div class="pav">${img ? `<img src="${P}${img}" style="object-position:${pos}">` : `<img src="${A}mark.svg" style="width:62%;height:62%;object-fit:contain">`}</div><div><div class="pnm">${nm}</div><div class="pst">${sub}</div></div></div>`;
-const RECORD = `<div class="card" style="position:relative;left:0;right:0;width:440px"><div style="font-weight:700;font-size:28px">Tolu's school fees</div><div style="font-size:24px;opacity:.9;margin-top:6px">Saved every evening ✓</div><div style="display:flex;gap:9px;margin-top:18px">${[...Array(10)].map(() => '<i style="width:24px;height:24px;border-radius:50%;background:#F6F8AC"></i>').join('')}</div></div>`;
+const RECORD = `<div class="card" style="position:relative;left:0;right:0;width:440px"><div style="font-weight:${HIG ? 600 : 700};font-size:28px">Tolu's school fees</div><div style="font-size:24px;opacity:.9;margin-top:6px">Saved every evening ✓</div><div style="display:flex;gap:9px;margin-top:18px">${[...Array(10)].map(() => '<i style="width:24px;height:24px;border-radius:50%;background:#F6F8AC"></i>').join('')}</div></div>`;
 const LROWS = [['collector.jpg', 'Collector', '8:30 PM', 'Ehn, I go bring am next week'], ['her.jpg', 'Aunty Ngozi', '8:12 PM', 'I don send am. God bless'],
   ['fab2.jpg', 'Bus driver', '7:55 PM', 'Transport don pay'], ['table.jpg', 'Light bill', '7:40 PM', 'Paid'], ['girl.jpg', 'Tolu', '8:41 PM', 'E go reach my school fees?']];
 st.insertAdjacentHTML('beforeend', phoneCSS + `
@@ -778,23 +792,23 @@ st.insertAdjacentHTML('beforeend', phoneCSS + `
   <div class="cmp"><div style="font-size:44px;color:#333">+</div><div class="cmf" id="ptc"></div><div class="snd" id="pts">${SEND}</div></div>
 </div></div></div><div class="pcap" id="ptcap"></div></div>
 <div class="sh" id="sPL"><div class="cam" id="camPL"><div class="phn" id="phPL"><div class="scr" style="background:#F8F6F0">
-  <div class="phd" style="height:170px"><div class="pnm" style="font-size:44px">Chats</div></div>
+  <div class="phd" style="height:170px"><div class="pnm" style="font-size:${HIG ? 46 : 44}px;font-weight:${HIG ? 700 : 600}">Chats</div></div>
   ${LROWS.map((r, i) => `<div class="row" id="pl${i}" style="top:${170 + i*120}px;${r[1] === 'Tolu' ? 'background:#fff' : ''}"><div class="pav"><img src="${P}${r[0]}"></div><div style="flex:1;min-width:0">
-    <div class="rl1">${r[1]}<span ${r[1] === 'Tolu' ? `style="color:${G};font-weight:600"` : ''}>${r[2]}</span></div>
+    <div class="rl1">${r[1]}<span ${r[1] === 'Tolu' ? `style="color:${HIG ? '#1E7B3A' : G};font-weight:600"` : ''}>${r[2]}</span></div>
     <div class="rl2"><span ${r[1] === 'Tolu' ? 'style="color:#111;font-weight:600"' : ''}>${r[1] === 'Tolu' ? '' : TK(G) + ' '}${r[3]}</span>${r[1] === 'Tolu' ? '<span class="bdg" id="plb">2</span>' : ''}</div></div></div>`).join('')}
 </div></div></div><div class="pcap" id="plcap"></div></div>
 <div class="sh" id="sPW"><div class="cam" id="camPW"><div class="phn" id="phPW"><div class="scr">
   ${NAMEHEAD(null, 'PayWella', 'Your money, in your world')}
   <div class="bb bout" id="pw1">Save ₦1,000 for Tolu's school fees<span class="btm">8:58 PM ${TK(G)}</span></div>
   <div class="bb bin" id="pw2"></div>
-  <div class="card" id="pw3" style="top:600px"><div style="font-weight:700;font-size:28px" id="pw3h">↗ Review saving</div><div class="cl"></div>
-    <div style="font-weight:700;font-size:30px">Tolu's school fees</div><div style="font-size:24px;opacity:.9;margin-top:4px">Every evening</div>
+  <div class="card" id="pw3" style="top:600px"><div style="font-weight:${HIG ? 600 : 700};font-size:28px" id="pw3h">↗ Review saving</div><div class="cl"></div>
+    <div style="font-weight:${HIG ? 600 : 700};font-size:${HIG ? 28 : 30}px">Tolu's school fees</div><div style="font-size:24px;opacity:.9;margin-top:4px">Every evening</div>
     <div style="display:flex;justify-content:space-between;font-size:26px;margin-top:26px"><span>Amount</span><b>₦1,000.00</b></div><div class="cl"></div>
     <div class="apv" id="pwa">Approve privately</div></div>
   <div class="a" id="pwr" style="left:0;right:0;top:0;bottom:0;z-index:4"></div>
   <div class="a" id="pwp" style="left:0;right:0;height:520px;bottom:0;z-index:6;background:#F8F6F0;border-radius:44px 44px 0 0;box-shadow:0 -20px 50px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;padding-top:60px;box-sizing:border-box">
-    <div style="width:80px;height:8px;border-radius:4px;background:#d5d1c6;margin-bottom:40px"></div>
-    <div style="font-size:34px;font-weight:600;color:#111">Enter your PIN</div><div style="font-size:24px;color:#6c7a70;margin-top:10px">Only you can approve this</div>
+    <div style="width:${HIG ? 59 : 80}px;height:8px;border-radius:4px;background:#d5d1c6;margin-bottom:40px"></div>
+    <div style="font-size:${HIG ? 33 : 34}px;font-weight:600;color:#111">Enter your PIN</div><div style="font-size:24px;color:${HIG ? '#5a5f66' : '#6c7a70'};margin-top:10px">Only you can approve this</div>
     <div style="display:flex;gap:34px;margin-top:56px">${[0,1,2,3].map(i => `<i id="pwd${i}" style="width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 3px ${G}"></i>`).join('')}</div></div>
   <div class="cmp"><div style="font-size:44px;color:#333">+</div><div class="cmf" id="pwc"></div><div class="snd" id="pws">${SEND}</div></div>
 </div></div></div><div class="pcap" id="pwcap"></div><div class="pcap" id="pwcap2" style="font-weight:500;color:#5d665f"></div></div>`);
@@ -808,7 +822,8 @@ function phoneCam(cam, u, px, py, keys) {
   const sx = px + 16 + fx, sy = py + 16 + fy;
   cam.style.transformOrigin = '0 0'; cam.style.transform = `translate(${tx - sx*z}px,${ty - sy*z}px) scale(${z})`;
 }
-const pop = (el, u, t0, show = true, dy = 40) => { const s = spring(u - t0, 'snappy'); Object.assign(el.style, {opacity: show && u >= t0 ? 1 : 0, transform:`translate(0,${(1 - s)*dy}px) scale(${0.6 + 0.4*s})`}); };
+const easeOutCrit = x => x <= 0 ? 0 : 1 - (1 + 22*x)*Math.exp(-22*x);   // critically damped: settles in ~0.3 s, never overshoots
+const pop = (el, u, t0, show = true, dy = 40) => { if (HIG) { const s = easeOutCrit(u - t0); Object.assign(el.style, {opacity: show && u >= t0 ? 1 : 0, transform:`translate(0,${(1 - s)*24}px) scale(${0.92 + 0.08*s})`}); return; } const s = spring(u - t0, 'snappy'); Object.assign(el.style, {opacity: show && u >= t0 ? 1 : 0, transform:`translate(0,${(1 - s)*dy}px) scale(${0.6 + 0.4*s})`}); };
 const typeIn = (el, str, u, t0, t1) => { el.innerHTML = u < t0 ? '' : ctyped(str, clamp((u - t0)/(t1 - t0)*str.length, 0, str.length), t1, u); };
 function pcap(el, txt, u, t0, x, y, size, col) { el.style.fontSize = size + 'px'; if (col) el.style.color = col; el.style.left = x + 'px'; el.style.top = y + 'px'; typeIn(el, txt, u, t0, t0 + Math.min(0.6, txt.length*0.035)); }
 // the thread on Mummy's phone. ask: her two questions; Mummy starts an answer, deletes it, sends "We'll see."; read.
@@ -827,7 +842,7 @@ function phoneThread(u, win) {
     else if (u < 3.35) cm.innerHTML = ctyped("We'll see.", clamp((u - 2.85)/0.35*10, 0, 10), 3.2, u);
     else cm.innerHTML = '<span style="color:#9aa39c">Message</span>';
     $('pts').style.transform = `scale(${u >= 3.3 && u < 3.42 ? 0.86 : 1})`;
-    $('ptk').innerHTML = TK(u > 3.9 ? '#3FA2E0' : '#9aa39c');
+    $('ptk').innerHTML = TK(u > 3.9 ? (HIG ? '#1B74B0' : '#3FA2E0') : (HIG ? '#7d867f' : '#9aa39c'));
     phoneCam($('camPT'), u, px, py, [[0, 300, 300, 1.9, CX, CY], [0.85, 300, 430, 1.75, CX, CY], [1.45, 300, 1190, 1.6, CX, CY], [3.35, 400, 590, 1.6, CX, CY], [4.0, 310, 650, 0.8, CX, CY]]);
     $('ptcap').innerHTML = '';
   } else {
