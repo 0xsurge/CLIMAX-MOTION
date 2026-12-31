@@ -107,6 +107,7 @@ function well(t) {
 
 // ================= shots 6-7 (6.22-10.61), measured from the reference =================
 const SQ = [[104, 20, 78, 80, [157, 140, 44]], [609, 34, 53, 52, [233, 188, 153]], [296, 42, 56, 56, [235, 134, 82]], [454, 44, 38, 38, [198, 48, 66]], [509, 98, 49, 49, [229, 111, 58]], [214, 108, 46, 47, [52, 96, 89]], [695, 111, 27, 27, [44, 70, 86]], [52, 112, 36, 38, [206, 62, 82]], [388, 112, 34, 34, [159, 143, 52]], [600, 160, 46, 46, [233, 187, 153]], [143, 186, 47, 48, [182, 54, 58]], [34, 188, 50, 50, [35, 64, 80]], [513, 204, 49, 48, [179, 38, 52]], [632, 248, 36, 36, [236, 161, 83]], [194, 260, 36, 36, [230, 122, 74]], [307, 276, 47, 46, [136, 121, 34]], [54, 288, 48, 50, [203, 125, 51]], [434, 290, 30, 30, [231, 136, 96]], [573, 294, 35, 35, [56, 103, 95]], [695, 295, 41, 55, [53, 101, 94]], [384, 344, 26, 28, [212, 97, 113]], [146, 348, 66, 66, [201, 156, 122]], [478, 362, 48, 47, [156, 139, 41]], [602, 372, 54, 42, [237, 151, 60]], [304, 390, 46, 24, [237, 153, 63]]];   // reference squares at 10.44 s: [x, y, w, h, rgb] in 736-px reference space
+const SQIMG = SQ.map((q, i) => (i % 3 === 0 || q[2] > 60) ? ['girl.jpg','fab1.jpg','table.jpg','fab2.jpg','together.jpg','fab3.jpg','phone.jpg','mum.jpg','night.jpg'][i % 9] : null);
 const CUR = `<svg viewBox="0 0 24 24" width="44" height="44"><path d="M5 2.5v17.2l4.6-4.4 2.9 6.6 3-1.3-2.9-6.5h6.4z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 const HAND = `<svg viewBox="0 0 24 24" width="48" height="48"><path d="M8.6 11V4.8a1.5 1.5 0 0 1 3 0V10m0-1.2V3.6a1.5 1.5 0 0 1 3 0v6m0-4.6a1.5 1.5 0 0 1 3 0v5.4m0-3.6a1.5 1.5 0 0 1 3 0v6.6c0 3.7-2.6 6.8-6.4 6.8h-1.6c-2.2 0-3.6-1-4.9-2.6L4 14.6a1.6 1.6 0 0 1 2.4-2.1l2.2 2.1" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 const FAB = ['fab1.jpg','fab2.jpg','fab3.jpg'];
@@ -122,12 +123,16 @@ st.insertAdjacentHTML('beforeend', `
 </div></div>
 <div class="sh" id="s7"><div class="cam" id="cam7">
   <svg class="a" id="ln7" width="${W}" height="${H}" style="left:0;top:0"></svg>
-  ${SQ.map((q,i)=>`<div class="a sq7" id="q${i}" style="border-radius:6px;display:flex;align-items:center;justify-content:center">${i%2?'':`<svg viewBox="0 0 24 24" style="width:38%;height:38%"><path d="M4 5h16v10H9l-5 4z" fill="rgba(255,255,255,.85)"/></svg>`}</div>`).join('')}
+  ${SQ.map((q,i)=>`<div class="a sq7" id="q${i}" style="border-radius:6px;overflow:hidden">${SQIMG[i] ? `<img src="${P}${SQIMG[i]}" style="position:absolute;inset:-20%;width:140%;height:140%;object-fit:cover;filter:blur(${5*K}px) saturate(1.2)">` : ''}<div class="a gr7" style="inset:0"></div>${!SQIMG[i] && i%2 === 0 ? `<svg viewBox="0 0 24 24" style="position:absolute;left:31%;top:31%;width:38%;height:38%"><path d="M4 5h16v10H9l-5 4z" fill="rgba(255,255,255,.85)"/></svg>` : ''}</div>`).join('')}
   <div class="a" id="pill7" style="background:#fff;border-radius:16px;box-shadow:0 0 0 1.5px #ececec,0 12px 30px rgba(20,40,25,.08);font-family:I;font-size:57px;color:#111;white-space:nowrap;display:flex;align-items:center;gap:18px;padding:0 34px"></div>
   ${[0,1,2].map(i=>`<div class="a" id="fq${i}" style="border-radius:16px;filter:blur(18px)"></div>`).join('')}
 </div></div>`);
 // green palette for the field, by the reference square's lightness: deep, brand, light, pale, butter
 const PAL = ['#0B4D1F','#1F7A3A',G,'#7CCB8E','#BFE6C7',BUT];
+// each square: a green gradient whose light sweeps across it (a colour swipe), washed over a blurred photo where it has one
+const sqGrad = (q, i, t) => { const a = sqCol(q), k = PAL.indexOf(a), b = PAL[(k + 2) % PAL.length], c = PAL[Math.max(0, k - 1)];
+  const ang = 120 + (i*47 % 90), sw = ((t - 9.1)*0.55 + i*0.13) % 1.6 - 0.3, img = !!SQIMG[i];
+  return { bg: `linear-gradient(${ang}deg, ${c} ${(sw - 0.6)*100}%, ${a} ${(sw - 0.1)*100}%, ${b} ${(sw + 0.4)*100}%, ${a} ${(sw + 0.9)*100}%)`, op: img ? 0.62 : 1 }; };
 const sqCol = q => { const [r,g,b] = q[4], L = (r*0.3 + g*0.59 + b*0.11)/255; return L < 0.35 ? PAL[0] : L < 0.5 ? PAL[1] : L < 0.6 ? PAL[2] : L < 0.7 ? PAL[3] : (r > 220 && g > 180 ? PAL[5] : PAL[4]); };
 const rnd = window.Motion.mulberry32(7), SQT = SQ.map(() => 9.11 + rnd()*0.1);
 // each square links to its nearest neighbour (the reference draws thin grey links)
@@ -165,7 +170,8 @@ function shot7(t) {
   const z = 1 + 0.035*ex(t, 9.11, 1.2), dxc = -14*ex(t, 9.2, 1.0);
   $('cam7').style.transform = `translate(${dxc}px,0) scale(${z})`;
   SQ.forEach((q, i) => { const e = $('q'+i), s = spring(t - SQT[i], 'snappy');
-    Object.assign(e.style, {left:q[0]*K+'px', top:q[1]*K+'px', width:q[2]*K+'px', height:q[3]*K+'px', background:sqCol(q), transform:`scale(${s})`}); });
+    Object.assign(e.style, {left:q[0]*K+'px', top:q[1]*K+'px', width:q[2]*K+'px', height:q[3]*K+'px', transform:`scale(${s})`});
+    const gd = sqGrad(q, i, t), gl = e.querySelector('.gr7'); gl.style.background = gd.bg; gl.style.opacity = gd.op; });
   // links draw 9.56 -> 10.0
   let L = '';
   LINKS.forEach(([i, j], k) => { const a = SQ[i], b = SQ[j], p = clamp((t - 9.56 - k*0.012)/0.2, 0, 1); if (p <= 0) return;
@@ -178,7 +184,7 @@ function shot7(t) {
   pl.innerHTML = spin + `<span>${word}</span>`; pl.style.width = 'auto'; const pwf = pl.offsetWidth; pl.innerHTML = spin + `<span>${word.slice(0, Math.floor(nn))}</span>`;
   Object.assign(pl.style, {left:CX - lerp(1156, pwf, ps)/2 + 'px', top:CY - ph/2 + 'px', width:lerp(1156, pwf, ps)+'px', height:lerp(162, ph, ps)+'px', padding:'0 34px', boxSizing:'border-box'});
   // big blurred foreground squares sweep past (9.2 -> 9.65)
-  [[ -0.1, 0.18, 300, '#1F7A3A', 1], [0.82, 0.8, 360, '#0B4D1F', -1], [0.3, -0.2, 240, G, 1]].forEach(([fx, fy, sz, c, dir], i) => {
+  [[ -0.1, 0.18, 300, `linear-gradient(135deg, ${BUT}, ${G})`, 1], [0.82, 0.8, 360, `linear-gradient(135deg, ${G}, #0B4D1F)`, -1], [0.3, -0.2, 240, `linear-gradient(135deg, #7CCB8E, #1F7A3A)`, 1]].forEach(([fx, fy, sz, c, dir], i) => {
     const e = $('fq'+i), p = clamp((t - 9.18 - i*0.04)/0.5, 0, 1);
     Object.assign(e.style, {left:(fx*W + dir*p*420)+'px', top:(fy*H + p*260)+'px', width:sz+'px', height:sz+'px', background:c, opacity:(p > 0 && p < 1 ? Math.sin(p*Math.PI) : 0)*0.9}); });
 }
