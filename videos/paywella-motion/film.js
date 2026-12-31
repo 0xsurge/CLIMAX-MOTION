@@ -104,8 +104,401 @@ function well(t) {
   dart($('d2'), lerp(CX + 460, gx + tw + fs*0.35 + aw/2, land), lerp(-90, cyw, land), lerp(150, aw/0.75, land), lerp(112, 0, spring(dt - 0.04, 'default')));
 }
 
+
+// ================= shots 6-7 (6.22-10.61), measured from the reference =================
+const SQ = [[104, 20, 78, 80, [157, 140, 44]], [609, 34, 53, 52, [233, 188, 153]], [296, 42, 56, 56, [235, 134, 82]], [454, 44, 38, 38, [198, 48, 66]], [509, 98, 49, 49, [229, 111, 58]], [214, 108, 46, 47, [52, 96, 89]], [695, 111, 27, 27, [44, 70, 86]], [52, 112, 36, 38, [206, 62, 82]], [388, 112, 34, 34, [159, 143, 52]], [600, 160, 46, 46, [233, 187, 153]], [143, 186, 47, 48, [182, 54, 58]], [34, 188, 50, 50, [35, 64, 80]], [513, 204, 49, 48, [179, 38, 52]], [632, 248, 36, 36, [236, 161, 83]], [194, 260, 36, 36, [230, 122, 74]], [307, 276, 47, 46, [136, 121, 34]], [54, 288, 48, 50, [203, 125, 51]], [434, 290, 30, 30, [231, 136, 96]], [573, 294, 35, 35, [56, 103, 95]], [695, 295, 41, 55, [53, 101, 94]], [384, 344, 26, 28, [212, 97, 113]], [146, 348, 66, 66, [201, 156, 122]], [478, 362, 48, 47, [156, 139, 41]], [602, 372, 54, 42, [237, 151, 60]], [304, 390, 46, 24, [237, 153, 63]]];   // reference squares at 10.44 s: [x, y, w, h, rgb] in 736-px reference space
+const CUR = `<svg viewBox="0 0 24 24" width="44" height="44"><path d="M5 2.5v17.2l4.6-4.4 2.9 6.6 3-1.3-2.9-6.5h6.4z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const HAND = `<svg viewBox="0 0 24 24" width="48" height="48"><path d="M8.6 11V4.8a1.5 1.5 0 0 1 3 0V10m0-1.2V3.6a1.5 1.5 0 0 1 3 0v6m0-4.6a1.5 1.5 0 0 1 3 0v5.4m0-3.6a1.5 1.5 0 0 1 3 0v6.6c0 3.7-2.6 6.8-6.4 6.8h-1.6c-2.2 0-3.6-1-4.9-2.6L4 14.6a1.6 1.6 0 0 1 2.4-2.1l2.2 2.1" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+const FAB = ['fab1.jpg','fab2.jpg','fab3.jpg'];
+st.insertAdjacentHTML('beforeend', `
+<div class="sh" id="s6"><div class="cam">
+  <div class="a" id="bar6" style="background:#fff;border-radius:28px;box-shadow:0 0 0 1.5px #ececec,0 18px 44px rgba(20,40,25,.07);overflow:hidden">
+    ${FAB.map((f,i)=>`<div class="a" id="sl${i}" style="width:136px;height:112px;border-radius:14px;overflow:hidden;background:#EEF1EE"><img src="${P}${f}" style="width:100%;height:100%;object-fit:cover"></div>`).join('')}
+    <div class="a" id="tx6" style="font-family:I;font-size:33px;color:#111;white-space:nowrap;line-height:1"></div>
+    <div class="a" id="sb6" style="width:92px;height:92px;border-radius:50%;background:${G}"><div class="dart" id="d6" style="left:-14px;top:-14px">${ARW}</div></div>
+  </div>
+  <div class="a" id="drag6">${FAB.map((f,i)=>`<div class="a" style="left:${i*26}px;top:${i*30}px;width:150px;height:112px;border-radius:12px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.18)"><img src="${P}${f}" style="width:100%;height:100%;object-fit:cover"></div>`).join('')}<div class="a" style="left:150px;top:118px">${HAND}</div></div>
+  <div class="a" id="cur6">${CUR}</div>
+</div></div>
+<div class="sh" id="s7"><div class="cam" id="cam7">
+  <svg class="a" id="ln7" width="${W}" height="${H}" style="left:0;top:0"></svg>
+  ${SQ.map((q,i)=>`<div class="a sq7" id="q${i}" style="border-radius:6px;display:flex;align-items:center;justify-content:center">${i%2?'':`<svg viewBox="0 0 24 24" style="width:38%;height:38%"><path d="M4 5h16v10H9l-5 4z" fill="rgba(255,255,255,.85)"/></svg>`}</div>`).join('')}
+  <div class="a" id="pill7" style="background:#fff;border-radius:16px;box-shadow:0 0 0 1.5px #ececec,0 12px 30px rgba(20,40,25,.08);font-family:I;font-size:33px;color:#111;white-space:nowrap;display:flex;align-items:center;gap:16px;padding:0 34px"></div>
+  ${[0,1,2].map(i=>`<div class="a" id="fq${i}" style="border-radius:16px;filter:blur(18px)"></div>`).join('')}
+</div></div>`);
+// green palette for the field, by the reference square's lightness: deep, brand, light, pale, butter
+const PAL = ['#0B4D1F','#1F7A3A',G,'#7CCB8E','#BFE6C7',BUT];
+const sqCol = q => { const [r,g,b] = q[4], L = (r*0.3 + g*0.59 + b*0.11)/255; return L < 0.35 ? PAL[0] : L < 0.5 ? PAL[1] : L < 0.6 ? PAL[2] : L < 0.7 ? PAL[3] : (r > 220 && g > 180 ? PAL[5] : PAL[4]); };
+const rnd = window.Motion.mulberry32(7), SQT = SQ.map(() => 9.11 + rnd()*0.1);
+// each square links to its nearest neighbour (the reference draws thin grey links)
+const LINKS = SQ.map((a, i) => { let best = -1, bd = 1e9; SQ.forEach((b, j) => { if (j === i) return; const d = Math.hypot(a[0]-b[0], a[1]-b[1]); if (d < bd) { bd = d; best = j; } }); return [i, best]; }).filter(([i, j]) => i < j || LINKS0(i, j));
+function LINKS0() { return true; }
+function shot6(t) {
+  $('s6').style.display = 'block';
+  // bar: 443 x 62 ref, centred; rises 241 -> 196 (tau 0.25); grows up to hold the images at 7.56; leaves upward into the cut
+  const top0 = 196 + 45*Math.exp(-(t - 6.222)/0.25), bot = top0 + 62 - 4*ex(t, 7.0, 0.3), exit = -14*ei(t, 9.09, 0.08) - 2*ex(t, 8.8, 0.2);
+  const grow = spring(t - 7.53, 'snappy'), topR = bot - 62 - 72*grow;
+  const bw = 443*K, bx = CX - bw/2, by = (topR + exit)*K, bh = (bot - topR)*K;
+  Object.assign($('bar6').style, {left:bx+'px', top:by+'px', width:bw+'px', height:bh+'px'});
+  // text types on the reference's rate, 6.28 -> 7.10 (our line is shorter)
+  const msg = 'Yes ma, your order go reach you today.', n = clamp((t - 6.28)/(7.10 - 6.28)*msg.length, 0, msg.length);
+  const tx = $('tx6'); tx.innerHTML = typed(msg, n, 7.10, t); Object.assign(tx.style, {left:'46px', top:(bh - 62*K/2 - 17)+'px'});
+  const sb = $('sb6'); Object.assign(sb.style, {left:(bw - 92 - 36)+'px', top:(bh - 62*K/2 - 46)+'px'});
+  // press at 8.56: the button flips colour on alternate frames to 8.83, and the arrowhead fires out to the customer
+  const fl = t >= 8.58 && t < 8.86 ? Math.floor((t - 8.58)/0.056) % 2 : 0;
+  sb.style.background = fl ? DG : G; sb.style.transform = `scale(${1 - 0.08*(t >= 8.56 && t < 8.66 ? 1 : 0)})`;
+  const fire = Math.max(0, t - 8.62), d6 = $('d6');
+  d6.style.transform = `translate(${fire*fire*5200}px,${-fire*fire*900}px) scale(${0.5*(1 + fire*2)})`; d6.style.opacity = 1; const p6 = d6.querySelector('path'); p6.style.fill = '#fff'; p6.style.stroke = '#fff';
+  // slots: grey placeholders at 7.61, photos land 7.89 / 7.95 / 8.0
+  FAB.forEach((f, i) => { const sl = $('sl'+i), on = spring(t - (7.6 + i*0.03), 'snappy'), ph = spring(t - (7.87 + i*0.06), 'snappy');
+    Object.assign(sl.style, {left:(46 + i*(136 + 12))+'px', top:'26px', transform:`scale(${on})`}); sl.firstChild.style.opacity = ph; sl.firstChild.style.transform = `scale(${1.2 - 0.2*ph})`; });
+  // the hand drags the three photos in from the top left (7.11 -> 7.50), then drops them (7.56)
+  const dr = $('drag6'), dg = spring(t - 7.08, 'default'), drop = spring(t - 7.55, 'snappy');
+  const dx0 = lerp(-260, 93*K - 30, dg), dy0 = lerp(-300, 117*K - 160, dg);
+  Object.assign(dr.style, {left:lerp(dx0, bx + 46, drop)+'px', top:lerp(dy0, by + 26, drop)+'px', transform:`scale(${1 - 0.2*drop})`, transformOrigin:'0 0', opacity: t > 7.08 && t < 7.64 ? 1 : 0});
+  // pointer: appears 8.17 mid-bar, travels to send by 8.50, presses at 8.56
+  const cu = $('cur6'), mv = spring(t - 8.15, 'default');
+  Object.assign(cu.style, {left:lerp(bx + 420, bx + bw - 92, mv)+'px', top:lerp(by + bh - 70, by + bh - 62*K/2 - 6, mv)+'px', opacity: t > 8.15 ? 1 : 0, transform:`scale(${t >= 8.56 && t < 8.66 ? 0.88 : 1})`});
+}
+function shot7(t) {
+  $('s7').style.display = 'block';
+  const z = 1 + 0.035*ex(t, 9.11, 1.2), dxc = -14*ex(t, 9.2, 1.0);
+  $('cam7').style.transform = `translate(${dxc}px,0) scale(${z})`;
+  SQ.forEach((q, i) => { const e = $('q'+i), s = spring(t - SQT[i], 'snappy');
+    Object.assign(e.style, {left:q[0]*K+'px', top:q[1]*K+'px', width:q[2]*K+'px', height:q[3]*K+'px', background:sqCol(q), transform:`scale(${s})`}); });
+  // links draw 9.56 -> 10.0
+  let L = '';
+  LINKS.forEach(([i, j], k) => { const a = SQ[i], b = SQ[j], p = clamp((t - 9.56 - k*0.012)/0.2, 0, 1); if (p <= 0) return;
+    const x1 = (a[0]+a[2]/2)*K, y1 = (a[1]+a[3]/2)*K, x2 = (b[0]+b[2]/2)*K, y2 = (b[1]+b[3]/2)*K;
+    L += `<line x1="${x1}" y1="${y1}" x2="${lerp(x1,x2,p)}" y2="${lerp(y1,y2,p)}" stroke="#9AA39C" stroke-width="2.4"/>`; });
+  $('ln7').innerHTML = L;
+  // the composer collapses into the pill, which types "Answering" (9.22 -> 9.44)
+  const pw = 400, ph = 124, pl = $('pill7'), ps = spring(t - 9.11, 'snappy'), word = 'Answering', nn = clamp((t - 9.2)/(9.44 - 9.2)*word.length, 0, word.length);
+  const spin = `<svg width="30" height="30" viewBox="0 0 30 30" style="transform:rotate(${t*540}deg)"><circle cx="15" cy="15" r="11" fill="none" stroke="#cfd6d1" stroke-width="4"/><path d="M15 4a11 11 0 0 1 11 11" fill="none" stroke="${G}" stroke-width="4" stroke-linecap="round"/></svg>`;
+  pl.innerHTML = spin + `<span>${word.slice(0, Math.floor(nn))}</span>`;
+  Object.assign(pl.style, {left:CX - pw/2 + 'px', top:CY - ph/2 + 'px', width:lerp(1156, pw, ps)+'px', height:lerp(162, ph, ps)+'px', marginLeft:lerp(-378, 0, ps)+'px', padding:'0 34px', boxSizing:'border-box'});
+  // big blurred foreground squares sweep past (9.2 -> 9.65)
+  [[ -0.1, 0.18, 300, '#1F7A3A', 1], [0.82, 0.8, 360, '#0B4D1F', -1], [0.3, -0.2, 240, G, 1]].forEach(([fx, fy, sz, c, dir], i) => {
+    const e = $('fq'+i), p = clamp((t - 9.18 - i*0.04)/0.5, 0, 1);
+    Object.assign(e.style, {left:(fx*W + dir*p*420)+'px', top:(fy*H + p*260)+'px', width:sz+'px', height:sz+'px', background:c, opacity:(p > 0 && p < 1 ? Math.sin(p*Math.PI) : 0)*0.9}); });
+}
+
+// ================= shots 8-10 (10.61-15.94), measured from the reference =================
+const HERQ = 15;   // the square that is her chat (ref [307,276,47,46], left of centre, low)
+const ROWS = [['Orders', PAL[2], ['Paid ✓','Delivered','Thank you','Sent']], ['Customers', PAL[3], ['Price?','Yes ma','Tomorrow','Ok']],
+              ['Suppliers', BUT, ['Bale ready','Account?','Pickup','Done']], ['Tolu', '#F2B33D', null]];
+st.insertAdjacentHTML('beforeend', `
+<div class="sh" id="s8" style="background:#0A2414"><div class="cam" id="cam8">
+  ${SQ.map((q,i)=>`<div class="a" id="e${i}" style="border-radius:6px;overflow:hidden">${i===HERQ?`<img src="${P}girl.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 42%">`:''}</div>`).join('')}
+</div></div>
+<div class="sh" id="s9"><div class="cam" id="cam9">
+  <div class="a" id="ph9" style="overflow:hidden;border-radius:4px"><img src="${P}night.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 30%"></div>
+  <div class="a" id="pn9" style="background:#0B2616;border-radius:4px;overflow:hidden;transform-origin:0 50%">
+    <div class="a" style="left:0;top:0;right:0;height:${54*K}px;background:#123522"></div>
+    <div class="a" id="hd9" style="left:${30*K}px;top:${13*K}px;font-family:GSF;font-weight:400;font-size:${25*K}px;color:#fff;white-space:nowrap;line-height:1.1"></div>
+    ${ROWS.map((r,i)=>`<div class="a" id="ri${i}" style="left:${30*K}px;top:${(80+i*52)*K}px;width:${22*K}px;height:${22*K}px;border-radius:${4*K}px;background:${r[1]}"></div>
+      <div class="a" id="rl${i}" style="left:${62*K}px;top:${(77+i*52)*K}px;font-family:I;font-size:${11*K}px;color:#fff;white-space:nowrap"></div>
+      ${[0,1,2,3].map(j=>`<div class="a" id="rp${i}_${j}" style="left:${(62+j*64)*K}px;top:${(96+i*52)*K}px;width:${56*K}px;height:${12*K}px;border-radius:${6*K}px;font-family:I;font-size:${6.2*K}px;line-height:${12*K}px;text-align:center;white-space:nowrap;color:#fff"></div>`).join('')}`).join('')}
+  </div>
+  <div class="a" id="bt9" style="border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center"><div class="dart" id="d9" style="position:relative">${ARW}</div></div>
+</div></div>
+<div class="sh" id="s10"><div class="cam" id="cam10">
+  <div class="a" id="bar10" style="background:#fff;border-radius:20px;box-shadow:0 0 0 1.5px #e9ece9,0 14px 36px rgba(20,40,25,.07)">
+    <div class="a" style="left:${13*K}px;top:50%;margin-top:-16px;font-family:I;font-size:34px;color:#9aa39c;line-height:32px">+</div>
+    <div class="a" id="tx10" style="left:${30*K}px;top:50%;margin-top:-17px;font-family:I;font-size:44px;color:#111;white-space:nowrap;line-height:34px"></div>
+    <svg class="a" viewBox="0 0 24 24" style="right:${50*K}px;top:50%;margin-top:-15px;width:30px;height:30px"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="#9aa39c" stroke-width="1.8"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="#9aa39c" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <div class="a" id="sb10" style="right:${10*K}px;top:50%;width:${26*K}px;height:${26*K}px;margin-top:${-13*K}px;border-radius:${7*K}px;background:${DG};display:flex;align-items:center;justify-content:center"><div class="dart" id="d10" style="position:relative">${ARW}</div></div>
+  </div>
+  <div class="a" id="ch10" style="display:flex;gap:${8*K}px;font-family:I;font-size:${7.2*K}px;color:#8a938c;white-space:nowrap">${['My balance','This month','My savings goal'].map(c=>`<span style="padding:${3*K}px ${7*K}px;border-radius:${8*K}px;background:#F1F4F1">${c}</span>`).join('')}</div>
+  <div class="a" id="cur10">${CUR}</div>
+</div></div>`);
+function shot8(t) {
+  // hard flip to the dark ground: every chat drains to a dim green; hers stays lit and grows (her photo inside)
+  $('s8').style.display = 'block';
+  const z = 1 + 0.05*ex(t, 10.61, 0.9);
+  $('cam8').style.transform = `translate(${10*ex(t,10.61,0.9)}px,${-6*ex(t,10.61,0.9)}px) scale(${z})`;
+  SQ.forEach((q, i) => { const e = $('e'+i), her = i === HERQ, g = her ? spring(t - 10.68, 'default') : 0, sz = (her ? 1 + 4.2*g : 1);
+    const cx = lerp((q[0] + q[2]/2)*K, CX, g), cy = lerp((q[1] + q[3]/2)*K, CY, g), w = q[2]*K*sz, h = q[3]*K*sz, dim = clamp((t - 10.61)/0.12, 0, 1);
+    Object.assign(e.style, {left:cx - w/2 + 'px', top:cy - h/2 + 'px', width:w+'px', height:h+'px', background: her ? '#F2B33D' : lerp(0,1,dim) > 0.5 ? '#2A4D35' : sqCol(q),
+      opacity: her ? 1 : 1 - 0.25*dim, borderRadius: (her ? 6 + 18*g : 6)+'px', boxShadow: her ? `0 0 0 ${8*g}px #F2B33D, 0 30px 60px rgba(0,0,0,.35)` : 'none', zIndex: her ? 2 : 1}); if (!her) e.innerHTML = i%2 ? '' : `<svg viewBox="0 0 24 24" style="width:38%;height:38%;margin:31%"><path d="M4 5h16v10H9l-5 4z" fill="rgba(255,255,255,.35)"/></svg>`; });
+}
+function shot9(t) {
+  $('s9').style.display = 'block';
+  const dt = t - 11.5;
+  // camera: slow creep; push-in 12.2 (tau .15); rise and drift right 13.0 -> 13.7; dive to the button 13.9
+  const cr = ex(t, 11.5, 1), push = ex(t, 12.2, 0.15), rise = ex(t, 13.0, 0.25), dive = ex(t, 13.9, 0.2);
+  const z = 1 + 0.03*cr + 0.22*push + 0.2*rise + 0.15*dive;
+  const tx = (-10*cr - 212*push - 114*rise - 51*dive)*K, ty = (-4*cr - 55*push - 42*rise - 140*dive)*K;
+  $('cam9').style.transform = `translate(${tx}px,${ty}px) scale(${z})`; $('cam9').style.transformOrigin = '0 0';
+  $('ph9').style.filter = `blur(${10*rise}px)`;
+  Object.assign($('ph9').style, {left:49*K+'px', top:48*K+'px', width:310*K+'px', height:322*K+'px'});
+  $('ph9').firstChild.style.transform = `scale(${1.08 - 0.06*ex(t, 11.5, 2)})`;
+  const tilt = ex(t, 12.2, 0.2) - 0.6*ex(t, 13.6, 0.3);
+  Object.assign($('pn9').style, {left:370*K+'px', top:46*K+'px', width:330*K+'px', height:330*K+'px', transform:`skewY(${-6*tilt}deg) scaleX(${1 - 0.08*tilt})`});
+  const hd = 'Chats', nh = clamp((t - 11.52)/(12.2 - 11.52)*hd.length, 0, hd.length);
+  $('hd9').innerHTML = typed(hd, Math.max(1, nh), 12.2, t);
+  ROWS.forEach((r, i) => {
+    const ti = 11.56 + i*0.1, on = spring(t - ti, 'snappy');
+    $('ri'+i).style.transform = `scale(${on})`;
+    const lab = r[0], nl = clamp((t - (12.0 + i*0.35))/0.3*lab.length, 0, lab.length); $('rl'+i).innerHTML = lab.slice(0, Math.floor(nl));
+    [0,1,2,3].forEach(j => { const p = $(`rp${i}_${j}`), pt = 11.62 + i*0.1 + j*0.05, ps = spring(t - pt, 'snappy');
+      if (r[2]) { const fill = t > 12.4 + i*0.35 + j*0.06; Object.assign(p.style, {background: fill ? r[1] : 'transparent', boxShadow:`inset 0 0 0 ${1.2*K}px ${r[1]}`, color: i < 2 ? '#0B2616' : '#3a3200', transform:`scale(${ps})`}); p.innerHTML = fill ? r[2][j] : ''; }
+      else Object.assign(p.style, {background:'transparent', boxShadow:`inset 0 0 0 ${1.2*K}px rgba(242,179,61,.55)`, transform:`scale(${ps})`}); });
+  });
+  // her row stays empty; the white key pops on it (13.94), turns PayWella green, the arrowhead turns from up to right (14.06 -> 14.28)
+  const bp = spring(t - 13.92, 'snappy'), col = spring(t - 14.02, 'snappy'), sz = lerp(75, 54, spring(t - 14.2, 'default'))*K*bp;
+  const bx = (370 + 102)*K, by = (46 + 96 + 3*52 + 6)*K;
+  const bt = $('bt9'); Object.assign(bt.style, {left:bx - sz/2 + 'px', top:by - sz/2 + 'px', width:sz+'px', height:sz+'px', borderRadius:sz*0.26+'px', background: col > 0.5 ? G : '#fff', opacity: t >= 13.92 ? 1 : 0});
+  const d9 = $('d9'), rot = -90 + 45*spring(t - 14.12, 'snappy') + 45*spring(t - 14.22, 'snappy');
+  d9.style.transform = `scale(${sz/120*0.55})`; d9.firstChild.style.transform = `rotate(${rot}deg)`; d9.style.opacity = col > 0.5 ? 1 : 0;
+  const pth = d9.querySelector('path'); pth.style.fill = '#fff'; pth.style.stroke = '#fff';
+}
+function shot10(t) {
+  $('s10').style.display = 'block';
+  // bar 441 x 51 ref, centred at y 206; slides right 14.5 -> 15.0 (tau .12) then holds; rises 15.72 -> 15.94 (ease-in)
+  const sx = (-22 + 22*ex(t, 14.5, 0.12) + 1.5*ex(t, 14.8, 0.6))*K, sy = (-36*ei(t, 15.94, 0.07))*K;
+  $('cam10').style.transform = `translate(${sx}px,${sy}px) scale(${1 + 0.015*ex(t, 14.5, 1.2)})`;
+  const bw = 441*K, bh = 51*K, bx = CX - bw/2, by = 206*K - bh/2;
+  Object.assign($('bar10').style, {left:bx+'px', top:by+'px', width:bw+'px', height:bh+'px'});
+  Object.assign($('ch10').style, {left:bx + 14*K + 'px', top:by + bh + 9*K + 'px'});
+  const q = 'PayWella, how much I don save?', n = clamp((t - 14.53)/(15.3 - 14.53)*q.length, 0, q.length);
+  $('tx10').innerHTML = typed(q, n, 15.3, t) + (n >= q.length ? '' : '');
+  // pointer from the lower right (15.06) to send (15.39); press 15.5; send flips green on alternate frames to 15.83
+  const mv = spring(t - 15.0, 'default'), sbx = bx + bw - 10*K - 13*K, sby = by + bh/2;
+  Object.assign($('cur10').style, {left:lerp(W*0.92, sbx - 4, mv)+'px', top:lerp(H*0.72, sby + 4, mv)+'px', opacity: t > 15.0 ? 1 : 0, transform:`scale(${t >= 15.5 && t < 15.6 ? 0.88 : 1})`});
+  const fl = t >= 15.5 && t < 15.86 ? 1 - Math.floor((t - 15.5)/0.11) % 2 : 0;
+  $('sb10').style.background = fl ? G : DG; $('sb10').style.transform = `scale(${t >= 15.5 && t < 15.6 ? 0.9 : 1})`;
+  const d = $('d10'); d.style.transform = `scale(${26*K/120*0.6})`; d.firstChild.style.transform = 'rotate(-90deg)';
+  const p = d.querySelector('path'); p.style.fill = '#fff'; p.style.stroke = '#fff';
+}
+
+// ================= shots 11-15 (15.94-24.0), measured from the reference =================
+const GLY = ['M7 3h10v18l-2.5-1.6L12 21l-2.5-1.6L7 21zM9.5 8h5M9.5 12h5', 'M4 9h13l-3-3M20 15H7l3 3', 'M4 9h16l-2 11H6zM8 9l4-5 4 5', 'M5 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H5zM19 5h-4a2 2 0 0 0-2 2', 'M12 4a8 8 0 1 0 .01 0zM12 8a4 4 0 1 0 .01 0z', 'M4 7h15v12H4zM4 7l2-3h11M15 13h2', 'M9 10a3 3 0 1 0 .01 0M16 11a2.4 2.4 0 1 0 .01 0M3.5 20c.6-3.4 2.8-5 5.5-5s4.9 1.6 5.5 5M14 15.4c.6-.3 1.3-.4 2-.4 2.2 0 3.8 1.4 4.4 4', 'M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z'];
+const ICN = [['Receipt', G], ['Transfer', '#1F7A3A'], ['Market', BUT], ['School', '#7CCB8E'], ['Savings', DG], ['Wallet', '#E9EEEA'], ['Family', G], ['Goal', '#0B4D1F']];
+const icon = (i, sz) => { const [lab, c] = ICN[i], dark = c === BUT || c === '#E9EEEA' || c === '#7CCB8E'; return `<div style="width:${sz}px;height:${sz}px;border-radius:${sz*0.24}px;background:${c};display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:58%;height:58%"><path d="${GLY[i]}" fill="none" stroke="${dark ? DG : '#fff'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`; };
+const LOG = ['fab1.jpg','girl.jpg','fab2.jpg','table.jpg','fab3.jpg','together.jpg','phone.jpg','fab1.jpg','fab2.jpg','girl.jpg','table.jpg','fab3.jpg','together.jpg','fab1.jpg','phone.jpg','fab2.jpg','girl.jpg','table.jpg','fab3.jpg','fab1.jpg','together.jpg','fab2.jpg'];
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONO = `'DejaVu Sans Mono',ui-monospace,monospace`;
+const DOTC = [BUT, G, '#1F7A3A', BUT, '#0B4D1F', '#7CCB8E', G];
+st.insertAdjacentHTML('beforeend', `
+<div class="sh" id="s11"><div class="cam" id="cam11">
+  <div class="a" id="pg11" style="background:#fff;border-radius:${8*K}px;box-shadow:0 0 0 1.5px #ececec,0 30px 80px rgba(20,40,25,.08);overflow:hidden">
+    <div class="a" style="left:${16*K}px;top:${10*K}px;font-family:GSF;font-weight:600;font-size:${11*K}px;color:#111">PayWella</div>
+    <div class="a" style="right:${16*K}px;top:${13*K}px;font-family:I;font-size:${5.5*K}px;color:#555;display:flex;gap:${12*K}px"><span>Savings</span><span>History</span><span>Help</span></div>
+    <div class="a" id="bk11" style="background:${G};overflow:hidden"><div class="dart" id="d11">${ARW}</div><div class="a" id="tx11" style="left:${9*K}px;bottom:${8*K}px;font-family:GSF;font-weight:600;font-size:${33*K}px;line-height:.92;color:#fff;letter-spacing:-.02em"></div></div>
+    <div class="a" id="hr11" style="overflow:hidden"><img src="${P}together.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 40%"></div>
+    ${['girl.jpg','table.jpg','fab2.jpg','phone.jpg'].map((f,i)=>`<div class="a" id="gr11_${i}" style="overflow:hidden"><img src="${P}${f}" style="width:100%;height:100%;object-fit:cover;object-position:50% 35%"></div>`).join('')}
+  </div>
+  ${ICN.map((c,i)=>`<div class="a" id="ic11_${i}" style="text-align:center">${icon(i, 39*K)}<div style="font-family:I;font-size:${5*K}px;color:#444;margin-top:${4*K}px">${c[0]}</div></div>`).join('')}
+</div></div>
+<div class="sh" id="s12"><div class="cam" id="cam12">
+  ${LOG.map((f,i)=>`<div class="a" id="lg${i}" style="left:0;top:0;width:${W}px;height:${49*K}px">
+    <div class="a" style="left:${141*K}px;top:${10*K}px;font-family:${MONO};font-size:${19*K}px;line-height:1">₦</div>
+    <div class="a lw" style="left:${185*K}px;top:${10*K}px;font-family:${MONO};font-size:${19*K}px;line-height:1"></div>
+    <div class="a" style="left:${312*K}px;top:${7*K}px;padding:${5*K}px ${7*K}px;border-radius:${3*K}px;background:#EEF2EF;font-family:I;font-size:${11*K}px;color:#333;white-space:nowrap">Daily save · ${DAYS[i % 6]}</div>
+    <div class="a" style="left:${(598 + (i*37 % 50))*K}px;top:${-2*K}px;width:${46*K}px;height:${34*K}px;overflow:hidden"><img src="${P}${f}" style="width:100%;height:100%;object-fit:cover"></div></div>`).join('')}
+</div></div>
+<div class="sh" id="s13"><div class="cam" id="cam13">
+  ${DOTC.map((c,r)=>[...Array(13)].map((_,j)=>`<i class="a dt13" id="dt${r}_${j}" style="width:${52*K}px;height:${52*K}px;border-radius:50%;background:${c}"></i>`).join('')).join('')}
+  <div class="a" id="pl13" style="background:#fff;border-radius:${14*K}px;box-shadow:0 12px 40px rgba(20,40,25,.12);display:flex;align-items:center;justify-content:center;gap:${10*K}px;font-family:I;font-size:${20*K}px;color:#111;white-space:nowrap"></div>
+</div></div>
+<div class="sh" id="s14" style="background:#111"><div class="cam" id="cam14">
+  <div class="a" style="inset:0;overflow:hidden"><img id="im14" src="${P}guilt.jpg" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%;filter:brightness(.85)"></div>
+  <div class="a" id="sk14" style="border-radius:999px;filter:blur(${10*K}px)"></div>
+  <div class="a" id="tx14" style="font-family:GSF;font-weight:500;font-size:${24*K}px;color:#fff;white-space:nowrap;letter-spacing:-.01em"></div>
+</div></div>
+<div class="sh" id="s15"><div class="cam" id="cam15">
+  <div class="a" id="gl15" style="border-radius:${24*K}px;filter:blur(${16*K}px)"></div>
+  <div class="a" id="bar15" style="background:#fff;border-radius:${10*K}px;box-shadow:0 0 0 1.5px #e9ece9,0 14px 36px rgba(20,40,25,.07)">
+    <div class="a" style="left:${13*K}px;top:50%;margin-top:${-8*K}px;font-family:I;font-size:${13*K}px;color:#9aa39c;line-height:${16*K}px">+</div>
+    <div class="a" id="tx15" style="left:${30*K}px;top:50%;margin-top:${-8*K}px;font-family:I;font-size:${12.5*K}px;color:#111;white-space:nowrap;line-height:${16*K}px"></div>
+    <svg class="a" viewBox="0 0 24 24" style="right:${50*K}px;top:50%;margin-top:${-6*K}px;width:${12*K}px;height:${12*K}px"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="#9aa39c" stroke-width="1.8"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="#9aa39c" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <div class="a" id="sb15" style="right:${10*K}px;top:50%;width:${30*K}px;height:${30*K}px;margin-top:${-15*K}px;border-radius:${7*K}px;background:${DG};display:flex;align-items:center;justify-content:center"><div class="dart" id="d15" style="position:relative">${ARW}</div></div>
+  </div>
+  <div class="a" id="pin15" style="display:flex;align-items:center;gap:${6*K}px;font-family:I;font-size:${8.5*K}px;color:#2d3a31;white-space:nowrap"></div>
+</div></div>`);
+function shot11(t) {
+  $('s11').style.display = 'block';
+  $('cam11').style.transform = `translate(${-6*ex(t,15.94,1.2)*K}px,${-4*ex(t,16.9,1)*K}px) scale(${1 + 0.02*ex(t,15.94,1.5) + 0.03*ex(t,16.9,0.9)})`;
+  // icons pop in a row (16.0 -> 16.4, centre out), spread to 76-px pitch; at 16.83 the page grows behind and they drop into its foot
+  const pg = spring(t - 16.8, 'default'), sett = spring(t - 16.86, 'default');
+  ICN.forEach((c, i) => { const e = $('ic11_'+i), d = Math.abs(i - 3.5), on = spring(t - (16.0 + d*0.06), 'snappy'), spread = ex(t, 16.1, 0.12);
+    const x0 = CX + (i - 3.5)*lerp(45, 76, spread)*K, y0 = 188*K, x1 = (165 + i*57)*K, y1 = 340*K, sc = lerp(1, 28/39, sett);
+    Object.assign(e.style, {left:lerp(x0 - 19.5*K, x1 - 14*K, sett)+'px', top:lerp(y0, y1, sett)+'px', width:39*K+'px', transform:`scale(${on*sc})`, transformOrigin:'0 0', zIndex:3}); });
+  const L = lerp(101, 138, pg), R = lerp(634, 597, pg), T = lerp(4, 45, pg), B = lerp(413, 397, pg);
+  Object.assign($('pg11').style, {left:L*K+'px', top:T*K+'px', width:(R-L)*K+'px', height:(B-T)*K+'px', opacity: t >= 16.8 ? 1 : 0});
+  // the green block pops in the middle (16.92) and flies to its corner; hero and grid land 17.0 -> 17.2; "School fees" types 17.14 -> 17.5
+  const bp = spring(t - 16.84, 'snappy'), bf = spring(t - 17.0, 'default'), ox = 138, oy = 45;
+  const bx = lerp(256, 153, bf) - ox, by = lerp(200, 76, bf) - oy, bw = lerp(112, 103, bf), bh = lerp(108, 138, bf);
+  Object.assign($('bk11').style, {left:bx*K+'px', top:by*K+'px', width:bw*K+'px', height:bh*K+'px', transform:`scale(${bp})`, borderRadius:lerp(4, 0, bf)*K+'px'});
+  const tx = 'School fees', n = clamp((t - 17.14)/(17.5 - 17.14)*tx.length, 0, tx.length), s0 = tx.slice(0, Math.floor(n));
+  $('tx11').innerHTML = s0.replace(' ', '<br>');
+  dart($('d11'), 22*K, 20*K, 30*K, 0, spring(t - 17.24, 'snappy') > 0.05 ? 1 : 0, '#fff'); $('d11').style.transform += ` scale(${spring(t - 17.24, 'snappy')})`;
+  const hs = spring(t - 17.0, 'snappy');
+  Object.assign($('hr11').style, {left:(262-ox)*K+'px', top:(76-oy)*K+'px', width:325*K+'px', height:138*K+'px', transform:`scale(${hs})`, transformOrigin:'0 50%'});
+  [0,1,2,3].forEach(i => { const g = spring(t - (17.04 + i*0.04), 'snappy');
+    Object.assign($('gr11_'+i).style, {left:(153 + i*109.5 - ox)*K+'px', top:(220-oy)*K+'px', width:104*K+'px', height:102*K+'px', transform:`scale(${g})`}); });
+}
+function shot12(t) {
+  $('s12').style.display = 'block';
+  $('cam12').style.transform = `translate(${-8*ex(t,17.89,1.4)*K}px,0) scale(${1 + 0.03*ex(t,17.89,1.6)})`;
+  // the log scrolls up a row every 0.14 s; the row at the centre line is bold "Saving", above it "Saving" grey, below "Saved"
+  const sc = (t - 17.89)/0.14;
+  LOG.forEach((f, i) => { const e = $('lg'+i), y = 207 + (i - 4 - sc)*49, d = Math.abs(y - 207)/49, w = e.querySelector('.lw');
+    e.style.top = (y - 16)*K + 'px'; const c = d < 0.5 ? '#111' : '#a9b0ab'; e.style.color = c; e.querySelector('div').style.color = d < 0.5 ? DG : '#a9b0ab';
+    w.textContent = y < 200 ? 'Saved' : 'Saving'; w.style.fontWeight = d < 0.5 ? 700 : 400; w.style.color = d < 0.5 ? '#111' : '#a9b0ab'; });
+}
+function shot13(t) {
+  $('s13').style.display = 'block';
+  $('cam13').style.transform = `scale(${1 + 0.04*ex(t,19.61,1.2)})`;
+  // rows of days slide in from alternate sides (19.64 -> 20.4), each dot landing on its own spring
+  DOTC.forEach((c, r) => { for (let j = 0; j < 13; j++) { const e = $(`dt${r}_${j}`), dir = r % 2 ? 1 : -1, ord = dir < 0 ? j : 12 - j;
+    const tt = 19.64 + [0.12, 0.0, 0.3, 0.06, 0.2, 0.36, 0.26][r] + ord*0.025, s = spring(t - tt, 'snappy');
+    const x = (32 + j*61)*K, y = (22 + r*65)*K; Object.assign(e.style, {left:x - 26*K + dir*(1 - s)*160*K + 'px', top:y - 26*K + 'px', transform:`scale(${s})`}); } });
+  const pl = $('pl13'), ps = spring(t - 19.66, 'snappy'), w = 'Counting your days', n = clamp((t - 19.7)/0.3*w.length, 0, w.length);
+  pl.innerHTML = `<svg width="${16*K}" height="${16*K}" viewBox="0 0 30 30" style="transform:rotate(${t*540}deg)"><circle cx="15" cy="15" r="11" fill="none" stroke="#cfd6d1" stroke-width="4"/><path d="M15 4a11 11 0 0 1 11 11" fill="none" stroke="${G}" stroke-width="4" stroke-linecap="round"/></svg><span>${w.slice(0, Math.floor(n))}</span>`;
+  Object.assign(pl.style, {left:CX - 140*K + 'px', top:(213 - 30)*K + 'px', width:280*K+'px', height:60*K+'px', transform:`scale(${ps})`, zIndex:3});
+}
+function shot14(t) {
+  $('s14').style.display = 'block';
+  $('im14').style.transform = `scale(${1.06 + 0.04*ex(t,20.86,1.4)}) translate(${-8*ex(t,20.86,1.4)}px,0)`;
+  // a soft butter-green streak sweeps in from the left (20.9 -> 21.2) and leaves the words behind it
+  const sw = ex(t, 20.9, 0.12), x = lerp(-300, 460, sw)*K, tx = 'Tonight, show her.';
+  Object.assign($('sk14').style, {left:x - 160*K + 'px', top:(181 - 16)*K + 'px', width:200*K + 'px', height:32*K + 'px',
+    background:`linear-gradient(90deg, rgba(249,252,173,0), rgba(249,252,173,.85) 60%, rgba(65,174,91,.9))`, opacity: 1 - ex(t, 21.15, 0.15)});
+  const e = $('tx14'); e.textContent = tx; const tw = e.offsetWidth;
+  const rev = clamp((x - 20*K - (CX - tw/2))/tw, 0, 1);
+  Object.assign(e.style, {left:CX - tw/2 + 'px', top:(181 - 15)*K + 'px', clipPath:`inset(0 ${(1 - rev)*100}% 0 0)`, textShadow:'0 2px 24px rgba(0,0,0,.35)'});
+}
+function shot15(t) {
+  $('s15').style.display = 'block';
+  // bar 448 x 55 ref at y 206; at 23.11 an axial cut in x1.8 about the send key; creeps right after
+  const cut = t >= 23.11, z = cut ? 1.8 : 1, ox = cut ? 0.5*W - (CX + 224*K - 25*K)*1.8 : 0, oy = cut ? 0.53*H - 206*K*1.8 : 0;
+  const cr = cut ? 10*ex(t, 23.11, 0.8)*K : 4*ex(t, 22.17, 1)*K;
+  $('cam15').style.transform = `translate(${ox + cr}px,${oy}px) scale(${z})`; $('cam15').style.transformOrigin = '0 0';
+  const bw = 448*K, bh = 55*K, bx = CX - bw/2, by = 206*K - bh/2;
+  Object.assign($('bar15').style, {left:bx+'px', top:by+'px', width:bw+'px', height:bh+'px'});
+  const gl = 1 - ex(t, 22.2, 0.18);
+  Object.assign($('gl15').style, {left:bx + bw*0.55 + 'px', top:by - 6*K + 'px', width:bw*0.5 + 'px', height:bh + 12*K + 'px', background:`linear-gradient(90deg, rgba(249,252,173,0), ${BUT}, ${G})`, opacity:gl});
+  const q = "Yes. Save ₦20,000 for Tolu's school fees.", n = clamp((t - 22.2)/(23.4 - 22.2)*q.length, 0, q.length);
+  $('tx15').innerHTML = typed(q, n, 23.4, t);
+  const fl = t >= 23.61 && t < 23.9 ? 1 - Math.floor((t - 23.61)/0.11) % 2 : 0;
+  $('sb15').style.background = fl ? G : DG; $('sb15').style.transform = `scale(${t >= 23.61 && t < 23.7 ? 0.9 : 1})`;
+  const d = $('d15'); d.style.transform = `scale(${30*K/120*0.6})`; d.firstChild.style.transform = 'rotate(-90deg)';
+  const p = d.querySelector('path'); p.style.fill = '#fff'; p.style.stroke = '#fff';
+  // she approves with her PIN: four dots fill under the bar (23.66 -> 23.9)
+  const pn = $('pin15'); pn.innerHTML = t < 23.63 ? `<span>Suggestions</span><span style="color:#b9c0bb">›</span><span>My balance</span><span>This month</span>` :
+    `<span>Approve with your PIN</span>` + [0,1,2,3].map(i => `<i style="display:inline-block;width:${7*K}px;height:${7*K}px;border-radius:50%;box-shadow:inset 0 0 0 ${1.2*K}px ${G};background:${t > 23.68 + i*0.06 ? G : 'transparent'}"></i>`).join('');
+  Object.assign(pn.style, {left:bx + 14*K + 'px', top:by + bh + 8*K + 'px'});
+}
+
+// ================= shots 16-20 (24.06-31.83), measured from the reference =================
+// the real lockup (mark + wordmark), loaded at runtime as a mask; viewBox 1090 x 443, mark 0-420, word 454-1082 x 110-255
+const LK = A + 'lockup.svg';
+const lockPart = (id, col) => `<div class="a" id="${id}" style="background:${col};-webkit-mask:url(${LK}) 0 0/100% 100% no-repeat;mask:url(${LK}) 0 0/100% 100% no-repeat"></div>`;
+const RING = [['chat','Price?'], ['img','fab1.jpg'], ['rcpt','Saved today'], ['img','girl.jpg'], ['chat','Yes ma'], ['img','table.jpg'], ['rcpt','School fees'], ['img','fab3.jpg'], ['chat','How much I don save?'], ['img','together.jpg']];
+const ROLL = ['English','Pidgin','Yorùbá','Igbo','Hausa','Voice notes','English','Pidgin','Yorùbá','Igbo','Hausa','Your own words'];
+st.insertAdjacentHTML('beforeend', `
+<img src="${LK}" style="display:none">
+<div class="sh" id="s16"><div class="cam" id="cam16">
+  <div class="a" id="lk16" style="overflow:hidden">${lockPart('lm16', G)}${lockPart('lw16', DG)}</div>
+  <div class="dart" id="d16">${ARW}</div>
+</div></div>
+<div class="sh" id="s17"><div class="cam" id="cam17">
+  ${RING.map((r,i)=>`<div class="a" id="rg${i}" style="width:${130*K}px;height:${100*K}px;border-radius:${6*K}px;overflow:hidden;background:#0B2616;box-shadow:0 18px 40px rgba(10,30,18,.25)">${
+    r[0]==='img' ? `<img src="${P}${r[1]}" style="width:100%;height:100%;object-fit:cover">` :
+    r[0]==='chat' ? `<div style="position:absolute;left:${10*K}px;top:${14*K}px;padding:${5*K}px ${8*K}px;border-radius:${8*K}px;background:#DCF8C6;font-family:I;font-size:${8*K}px;color:#111;white-space:nowrap">${r[1]}</div><div style="position:absolute;left:${10*K}px;top:${44*K}px;width:${60*K}px;height:${10*K}px;border-radius:${5*K}px;background:#1E3A28"></div><div style="position:absolute;left:${10*K}px;top:${60*K}px;width:${84*K}px;height:${10*K}px;border-radius:${5*K}px;background:#1E3A28"></div>` :
+    `<div style="position:absolute;left:${10*K}px;top:${12*K}px;width:${22*K}px;height:${22*K}px;border-radius:${5*K}px;background:${G}"></div><div style="position:absolute;left:${10*K}px;top:${44*K}px;font-family:I;font-size:${9*K}px;color:#fff">${r[1]}</div><div style="position:absolute;left:${10*K}px;top:${64*K}px;font-family:I;font-size:${7*K}px;color:${BUT}">✓✓ Recorded</div>`}</div>`).join('')}
+  <div class="a" id="tx17" style="font-family:GSF;font-weight:500;font-size:${17*K}px;color:#111;white-space:nowrap;letter-spacing:-.01em;z-index:5"></div>
+</div></div>
+<div class="sh" id="s18" style="background:#F1F6F1"><div class="cam" id="cam18">
+  ${ROLL.map((w,i)=>`<div class="a rl18" id="rw${i}" style="left:0;width:${W}px;text-align:center;font-family:GSF;font-weight:500;font-size:${24*K}px;line-height:1;white-space:nowrap">${w}</div>`).join('')}
+  ${[0,1,2,3].map(i=>`<i class="a" id="rd${i}" style="width:${3.5*K}px;height:${3.5*K}px;border-radius:50%;background:${i%2?DG:G}"></i>`).join('')}
+</div></div>
+<div class="sh" id="s19" style="background:#F1F6F1"><div class="cam" id="cam19">
+  <div class="a" id="ph19a" style="border-radius:${10*K}px;overflow:hidden;box-shadow:0 24px 60px rgba(10,30,18,.18)"><img src="${A}chat_ui.png" style="width:100%;height:100%;object-fit:cover;object-position:50% 0">
+    <div class="a" style="left:${136/921*100}%;top:${1048/1985*100}%;width:${90/921*100}%;height:${76/1985*100}%;background:#fff;border-radius:18%;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:60%;height:60%"><path d="M3 9l9-5 9 5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" fill="none" stroke="${G}" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+    <div class="a" style="left:${236/921*100}%;top:${1082/1985*100}%;width:${430/921*100}%;height:${38/1985*100}%;background:#41AE5B;font-family:I;color:#fff;white-space:nowrap;display:flex;align-items:center" id="bk19">Bank transfer</div></div>
+  <div class="a" id="ph19b" style="border-radius:${10*K}px;overflow:hidden;background:#000;box-shadow:0 24px 60px rgba(10,30,18,.18)"><img src="${A}x_1_10005.png" style="width:100%;height:100%;object-fit:cover"></div>
+  <div class="a" id="tl19" style="font-family:GSF;font-weight:600;font-size:${20*K}px;color:#111;white-space:nowrap"></div>
+  <div class="a" id="tr19" style="font-family:GSF;font-weight:600;font-size:${20*K}px;color:#111;white-space:nowrap"></div>
+  ${[0,1,2,3].map(i=>`<i class="a" id="cd${i}" style="width:${3.5*K}px;height:${3.5*K}px;border-radius:50%;background:${G}"></i>`).join('')}
+</div></div>
+<div class="sh" id="s20" style="background:#222"><div class="cam" id="cam20">
+  <div class="a" style="inset:0;overflow:hidden"><img id="im20" src="${P}table.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;filter:brightness(.92)"></div>
+  <div class="a" id="nt20" style="background:${BUT};box-shadow:0 10px 26px rgba(0,0,0,.28);transform-origin:0 50%">
+    <div class="a" id="tx20" style="left:${10*K}px;top:50%;transform:translateY(-52%);font-family:CV;font-size:${30*K}px;color:#1F4A12;white-space:nowrap;line-height:1"></div></div>
+</div></div>`);
+function shot16(t) {
+  $('s16').style.display = 'block';
+  $('cam16').style.transform = `translate(${-6*ex(t,24.06,1.6)*K}px,${-3*ex(t,24.06,1.6)*K}px) scale(${1 + 0.03*ex(t,24.06,1.8)})`;
+  // the lockup: 520 px wide; mark wipes up at centre (24.06 -> 24.4); the arrowhead flies into its notch;
+  // the lockup slides left as the wordmark types on (24.6 -> 24.94, letter by letter), centred by 25.0
+  const lw = 520, lh = lw*443/1090, sl = spring(t - 24.58, 'default'), mw = lw*420/1090;
+  const x0 = CX - mw/2, x1 = CX - lw/2, lx = lerp(x0, x1, sl), ly = CY - lh/2;
+  const wipe = ex(t, 24.06, 0.1);
+  const lettersR = [538, 626, 710, 852, 934, 964, 996, 1090];   // right edge of each letter of the wordmark (measured)
+  const nL = clamp(Math.floor((t - 24.61)/0.042) + 1, 0, 8), wr = nL ? lettersR[nL - 1] : 420;
+  Object.assign($('lk16').style, {left:lx+'px', top:ly+'px', width:lw+'px', height:lh+'px', clipPath:`inset(${(1 - wipe)*100}% ${(1 - wr/1090)*100}% 0 0)`});
+  Object.assign($('lm16').style, {left:0, top:0, width:lw+'px', height:lh+'px', clipPath:`inset(0 ${(1 - 425/1090)*100}% 0 0)`});
+  Object.assign($('lw16').style, {left:0, top:0, width:lw+'px', height:lh+'px', clipPath:`inset(0 0 ${(1 - 262/443)*100}% ${430/1090*100}%)`});
+  // the carrier arrives from the left and its tip lands in the mark's notch (350, 175 of the lockup), then sinks into it
+  const ar = spring(t - 23.98, 'default'), nx = lx + 350/1090*lw, ny = ly + 175/443*lh;
+  dart($('d16'), lerp(-200, nx - 40, ar), lerp(CY + 120, ny, ar), 110, lerp(-25, 0, ar), t < 24.3 ? 1 : 0, G);
+}
+function shot17(t) {
+  $('s17').style.display = 'block';
+  $('cam17').style.transform = `scale(${1 + 0.05*ex(t,26.11,1.2)})`;
+  // the ring: ten cards on an ellipse (300 x 170 ref) turning 70 deg; nearer cards larger and in front
+  const turn = (0.35 + 1.25*ex(t, 26.11, 0.45) + 0.05*(t - 26.11))*Math.PI/2.2;
+  RING.forEach((r, i) => { const e = $('rg'+i), a = i/RING.length*Math.PI*2 + turn, z = Math.sin(a), on = spring(t - (26.13 + (i % 5)*0.03), 'snappy');
+    const x = CX + Math.cos(a)*300*K, y = CY + z*150*K - 10*K, sc = (0.78 + 0.28*(z + 1)/2)*on;
+    Object.assign(e.style, {left:x - 65*K + 'px', top:y - 50*K + 'px', transform:`scale(${sc}) skewY(${-Math.cos(a)*6}deg)`, zIndex: Math.round(10 + z*5)}); });
+  const q = 'Your money, in your words.', n = clamp((t - 26.17)/(27.2 - 26.17)*q.length, 0, q.length);
+  const e = $('tx17'); e.innerHTML = typed(q, n, 27.2, t); e.style.left = CX - e.offsetWidth/2 + 'px'; e.style.top = CY - 11*K + 'px';
+}
+function shot18(t) {
+  $('s18').style.display = 'block';
+  $('cam18').style.transform = `scale(${1 + 0.03*ex(t,27.44,1)})`;
+  // the roll decelerates (one word per 0.11 s, landing at 27.94) on "Your own words"
+  const pos = (ROLL.length - 1)*ex(t, 27.38, 0.2), rh = 29*K;
+  ROLL.forEach((w, i) => { const e = $('rw'+i), d = i - pos, y = CY + d*rh*1.0 - rh/2, f = Math.abs(d);
+    Object.assign(e.style, {top:y+'px', color: f < 0.5 ? DG : '#b8c4bb', fontWeight: f < 0.5 ? 700 : 500, transform:`scale(${f < 0.5 ? 1.12 : 1})`, opacity: f > 6 ? 0 : 1, filter:`blur(${Math.min(3, 18*Math.abs(ex(t + 0.02, 27.38, 0.2) - ex(t, 27.38, 0.2))) }px)`}); });
+  [[-190,-14],[190,-14],[-190,14],[190,14]].forEach(([dx, dy], i) => { const s = spring(t - (27.7 + i*0.04), 'snappy');
+    Object.assign($('rd'+i).style, {left:CX + dx*K + 'px', top:CY + dy*K + 'px', transform:`scale(${s})`}); });
+}
+function shot19(t) {
+  $('s19').style.display = 'block';
+  $('cam19').style.transform = `translate(${-4*ex(t,28.39,1.2)*K}px,0) scale(${1 + 0.03*ex(t,28.39,1.2)})`;
+  // one phone at centre (28.39); corner dots; "Say hi" types left (28.7); the second screen slides in beside it (28.94); "on WhatsApp" types right
+  const pw = 132*K, ph = 285*K, sp = spring(t - 28.94, 'default'), gap = 6*K;
+  const ax = lerp(CX - pw/2, CX - pw - gap/2, sp), bx = CX + gap/2;
+  Object.assign($('ph19a').style, {left:ax+'px', top:CY - ph/2 + 'px', width:pw+'px', height:ph+'px'});
+  $('bk19').style.fontSize = ph*0.0151*1985/1985 * 1.25 + 'px'; $('bk19').style.paddingLeft = '4%';
+  Object.assign($('ph19b').style, {left:bx+'px', top:CY - ph/2 + 'px', width:pw+'px', height:ph+'px', opacity: sp > 0.01 ? 1 : 0, transform:`translateX(${(1 - sp)*-pw*0.6}px) scale(${0.9 + 0.1*sp})`});
+  const L = 'Say hi', R = 'on WhatsApp', nl = clamp((t - 28.7)/0.25*L.length, 0, L.length), nr = clamp((t - 28.98)/0.45*R.length, 0, R.length);
+  const tl = $('tl19'), tr = $('tr19'); tl.innerHTML = typed(L, nl, 28.95, t); tr.innerHTML = typed(R, nr, 29.43, t);
+  const gx = lerp(ax, ax, 1), right = lerp(CX + pw/2, bx + pw, sp);
+  tl.style.left = ax - 40*K - tl.offsetWidth + 'px'; tl.style.top = CY - 10*K + 'px'; tr.style.left = right + 40*K + 'px'; tr.style.top = CY - 10*K + 'px';
+  const l = ax - 14*K, r = right + 14*K, tp = CY - ph/2 - 14*K, bt = CY + ph/2 + 14*K;
+  [[l,tp],[r,tp],[l,bt],[r,bt]].forEach(([x, y], i) => Object.assign($('cd'+i).style, {left:x+'px', top:y+'px', transform:`scale(${spring(t - (28.42 + i*0.03), 'snappy')})`}));
+}
+function shot20(t) {
+  $('s20').style.display = 'block';
+  // sticky note on the market-table photo; the address types 29.72 -> 30.94; axial cut in x1.47 at 30.83 about the note
+  const cut = t >= 30.83, z = cut ? 1.47 : 1, nx = 241*K, ny = 211*K, nw = 256*K, nh = 54*K;
+  const fx = nx + 20*K, fy = ny + nh/2, cr = ex(t, cut ? 30.83 : 29.67, 1.2);
+  $('cam20').style.transformOrigin = `${fx}px ${fy}px`;
+  $('cam20').style.transform = `translate(${(cut ? 181*K - nx : 0) - 6*K*cr}px,${(cut ? 230*K - fy : 0) - 3*K*cr}px) scale(${z*(1 + 0.02*cr)})`;
+  $('im20').style.transform = `scale(${1.04 - 0.02*ex(t, 29.67, 2)})`;
+  const ns = spring(t - 29.7, 'snappy');
+  Object.assign($('nt20').style, {left:nx+'px', top:ny+'px', width:nw+'px', height:nh+'px', transform:`rotate(-2deg) scaleX(${ns})`});
+  const q = '★ paywella.app', n = clamp((t - 29.72)/(30.94 - 29.72)*q.length, 1, q.length);
+  $('tx20').textContent = q.slice(0, Math.floor(n));
+}
+
 function seek(t) {
-  ['s1','s2','s3','s4','s5'].forEach(s => $(s).style.display = 'none');
+  st.querySelectorAll('.sh').forEach(e => e.style.display = 'none');
   if (t < 1.47) {
     // ---- shot 1: mark alone at centre; dots pop right (0.17), left+top (0.28), bottom (0.39); text types on twos
     // 0.11-0.56 while the group re-centres in steps; hold; from 1.0 s an accelerating zoom to x1.2 into the cut.
@@ -144,7 +537,7 @@ function seek(t) {
     const c = $('card4'); Object.assign(c.style, {left:x0+od+gap+'px', top:CY-225+'px', width:cw+'px', height:450+'px'});
     Object.assign(t4.style, {left:'130px', top:'72px'});
     const tw = n ? t4.offsetWidth : 0; dart($('d4'), x0 + od + gap + 130 + tw + 70, CY + 30, 120, 0);
-  } else {
+  } else if (t < 6.20) {
     // ---- shot 5: axial jump cut out; question keeps typing (to 5.0); thread scrolls up 61 ref px as the reply lands
     // (5.03, tau 0.12); creeps up; then accelerates up out of shot (ease-in to 6.22). Reply stays empty (our twist).
     $('s5').style.display = 'block';
@@ -161,10 +554,24 @@ function seek(t) {
     const ax = bx + 148*K + 558 + lerp(270, 180, arrive) - fall*80, ay = by + 72*K + 40 + 70 - sy*0 + 1400*fall*fall;
     const rot = 180 - 75*spring(t - 5.7, 'default');
     dart($('d5'), ax, ay - sy + sy, 80, rot, t >= 5.2 ? 1 : 0);
-  }
+  } else if (t < 9.11) shot6(t);
+  else if (t < 10.64) shot7(t);
+  else if (t < 11.5) shot8(t);
+  else if (t < 14.47) shot9(t);
+  else if (t < 15.94) shot10(t);
+  else if (t < 17.89) shot11(t);
+  else if (t < 19.58) shot12(t);
+  else if (t < 20.86) shot13(t);
+  else if (t < 22.14) shot14(t);
+  else if (t < 24.03) shot15(t);
+  else if (t < 26.09) shot16(t);
+  else if (t < 27.41) shot17(t);
+  else if (t < 28.36) shot18(t);
+  else if (t < 29.64) shot19(t);
+  else shot20(t);
 }
 window.seek = seek;
 const ff = (name, url, desc) => new FontFace(name, `url(${url})`, desc).load().then(f => document.fonts.add(f)).catch(() => 0);
-window.__preload = [ff('GSF', FD + 'GoogleSansFlex.ttf', {weight:'100 1000'}), ff('I', A + 'Inter-0.ttf', {weight:'400'}), ff('I', A + 'Inter-1.ttf', {weight:'600 700'}),
+window.__preload = [ff('GSF', FD + 'GoogleSansFlex.ttf', {weight:'100 1000'}), ff('I', A + 'Inter-0.ttf', {weight:'400'}), ff('I', A + 'Inter-1.ttf', {weight:'600 700'}), ff('CV', A + 'Caveat-0.ttf'),
   ...[...st.querySelectorAll('img')].map(i => i.decode().catch(() => 0))];
 })();

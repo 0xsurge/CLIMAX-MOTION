@@ -5,3 +5,7 @@ collector.jpg  https://pixabay.com/photos/no-ye-se-ki-2791775/
 together.jpg  https://pixabay.com/photos/girl-mother-daughter-black-women-2480361/
 phone.jpg  https://pixabay.com/photos/bystander-walking-smartphone-4335726/
 table.jpg  https://pixabay.com/photos/market-produce-farmers-market-7094635/
+night.jpg  https://pixabay.com/photos/4685862
+fab1.jpg  https://pixabay.com/photos/to-dye-cloths-material-colorful-222851/
+fab2.jpg  https://pixabay.com/photos/african-print-ankara-ghana-textile-1016295/
+fab3.jpg  https://pixabay.com/photos/african-clothes-jazz-festival-2771096/
