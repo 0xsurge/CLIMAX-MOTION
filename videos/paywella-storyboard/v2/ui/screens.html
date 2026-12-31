@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:I;font-weight:400;src:url(../../../paywella-film/assets/Inter-0.ttf)}
+@font-face{font-family:I;font-weight:600;src:url(../../../paywella-film/assets/Inter-1.ttf)}
+@font-face{font-family:I;font-weight:800;src:url(../../../paywella-film/assets/Inter-2.ttf)}
+*{box-sizing:border-box;margin:0}
+body{background:transparent;font-family:I;display:flex;gap:40px;padding:20px;flex-wrap:wrap}
+.ph{width:390px;height:844px;border-radius:34px;background:#1a1c1e;padding:9px;position:relative;box-shadow:0 0 0 2px #3a3a3a inset}
+.s{position:relative;width:100%;height:100%;border-radius:26px;overflow:hidden;background:#EFEBE1;font-family:I;color:#111}
+.sb{position:absolute;top:0;left:0;right:0;height:50px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font:600 16px I;z-index:5}
+.isl{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:10px;background:#0b0b0b;z-index:6}
+.hd{position:absolute;top:0;left:0;right:0;height:132px;background:#F8F6F0;display:flex;align-items:center;gap:12px;padding:52px 18px 0;z-index:4}
+.hd .bk{font:400 30px I;color:#222;margin-right:2px}
+.av{width:46px;height:46px;border-radius:23px;background:#41AE5B;display:grid;place-items:center;flex:none}
+.av img{width:25px}
+.hd b{font:600 21px I;display:block;letter-spacing:-.01em}.hd small{font:400 12.5px I;color:#333}
+.dots{margin-left:auto;font:800 22px I;letter-spacing:-2px;writing-mode:vertical-lr}
+.body{position:absolute;top:132px;left:0;right:0;bottom:84px;padding:14px 16px;background:#EFEBE1}
+.day{text-align:center;font:400 14px I;letter-spacing:.06em;margin:8px 0 16px}
+.b{max-width:80%;border-radius:16px;padding:12px 14px 22px;font:400 16px/1.35 I;position:relative;margin-bottom:12px}
+.me{background:#F6F8B0;margin-left:auto}.th{background:#FAF8F2}
+.t{position:absolute;right:12px;bottom:5px;font:400 10.5px I;color:#333}.ck{color:#41AE5B;font-weight:800}
+.card{background:#41AE5B;color:#fff;border-radius:16px;padding:16px 18px 24px;width:86%;position:relative;font:400 15px I}
+.card .h{font:600 17px I;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.35);margin-bottom:12px}
+.row{display:flex;justify-content:space-between;margin:7px 0}.row b{font-weight:600}
+.btn{margin-top:14px;background:#053B00;border:2px solid #F6F8B0;border-radius:30px;text-align:center;font:800 18px I;padding:12px;color:#fff}
+.ft{position:absolute;bottom:0;left:0;right:0;height:84px;background:#F8F6F0;display:flex;align-items:center;gap:12px;padding:0 18px 18px}
+.ft .in{flex:1;height:40px;border:1.6px solid #222;border-radius:22px;font:400 17px/37px I;padding-left:16px;color:#444}
+.mic{width:22px;height:30px;border:2.5px solid #41AE5B;border-radius:12px}
+.vn{display:flex;align-items:center;gap:10px}
+.vn .pl{width:0;height:0;border-left:14px solid #053B00;border-top:9px solid transparent;border-bottom:9px solid transparent}
+.vn i{display:inline-block;width:3px;border-radius:2px;background:#053B00;margin-right:2px}
+.pin{position:absolute;left:0;right:0;bottom:0;height:430px;background:#F8F6F0;border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);z-index:8;padding:26px 30px;text-align:center}
+.pd{display:flex;justify-content:center;gap:18px;margin:18px 0 22px}.pd i{width:20px;height:20px;border-radius:10px;border:2px solid #053B00}.pd i.on{background:#053B00}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font:600 24px I}.kp div{padding:10px 0}
+/* whatsapp list */
+.wl{position:absolute;top:50px;left:0;right:0;bottom:0;background:#fff}
+.wl h2{font:800 28px I;padding:14px 18px 10px;color:#111}
+.it{display:flex;gap:12px;align-items:center;padding:10px 18px}
+.it .a{width:50px;height:50px;border-radius:25px;flex:none}
+.it b{font:600 16.5px I;display:block}.it small{font:400 14px I;color:#667}
+.it .r{margin-left:auto;text-align:right;font:400 12px I;color:#667}
+.badge{display:inline-block;background:#41AE5B;color:#fff;border-radius:10px;font:600 11px/20px I;min-width:20px;text-align:center;margin-top:4px}
+</style></head><body>
+<script>
+const A='../../../paywella-film/assets/';
+const frame=(id,inner)=>`<div class="ph" id="${id}"><div class="s"><div class="isl"></div><div class="sb"><span>8:47</span><span>▾ ▴◢ ▮ 62%</span></div>${inner}</div></div>`;
+const head=`<div class="hd"><span class="bk">‹</span><div class="av"><img src="${A}mark.svg" style="filter:brightness(0) saturate(100%) invert(96%) sepia(25%) saturate(500%) hue-rotate(10deg)"></div><div><b>PayWella</b><small>Your money, in your words</small></div><span class="dots">•••</span></div>`;
+const foot=`<div class="ft"><span style="font:400 30px I">+</span><div class="in">Message</div><div class="mic"></div></div>`;
+const wave=(n=26)=>Array.from({length:n},(_,i)=>`<i style="height:${6+Math.abs(Math.sin(i*1.9))*20+(i*7%6)}px"></i>`).join('');
+const vn=(d)=>`<div class="vn"><div class="pl"></div><div>${wave()}</div><span style="font:400 12px I;color:#333">${d}</span></div>`;
+document.body.innerHTML=[
+frame('chats',`<div class="wl"><h2>Chats</h2>${[
+ ['Customer · Shade','🎤 Voice note (0:14)','8:46','#c9946a',2],['Family ❤️','Mummy, I don reach house','8:40','#7a8fd1',0],['Customer · Iya Bola','🎤 Voice note (0:09)','8:31','#a7c38a',1],['Church women','🎤 Voice note (0:21)','8:20','#d1a07a',4],['Supplier · Alaba','Okay ma, Monday','8:02','#8aa4b8',0],['Customer · Chika','🎤 Voice note (0:06)','7:55','#b98fc4',0],['Ajo group','Today\'s list ✓','7:41','#e2b74f',0],['Customer · Femi','Thank you ma 🙏','7:30','#7fb59d',0]
+].map(([n,m,t,c,k])=>`<div class="it"><div class="a" style="background:${c}"></div><div><b>${n}</b><small><span class="ck">✓✓</span> ${m}</small></div><div class="r">${t}${k?`<br><span class="badge">${k}</span>`:''}</div></div>`).join('')}</div>`),
+frame('ask',head+`<div class="body"><div class="day">TODAY</div><div class="b me" style="width:250px">${vn('0:03')}<div class="t">8:48 PM <span class="ck">✓✓</span></div></div><div style="font:400 12px I;color:#555;text-align:right;margin:-6px 4px 12px">"How much I don save?"</div><div class="b th">Your Ajo wallet has <b>₦96,000</b>.<br>96 contributions, every one recorded.<div class="t">8:48 PM</div></div><div class="b th" style="padding-bottom:12px">${['Today','Yesterday','Mon','Sat'].map(d=>`<div class="row" style="margin:5px 0"><span>Saved ₦1,000 · ${d}</span><span class="ck">✓✓</span></div>`).join('')}<div style="font:400 12px I;color:#41AE5B;margin-top:6px">See all 96 ›</div></div></div>`+foot),
+frame('review',head+`<div class="body"><div class="day">TODAY</div><div class="b me">Save my ₦1,000 for today, please<div class="t">6:12 PM <span class="ck">✓✓</span></div></div><div class="b th">Of course. Here are the details to check.<div class="t">6:12 PM</div></div><div class="card"><div class="h">↗ Review saving</div><div class="row"><span>To</span><b>My Ajo wallet</b></div><div class="row"><span>Ajo</span><b>Baba Sule's Ajo</b></div><div class="row"><span>Amount</span><b>₦1,000.00</b></div><div class="btn">Approve privately</div><div class="t" style="color:#053B00">6:12 PM</div></div></div>`+foot),
+frame('pin',head+`<div class="body" style="filter:brightness(.8)"><div class="card" style="margin-top:40px"><div class="h">↗ Review saving</div><div class="row"><span>Amount</span><b>₦1,000.00</b></div></div></div>`+`<div class="pin"><div style="font:600 19px I;color:#053B00">Enter your 4-digit PIN</div><div style="font:400 13px I;color:#555;margin-top:6px">Only you can approve. Not even PayWella.</div><div class="pd"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="kp">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>`<div>${k}</div>`).join('')}</div></div>`),
+frame('saved',head+`<div class="body"><div class="day">TODAY</div><div class="b th" style="background:#fff;border:2px solid #41AE5B"><b style="color:#053B00;font-size:18px">✓ Saved ₦1,000</b><br>To My Ajo wallet · Baba Sule's Ajo<br><span style="font-size:13px;color:#555">Recorded. Receipt no. 0097</span><div class="t">6:13 PM</div></div><div class="b th">Well done. That's 97 days in a row. 🙌<div class="t">6:13 PM</div></div></div>`+foot)
+].join('');
+window.__ready=false;document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>0)))).then(()=>window.__ready=true);
+</script></body></html>

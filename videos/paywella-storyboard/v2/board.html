@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:I;font-weight:400;src:url(../../paywella-film/assets/Inter-0.ttf)}
+@font-face{font-family:I;font-weight:700;src:url(../../paywella-film/assets/Inter-1.ttf)}
+@font-face{font-family:I;font-weight:800;src:url(../../paywella-film/assets/Inter-2.ttf)}
+@font-face{font-family:H;font-weight:700;src:url(../../paywella-film/assets/Caveat-1.ttf)}
+*{box-sizing:border-box;margin:0}
+body{background:#f4f1ea;font-family:I;color:#1c1f1c}
+.sheet{width:2280px;padding:70px 80px 90px;background:#f4f1ea}
+.top{display:flex;justify-content:space-between;align-items:flex-end}
+h1{font:800 76px I;letter-spacing:-.035em}
+.meta{font:400 22px/1.5 I;color:#555;text-align:right}
+.lede{font:400 27px/1.45 I;color:#333;max-width:1600px;margin:18px 0 10px}
+.lede b{color:#053B00}
+.curve{position:relative;height:210px;margin:26px 0 40px}
+.row{display:flex;gap:42px;margin-bottom:54px}
+.beat{width:380px;flex:none}
+.f{position:relative;width:380px;height:676px;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 18px 40px rgba(40,30,10,.16)}
+.f img.sk{width:100%;height:100%;object-fit:cover;display:block}
+.num{position:absolute;left:14px;top:14px;width:52px;height:52px;border-radius:26px;background:#1c1f1c;color:#fff;font:800 22px/52px I;text-align:center;z-index:5}
+.shot{position:absolute;right:14px;top:22px;font:800 16px I;letter-spacing:.08em;color:#1c1f1c;background:rgba(255,255,255,.85);padding:6px 10px;border-radius:8px;z-index:5}
+svg.mk{position:absolute;inset:0;z-index:4;pointer-events:none}
+.note{position:absolute;font:700 32px H;color:#d1281f;z-index:5}
+.sub{position:absolute;left:18px;right:18px;bottom:26px;text-align:center;font:700 22px/1.3 I;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.8);z-index:5}
+.lab{margin-top:16px}
+.lab .t{font:800 20px I;color:#053B00}
+.lab .vo{font:700 23px/1.3 I;margin-top:6px}
+.lab .a{font:400 18px/1.4 I;color:#555;margin-top:6px}
+.lab .c{font:700 26px H;color:#d1281f;margin-top:4px}
+.phone{position:absolute;filter:drop-shadow(0 20px 30px rgba(0,0,0,.35));z-index:3}
+.legend{display:flex;gap:40px;font:400 21px I;color:#444;margin-top:10px}
+.sw{display:inline-block;width:22px;height:22px;border-radius:6px;vertical-align:-4px;margin-right:8px}
+</style></head><body><div class="sheet" id="sheet">
+<div class="top"><div><h1>PayWella · <span style="color:#41AE5B">"Mummy, how much?"</span></h1></div>
+<div class="meta">Storyboard v2 · 30 s · 9:16 (1:1 centre crop)<br>Music + voiceover · no sound effects</div></div>
+<div class="lede">She saves every evening. She did everything right, <b>except where she kept it.</b> The guilt comes from the person she saves for, and from the answer that was in her hand the whole time. Sketches stand in for real Nigerian talent; every screen is PayWella's real chat design.</div>
+<div class="legend"><span><span class="sw" style="background:#9a958b"></span>grey pencil: the paper world</span><span><span class="sw" style="background:#e9b96a"></span>one warm bulb: the guilt</span><span><span class="sw" style="background:#41AE5B"></span>PayWella green: only once the phone answers</span><span style="color:#d1281f;font:700 26px H">red marker: camera</span></div>
+<div class="curve" id="curve"></div>
+<div id="rows"></div>
+</div>
+<script>
+const UI='ui/', A='../../paywella-film/assets/';
+const arrows={
+ push:`<svg class="mk" viewBox="0 0 380 676"><g stroke="#d1281f" stroke-width="5" fill="none" stroke-linecap="round"><path d="M40 90 L95 145 M95 115 L95 145 L65 145"/><path d="M340 90 L285 145 M285 115 L285 145 L315 145"/><path d="M40 586 L95 531 M95 561 L95 531 L65 531"/><path d="M340 586 L285 531 M285 561 L285 531 L315 531"/></g></svg>`,
+ right:`<svg class="mk" viewBox="0 0 380 676"><g stroke="#d1281f" stroke-width="5" fill="none" stroke-linecap="round"><path d="M90 620 L290 620 M260 600 L290 620 L260 640"/></g></svg>`,
+ down:`<svg class="mk" viewBox="0 0 380 676"><g stroke="#d1281f" stroke-width="5" fill="none" stroke-linecap="round"><path d="M340 120 L340 520 M320 490 L340 520 L360 490"/></g></svg>`,
+ still:``,
+ dive:`<svg class="mk" viewBox="0 0 380 676"><g stroke="#d1281f" stroke-width="5" fill="none" stroke-linecap="round"><circle cx="190" cy="330" r="150" stroke-dasharray="14 12"/><path d="M190 120 L190 175 M175 160 L190 178 L205 160"/></g></svg>`
+};
+const sk=(n,pos='50% 50%')=>`<img class="sk" src="sketch/${n}.png" style="object-position:${pos}">`;
+const tint=(c,a)=>`<div style="position:absolute;inset:0;background:${c};mix-blend-mode:multiply;opacity:${a};z-index:2"></div>`;
+const warm=tint('radial-gradient(70% 50% at 50% 30%,#f3c77e,#8c6a3c)',.45);
+const green=tint('radial-gradient(70% 60% at 50% 60%,#c9f0c4,#7fbf8a)',.35);
+const S=[
+[1,'0.0–1.5','ECU','Her note into his palm.','—','Dusk, her stall. She presses a folded ₦1,000 into Baba Sule\'s hand.','slow push · cut as the note leaves her fingers',sk('s01')+warm,'push'],
+[2,'1.5–3.0','INSERT','The tick.','"Every evening, you save."','His pen ticks the notebook. A whole column of ticks above.','tick lands on the cut',sk('s02'),'still'],
+[3,'3.0–5.5','MS','Day after day.','"Day after day."','She closes the stall, ties her wrapper. Tired, quietly proud.','drift right',sk('s03')+warm,'right'],
+[4,'5.5–8.0','OTS','The question.','Tolu: "Mummy, we get enough for my school fees?"','Home, one bulb. Tolu holds up the school-fees letter.','slow push past Mama\'s shoulder',sk('s04')+warm+`<div class="sub">"Mummy, we get enough<br>for my school fees?"</div>`,'push'],
+[5,'8.0–10.0','CU','The guilt face.','—','"Yes, of course" starts on her lips… and stops. Her eyes drop.','very slow push · hold on the eyes',sk('s05','50% 40%')+warm,'push'],
+[6,'10.0–11.5','INSERT · MEMORY','"Mama, rain enter my bag."','Baba Sule (memory)','The page, ink running. His apologetic hand. Not his fault: the rain.','short cut in and out',sk('s06'),'still'],
+[7,'11.5–13.5','CU · RACK','She answers everybody.','"You answer everybody on WhatsApp."','Her phone buzzes: chats full of voice notes, all answered. Focus racks to Tolu, waiting.','rack focus phone → Tolu',sk('s07')+warm+`<img class="phone" src="${UI}ui_chats.png" style="width:170px;right:16px;bottom:120px;transform:rotate(4deg)">`+`<div class="note" style="left:22px;bottom:70px">rack →</div>`,'still'],
+[8,'13.5–16.0','CU','The sting.','"But your savings can\'t answer her."','Face lit only by the phone. Music drops out. The one quiet beat.','still · slow drift',sk('s08')+tint('#1a2030',.35),'still'],
+[9,'16.0–18.0','MACRO','She asks.','Mama: "How much I don save?"','Thumb holds the mic. Music returns.','push into the mic',sk('s09')+green,'push'],
+[10,'18.0–20.5','SCREEN','It answers.','"Now it answers. In your language."','Her voice note, then PayWella: the total, every contribution listed.','dive into the screen · receipts rise out',`<div style="position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 45%,#2f6b2a,#0d220c)"></div><img class="phone" src="${UI}ui_ask.png" style="width:300px;left:40px;top:70px">`,'dive'],
+[11,'20.5–23.0','TWO-SHOT','Relief.','—','Tolu leans on her shoulder to read the screen. Mama\'s smile comes back, real this time.','slow push',sk('s11')+green,'push'],
+[12,'23.0–26.0','MCU · MATCH','Same Ajo. Her PIN.','"Same Ajo. Same collector. Your PIN. Your proof."','Next evening, same handover. On her phone: Review → Approve privately → her PIN → "Saved ₦1,000 ✓✓".','match cut on the handover from shot 1',sk('s12')+green+`<img class="phone" src="${UI}ui_pin.png" style="width:150px;left:16px;bottom:110px;transform:rotate(-5deg)"><img class="phone" src="${UI}ui_saved.png" style="width:150px;right:16px;bottom:90px;transform:rotate(5deg)">`,'still'],
+[13,'26.0–28.0','MACRO','The tick becomes the mark.','"Tonight\'s ₦1,000: paper, or proof?"','The ✓✓ on her screen grows and folds into the PayWella mark.','push into the tick',`<div style="position:absolute;inset:0;background:#F4F5EF"></div><div style="position:absolute;left:0;right:0;top:180px;text-align:center;font:800 150px I;color:#41AE5B;letter-spacing:-30px">✓✓</div><div style="position:absolute;left:0;right:0;top:390px;text-align:center;font:700 50px H;color:#d1281f">↓ folds into</div><img src="${A}mark.svg" style="position:absolute;left:135px;top:470px;width:110px;filter:brightness(0) saturate(100%) invert(14%) sepia(90%) saturate(2000%) hue-rotate(95deg)">`,'push'],
+[14,'28.0–30.0','LOGO','The answer.','"Money you can talk to."','PayWella lockup on cream. "Say hi on WhatsApp" · paywella.app','lands centred · small float',`<div style="position:absolute;inset:0;background:radial-gradient(70% 50% at 50% 45%,#fff,#F4F5EF 70%)"></div><img src="${A}lockup.svg" style="position:absolute;left:50px;top:240px;width:280px;filter:brightness(0) saturate(100%) invert(14%) sepia(90%) saturate(2000%) hue-rotate(95deg)"><div style="position:absolute;left:0;right:0;top:400px;text-align:center;font:800 26px I;color:#053B00">Money you can talk to.</div><div style="position:absolute;left:70px;right:70px;top:470px;height:52px;border-radius:26px;background:#053B00;color:#F6F8B0;font:800 18px/52px I;text-align:center">Say hi on WhatsApp</div>`,'still']
+];
+// emotion curve
+const W=2120,H=200, pts=[[0,60],[3,70],[5.5,80],[8,120],[10,175],[13.5,185],[16,190],[18,120],[23,40],[26,25],[30,20]];
+const X=t=>t/30*W, path='M'+pts.map(p=>X(p[0])+' '+p[1]).join(' L ');
+document.getElementById('curve').innerHTML=`<svg width="${W}" height="${H+10}" style="overflow:visible">
+ <rect x="${X(5.5)}" y="0" width="${X(16)-X(5.5)}" height="${H}" fill="#e9b96a" opacity=".18" rx="12"/>
+ <rect x="${X(16)}" y="0" width="${X(30)-X(16)}" height="${H}" fill="#41AE5B" opacity=".10" rx="12"/>
+ <path d="${path}" stroke="#1c1f1c" stroke-width="4" fill="none" stroke-linejoin="round"/>
+ ${[[0,'HABIT'],[5.5,'THE QUESTION'],[11.5,'NO EXCUSE'],[16,'IT ANSWERS'],[23,'PROOF'],[28,'CLOSE']].map(([t,l])=>`<text x="${X(t)+10}" y="-8" font-family="I" font-weight="800" font-size="17" letter-spacing="2" fill="#555">${l}</text>`).join('')}
+ <text x="${X(10)-40}" y="${H-2}" font-family="H" font-weight="700" font-size="34" fill="#d1281f">guilt peaks here</text>
+ <text x="${X(23)}" y="90" font-family="H" font-weight="700" font-size="34" fill="#2e8a46">relief</text>
+ ${S.map(s=>{const t=parseFloat(s[1]);return `<line x1="${X(t)}" x2="${X(t)}" y1="${H}" y2="${H+10}" stroke="#999" stroke-width="2"/><text x="${X(t)+4}" y="${H+30}" font-family="I" font-size="14" fill="#888">${s[0]}</text>`}).join('')}
+</svg>`;
+let h='';for(let r=0;r<S.length;r+=5){h+='<div class="row">'+S.slice(r,r+5).map(s=>`<div class="beat"><div class="f"><div class="num">${s[0]}</div><div class="shot">${s[2]}</div>${s[7]}${arrows[s[8]]}</div><div class="lab"><div class="t">${s[1]} s · ${s[3]}</div><div class="vo">${s[4]}</div><div class="a">${s[5]}</div><div class="c">${s[6]}</div></div></div>`).join('')+'</div>';}
+document.getElementById('rows').innerHTML=h;
+window.__ready=false;document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>0)))).then(()=>window.__ready=true);
+</script></body></html>
