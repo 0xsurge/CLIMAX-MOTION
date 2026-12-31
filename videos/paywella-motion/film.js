@@ -490,7 +490,7 @@ st.insertAdjacentHTML('beforeend', `
 <img src="${LK}" style="display:none">
 <div class="sh" id="s16"><div class="cam" id="cam16">
   <div class="a" id="lk16" style="overflow:hidden">${lockPart('lm16', G)}${lockPart('lw16', DG)}</div>
-  <div class="dart" id="d16">${ARW}</div>
+  <div class="dart" id="d16">${ARW}</div><div class="a" id="dh16" style="background:#fff;-webkit-mask:url(${A}dart.svg) 0 0/100% 100% no-repeat;mask:url(${A}dart.svg) 0 0/100% 100% no-repeat"></div><div class="a" id="df16" style="background:${G};-webkit-mask:url(${A}dart.svg) 0 0/100% 100% no-repeat;mask:url(${A}dart.svg) 0 0/100% 100% no-repeat;transform-origin:100% 50%"></div>
 </div></div>
 <div class="sh" id="s17"><div class="cam" id="cam17">
   ${RING.map((r,i)=>`<div class="a" id="rg${i}" style="width:${130*K}px;height:${100*K}px;border-radius:${6*K}px;overflow:hidden;background:#0B2616;box-shadow:0 18px 40px rgba(10,30,18,.25)">${
@@ -531,13 +531,19 @@ function shot16(t) {
   Object.assign($('lm16').style, {left:0, top:0, width:lw+'px', height:lh+'px', clipPath:`inset(0 ${(1 - 425/1090)*100}% 0 0)`});
   Object.assign($('lw16').style, {left:0, top:0, width:lw+'px', height:lh+'px', clipPath:`inset(0 0 ${(1 - 262/443)*100}% ${430/1090*100}%)`});
   // the carrier arrives from the left and its tip lands in the mark's notch (350, 175 of the lockup), then sinks into it
-  const ar = spring(t - 23.98, 'default'), nx = lx + 350/1090*lw, ny = ly + 175/443*lh;
-  dart($('d16'), lerp(-200, nx - 40, ar), lerp(CY + 120, ny, ar), 110, lerp(-25, 0, ar), t < 24.3 ? 1 : 0, G);
+  // the carrier is the logo's own dart (the real asset, not a redrawn arrow): it flies in from the left and lands exactly
+  // in its place in the mark; until it lands, the mark's dart is masked out by a white copy, so there is only ever one
+  const k = lw/1090, dx = lx, dy = ly + 141*k, dw = 250*k, dh = 67*k, nx = lx + 250*k, ny = ly + 174.5*k;
+  const ar = Math.min(1, spring(t - 24.0, 'default')), landed = t > 24.5;   // no overshoot past its slot
+  Object.assign($('dh16').style, {left:dx - 3 + 'px', top:dy - 3 + 'px', width:dw + 6 + 'px', height:dh + 6 + 'px', opacity: landed ? 0 : 1});   // a hair larger: no antialiased ghost edge
+  Object.assign($('df16').style, {left:dx + 'px', top:dy + 'px', width:dw + 'px', height:dh + 'px', opacity: landed ? 0 : 1,
+    transform:`translate(${(1 - ar)*-(lx + 600)}px,${(1 - ar)*60}px) rotate(${(1 - ar)*-8}deg)`});
+  $('d16').style.opacity = 0;
   // axial jump cut: first we are close on the notch as the arrow slots into the mark (a slow push, x2.4 -> x2.6);
   // hard cut at 24.45 to the wide lockup, which settles from x1.04 with the reference glide while the name types on
   const c16 = $('cam16'); c16.style.transformOrigin = '0 0';
-  if (t < 24.45) { const z = 2.4 + 0.2*eo(t, 24.03, 0.2, 0.6, 0.5); c16.style.transform = `translate(${CX - nx*z}px,${CY - ny*z}px) scale(${z})`; }
-  else { const z = 1 + 0.04*(1 - eo(t, 24.45, 0.1, 0.5, 0.45)); c16.style.transform = `translate(${CX - CX*z}px,${CY - CY*z}px) scale(${z})`; }
+  if (t < 24.55) { const z = 2.4 + 0.2*eo(t, 24.03, 0.2, 0.6, 0.5); c16.style.transform = `translate(${CX - nx*z}px,${CY - ny*z}px) scale(${z})`; }
+  else { const z = 1 + 0.04*(1 - eo(t, 24.55, 0.1, 0.5, 0.45)); c16.style.transform = `translate(${CX - CX*z}px,${CY - CY*z}px) scale(${z})`; }
 }
 function shot17(t) {
   $('s17').style.display = 'block';
