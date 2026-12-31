@@ -8,7 +8,10 @@ const A = '../paywella-film/assets/', P = '../paywella-storyboard/v3/photos/', F
 const G = '#41AE5B', DG = '#053B00', BUT = '#F9FCAD';
 const ex = (t, tc, tau) => t < tc ? 0 : 1 - Math.exp(-(t - tc)/tau);   // ease-out from tc
 const ei = (t, tc, tau) => Math.exp(Math.min(0, t - tc)/tau);          // ease-in reaching 1 at tc
-const mv = (t, tp, tau) => t < tp ? 0.5*Math.exp((t - tp)/tau) : 1 - 0.5*Math.exp(-(t - tp)/tau);   // camMove: exponential in-out, speed peak at tp
+const gl = (t, tp, ti, ts, s = 0.3) => { const c = (1 - s)/ti + s/ts, ao = 1/(1 + ti*c), ai = 1 - ao; if (t < tp) return ai*Math.exp((t - tp)/ti);
+  const u = t - tp; return ai + ao*((1 - s)*(1 - Math.exp(-u/ti)) + s*(1 - Math.exp(-u/ts))); };   // measured reference move: ease in to the speed peak at tp, then glide out (velocity continuous)
+const mv = (t, tp, tau, s = 0.3) => gl(t, tp, tau, Math.max(0.24, tau*3), s);
+const eo = (t, tc, tf, ts, s = 0.4) => t < tc ? 0 : (1 - s)*(1 - Math.exp(-(t - tc)/tf)) + s*(1 - Math.exp(-(t - tc)/ts));   // ease-out with the reference's slow tail
 const pre = (el, s, tx, ty, ox = W/2, oy = H/2) => { el.style.transform = `translate(${(1 - s)*(W/2 - ox) + tx}px,${(1 - s)*(H/2 - oy) + ty}px) scale(${s}) ` + el.style.transform; };   // measured reference camera layered over a shot
 const ARW = `<svg viewBox="0 0 120 120"><path d="M112 60L10 22L40 60L10 98Z" stroke-width="5" stroke-linejoin="round"/></svg>`;   // bare arrowhead: no shaft, no circle
 const DPR = window.devicePixelRatio || 1, PW = Math.round(W*DPR), PH = Math.round(H*DPR);   // ring canvas drawn at device resolution (sharp at --scale=2)
@@ -243,7 +246,7 @@ function shot9(t) {
   $('s9').style.display = 'block';
   const dt = t - 11.5;
   // camera: slow creep; push-in 12.2 (tau .15); rise and drift right 13.0 -> 13.7; dive to the button 13.9
-  const cr = ex(t, 11.5, 0.6), push = mv(t, 12.31, 0.08), rise = mv(t, 12.85, 0.14), dive = mv(t, 13.67, 0.2);
+  const cr = ex(t, 11.5, 0.6), push = gl(t, 12.31, 0.06, 0.2, 0.5), rise = gl(t, 12.85, 0.1, 0.3, 0.4), dive = gl(t, 13.67, 0.12, 0.3, 0.4);
   const z = 1 + 0.05*cr + 0.22*push + 0.2*rise + 0.15*dive;
   const tx = (-10*cr - 212*push - 114*rise - 51*dive)*K, ty = (-4*cr - 55*push - 42*rise - 140*dive)*K;
   $('cam9').style.transform = `translate(${tx}px,${ty}px) scale(${z})`; $('cam9').style.transformOrigin = '0 0';
@@ -273,7 +276,7 @@ function shot9(t) {
 function shot10(t) {
   $('s10').style.display = 'block';
   // bar 441 x 51 ref, centred at y 206; slides right 14.5 -> 15.0 (tau .12) then holds; rises 15.72 -> 15.94 (ease-in)
-  const sx = (-22 + 22*ex(t, 14.5, 0.12) + 1.5*ex(t, 14.8, 0.6))*K, sy = (-36*ei(t, 15.94, 0.07))*K;
+  const sx = (-22 + 22*eo(t, 14.5, 0.1, 0.35, 0.45) + 1.5*ex(t, 14.8, 0.6))*K, sy = (-36*ei(t, 15.94, 0.07))*K;
   $('cam10').style.transform = `translate(${sx}px,${sy}px) scale(${1 + 0.015*ex(t, 14.5, 1.2)})`;
   const bw = 441*K, bh = 51*K, bx = CX - bw/2, by = 206*K - bh/2;
   Object.assign($('bar10').style, {left:bx+'px', top:by+'px', width:bw+'px', height:bh+'px'});
@@ -357,7 +360,7 @@ function shot11(t) {
 }
 function shot12(t) {
   $('s12').style.display = 'block';
-  $('cam12').style.transform = `translate(0,${-7*K*(1 - ex(t, 17.89, 0.12))}px)`;
+  $('cam12').style.transform = `translate(0,${-7*K*(1 - eo(t, 17.89, 0.06, 0.25))}px)`;
   // the log scrolls up a row every 0.14 s; the row at the centre line is bold "Saving", above it "Saving" grey, below "Saved"
   const sc = [18.31,18.59,18.81,18.92,19.03,19.09,19.14,19.2,19.25,19.36,19.47,19.53].reduce((a, ts) => a + ex(t, ts, 0.018), 0);
   LOG.forEach((f, i) => { const e = $('lg'+i), y = 207 + (i - 16 + sc)*49, d = Math.abs(y - 207)/49, ch = e.querySelector('.ch');
@@ -381,7 +384,7 @@ function shot14(t) {
   $('cam14').style.transform = `translate(${(-9*(1 - ex(t, 20.89, 0.6)) + 5*ei(t, 22.17, 0.1))*K}px,${-13*K*(1 - ex(t, 20.89, 0.3))}px)`;
   $('im14').style.transform = `scale(${1.06 + 0.04*ex(t,20.86,1.4)}) translate(${-8*ex(t,20.86,1.4)}px,0)`;
   // a soft butter-green streak sweeps in from the left (20.9 -> 21.2) and leaves the words behind it
-  const sw = ex(t, 20.9, 0.12), x = lerp(-300, 460, sw)*K, tx = 'Tonight, show her.';
+  const tx = 'Tonight, show her.', e0 = $('tx14'); e0.textContent = tx; const tw0 = e0.offsetWidth, sw = eo(t, 20.9, 0.12, 0.3, 0.3), x = lerp(-300*K, CX + tw0/2 + 90*K, sw);
   Object.assign($('sk14').style, {left:x - 160*K + 'px', top:(181 - 16)*K + 'px', width:200*K + 'px', height:32*K + 'px',
     background:`linear-gradient(90deg, rgba(249,252,173,0), rgba(249,252,173,.85) 60%, rgba(65,174,91,.9))`, opacity: 1 - ex(t, 21.15, 0.15)});
   const e = $('tx14'); e.textContent = tx; const tw = e.offsetWidth;
@@ -393,8 +396,8 @@ function shot15(t) {
   // bar 448 x 55 ref at y 206; at 23.11 an axial cut in x1.8 about the send key; creeps right after
   const cut = t >= 23.11, z = cut ? 1.8 : 1, ox = cut ? 0.5*W - (CX + 224*K - 25*K)*1.8 : 0, oy = cut ? 0.53*H - 206*K*1.8 : 0;
   $('cam15').style.transform = `translate(${ox}px,${oy}px) scale(${z})`; $('cam15').style.transformOrigin = '0 0';
-  if (!cut) pre($('cam15'), 1 + 0.022*ei(t, 23.11, 0.07), (-16*(1 - ex(t, 22.17, 0.25)) - 8*ei(t, 23.11, 0.07))*K, 0, 0, 0);
-  else pre($('cam15'), (1 + 0.085*ex(t, 23.11, 0.13))/1.085, 35*K*(1 - ex(t, 23.11, 0.15)), -27*K*ei(t, 24.06, 0.12), 0, 0);
+  if (!cut) pre($('cam15'), 1 + 0.022*ei(t, 23.11, 0.07), (-16*(1 - eo(t, 22.17, 0.12, 0.45)) - 8*ei(t, 23.11, 0.07))*K, 0, 0, 0);
+  else pre($('cam15'), (1 + 0.085*eo(t, 23.11, 0.08, 0.3))/1.085, 35*K*(1 - eo(t, 23.11, 0.08, 0.3)), -27*K*ei(t, 24.06, 0.12), 0, 0);
   const bw = 448*K, bh = 55*K, bx = CX - bw/2, by = 206*K - bh/2;
   Object.assign($('bar15').style, {left:bx+'px', top:by+'px', width:bw+'px', height:bh+'px'});
   const gl = 1 - ex(t, 22.2, 0.18);
@@ -453,7 +456,7 @@ function shot16(t) {
   $('cam16').style.transform = `scale(${1 + 0.075*(1 - ex(t, 24.06, 0.2))})`;
   // the lockup: 520 px wide; mark wipes up at centre (24.06 -> 24.4); the arrowhead flies into its notch;
   // the lockup slides left as the wordmark types on (24.6 -> 24.94, letter by letter), centred by 25.0
-  const lw = 650, lh = lw*443/1090, sl = spring(t - 24.58, 'default'), mw = lw*420/1090;
+  const lw = 650, lh = lw*443/1090, sl = gl(t, 24.58, 0.06, 0.25, 0.5), mw = lw*420/1090;
   const x0 = CX - mw/2, x1 = CX - lw/2, lx = lerp(x0, x1, sl), ly = CY - lh/2;
   const wipe = ex(t, 24.06, 0.1);
   const lettersR = [538, 626, 710, 852, 934, 964, 996, 1090];   // right edge of each letter of the wordmark (measured)
@@ -491,7 +494,7 @@ function shot19(t) {
   $('s19').style.display = 'block';
   $('cam19').style.transform = `translate(0,${-38*K*ei(t, 29.67, 0.1)}px) scale(${1 + 0.025*ex(t, 29.03, 0.06)})`;
   // one phone at centre (28.39); corner dots; "Say hi" types left (28.7); the second screen slides in beside it (28.94); "on WhatsApp" types right
-  const pw = 132*K, ph = 285*K, sp = mv(t, 28.86, 0.055), gap = 6*K;
+  const pw = 132*K, ph = 285*K, sp = gl(t, 28.855, 0.04, 0.12, 0.2), gap = 6*K;
   const tl0 = $('tl19'), tr0 = $('tr19'); tl0.textContent = 'Say hi'; tr0.textContent = 'on WhatsApp'; const gsh = (tl0.offsetWidth - tr0.offsetWidth)/2*sp;
   $('cam19').style.left = gsh + 'px';
   const ax = lerp(CX - pw/2, CX + gap/2, sp), bx = lerp(CX - pw/2, CX - pw - gap/2, sp);
