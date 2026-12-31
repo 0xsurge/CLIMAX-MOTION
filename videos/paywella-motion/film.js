@@ -881,6 +881,23 @@ function run(u, a, b, dur, h = null, key = null) {
   if (hl > 0) { const sh = [...st.querySelectorAll('.sh')].find(e => e.style.display === 'block'), e = eo(hl, 0, 0.4, 1.4, 0.6);
     if (sh) sh.style.transform = `translate(0,${-5*K*e}px) scale(${1 + 0.025*e})`; }
 }
+// the jar (the user's own Flow clip, keyed off black): a coin goes in, the hand leaves, the coins settle. 96 frames, 24 fps.
+// Every frame is a preloaded <img>; seek shows exactly one, so the clip is a pure function of time.
+st.insertAdjacentHTML('beforeend', `<div class="sh" id="sJR"><div class="cam" id="camJR">${[...Array(96)].map((_, i) =>
+  `<img class="a jrf" id="jr${i}" src="footage/jar/f${String(i + 1).padStart(3, '0')}.png" style="display:none;width:720px;height:1280px;left:0;top:0">`).join('')}</div>
+  <div class="pcap" id="jrcap"></div></div>`);
+window.__preload = (window.__preload || []).concat([...document.querySelectorAll('.jrf')].map(im => im.decode ? im.decode().catch(() => {}) : Promise.resolve()));
+function jarShot(u) {
+  $('sJR').style.display = 'block';
+  const f = clamp(Math.floor(u*24), 0, 95);
+  document.querySelectorAll('.jrf').forEach((im, i) => im.style.display = i === f ? 'block' : 'none');
+  // clip placed right of centre, top at the frame top; a slow push towards the jar mouth (camera never still)
+  const z0 = 1080/1280, px = 1360 - 360*z0, cam = $('camJR');
+  const z = z0*(1 + 0.06*eo(u, 0, 1.2, 2.5, 0.5)), fx = 1360, fy = 560;
+  cam.style.transformOrigin = '0 0';
+  cam.style.transform = `translate(${fx - (fx - px)*z/z0}px,${fy - (fy + 50)*z/z0}px) scale(${z})`;
+  pcap($('jrcap'), 'Small small, it stays.', u, 0.2, 150, CY - 40, 72);
+}
 const SEGS = [
   [1.8, u => run(u, 0, 1.47, 1.8, 1.0)],                                   // "Mummy,"
   [1.2, u => run(u, 2.81, 3.70, 1.2, 3.6)],                                // the orb becomes Tolu
@@ -893,6 +910,7 @@ const SEGS = [
   [2.3, u => shotST(u, 'PayWella', 'keeps count. In the WhatsApp you already use.', true)],
   [8.4, u => phonePW(u)],                                                  // say it, see it, approve it, saved
   [4.4, u => phoneThread(u, true)],                                        // next term: the record, the heart
+  [3.6, u => jarShot(u)],                                                  // the jar: small small, it stays
   [1.6, u => run(u, 27.41, 28.36, 1.6, 28.2)],                             // the roll stops on "Look."
   [2.0, u => shotST(u, 'Never say \u201cwe\u2019ll see\u201d again.', 'Say hi on WhatsApp.', false, 110, '#111')],
   [2.4, u => run(u, 24.03, 26.09, 2.4)],                                   // lockup
