@@ -959,7 +959,11 @@ function glue(T) {
 window.seek = T => {
   st.querySelectorAll('.sh').forEach(e => { e.style.display = 'none'; e.style.transform = ''; });
   X.h15 = -1; $('capG').innerHTML = ''; glue(T);
-  for (let i = 0; i < SEGS.length; i++) { const [d, f] = SEGS[i]; if (T < d || i === SEGS.length - 1) return f(Math.min(T, d)); T -= d; }
+  const T0 = T;
+  for (let i = 0; i < SEGS.length; i++) { const [d, f] = SEGS[i]; if (T < d || i === SEGS.length - 1) { f(Math.min(T, d)); break; } T -= d; }
+  // never hold still: a slow circular drift (constant speed, ~8 px/s at 1080p) over every shot, scaled 1.2% so no edge shows
+  const dx = 4*K/2.6*Math.sin(T0*1.0), dy = 4*K/2.6*Math.cos(T0*1.0);
+  st.querySelectorAll('.sh').forEach(e => { if (e.style.display === 'block') { e.style.transformOrigin = '50% 50%'; e.style.transform = `translate(${dx}px,${dy}px) scale(1.012) ` + e.style.transform; } });
 };
 const ff = (name, url, desc) => new FontFace(name, `url(${url})`, desc).load().then(f => document.fonts.add(f)).catch(() => 0);
 window.__preload = [ff('GSF', FD + 'GoogleSansFlex.ttf', {weight:'100 1000'}), ff('I', A + 'Inter-0.ttf', {weight:'400'}), ff('I', A + 'Inter-1.ttf', {weight:'600 700'}), ff('CV', A + 'Caveat-0.ttf'),
