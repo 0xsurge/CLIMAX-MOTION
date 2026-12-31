@@ -41,6 +41,7 @@ const glow = (el, cx, cy, d) => Object.assign(el.style, {left:cx-d+'px', top:cy-
 const dart = (el, x, y, w, rot = 0, op = 1, col = G) => { const d = w*0.75; el.style.transform = `translate(${x-60}px,${y-60}px) scale(${d/120})`; el.firstChild.style.transform = `rotate(${rot}deg)`; el.style.opacity = op; const p = el.querySelector('path'); p.style.fill = col; p.style.stroke = col; };
 // typing: the newest character shows in the accent until the next one lands; settles 2 frames after the last
 const typed = (str, n, tEnd, t) => { n = Math.floor(n); const s = str.slice(0, n); if (!s) return ''; if (n >= str.length && t > tEnd + 0.11) return s; return `${s.slice(0,-1)}<span style="color:${G}">${s.slice(-1)}</span>`; };
+const ctyped = (str, n, tEnd, t) => str.slice(0, Math.floor(n)) + (t < tEnd + 0.3 ? `<i style="display:inline-block;width:0.07em;height:1.05em;margin-left:0.06em;vertical-align:-0.18em;background:${G};border-radius:1px"></i>` : '');
 const stepChars = (t, times) => times.filter(x => t >= x).length;  // reference types on twos: characters land on frame steps
 const swirl = (el, t) => {
   el.style.background = [[G,0],[BUT,2.1],[DG,4.2],['#9FDCAB',1.1]].map(([c,ph],i)=>{const a=t*2.4+ph, r=24+9*Math.sin(t*1.7+i);
@@ -122,7 +123,7 @@ const FAB = ['fab1.jpg','fab2.jpg','fab3.jpg'];
 st.insertAdjacentHTML('beforeend', `
 <div class="sh" id="s6"><div class="cam">
   <div class="a" id="bar6" style="background:#fff;border-radius:28px;box-shadow:0 0 0 1.5px #ececec,0 18px 44px rgba(20,40,25,.07);overflow:hidden">
-    ${FAB.map((f,i)=>`<div class="a" id="sl${i}" style="width:136px;height:112px;border-radius:14px;overflow:hidden;background:#EEF1EE"><img src="${P}${f}" style="width:100%;height:100%;object-fit:cover"></div>`).join('')}
+    ${FAB.map((f,i)=>`<div class="a" id="sl${i}" style="width:136px;height:112px;border-radius:14px;overflow:hidden;background:#EEF1EE"><img src="${P}${f}" style="width:100%;height:100%;object-fit:cover"><i style="position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.15)"><svg viewBox="0 0 26 26" style="width:100%;height:100%;display:block"><path d="M9 9l8 8M17 9l-8 8" stroke="#555" stroke-width="2" stroke-linecap="round"/></svg></i></div>`).join('')}
     <div class="a" id="tx6" style="font-family:I;font-size:43px;color:#111;white-space:nowrap;line-height:1"></div>
     <div class="a" id="sb6" style="width:92px;height:92px;border-radius:50%;background:${G}"><div class="dart" id="d6" style="left:-14px;top:-14px">${ARW}</div></div>
   </div>
@@ -146,6 +147,8 @@ const rnd = window.Motion.mulberry32(7), SQT = SQ.map(() => 9.11 + rnd()*0.1);
 // each square links to its nearest neighbour (the reference draws thin grey links)
 const LINKS = SQ.map((a, i) => { let best = -1, bd = 1e9; SQ.forEach((b, j) => { if (j === i) return; const d = Math.hypot(a[0]-b[0], a[1]-b[1]); if (d < bd) { bd = d; best = j; } }); return [i, best]; }).filter(([i, j]) => i < j || LINKS0(i, j));
 function LINKS0() { return true; }
+const LSCHED = (() => { const r = window.Motion.mulberry32(21), pool = LINKS.slice(); for (let k = pool.length - 1; k > 0; k--) { const m = Math.floor(r()*(k + 1)); [pool[k], pool[m]] = [pool[m], pool[k]]; }
+  return [...Array(20)].map((_, k) => [...pool[k % pool.length], 9.3 + k*0.068]); })();   // ~5 links alive at a time, new pairs every 0.07 s
 function shot6(t) {
   $('s6').style.display = 'block';
   // bar: 443 x 62 ref, centred; rises 241 -> 196 (tau 0.25); grows up to hold the images at 7.56; leaves upward into the cut
@@ -155,7 +158,7 @@ function shot6(t) {
   Object.assign($('bar6').style, {left:bx+'px', top:by+'px', width:bw+'px', height:bh+'px'});
   // text types on the reference's rate, 6.28 -> 7.10 (our line is shorter)
   const msg = 'Yes ma, your order go reach you today.', n = clamp((t - 6.28)/(7.10 - 6.28)*msg.length, 0, msg.length);
-  const tx = $('tx6'); tx.innerHTML = typed(msg, n, 7.10, t); Object.assign(tx.style, {left:'46px', top:(bh - 62*K/2 - 22)+'px'});
+  const tx = $('tx6'); tx.innerHTML = ctyped(msg, n, 7.10, t); Object.assign(tx.style, {left:'46px', top:(bh - 62*K/2 - 22)+'px'});
   const sb = $('sb6'); Object.assign(sb.style, {left:(bw - 92 - 36)+'px', top:(bh - 62*K/2 - 46)+'px'});
   // press at 8.56: the button flips colour on alternate frames to 8.83, and the arrowhead fires out to the customer
   const fl = t >= 8.58 && t < 8.86 ? Math.floor((t - 8.58)/0.056) % 2 : 0;
@@ -182,9 +185,9 @@ function shot7(t) {
     const gd = sqGrad(q, i, t), gl = e.querySelector('.gr7'); gl.style.background = gd.bg; gl.style.opacity = gd.op; });
   // links draw 9.56 -> 10.0
   let L = '';
-  LINKS.forEach(([i, j], k) => { const a = SQ[i], b = SQ[j], p = clamp((t - 9.56 - k*0.012)/0.2, 0, 1); if (p <= 0) return;
+  LSCHED.forEach(([i, j, ts]) => { const a = SQ[i], b = SQ[j], p = spring(t - ts, 'snappy'), q = spring(t - ts - 0.5, 'snappy'); if (t < ts || q > 0.995) return;
     const x1 = (a[0]+a[2]/2)*K, y1 = (a[1]+a[3]/2)*K, x2 = (b[0]+b[2]/2)*K, y2 = (b[1]+b[3]/2)*K;
-    L += `<line x1="${x1}" y1="${y1}" x2="${lerp(x1,x2,p)}" y2="${lerp(y1,y2,p)}" stroke="#9AA39C" stroke-width="2.4"/>`; });
+    L += `<line x1="${lerp(x1,x2,q)}" y1="${lerp(y1,y2,q)}" x2="${lerp(x1,x2,p)}" y2="${lerp(y1,y2,p)}" stroke="#9AA39C" stroke-width="2.4"/>`; });
   $('ln7').innerHTML = L;
   // the composer collapses into the pill, which types "Answering" (9.22 -> 9.44)
   const pw = 400, ph = 124, pl = $('pill7'), ps = spring(t - 9.11, 'snappy'), word = 'Answering', nn = clamp((t - 9.2)/(9.44 - 9.2)*word.length, 0, word.length);
@@ -207,7 +210,7 @@ st.insertAdjacentHTML('beforeend', `
 </div></div>
 <div class="sh" id="s9"><div class="cam" id="cam9">
   <div class="a" id="ph9" style="overflow:hidden;border-radius:4px"><img src="${P}night.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 30%"></div>
-  <div class="a" id="pn9" style="background:#0B2616;border-radius:4px;overflow:hidden;transform-origin:0 50%">
+  <div class="a" id="pn9" style="background:#0B2616;border-radius:4px;overflow:hidden;transform-origin:0 50%"><div class="a" style="left:0;top:0;right:0;height:${58*K}px;background:#143A22"></div>
     <div class="a" style="left:0;top:0;right:0;height:${54*K}px;background:#123522"></div>
     <div class="a" id="hd9" style="left:${30*K}px;top:${13*K}px;font-family:GSF;font-weight:400;font-size:${34*K}px;color:#fff;white-space:nowrap;line-height:1.1"></div>
     ${ROWS.map((r,i)=>`<div class="a" id="ri${i}" style="left:${30*K}px;top:${(80+i*52)*K}px;width:${22*K}px;height:${22*K}px;border-radius:${4*K}px;background:${r[1]}"></div>
@@ -260,11 +263,11 @@ function shot9(t) {
       else Object.assign(p.style, {background:'transparent', boxShadow:`inset 0 0 0 ${1.2*K}px rgba(242,179,61,.55)`, transform:`scale(${ps})`}); });
   });
   // her row stays empty; the white key pops on it (13.94), turns PayWella green, the arrowhead turns from up to right (14.06 -> 14.28)
-  const bp = spring(t - 13.92, 'snappy'), col = spring(t - 14.02, 'snappy'), sz = lerp(75, 54, spring(t - 14.2, 'default'))*K*bp;
+  const bp = spring(t - 13.92, 'snappy'), col = spring(t - 14.02, 'snappy'), sz = lerp(50, 38, spring(t - 14.2, 'default'))*K*bp;
   const bx = (370 + 102)*K, by = (46 + 96 + 3*52 + 6)*K;
-  const bt = $('bt9'); Object.assign(bt.style, {left:bx - sz/2 + 'px', top:by - sz/2 + 'px', width:sz+'px', height:sz+'px', borderRadius:sz*0.26+'px', background: col > 0.5 ? G : '#fff', opacity: t >= 13.92 ? 1 : 0});
+  const bt = $('bt9'); Object.assign(bt.style, {left:bx - sz/2 + 'px', top:by - sz/2 + 'px', width:sz+'px', height:sz+'px', borderRadius:sz*0.26+'px', background: G, opacity: t >= 13.92 ? 1 : 0});
   const d9 = $('d9'), rot = -90 + 45*spring(t - 14.12, 'snappy') + 45*spring(t - 14.22, 'snappy');
-  d9.style.transform = `scale(${sz/120*0.55})`; d9.firstChild.style.transform = `rotate(${rot}deg)`; d9.style.opacity = col > 0.5 ? 1 : 0;
+  d9.style.transform = `scale(${sz/120*0.55})`; d9.firstChild.style.transform = `rotate(${rot}deg)`; d9.style.opacity = t >= 13.92 ? 1 : 0;
   const pth = d9.querySelector('path'); pth.style.fill = '#fff'; pth.style.stroke = '#fff';
 }
 function shot10(t) {
@@ -276,7 +279,7 @@ function shot10(t) {
   Object.assign($('bar10').style, {left:bx+'px', top:by+'px', width:bw+'px', height:bh+'px'});
   Object.assign($('ch10').style, {left:bx + 14*K + 'px', top:by + bh + 9*K + 'px'});
   const q = 'PayWella, how much I don save?', n = clamp((t - 14.53)/(15.3 - 14.53)*q.length, 0, q.length);
-  $('tx10').innerHTML = typed(q, n, 15.3, t) + (n >= q.length ? '' : '');
+  $('tx10').innerHTML = ctyped(q, n, 15.3, t);
   // pointer from the lower right (15.06) to send (15.39); press 15.5; send flips green on alternate frames to 15.83
   const mv = spring(t - 15.0, 'default'), sbx = bx + bw - 10*K - 13*K, sby = by + bh/2;
   Object.assign($('cur10').style, {left:lerp(W*0.92, sbx - 4, mv)+'px', top:lerp(H*0.72, sby + 4, mv)+'px', opacity: t > 15.0 ? 1 : 0, transform:`scale(${t >= 15.5 && t < 15.6 ? 0.88 : 1})`});
@@ -307,10 +310,9 @@ st.insertAdjacentHTML('beforeend', `
 </div></div>
 <div class="sh" id="s12"><div class="cam" id="cam12">
   ${LOG.map((f,i)=>`<div class="a" id="lg${i}" style="left:0;top:0;width:${W}px;height:${49*K}px">
-    <div class="a" style="left:${141*K}px;top:${10*K}px;font-family:${MONO};font-size:${22*K}px;line-height:1">₦</div>
-    <div class="a lw" style="left:${185*K}px;top:${10*K}px;font-family:${MONO};font-size:${22*K}px;line-height:1"></div>
-    <div class="a" style="left:${312*K}px;top:${7*K}px;padding:${5*K}px ${7*K}px;border-radius:${3*K}px;background:#EEF2EF;font-family:I;font-size:${11*K}px;color:#333;white-space:nowrap">Daily save · ${DAYS[i % 6]}</div>
+    <div class="a ch" style="left:${312*K}px;top:${7*K}px;padding:${5*K}px ${7*K}px;border-radius:${3*K}px;background:#EEF2EF;font-family:I;font-size:${11*K}px;color:#333;white-space:nowrap">Daily save · ${DAYS[i % 6]}</div>
     <div class="a" style="left:${(598 + (i*37 % 50))*K}px;top:${-2*K}px;width:${46*K}px;height:${34*K}px;overflow:hidden"><img src="${P}${f}" style="width:100%;height:100%;object-fit:cover"></div></div>`).join('')}
+  ${[...Array(11)].map((_, k) => `<div class="a" id="ls${k}" style="left:0;top:${(207 + (k - 5)*49 - 16 + 10)*K}px;font-family:${MONO};font-size:${22*K}px;line-height:1;white-space:nowrap"><span style="position:absolute;left:${141*K}px">₦</span><span style="position:absolute;left:${185*K}px">${k <= 5 ? 'Saving' : 'Saved'}</span></div>`).join('')}
 </div></div>
 <div class="sh" id="s13"><div class="cam" id="cam13">
   ${DOTC.map((c,r)=>[...Array(13)].map((_,j)=>`<i class="a dt13" id="dt${r}_${j}" style="width:${52*K}px;height:${52*K}px;border-radius:50%;background:${c}"></i>`).join('')).join('')}
@@ -348,9 +350,9 @@ function shot11(t) {
   const tx = 'School fees', n = clamp((t - 17.14)/(17.5 - 17.14)*tx.length, 0, tx.length), s0 = tx.slice(0, Math.floor(n));
   $('tx11').innerHTML = s0.replace(' ', '<br>');
   dart($('d11'), 22*K, 20*K, 30*K, 0, spring(t - 17.24, 'snappy') > 0.05 ? 1 : 0, '#fff'); $('d11').style.transform += ` scale(${spring(t - 17.24, 'snappy')})`;
-  const hs = spring(t - 17.0, 'snappy');
+  const hs = spring(t - 16.84, 'snappy');
   Object.assign($('hr11').style, {left:(262-ox)*K+'px', top:(76-oy)*K+'px', width:325*K+'px', height:138*K+'px', transform:`scale(${hs})`, transformOrigin:'0 50%'});
-  [0,1,2,3].forEach(i => { const g = spring(t - (17.04 + i*0.04), 'snappy');
+  [0,1,2,3].forEach(i => { const g = spring(t - (16.86 + i*0.03), 'snappy');
     Object.assign($('gr11_'+i).style, {left:(153 + i*109.5 - ox)*K+'px', top:(220-oy)*K+'px', width:104*K+'px', height:102*K+'px', transform:`scale(${g})`}); });
 }
 function shot12(t) {
@@ -358,9 +360,9 @@ function shot12(t) {
   $('cam12').style.transform = `translate(0,${-7*K*(1 - ex(t, 17.89, 0.12))}px)`;
   // the log scrolls up a row every 0.14 s; the row at the centre line is bold "Saving", above it "Saving" grey, below "Saved"
   const sc = [18.31,18.59,18.81,18.92,19.03,19.09,19.14,19.2,19.25,19.36,19.47,19.53].reduce((a, ts) => a + ex(t, ts, 0.018), 0);
-  LOG.forEach((f, i) => { const e = $('lg'+i), y = 207 + (i - 16 + sc)*49, d = Math.abs(y - 207)/49, w = e.querySelector('.lw');
-    e.style.top = (y - 16)*K + 'px'; const c = d < 0.5 ? '#111' : '#a9b0ab'; e.style.color = c; e.querySelector('div').style.color = d < 0.5 ? DG : '#a9b0ab';
-    w.textContent = y < 200 ? 'Saving' : 'Saved'; w.style.fontWeight = d < 0.5 ? 700 : 400; w.style.color = d < 0.5 ? '#111' : '#a9b0ab'; });
+  LOG.forEach((f, i) => { const e = $('lg'+i), y = 207 + (i - 16 + sc)*49, d = Math.abs(y - 207)/49, ch = e.querySelector('.ch');
+    e.style.top = (y - 16)*K + 'px'; Object.assign(ch.style, {background: d < 0.5 ? '#E6EBE7' : 'transparent', color: d < 0.5 ? '#222' : '#b3b9b5'}); });
+  [...Array(11)].forEach((_, k) => { const e = $('ls'+k), c = k === 5; e.style.color = c ? '#111' : '#a9b0ab'; e.style.fontWeight = c ? 700 : 400; e.firstChild.style.color = c ? DG : '#a9b0ab'; });
 }
 function shot13(t) {
   $('s13').style.display = 'block';
@@ -368,7 +370,7 @@ function shot13(t) {
   // rows of days slide in from alternate sides (19.64 -> 20.4), each dot landing on its own spring
   DOTC.forEach((c, r) => { for (let j = 0; j < 13; j++) { const e = $(`dt${r}_${j}`), dir = r % 2 ? 1 : -1, ord = dir < 0 ? j : 12 - j;
     const tt = 19.64 + [0.12, 0.0, 0.3, 0.06, 0.2, 0.36, 0.26][r] + ord*0.025, s = spring(t - tt, 'snappy');
-    const x = (32 + j*61)*K, y = (22 + r*65)*K; Object.assign(e.style, {left:x - 26*K + dir*(1 - s)*160*K + 'px', top:y - 26*K + 'px', transform:`scale(${s})`}); } });
+    const x = (32 + j*61)*K, y = (22 + r*65)*K; Object.assign(e.style, {left:x - 26*K + dir*(1 - s)*14*K + 'px', top:y - 26*K + 'px', transform:`scale(${0.55 + 0.45*s})`, opacity:clamp(s*1.4, 0, 1)}); } });
   const pl = $('pl13'), ps = spring(t - 19.66, 'snappy'), w = 'Counting your days', n = clamp((t - 19.7)/0.3*w.length, 0, w.length);
   pl.innerHTML = `${spokes(t, 16*K, '#9a9a9a')}<span style="${shim(t, 19.85, 240*K, 190*K, 40*K, '#555', '#b0b0b0')}">${w.slice(0, Math.floor(n))}</span>`;
   const cur13 = pl.innerHTML; pl.innerHTML = cur13.replace(/<span[^>]*>.*<\/span>/, `<span>${w}</span>`); pl.style.width = 'auto'; pl.style.left = '0px'; const pw13 = pl.offsetWidth; pl.innerHTML = cur13;
@@ -398,7 +400,7 @@ function shot15(t) {
   const gl = 1 - ex(t, 22.2, 0.18);
   Object.assign($('gl15').style, {left:bx + bw*0.55 + 'px', top:by - 6*K + 'px', width:bw*0.5 + 'px', height:bh + 12*K + 'px', background:`linear-gradient(90deg, rgba(249,252,173,0), ${BUT}, ${G})`, opacity:gl});
   const q = "Yes. Save ₦20,000 for Tolu's school fees.", n = clamp((t - 22.2)/(23.4 - 22.2)*q.length, 0, q.length);
-  $('tx15').innerHTML = typed(q, n, 23.4, t);
+  $('tx15').innerHTML = ctyped(q, n, 23.4, t);
   const fl = t >= 23.61 && t < 23.9 ? 1 - Math.floor((t - 23.61)/0.11) % 2 : 0;
   $('sb15').style.background = fl ? G : DG; $('sb15').style.transform = `scale(${t >= 23.61 && t < 23.7 ? 0.9 : 1})`;
   const d = $('d15'); d.style.transform = `scale(${30*K/120*0.6})`; d.firstChild.style.transform = 'rotate(-90deg)';
