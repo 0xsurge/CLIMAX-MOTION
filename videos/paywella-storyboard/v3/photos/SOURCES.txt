@@ -9,3 +9,4 @@ night.jpg  https://pixabay.com/photos/4685862
 fab1.jpg  https://pixabay.com/photos/to-dye-cloths-material-colorful-222851/
 fab2.jpg  https://pixabay.com/photos/african-print-ankara-ghana-textile-1016295/
 fab3.jpg  https://pixabay.com/photos/african-clothes-jazz-festival-2771096/
+school.jpg  Pixabay id 2590288 (https://pixabay.com/photos/2590288/), Pixabay Content License
