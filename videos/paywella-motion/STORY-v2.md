@@ -93,3 +93,38 @@ the middle of A.
    speaker check them?
 2. Is the school-gate moment (Tolu sent back) too heavy, or right?
 3. Amount: ₦1,000 every evening as the example (a placeholder until you give the real figure)?
+
+---
+
+# Storyboard for script A (approved script; for approval before the build)
+
+Same visual language you approved: the reverse-engineered reference grammar, green and white, typing with a green
+caret, hard cuts on the measured beats, the reference ease (quick in, long glide out), the arrow as the one carrier.
+Every voice line is also on screen. About 46 s.
+
+| # | Time | Line (voice + on screen) | Shot (reference device it reuses) |
+|---|---|---|---|
+| 1 | 0-1.8 | "Mummy," | the arrow and "Mummy," type in the centre, dots pop around it (ref shot 1, logo typing). The word that leads to the sentence |
+| 2 | 1.8-3.0 | | the orb grows and develops into Tolu's face (ref orb) |
+| 3 | 3.0-7.5 | "Mummy, how much we don save?" / "E go reach my school fees?" / Mummy typing… "We'll see." | the chat thread: her two bubbles, Mummy's typing dots, then two words. Tolu's ticks turn to "seen"; no reply comes (ref thread) |
+| 4 | 7.5-9.0 | "We'll see." | the giant white card beside Mummy's orb, "We'll see." typed huge (ref giant "Hey," card). The guilt beat |
+| 5 | 9.0-10.6 | "Every parent has said it." | the carved green rings, the line inside the inner ring: one phrase echoing out (ref rings) |
+| 6 | 10.6-14.0 | "Because you save. Every evening." | the gradient squares field: blurred photos of her evenings (notes, notebook, collector's card, tin) under the green wash, joined by lines, pill "Saving every evening" with the shimmer (ref squares) |
+| 7 | 14.0-17.5 | "But small small, it goes." | night photo of her counting by a lamp, left; her notebook on the tilted panel, right; each line struck through in turn: "transport", "Aunty Ngozi", "collector will bring Friday" (ref tilted panel) |
+| 8 | 17.5-19.5 | "And on fees day…" | school-gate photo; Tolu walks back out with her bag; the light streak reveals the line (ref photo and streak) |
+| 9 | 19.5-21.8 | "You never stopped saving. Nobody kept count." | white space; the notebook closes into a point; the arrow lifts off it; the line types (statement beat) |
+| 10 | 21.8-24.0 | "PayWella keeps count. In the WhatsApp you already use." | the arrow lands as PayWella's mark, "PayWella" types, the line under it |
+| 11 | 24.0-26.0 | "Say it." | the composer: "Save ₦1,000 for Tolu's school fees" types, send flips green (ref composer punch-in) |
+| 12 | 26.0-28.0 | "See it." | icons pop in a row and assemble into Tolu's school fees record (ref icons to page) |
+| 13 | 28.0-30.0 | "Approve it. Nothing moves without your PIN." | the composer: "Approve with your PIN", four dots fill |
+| 14 | 30.0-32.0 | "Every naira, written down." | the log rolls, one row per evening, "Saved" (ref list) |
+| 15 | 32.0-33.5 | | the dot grid fills, one dot per evening, the newest green (ref dot grid) |
+| 16 | 33.5-37.5 | "Next term, she asks again." | the thread returns: "Mummy, how much we don save?" This time Mummy sends the record card; Tolu: ❤️ (bookend of 3) |
+| 17 | 37.5-39.0 | "We'll see." becomes "Look." | the word roll: it rolls past "We'll see." and stops on "Look." (ref word roll). The transformation |
+| 18 | 39.0-41.0 | "Never say 'we'll see' again." | the two real PayWella screens flank the line (ref two phones) |
+| 19 | 41.0-42.5 | | PayWella lockup (ref logo slide) |
+| 20 | 42.5-46.0 | "Say hi on WhatsApp." | sticky note "★ paywella.app" on the market-table photo (ref note) |
+
+New material needed: a school-gate photo and a night photo of a woman counting money by a lamp (Pixabay stand-ins,
+like the others), and the notebook page built in code (handwritten face, ruled lines, strikes drawn on). Dropped from
+the current cut: the "Tonight, show her." portrait and the ring of cards (no line for them in script A).
