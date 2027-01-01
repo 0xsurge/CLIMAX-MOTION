@@ -6,6 +6,8 @@ const {spring, track, clamp, lerp} = window.Motion;
 const W = FORMAT.w, H = FORMAT.h, CX = W/2, CY = H/2, K = W/736;
 const A = '../paywella-film/assets/', P = '../paywella-storyboard/v3/photos/', FD = 'assets/fonts/';
 const G = '#41AE5B', DG = '#053B00', BUT = '#F9FCAD';
+// NIGHT: the dark-green void look studied from the Monica launch (videos/reference/monica-ref/STUDY.md). Off by default until approved.
+const NIGHT = new URLSearchParams(location.search).get('night') === '1' || window.NIGHT_ON === true;
 const ex = (t, tc, tau) => t < tc ? 0 : 1 - Math.exp(-(t - tc)/tau);   // ease-out from tc
 const ei = (t, tc, tau) => Math.exp(Math.min(0, t - tc)/tau);          // ease-in reaching 1 at tc
 const gl = (t, tp, ti, ts, s = 0.3) => { const c = (1 - s)/ti + s/ts, ao = 1/(1 + ti*c), ai = 1 - ao; if (t < tp) return ai*Math.exp((t - tp)/ti);
@@ -101,6 +103,7 @@ function well(t) {
       let dmin = 1e9; for (let i = 1; i <= 4; i++) { const dd = (q - RS[i])*sc; if (Math.abs(dd) < Math.abs(dmin)) dmin = dd; }
       if (Math.abs(dmin) < 1.3) { const f = ss(0.3, 1.3, Math.abs(dmin)); c = [lerp(RIM[0], c[0], f), lerp(RIM[1], c[1], f), lerp(RIM[2], c[2], f)]; }
       else if (dmin < -1.3 && dmin > -3.4 && sn > 0.1) { const f = 0.75*(1 - ss(1.3, 3.4, -dmin)); c = [lerp(c[0], 255, f), lerp(c[1], 255, f), lerp(c[2], 255, f)]; }
+      if (NIGHT) { const b = (c[0] + c[1] + c[2])/765, g = Math.pow(1 - b, 0.8); c = [lerp(3, 95, g), lerp(14, 205, g), lerp(6, 115, g)]; }
       px[o] = c[0]; px[o+1] = c[1]; px[o+2] = c[2]; px[o+3] = 255;
     }
   }
@@ -427,7 +430,7 @@ function shot12(t) {
   $('wash12').style.transform = `translate(${(1 - ws)*W*0.35}px,0)`;
   $('cap12').innerHTML = ctyped(cq, clamp((t - 18.1)/0.6*cq.length, 0, cq.length), 18.7, t);
   $('cap12').style.transform = `translate(${-6*K*eo(t, 18.1, 0.3, 1.2, 0.5)}px,0)`;
-  [...Array(11)].forEach((_, k) => { const e = $('ls'+k), c = k === 5; e.style.color = c ? '#111' : '#a9b0ab'; e.style.fontWeight = c ? 700 : 400; e.firstChild.style.color = c ? DG : '#a9b0ab'; });
+  [...Array(11)].forEach((_, k) => { const e = $('ls'+k), c = k === 5; e.style.color = c ? (NIGHT ? '#EAF6EC' : '#111') : (NIGHT ? '#4d6654' : '#a9b0ab'); e.style.fontWeight = c ? 700 : 400; e.firstChild.style.color = c ? (NIGHT ? G : DG) : (NIGHT ? '#4d6654' : '#a9b0ab'); });
 }
 function shot13(t) {
   $('s13').style.display = 'block';
@@ -562,7 +565,7 @@ function shot18(t) {
   // the roll decelerates (one word per 0.11 s, landing at 27.94) on "Your own words"
   const pos = [[27.53,1],[27.58,2],[27.64,2],[27.69,1],[27.75,2],[27.86,2],[27.97,1]].reduce((a, [ts, k]) => a + k*ex(t, ts, 0.018), 0), rh = 57*K;
   ROLL.forEach((w, i) => { const e = $('rw'+i), d = i - pos, y = CY - d*rh - rh/2, f = Math.abs(d);
-    Object.assign(e.style, {top:y+'px', color: f < 0.5 ? DG : '#b8c4bb', fontWeight: f < 0.5 ? 600 : 500, opacity: f > 6 ? 0 : 1}); });
+    Object.assign(e.style, {top:y+'px', color: f < 0.5 ? (NIGHT ? '#EAF6EC' : DG) : (NIGHT ? '#2f4a36' : '#b8c4bb'), fontWeight: f < 0.5 ? 600 : 500, opacity: f > 6 ? 0 : 1}); });
   const hw = $('rw' + (ROLL.length - 1)).firstChild ? 0 : 0, mw = (() => { const e = $('rw' + (ROLL.length - 1)); e.style.width = 'auto'; const w = e.offsetWidth; e.style.width = W + 'px'; return w; })();
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx, sy], i) => { const s = spring(t - (27.7 + i*0.04), 'snappy');
     Object.assign($('rd'+i).style, {left:CX + sx*(mw/2 + 10*K) + 'px', top:CY + sy*36*K + 'px', transform:`scale(${s})`}); });
@@ -968,4 +971,19 @@ window.seek = T => {
 const ff = (name, url, desc) => new FontFace(name, `url(${url})`, desc).load().then(f => document.fonts.add(f)).catch(() => 0);
 window.__preload = [ff('GSF', FD + 'GoogleSansFlex.ttf', {weight:'100 1000'}), ff('I', A + 'Inter-0.ttf', {weight:'400'}), ff('I', A + 'Inter-1.ttf', {weight:'600 700'}), ff('CV', A + 'Caveat-0.ttf'),
   ...[...st.querySelectorAll('img')].map(i => i.decode().catch(() => 0))];
+if (NIGHT) document.head.insertAdjacentHTML('beforeend', `<style>
+/* ground: PayWella's deep green pushed to near black, lit from the middle (a light pool, not a leak) */
+.sh{background:radial-gradient(70% 80% at 50% 52%,#0B2E14 0%,#05170A 48%,#010603 100%) !important}
+#s3,#s14,#s20{background:#010603 !important}
+/* type on the void: soft white display, brand-green support, a faint green bloom on display type only */
+#t1,#n9b,.pcap,#tx6,#tx10,#tx15,#cap15,#tx17,#tl19,#tr19,#pl13{color:#EAF6EC !important;text-shadow:0 0 ${18*K/2.6}px rgba(65,174,91,.35)}
+#l9b{color:#6FD08A !important}
+#t2,#cap12{color:#EAF6EC !important}
+#wash12{background:linear-gradient(90deg,rgba(5,23,10,0),rgba(5,23,10,.96) 25%,#05170A) !important}
+#lw16{background:#EAF6EC !important}
+#dh16{background:#0B2E14 !important}
+#tx6,#pill7,#tx10{color:#111 !important;text-shadow:none}
+/* phones sit in a green light pool */
+.phn{box-shadow:0 0 0 2px #1d3a24,0 80px 200px rgba(65,174,91,.28),0 0 360px rgba(65,174,91,.18) !important}
+</style>`);
 })();
