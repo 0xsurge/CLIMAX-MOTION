@@ -874,7 +874,7 @@ if (NIGHT) {
 // each move uses the reference glide (quick ease in, long slow tail); the phone sits at (px, py)
 function phoneCam(cam, u, px, py, keys) {
   let [, fx, fy, z, tx, ty] = keys[0];
-  for (let i = 1; i < keys.length; i++) { const [tk, kx, ky, kz, ktx, kty] = keys[i], g = gl(u, tk, 0.32, 0.9, 0.45);
+  for (let i = 1; i < keys.length; i++) { const [tk, kx, ky, kz, ktx, kty, kd] = keys[i], g = kd ? (q => q <= 0 ? 0 : q >= 1 ? 1 : q < 0.5 ? 0.5*Math.pow(2, 20*q - 10) : 1 - 0.5*Math.pow(2, -20*q + 10))((u - tk)/kd) : gl(u, tk, 0.32, 0.9, 0.45);
     fx += (kx - fx)*g; fy += (ky - fy)*g; z *= Math.pow(kz/z, g); tx += (ktx - tx)*g; ty += (kty - ty)*g; }
   z *= 1 + 0.012*u; tx += 14*Math.sin(u*0.55); ty += 8*Math.sin(u*0.4 + 1);   // slow push + sway that returns to centre
   const sx = px + 16 + fx, sy = py + 16 + fy;
@@ -893,9 +893,13 @@ function nightRoom(sh, u, side) {
   Object.assign(b.style, {left:x + 'px', top:y + 'px', width:d + 'px', height:d + 'px', borderRadius:'50%', zIndex:0,
     background:'radial-gradient(closest-side,rgba(31,201,8,1) 0%,rgba(31,201,8,.96) 22%,rgba(30,187,8,.82) 34%,rgba(25,150,9,.58) 46%,rgba(19,109,11,.34) 58%,rgba(12,70,8,.16) 70%,rgba(8,40,7,.06) 82%,rgba(4,21,5,0) 100%)', filter:'blur(60px)'});
 }
-function nightPhone(el, u, ry = -12, rx = 6, rz = -3) {
-  if (!NIGHT) return; const k = ex(u, 0, 0.11), spin = 78*(1 - k);    // edge-on -> settled, exponential like the reference
-  el.style.transformOrigin = '50% 50%'; el.style.transform = `perspective(3200px) rotateY(${ry + spin + 2*Math.sin(u*0.6)}deg) rotateX(${rx + Math.sin(u*0.45)}deg) rotateZ(${rz}deg)`;
+
+// Tolu's avatar centre in screen coordinates of her phone (layout offsets only, no transforms), for the globe -> avatar match
+const avatarPT = () => { let e = $('phPT').querySelector('.pav'), x = e.offsetWidth/2, y = e.offsetHeight/2;
+  while (e && !e.classList.contains('scr')) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; };
+function nightPhone(el, u, ry = -12, rx = 6, rz = -3, grow = null) {
+  if (!NIGHT) return; const k = ex(u, 0, 0.11), spin = grow === null ? 78*(1 - k) : 0; if (grow !== null) { ry *= grow; rx *= grow; rz *= grow; }    // edge-on -> settled, exponential like the reference
+  el.style.transformOrigin = '50% 50%'; el.style.transform = `perspective(3200px) rotateY(${ry + spin + (grow ?? 1)*2*Math.sin(u*0.6)}deg) rotateX(${rx + (grow ?? 1)*Math.sin(u*0.45)}deg) rotateZ(${rz}deg)`;
 }
 
 // a soft light sweep crosses the phone screen (diagonal band, once per cue, 0.9 s, exponential in-out); the screen glows as it passes
@@ -907,7 +911,7 @@ function nightSweep(ph, u, cues) {
   Object.assign(b.style, {opacity: 1, transform: `translateX(${-110 + 280*e}%)`});
 }
 function phoneThread(u, win) {
-  $('sPT').style.display = 'block'; nightRoom($('sPT'), u, win ? -1 : 1); nightPhone($('phPT'), u, win ? 12 : -10); nightSweep($('phPT'), u, win ? [0.2, 3.0] : [0.15, 4.05]); const px = win ? 1080 : CX - PHN.w/2, py = 120;
+  $('sPT').style.display = 'block'; nightRoom($('sPT'), u, win ? -1 : 1); nightPhone($('phPT'), u, win ? 12 : -10, 6, -3, win ? null : (q => q*q*(3 - 2*q))(clamp(u/0.8, 0, 1))); nightSweep($('phPT'), u, win ? [0.2, 3.0] : [0.15, 4.05]); const px = win ? 1080 : CX - PHN.w/2, py = 120;
   Object.assign($('phPT').style, {left:px + 'px', top:py + 'px'});
   const p1 = $('pt1'), p2 = $('pt2'), p3 = $('pt3'), p4 = $('pt4'), p5 = $('pt5'), cm = $('ptc');
   p1.style.top = '230px'; p2.style.top = '390px'; p3.style.top = '540px'; p4.style.top = '400px'; p5.style.top = '690px';
@@ -927,7 +931,7 @@ function phoneThread(u, win) {
     else cm.innerHTML = '<span style="color:#9aa39c">Message</span>';
     $('pts').style.transform = `scale(${u >= 3.3 && u < 3.42 ? 0.86 : 1})`;
     $('ptk').innerHTML = TK(u > 3.9 ? (HIG ? '#1B74B0' : '#3FA2E0') : (HIG ? '#7d867f' : '#9aa39c'));
-    phoneCam($('camPT'), u, px, py, [[0, 300, 300, 1.9, CX, CY], [0.85, 300, 430, 1.75, CX, CY], [1.45, 300, 1190, 1.6, CX, CY], [3.35, 400, 590, 1.6, CX, CY], [4.0, 310, 650, 0.8, CX, CY]]);
+    phoneCam($('camPT'), u, px, py, [...(NIGHT ? [[0, ...avatarPT(), 505/76*1.052, 977.5, 621], [0, 300, 300, 1.9, CX, CY, 0.8]] : [[0, 300, 300, 1.9, CX, CY]]), [0.85, 300, 430, 1.75, CX, CY], [1.45, 300, 1190, 1.6, CX, CY], [3.35, 400, 590, 1.6, CX, CY], [4.0, 310, 650, 0.8, CX, CY]]);
     $('ptcap').innerHTML = '';
   } else {
     pop(p1, u, 0.5); p2.style.opacity = 0; p3.style.opacity = 0; pop(p4, u, 1.5); p4.style.top = '400px'; pop(p5, u, 2.6); p5.style.top = '640px';
@@ -1046,12 +1050,20 @@ function jarShot(u) {
   pcap($('jrcap'), 'Little by little, it stays.', u, 0.1, 150, CY - 40, 72);
 }
 // Part A tells the story on her phone (the guilt); Part B shows PayWella in the reverse-engineered reference UI.
+// NIGHT: behind the globe, the WhatsApp header's colour floods out (accelerating) until the frame is white; the next shot starts
+// on her phone zoomed in so her avatar sits exactly where the globe was, and pulls out
+function orbFlood(u) {
+  // the dark room fades to the header's white behind her face (no shape, no edge): quick ease-in-out over the last 0.4 s
+  const o = $('orb'); let f = $('flood3'); if (!f) { o.insertAdjacentHTML('beforebegin', '<div class="a" id="flood3" style="left:-10%;top:-10%;width:120%;height:120%;background:#F8F6F0"></div>'); f = $('flood3'); }
+  const k = clamp((u - 0.78)/0.4, 0, 1), e = k*k*(3 - 2*k);
+  Object.assign(f.style, {display: k > 0 ? 'block' : 'none', opacity: e});
+}
 // scale a camera layer about the frame centre, on top of whatever the shot set this frame
 const zoomAbout = (el, z) => { el.style.transform = `translate(${CX}px,${CY}px) scale(${z}) translate(${-CX}px,${-CY}px) ` + (el.style.transform || ''); };
 const SEGS = [
   // ---- Part A: the story (WhatsApp, the pain, the guilt)
   [NIGHT ? 2.2 : 1.8, u => { X.r1 = u; run(u, 0, 1.47, NIGHT ? 2.2 : 1.8, 1.0); }],                                   // "Mummy," (NIGHT: longer, so the arrow's entrance can be watched)
-  [1.2, u => run(u, 2.81, 3.70, 1.2, 3.6)],                                // the orb becomes Tolu
+  [1.2, u => { run(u, 2.81, 3.70, 1.2, 3.6); if (NIGHT) orbFlood(u); }],    // the orb becomes Tolu (NIGHT: the room floods white, her face becomes her avatar)
   [NIGHT ? 6.15 : 7.2, u => { phoneThread(u*5.0/7.2, false); if (NIGHT) zoomAbout($('camPT'), 1 - 0.08*(Math.exp(2.5*clamp((u - 5.6)/0.55, 0, 1)) - 1)/(Math.exp(2.5) - 1)); }],   // her phone: the questions, "We'll see.", read; pull out (NIGHT: still pulling out at the cut)
   [1.6, u => { run(u, 3.70, 4.31, 1.6, 4.28); if (NIGHT) zoomAbout($('s4').querySelector('.cam'), 1 + 0.08*Math.exp(-u/0.5)); }],   // "We'll see." on the giant card (NIGHT: carries on the phone's zoom-out at the same speed, ~0.17/s, then settles)
   [1.8, u => run(u, 1.47, 2.81, 1.8, 2.6)],                                // "Every parent has said it."
