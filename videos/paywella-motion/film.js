@@ -657,7 +657,7 @@ function shot5n(u, mode) {
 }
 // a statement in white space: top line (display) and bottom line (support); the arrow lands beside the top line when dartOn
 function shotST(u, nm, ln, dartOn, fsz = 170, col = DG) {
-  $('s9b').style.display = 'block';
+  $('s9b').style.display = 'block'; if ($('endL')) $('endL').style.display = 'none';
   const n9 = $('n9b'), l9 = $('l9b'); n9.style.fontSize = fsz + 'px'; n9.style.color = col;
   n9.textContent = nm; const nw = n9.offsetWidth; l9.textContent = ln; const lw = l9.offsetWidth;
   const nn = stepChars(u, [...nm].map((_, k) => 0.18 + k*Math.min(0.055, 0.7/nm.length))), t1 = 0.18 + 0.7 + 0.1, nl = clamp((u - t1)/0.7*ln.length, 0, ln.length);
@@ -938,6 +938,15 @@ function coinArrow(el, r) {
   el.firstChild.style.transform = `perspective(500px) rotateZ(${rz}deg) rotateX(${th}deg)`;
   el.style.filter = `brightness(${(0.6 + 0.4*lit).toFixed(3)}) drop-shadow(0 0 ${(10*lit).toFixed(1)}px rgba(111,236,158,${(0.75*lit).toFixed(3)})) drop-shadow(0 0 ${(30*lit).toFixed(1)}px rgba(65,174,91,${(0.45*lit).toFixed(3)}))`;
 }
+
+// NIGHT end card: the brand statement in the dark-green room (no photo, no sticky note); the arrow lands beside the name,
+// the promise develops under it, and the call to action arrives last as a small label.
+function endCard(u) {
+  shotST(u, 'PayWella', 'keeps count. In the WhatsApp you already use.', true);
+  let c = $('endL'); if (!c) { $('s9b').insertAdjacentHTML('beforeend', '<div class="a" id="endL" style="left:0;width:100%;text-align:center;font-family:I;font-weight:600;letter-spacing:.02em;white-space:nowrap;color:#7C827E"></div>'); c = $('endL'); }
+  c.style.display = 'block'; c.style.fontSize = '30px'; c.style.top = CY + 170 + 'px';
+  c.innerHTML = u > 1.9 ? devWords('Say hi on WhatsApp  ·  paywella.app', (u - 1.9)*30) : '';
+}
 function run(u, a, b, dur, h = null, key = null) {
   const span = (b - a)*1.2; let t, hl = -1;
   if (dur <= span || h === null) t = a + (b - a)*u/dur;
@@ -988,7 +997,7 @@ const SEGS = [
   [2.0, u => shotST(u, 'Never say \u201cwe\u2019ll see\u201d again.', 'Say hi on WhatsApp.', false, 110, '#111')],
   [1.6, u => run(u, 28.36, 29.64, 1.6)],                                   // two screens: "Say hi on WhatsApp"
   [2.4, u => run(u, 24.03, 26.09, 2.4)],                                   // lockup
-  [3.6, u => run(u, 29.64, 32.4, 3.6, 31.8)],                              // the note
+  [3.6, u => NIGHT ? endCard(u) : run(u, 29.64, 32.4, 3.6, 31.8)],        // the note (NIGHT: the end card in the film's own look)
 ];
 // Glue: from the turn on, every cut is carried by PayWella's own dart in the one gradient (deep green -> green -> butter).
 // It crosses the frame through the cut (a camera-style ease in-out over 0.56 s) with a soft gradient streak behind it.
