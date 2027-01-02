@@ -97,7 +97,8 @@ homography's perspective terms for the phone's turn. Speeds at 576 px frame widt
   phone's perspective (yaw/pitch) changes at the same moment: the phone turns as the camera passes.
 - **Holds:** a slow push-in in bursts (5-35 %/s for up to a second), a slow drift (1-10 px/s) and a slow roll drift.
 
-**PayWella (NIGHT):**
+**PayWella (NIGHT): tried and rejected by the user, reverted.** The user did not want the frame and the type to tilt or roll;
+only the phone tilts (its fixed perspective, spin-in and slow float from §4). What was tried, for the record:
 - The phone camera moves on the measured curve: `monMove()` (exponential build, constant 0.12 s, peak 0.35 s after the cue;
   exponential decay, constant 0.3 s).
 - Each phone move adds a roll swing (±1.9°) and a phone turn (yaw 7°, pitch 3°) that rise and return (`kick()`, τ 0.32 s).
