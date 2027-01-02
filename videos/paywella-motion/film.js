@@ -1028,7 +1028,7 @@ function run(u, a, b, dur, h = null, key = null) {
   const span = (b - a)*1.2; let t, hl = -1;
   if (dur <= span || h === null) t = a + (b - a)*u/dur;
   else { const ex0 = dur - span, p = (h - a)*1.2; if (u < p) t = a + u/1.2; else if (u < p + ex0) { t = h; hl = u - p; } else { t = h + (u - p - ex0)/1.2; hl = ex0; } }
-  if (key) X[key] = hl; seek(t);
+  if (key) X[key] = hl; seek(Math.min(t, b - 1e-4));   // never step onto the next shot's first frame (float rounding at a segment's end)
   if (hl > 0) { const sh = [...st.querySelectorAll('.sh')].find(e => e.style.display === 'block'), e = eo(hl, 0, 0.4, 1.4, 0.6);
     if (sh) sh.style.transform = `translate(0,${-5*K*e}px) scale(${1 + 0.025*e})`; }
 }
