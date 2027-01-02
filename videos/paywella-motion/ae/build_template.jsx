@@ -24,7 +24,7 @@
 
     app.beginUndoGroup("Build PayWella part 1");
     var KIT = File($.fileName).parent, FPS = DATA.FPS, W = DATA.W, H = DATA.H;
-    var proj = app.project || app.newProject();
+    var proj = app.newProject(); if (!proj) { app.endUndoGroup(); return; }   // a clean project, so nothing else ends up in the .aep
     var root = proj.items.addFolder("PayWella - part 1");
     function sub(n) { var f = proj.items.addFolder(n); f.parentFolder = root; return f; }
     var fFoot = sub("Footage"), fShots = sub("Shots"), fParts = sub("Parts");
@@ -349,5 +349,9 @@
     for (var si = 0; si < SC.length; si++) { var sl = main.layers.add(SC[si][0]); sl.startTime = SC[si][1].start; sl.collapseTransformation = false; }
     main.openInViewer();
     app.endUndoGroup();
-    if (missing.length) alert("PayWella part 1 is built, but these files were not found in the footage folder:\n" + missing.join("\n"));
+    // save it as a real After Effects project next to this script
+    var aep = new File(KIT.fsName + "/PayWella_part1.aep"), saved = false;
+    try { proj.save(aep); saved = true; } catch (eS) {}
+    alert((saved ? "Saved as " + aep.fsName + "\nFrom now on just open that .aep (double-click it)." : "Built. Save it with File > Save As.")
+        + (missing.length ? "\n\nThese files were not found in the footage folder:\n" + missing.join("\n") : ""));
 })();

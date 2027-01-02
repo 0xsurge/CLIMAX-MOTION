@@ -5,7 +5,8 @@ PayWella  "Mummy, how much have we saved?"  PART 1 (0 - 11.2 s)  -  editable Aft
    (These are the exact font files the film uses. Restart After Effects after installing.)
 2. Keep the folder together: build_paywella_part1.jsx next to "footage" and "fonts".
 3. In After Effects 2022 or newer: File > Scripts > Run Script File... > build_paywella_part1.jsx
-4. File > Save As... to keep it as your .aep.
+   It builds everything and saves PayWella_part1.aep in this folder by itself. After that, just open the .aep.
+4. (Run the script only once. If AE asks to save the project that is open, answer as you like: a new project is made.)
 
 WHAT IS INSIDE
 - Comp "PayWella - part 1": the four shots in order (11.2 s). The bottom layer is the rendered film as a guide
