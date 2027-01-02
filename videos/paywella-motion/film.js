@@ -822,6 +822,51 @@ st.insertAdjacentHTML('beforeend', phoneCSS + `
     <div style="display:flex;gap:34px;margin-top:56px">${[0,1,2,3].map(i => `<i id="pwd${i}" style="width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 3px ${G}"></i>`).join('')}</div></div>
   <div class="cmp"><div style="font-size:44px;color:#333">+</div><div class="cmf" id="pwc"></div><div class="snd" id="pws">${SEND}</div></div>
 </div></div></div><div class="pcap" id="pwcap"></div><div class="pcap" id="pwcap2" style="font-weight:500;color:#5d665f"></div></div>`);
+// NIGHT: the phones get the chrome that makes them read as a real phone (status bar, header buttons, wallpaper, date chip,
+// a WhatsApp-style composer, the chat list's search, filters and tab bar, the home indicator). Icons are simple original strokes.
+if (NIGHT) {
+  const ic = (d, w = 34, sw = 2.2, c = '#1b1f1c', fill = 'none') => `<svg viewBox="0 0 24 24" style="width:${w}px;height:${w}px;flex:none;display:block" fill="${fill}" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const SIG = `<svg viewBox="0 0 20 12" style="width:34px;height:20px"><rect x="0" y="8" width="3.4" height="4" rx="1" fill="#111"/><rect x="5.3" y="5.5" width="3.4" height="6.5" rx="1" fill="#111"/><rect x="10.6" y="3" width="3.4" height="9" rx="1" fill="#111"/><rect x="15.9" y="0" width="3.4" height="12" rx="1" fill="#111"/></svg>`;
+  const WIFI = `<svg viewBox="0 0 16 12" style="width:30px;height:22px"><path d="M8 11.5l2.2-2.6a3.2 3.2 0 0 0-4.4 0z" fill="#111"/><path d="M3.6 6.9a6.4 6.4 0 0 1 8.8 0l-1.3 1.5a4.4 4.4 0 0 0-6.2 0z" fill="#111"/><path d="M1.2 4.2a9.9 9.9 0 0 1 13.6 0l-1.3 1.5a7.9 7.9 0 0 0-11 0z" fill="#111"/></svg>`;
+  const BAT = `<svg viewBox="0 0 27 13" style="width:50px;height:24px"><rect x=".6" y=".6" width="22.8" height="11.8" rx="3.6" fill="none" stroke="#111" stroke-opacity=".4" stroke-width="1.2"/><rect x="2.4" y="2.4" width="15.5" height="8.2" rx="2" fill="#111"/><path d="M25 4.5v4a2.2 2.2 0 0 0 0-4z" fill="#111" fill-opacity=".45"/></svg>`;
+  const status = tm => `<div class="nsb" style="position:absolute;left:0;right:0;top:0;height:100px;z-index:32;display:flex;align-items:center;justify-content:space-between;padding:0 44px 0 64px;box-sizing:border-box;font-family:I;font-weight:600;font-size:31px;color:#111;pointer-events:none"><span>${tm}</span><span style="display:flex;gap:7px;align-items:center">${SIG}${WIFI}${BAT}</span></div>`;
+  const HOME = `<div style="position:absolute;left:50%;bottom:14px;width:210px;height:9px;margin-left:-105px;border-radius:5px;background:#111;z-index:40"></div>`;
+  // an original, faint doodle wallpaper (coins, leaves, stars, hearts) in the chat background
+  const tile = `<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='none' stroke='#000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' opacity='.055'><circle cx='30' cy='32' r='11'/><path d='M26 32h8M30 27v10'/><path d='M120 24c10 0 18 8 18 18-10 0-18-8-18-18z'/><path d='M84 96l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z'/><path d='M150 128c-4-5-12-2-10 4 1 4 10 10 10 10s9-6 10-10c2-6-6-9-10-4z'/><path d='M22 140c8-6 18-6 26 0'/><circle cx='60' cy='78' r='3'/><circle cx='160' cy='70' r='4'/><path d='M100 160h20M110 150v20'/></svg>`;
+  const WALL = `url("data:image/svg+xml,${encodeURIComponent(tile)}")`;
+  document.head.insertAdjacentHTML('beforeend', `<style>
+    #phPT .scr,#phPW .scr{background:#EFE9DF ${WALL} !important;background-size:180px 180px !important}
+    #phPT .phd,#phPW .phd{height:196px;border-bottom:1px solid #E2DDD2;padding:0 26px 22px 18px;gap:14px}
+    #phPT .bb,#phPW .bb,#phPW .card{margin-top:52px}
+    .cmp{padding:22px 26px 58px 26px !important;min-height:160px;align-items:center;gap:16px;border-top:1px solid #E2DDD2}
+    .cmf{border:none !important;background:#fff;box-shadow:0 0 0 1.5px #E4DFD4;padding-right:64px !important}
+    #phPL .phd{height:372px !important;align-items:flex-start;padding:0}
+    #phPL .phd .pnm{position:absolute;left:34px;top:164px;font-size:48px !important;font-weight:700 !important}
+    #phPL .row{margin-top:204px}
+  </style>`);
+  [['phPT', '8:52'], ['phPW', '8:58'], ['phPL', '8:43']].forEach(([id, tm]) => { const sc = $(id).querySelector('.scr'); sc.insertAdjacentHTML('beforeend', status(tm) + HOME); });
+  // chat header: back chevron with the unread count, then avatar and name, then video and call buttons
+  ['phPT', 'phPW'].forEach(id => { const h = $(id).querySelector('.phd');
+    h.insertAdjacentHTML('afterbegin', `<div style="display:flex;align-items:center;gap:2px;margin-bottom:18px">${ic('<path d="M15 5l-7 7 7 7"/>', 40, 2.6)}<span style="font-size:27px;color:#1b1f1c;font-weight:500">12</span></div>`);
+    h.insertAdjacentHTML('beforeend', `<div style="margin-left:auto;display:flex;gap:34px;margin-bottom:20px">${ic('<rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/>', 38)}${ic('<path d="M5 3.5h3.5l1.6 4.4-2.3 1.5a11 11 0 0 0 6.8 6.8l1.5-2.3 4.4 1.6V19a1.6 1.6 0 0 1-1.7 1.6C10.2 20.1 3.9 13.8 3.4 5.2A1.6 1.6 0 0 1 5 3.5z"/>', 34)}</div>`);
+    // date chip under the header
+    $(id).querySelector('.scr').insertAdjacentHTML('beforeend', `<div style="position:absolute;top:212px;left:50%;transform:translate(-50%,0);background:rgba(255,255,255,.92);border-radius:14px;padding:6px 18px;font-size:20px;font-weight:500;color:#5b625d;z-index:2;box-shadow:0 1px 1px rgba(0,0,0,.06)">Today</div>`);
+    // composer: sticker inside the field, camera and the send button beside it
+    const c = $(id).querySelector('.cmp'); c.firstElementChild.outerHTML = ic('<path d="M12 5v14M5 12h14"/>', 40, 2.4);
+    c.insertAdjacentHTML('beforeend', `<div style="position:absolute;right:${26 + 70 + 16 + 38 + 16 + 14}px;top:${22 + 17}px">${ic('<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="10" r=".6" fill="#6b726d"/><circle cx="15" cy="10" r=".6" fill="#6b726d"/>', 36, 1.9, '#6b726d')}</div>`);
+    c.querySelector('.snd').insertAdjacentHTML('beforebegin', ic('<path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.6-2h5.8l1.6 2h2A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><circle cx="12" cy="12.5" r="3.6"/>', 38, 2.1)); });
+  // chat list: menu and new-chat buttons, search, filter chips, tab bar
+  { const h = $('phPL').querySelector('.phd'), chip = (t, on) => `<span style="padding:9px 20px;border-radius:22px;font-size:22px;font-weight:${on ? 600 : 500};background:${on ? '#D6F0DB' : '#ECE8DF'};color:${on ? '#17622E' : '#4f5651'}">${t}</span>`;
+    h.insertAdjacentHTML('beforeend', `
+      <div style="position:absolute;left:30px;top:100px;width:54px;height:54px;border-radius:50%;background:#ECE8DF;display:flex;align-items:center;justify-content:center">${ic('<circle cx="6" cy="12" r="1" fill="#1b1f1c"/><circle cx="12" cy="12" r="1" fill="#1b1f1c"/><circle cx="18" cy="12" r="1" fill="#1b1f1c"/>', 30, 1.6)}</div>
+      <div style="position:absolute;right:30px;top:100px;display:flex;gap:24px;align-items:center">${ic('<path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.6-2h5.8l1.6 2h2A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><circle cx="12" cy="12.5" r="3.6"/>', 38, 2.1)}<div style="width:54px;height:54px;border-radius:50%;background:${G};display:flex;align-items:center;justify-content:center">${ic('<path d="M12 6v12M6 12h12"/>', 30, 2.8, '#fff')}</div></div>
+      <div style="position:absolute;left:30px;right:30px;top:234px;height:60px;border-radius:30px;background:#ECE8DF;display:flex;align-items:center;gap:12px;padding:0 20px;box-sizing:border-box;font-size:26px;color:#8a908b">${ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>', 30, 2.2, '#8a908b')}Search</div>
+      <div style="position:absolute;left:30px;top:312px;display:flex;gap:12px">${chip('All', 1)}${chip('Unread')}${chip('Favourites')}${chip('Groups')}</div>`);
+    const tab = (d, t, on) => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;font-size:18px;font-weight:${on ? 600 : 500};color:${on ? '#111' : '#5d645f'}">${ic(d, 38, 2.1, on ? '#111' : '#5d645f', 'none')}${t}</div>`;
+    $('phPL').querySelector('.scr').insertAdjacentHTML('beforeend', `<div style="position:absolute;left:0;right:0;bottom:0;height:160px;background:#F8F6F0;border-top:1px solid #E2DDD2;display:flex;justify-content:space-around;padding:18px 10px 0;box-sizing:border-box;z-index:5">
+      ${tab('<circle cx="12" cy="12" r="8.5" stroke-dasharray="3 2.2"/><circle cx="12" cy="12" r="4.5"/>', 'Updates')}${tab('<path d="M5 3.5h3.5l1.6 4.4-2.3 1.5a11 11 0 0 0 6.8 6.8l1.5-2.3 4.4 1.6V19a1.6 1.6 0 0 1-1.7 1.6C10.2 20.1 3.9 13.8 3.4 5.2A1.6 1.6 0 0 1 5 3.5z"/>', 'Calls')}${tab('<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M15.5 14.2A4.6 4.6 0 0 1 21 18.6"/>', 'Communities')}${tab('<path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5z"/>', 'Chats', 1)}${tab('<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>', 'Settings')}</div>`); }
+}
+
 // camera for a phone scene: keys [time, focusX, focusY (screen px inside the phone), zoom, targetX, targetY (frame px)];
 // each move uses the reference glide (quick ease in, long slow tail); the phone sits at (px, py)
 function phoneCam(cam, u, px, py, keys) {
