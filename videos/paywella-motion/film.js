@@ -1054,7 +1054,7 @@ const SEGS = [
   [2.0, u => run(u, 20.86, 22.14, 2.0, 21.9)],                             // "And on fees day…"
   [2.4, u => shotST(u, 'You never stopped saving.', 'Nobody kept count.', false, 120, '#111')],
   // ---- the turn
-  [2.3, u => shotST(u, 'PayWella', 'keeps count. In the WhatsApp you already use.', true)],
+  [3.0, u => shotST(u, 'But what if\u2026', 'you could track your money and save, right in WhatsApp?', false, 150, '#111')],   // the turn asks; the name is kept for the ending
   // ---- Part B: PayWella in the reference UI
   [3.2, u => run(u, 22.14, 24.03, 3.2, 23.9, 'h15')],                      // types the saving, approves with the PIN
   [1.8, u => run(u, 9.11, 10.64, 1.8)],                                    // "Every evening": the field answers
