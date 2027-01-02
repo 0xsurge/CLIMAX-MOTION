@@ -84,3 +84,26 @@ Measured by fitting an ellipse to the coin's green pixels on every frame (axes, 
   576 px width (~14% of the frame): ground #041505 → #092608 → #136D0B → #1EBB08 → #1FC908. The core is flat, the edge is a long
   smooth ramp, so no outline is visible. Ours: the same stops on a many-stop radial gradient plus a 60 px blur.
 - Phones carry no big shadow or halo of their own (a large box-shadow on a rounded rectangle reads as a rectangle of light).
+
+## 8. The camera, frame by frame through the whole film (re-study)
+Measured with a similarity transform (ORB + RANSAC) between every pair of frames in the content band, 0-88 s, plus the
+homography's perspective terms for the phone's turn. Speeds at 576 px frame width.
+- **It almost never holds still:** under 8% of frames are still in all but two shots (a quiet statement, 35%; the ending, 24%).
+  Whole-film median: 8.6 px/s travel, 2.8 %/s zoom, 0.5 deg/s roll.
+- **Moves are whips:** speed builds exponentially for ~0.3-0.5 s to a peak of 150-400 px/s (26-70% of the frame per second),
+  then dies away exponentially with a ~0.25-0.35 s constant (e.g. 243 → 122 → 61 → 36 → 20 px/s every 0.25 s). One every ~2.5-3 s.
+- **Shots land already moving:** after many cuts the new shot starts at peak speed and settles (29.03: 300 px/s decaying, τ 0.25 s).
+- **Every move carries a swing:** the roll rate spikes to 8-35 deg/s during the travel (net 1-5 deg, then settles), and the
+  phone's perspective (yaw/pitch) changes at the same moment: the phone turns as the camera passes.
+- **Holds:** a slow push-in in bursts (5-35 %/s for up to a second), a slow drift (1-10 px/s) and a slow roll drift.
+
+**PayWella (NIGHT):**
+- The phone camera moves on the measured curve: `monMove()` (exponential build, constant 0.12 s, peak 0.35 s after the cue;
+  exponential decay, constant 0.3 s).
+- Each phone move adds a roll swing (±1.9°) and a phone turn (yaw 7°, pitch 3°) that rise and return (`kick()`, τ 0.32 s).
+- The hold push is +4.5% per move, with a roll drift of 1.4° amplitude.
+- Every other shot lands travelling: 8.5% of the frame, decaying over 0.28 s, alternating direction cut to cut, with a roll
+  swing (1.5°), a slow push (3%/s), drift and roll drift.
+- The motion moves each shot's content layer (`.shin`), scaled just enough to always cover the frame; the flat ground and
+  the light pool stay put.
+- Measured on our render: 3.7% still frames, p90 speed 128 px/s (Monica 127), zoom 2.1 %/s (2.8), roll p50 0.6 deg/s (0.5).

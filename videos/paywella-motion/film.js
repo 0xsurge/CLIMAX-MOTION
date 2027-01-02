@@ -869,13 +869,25 @@ if (NIGHT) {
 
 // camera for a phone scene: keys [time, focusX, focusY (screen px inside the phone), zoom, targetX, targetY (frame px)];
 // each move uses the reference glide (quick ease in, long slow tail); the phone sits at (px, py)
+// Monica's measured camera move (videos/reference/monica-ref/STUDY.md §8): speed builds exponentially (~0.12 s constant) to a
+// peak 0.35 s after the cue, then dies away exponentially (~0.3 s constant). Normalised progress, closed form.
+const monMove = (u, t0) => { const tp = t0 + 0.35, a = 0.12, b = 0.3, d = u - tp; return d < 0 ? a*Math.exp(d/a)/(a + b) : (a + b*(1 - Math.exp(-d/b)))/(a + b); };
+// a swing that rises and returns (peak 1 at tau): the roll and the phone's turn that travel with every move
+const kick = (t, tau = 0.3) => t <= 0 ? 0 : (t/tau)*Math.exp(1 - t/tau);
 function phoneCam(cam, u, px, py, keys) {
-  let [, fx, fy, z, tx, ty] = keys[0];
-  for (let i = 1; i < keys.length; i++) { const [tk, kx, ky, kz, ktx, kty] = keys[i], g = gl(u, tk, 0.32, 0.9, 0.45);
-    fx += (kx - fx)*g; fy += (ky - fy)*g; z *= Math.pow(kz/z, g); tx += (ktx - tx)*g; ty += (kty - ty)*g; }
+  let [, fx, fy, z, tx, ty] = keys[0], roll = 0, yaw = 0, pit = 0;
+  for (let i = 1; i < keys.length; i++) { const [tk, kx, ky, kz, ktx, kty] = keys[i], g = NIGHT ? monMove(u, tk) : gl(u, tk, 0.32, 0.9, 0.45);
+    if (NIGHT) { const dir = Math.sign((ky - fy) || (kx - fx) || 1), sw = kick(u - tk - 0.3, 0.32);
+      roll += (i % 2 ? -1 : 1)*1.9*sw; yaw += dir*7*sw; pit += -dir*3*sw; }
+    fx += (kx - fx)*g; fy += (ky - fy)*g; z *= Math.pow(kz/z, g); tx += (ktx - tx)*g; ty += (kty - ty)*g;
+    // between moves the camera keeps pushing in slowly (measured 5-35 %/s bursts in the holds)
+    if (NIGHT) z *= 1 + 0.045*(1 - Math.exp(-Math.max(0, u - tk - 0.6)/0.9)); }
   z *= 1 + 0.012*u; tx += 14*Math.sin(u*0.55); ty += 8*Math.sin(u*0.4 + 1);   // slow push + sway that returns to centre
+  if (NIGHT) roll += 1.4*Math.sin(u*0.35 + 0.6);                          // the slow roll drift (~0.3-0.5 deg/s) that never stops
   const sx = px + 16 + fx, sy = py + 16 + fy;
-  cam.style.transformOrigin = '0 0'; cam.style.transform = `translate(${tx - sx*z}px,${ty - sy*z}px) scale(${z})`;
+  cam.style.transformOrigin = '0 0';
+  cam.style.transform = (NIGHT ? `translate(${CX}px,${CY}px) rotate(${roll}deg) translate(${-CX}px,${-CY}px) ` : '') + `translate(${tx - sx*z}px,${ty - sy*z}px) scale(${z})`;
+  if (NIGHT) { const ph = cam.querySelector('.phn'); if (ph) ph.style.transform += ` rotateY(${yaw}deg) rotateX(${pit}deg)`; }
 }
 const easeOutCrit = x => x <= 0 ? 0 : 1 - (1 + 22*x)*Math.exp(-22*x);   // critically damped: settles in ~0.3 s, never overshoots
 const pop = (el, u, t0, show = true, dy = 40) => { if (HIG) { const s = easeOutCrit(u - t0); Object.assign(el.style, {opacity: show && u >= t0 ? 1 : 0, transform:`translate(0,${(1 - s)*24}px) scale(${0.92 + 0.08*s})`}); return; } const s = spring(u - t0, {k:320, c:23}); Object.assign(el.style, {opacity: show && u >= t0 ? 1 : 0, transform:`translate(0,${(1 - s)*dy}px) scale(${0.6 + 0.4*s})`}); };   // a subtle bounce: ~7% overshoot, settles in ~0.45 s
@@ -1084,14 +1096,25 @@ function glue(T) {
   const tw = 1100*K/2.6, th = 150*K/2.6;
   Object.assign(tr.style, {display:'block', left:cx - tw + dw*0.1 + 'px', top:cy - th/2 + 'px', opacity: Math.sin(Math.PI*x)});
 }
+// NIGHT: each shot's content sits in one inner layer, so Monica's camera (landing whip, roll, push) moves the content while
+// the flat ground stays put and no edge can show
+if (NIGHT) st.querySelectorAll('.sh').forEach(sh => { const w = document.createElement('div'); w.className = 'shin';
+  w.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 50%'; while (sh.firstChild) w.appendChild(sh.firstChild); sh.appendChild(w); });
 window.seek = T => {
   st.querySelectorAll('.sh').forEach(e => { e.style.display = 'none'; e.style.transform = ''; });
   X.h15 = -1; $('capG').innerHTML = ''; glue(T);
   const T0 = T;
-  for (let i = 0; i < SEGS.length; i++) { const [d, f] = SEGS[i]; if (T < d || i === SEGS.length - 1) { f(Math.min(T, d)); break; } T -= d; }
+  let SI = 0, SU = 0;
+  for (let i = 0; i < SEGS.length; i++) { const [d, f] = SEGS[i]; if (T < d || i === SEGS.length - 1) { SI = i; SU = Math.min(T, d); f(SU); break; } T -= d; }
   // never hold still: a slow circular drift (constant speed, ~8 px/s at 1080p) over every shot, scaled 1.2% so no edge shows
   const dx = 4*K/2.6*Math.sin(T0*1.0), dy = 4*K/2.6*Math.cos(T0*1.0);
-  st.querySelectorAll('.sh').forEach(e => { if (e.style.display === 'block') { e.style.transformOrigin = '50% 50%'; e.style.transform = `translate(${dx}px,${dy}px) scale(1.012) ` + e.style.transform; } });
+  // NIGHT (Monica's camera): a shot lands already travelling and the motion dies away (~0.28 s), with a roll swing that settles,
+  // alternating direction cut to cut; in the hold the camera keeps a slow push and a slow roll. Not on the opening or the logo.
+  let wx = 0, wy = 0, wr = 0, wz = 1;
+  if (NIGHT && SI > 0 && SI < SEGS.length - 1) { const e = Math.exp(-SU/0.28), dir = SI % 2 ? 1 : -1, hor = SI % 3 === 0;
+    wx = (hor ? dir*0.085*W*e : 0) + 0.011*W*Math.sin(T0*0.7); wy = (hor ? 0 : dir*0.085*H*e) + 0.011*H*Math.cos(T0*0.55); wr = -dir*1.5*kick(SU, 0.22) + 0.8*Math.sin(T0*0.35);
+    wz = (1 + 0.035*e)*(1 + 0.03*SU); }
+  st.querySelectorAll('.sh').forEach(e => { if (e.style.display === 'block') { e.style.transformOrigin = '50% 50%'; e.style.transform = `translate(${dx}px,${dy}px) scale(1.012) ` + e.style.transform; const inn = e.querySelector(':scope > .shin'); if (inn) inn.style.transform = `translate(${wx}px,${wy}px) rotate(${wr}deg) scale(${wz + 1.8*Math.abs(wr)*Math.PI/180 + 2*Math.max(Math.abs(wx)/W, Math.abs(wy)/H)})`; } });
 };
 const ff = (name, url, desc) => new FontFace(name, `url(${url})`, desc).load().then(f => document.fonts.add(f)).catch(() => 0);
 window.__preload = [ff('GSF', A + 'Inter-0.ttf', {weight:'100 549'}), ff('GSF', A + 'Inter-1.ttf', {weight:'550 749'}), ff('GSF', A + 'Inter-2.ttf', {weight:'750 1000'})   /* display face is Inter: it carries ₦ and every Yoruba, Igbo and Hausa letter (Google Sans Flex has no ₦) */, ff('I', A + 'Inter-0.ttf', {weight:'400'}), ff('I', A + 'Inter-1.ttf', {weight:'600 700'}), ff('CV', A + 'Caveat-0.ttf'),
