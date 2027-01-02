@@ -138,7 +138,7 @@ const SAMPLE = await page.evaluate(({ SHOTS, FPS }) => {
         const f = o.querySelector('[data-face]'), fm = dec(chain(f, o), d/2, d/2); P('face.x', (fm.x - d/2)/d); P('face.y', (fm.y - d/2)/d); P('face.s', fm.s*100); P('face.r', fm.r);
         P('face.blur', num(f.style.filter, 'blur')/d); P('face.sat', num(f.style.filter, 'saturate'));
         const g = $('g3'), gq = dec(chain(g, cam), 0, 0); P('glow.x', gq.x + g.offsetWidth/2); P('glow.y', gq.y + g.offsetHeight/2); P('glow.d', g.offsetWidth);
-        const fl = $('flood3'); P('flood.o', fl ? 100*vis(fl, st) : 0);
+        const fl = $('flood3'); P('flood.e', fl && fl.style.display !== 'none' ? +fl.dataset.e : 0);
       }
       if (sid === 'S3') { const cam = $('camPT'), c = dec(chain(cam, st), CX, CY); P('cam.x', c.x); P('cam.y', c.y); P('cam.s', c.s*100);
         const np = $('sPT').querySelector('.npool'), nq = dec(chain(np, st), np.offsetWidth/2, np.offsetHeight/2); P('pool.x', nq.x); P('pool.y', nq.y); P('pool.s', nq.s*100);
@@ -183,7 +183,7 @@ const s3 = STATIC.s3;
 // icons (original strokes drawn for the film), 4x for crisp zooms
 let iconN = 0; for (const L of s3.layers.filter(l => l.kind === 'svg' && l.w > 0 && l.h > 0)) { L.file = `icon_${++iconN}.png`; await shotEl(L.svg.replace(/width="[^"]*"/, `width="${L.w}"`).replace(/height="[^"]*"/, `height="${L.h}"`), L.w, L.h, L.file, 8); delete L.svg; }
 // chat wallpaper (original doodle tile on the screen colour)
-await shotEl(`<div style="width:${s3.scrW}px;height:${s3.scrH}px;background:${s3.wall} 0 0/180px 180px, rgb(${s3.wallColor.slice(0, 3).map(v => Math.round(v*255))})"></div>`, s3.scrW, s3.scrH, 'wallpaper.png', 4);
+if (s3.wall && s3.wall !== 'none') await shotEl(`<div style="width:${s3.scrW}px;height:${s3.scrH}px;background:${s3.wall} 0 0/180px 180px, rgb(${s3.wallColor.slice(0, 3).map(v => Math.round(v*255))})"></div>`, s3.scrW, s3.scrH, 'wallpaper.png', 4);
 // the light sweep across the screen and the gradient line across the new bubble
 await shotEl(`<div style="width:${NSW.w}px;height:${NSW.h}px;background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(190,245,205,.16) 32%,rgba(255,255,255,.55) 50%,rgba(190,245,205,.16) 68%,rgba(255,255,255,0) 100%)"></div>`, NSW.w, NSW.h, 'screen_sweep.png', 2);
 const swb = s3.boxes.ptsw; await shotEl(`<div style="width:${swb.w}px;height:${swb.h}px;background:linear-gradient(90deg,rgba(65,174,91,0),rgba(65,174,91,.55) 55%,rgba(249,252,173,.95) 80%,rgba(249,252,173,0))"></div>`, swb.w, swb.h, 'bubble_line.png', 4);

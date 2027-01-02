@@ -86,13 +86,19 @@
     }
     function circle(cx, cy, r) { return rr(cx - r, cy - r, 2 * r, 2 * r, [r, r, r, r]); }
     function shapeLayer(c, name) { var l = c.layers.addShape(); l.name = name; P(l, "ADBE Anchor Point").setValue([0, 0]); P(l, "ADBE Position").setValue([0, 0]); return l; }
+    // After Effects invalidates every property reference on a layer when anything is added to it ("Object is invalid"),
+    // so shape parts are always looked up again by their group's name, never kept.
+    function vg(l, name) { return l.property("ADBE Root Vectors Group").property(name).property("ADBE Vectors Group"); }
     function addPath(l, shp, fill, fillOp, stroke, sw, join, name) {
-        var g = l.property("ADBE Root Vectors Group").addProperty("ADBE Vector Group"), c = g.property("ADBE Vectors Group"), res = { group: g };
-        if (name) g.name = name;
-        var p = c.addProperty("ADBE Vector Shape - Group"); p.property("ADBE Vector Shape").setValue(shp); res.path = p.property("ADBE Vector Shape");
-        if (stroke) { var s = c.addProperty("ADBE Vector Graphic - Stroke"); s.property("ADBE Vector Stroke Color").setValue(stroke); s.property("ADBE Vector Stroke Width").setValue(sw); if (join) s.property("ADBE Vector Stroke Line Join").setValue(join); res.stroke = s; }
-        if (fill) { var f = c.addProperty("ADBE Vector Graphic - Fill"); f.property("ADBE Vector Fill Color").setValue(fill); f.property("ADBE Vector Fill Opacity").setValue(fillOp === undefined ? 100 : fillOp); res.fill = f; }
-        return res;
+        var root = l.property("ADBE Root Vectors Group"), base = name || "Shape", nm = base, n = 2;
+        while (root.property(nm) !== null) { nm = base + " " + n; n++; }
+        root.addProperty("ADBE Vector Group").name = nm;
+        vg(l, nm).addProperty("ADBE Vector Shape - Group").property("ADBE Vector Shape").setValue(shp);
+        if (stroke) { var s = vg(l, nm).addProperty("ADBE Vector Graphic - Stroke"); s.property("ADBE Vector Stroke Color").setValue(stroke); s.property("ADBE Vector Stroke Width").setValue(sw); if (join) s.property("ADBE Vector Stroke Line Join").setValue(join); }
+        if (fill) { var f = vg(l, nm).addProperty("ADBE Vector Graphic - Fill"); f.property("ADBE Vector Fill Color").setValue(fill); f.property("ADBE Vector Fill Opacity").setValue(fillOp === undefined ? 100 : fillOp); }
+        return { path: function () { return vg(l, nm).property("ADBE Vector Shape - Group").property("ADBE Vector Shape"); },
+                 fill: function () { return vg(l, nm).property("ADBE Vector Graphic - Fill"); },
+                 stroke: function () { return vg(l, nm).property("ADBE Vector Graphic - Stroke"); } };
     }
     function fx(l, match, name) { var e = l.property("ADBE Effect Parade").addProperty(match); if (name) e.name = name; return e; }
     function slider(l, name) { return fx(l, "ADBE Slider Control", name).property("ADBE Slider Control-0001"); }
@@ -166,7 +172,7 @@
     apply(P(ar, "ADBE Rotate X"), T1["arw.rx"], lin(FLIP3D), sp(FLIP3D)); apply(P(ar, "ADBE Rotate Z"), T1["arw.rz"], lin(1), sp(1));
     apply(slider(ar, "Brightness"), T1["arw.br"], lin(1), sp(1)); apply(slider(ar, "Light"), T1["arw.lit"], lin(1), sp(1));
     var BR = 'var b = effect("Brightness")("Slider"); [' + G[0] + ' * b, ' + G[1] + ' * b, ' + G[2] + ' * b, 1];';
-    ap.fill.property("ADBE Vector Fill Color").expression = BR; ap.stroke.property("ADBE Vector Stroke Color").expression = BR;
+    ap.fill().property("ADBE Vector Fill Color").expression = BR; ap.stroke().property("ADBE Vector Stroke Color").expression = BR;
     var GL = [[3, hex("#6FEC9E"), 1], [22, [80 / 255, 220 / 255, 130 / 255], 0.95], [64, G, 0.6]];
     for (var gi = 0; gi < GL.length; gi++) { var ds = dshadow(ar, "Coin light " + (gi + 1), GL[gi][1], GL[gi][2], GL[gi][0]);
         ds.op.expression = 'effect("Light")("Slider") * ' + (GL[gi][2] * ds.max); ds.soft.expression = 'effect("Light")("Slider") * ' + GL[gi][0]; }
@@ -181,13 +187,18 @@
     }
 
     // ---------------------------------------------------------------- 02 Tolu's globe (the room fades to white; her face becomes her avatar)
-    var S2 = shot("S2"), T2 = DATA.tracks.S2, c2 = mkComp("02 Tolu's globe", W, H, S2.frames / FPS, fShots, hex("#010603"));
-    c2.layers.addSolid(hex("#010603"), "Ground", W, H, 1, c2.duration);
+    var S2 = shot("S2"), T2 = DATA.tracks.S2, c2 = mkComp("02 Tolu's globe", W, H, S2.frames / FPS, fShots, hex("#041505"));
+    c2.layers.addSolid(hex("#041505"), "Ground", W, H, 1, c2.duration);
     var cam2 = camNull(c2, T2);
     var g3 = png(c2, "Soft glow", "soft_glow.png", 0, 0, 1);
     if (g3) { P(g3, "ADBE Anchor Point").setValue([256, 256]); parent(g3, cam2); var gxy = sep(g3);
         apply(gxy[0], T2["glow.x"], lin(1), sp(1)); apply(gxy[1], T2["glow.y"], lin(1), sp(1)); apply(P(g3, "ADBE Scale"), T2["glow.d"], uni(100 / 512), sp(100 / 512)); }
-    var fl = c2.layers.addSolid(hex("#F8F6F0"), "White flood", W, H, 1, c2.duration); apply(P(fl, "ADBE Opacity"), T2["flood.o"], lin(1), sp(1));
+    // the room lifts from green to white: one "Whiten" slider (0 = the green room, 1 = white) runs through lighter greens, never dark
+    var fl = c2.layers.addSolid([1, 1, 1], "Green to white", W, H, 1, c2.duration);
+    apply(slider(fl, "Whiten"), T2["flood.e"], lin(1), sp(1));
+    var ff = fx(fl, "ADBE Fill", "Room colour");
+    ff.property("ADBE Fill-0002").expression = 'var S = [[4,21,5],[22,92,34],[120,196,140],[214,240,219],[255,255,255]], e = clamp(effect("Whiten")("Slider"), 0, 1), x = e * 4, i = Math.min(3, Math.floor(x)), q = x - i, c = [0, 0, 0, 1];\nfor (var j = 0; j < 3; j++) c[j] = (S[i][j] + (S[i + 1][j] - S[i][j]) * q) / 255;\nc;';
+    P(fl, "ADBE Opacity").expression = 'effect("Whiten")("Slider") > 0 ? 100 : 0;';
     var gc = mkComp("Tolu globe (photo)", 600, 600, c2.duration, fParts), gi2 = foot("girl.jpg");
     if (gi2) { var gp = gc.layers.add(gi2); gp.name = "Tolu photo";
         var gs = Math.max(600 / gi2.width, 600 / gi2.height), ox = (600 - gi2.width * gs) * 0.5, oy = (600 - gi2.height * gs) * 0.42;
@@ -204,8 +215,9 @@
 
     // ---------------------------------------------------------------- 03 her phone: the chat screen, every element a layer
     var S3 = shot("S3"), T3 = DATA.tracks.S3, s3 = DATA.stat.s3, dur3 = S3.frames / FPS;
-    var sc = mkComp("Tolu chat - screen", s3.scrW, s3.scrH, dur3, fParts, hex("#EFE9DF")), B = s3.boxes;
-    png(sc, "Wallpaper", "wallpaper.png", 0, 0, 4);
+    var sc = mkComp("Tolu chat - screen", s3.scrW, s3.scrH, dur3, fParts, rgb(s3.wallColor)), B = s3.boxes;
+    sc.layers.addSolid(rgb(s3.wallColor), "Screen background", s3.scrW, s3.scrH, 1, dur3);
+    if (s3.wall && s3.wall !== "none") png(sc, "Wallpaper", "wallpaper.png", 0, 0, 4);
     // the nulls that carry the motion (bubbles pop, typing dots bounce, the send button presses)
     var NG = {};
     function grpNull(id) {
@@ -238,10 +250,10 @@
         if (L.cmp >= 0 && (T3["cmp" + L.cmp + ".y"] || T3["cmp" + L.cmp + ".h"])) {
             var ty = T3["cmp" + L.cmp + ".y"], th = T3["cmp" + L.cmp + ".h"], ts = holdTimes(ty, th);
             if (ts.length > 1) for (i = 0; i < ts.length; i++) { var y = at(ty, ts[i], L.y), h = at(th, ts[i], L.h), j;
-                if (main) { main.path.setValueAtTime(ts[i], rr(L.x, y, L.w, h, L.rad)); }
-                if (top) top.path.setValueAtTime(ts[i], rr(L.x, y, L.w, L.bw[0], [0, 0, 0, 0]));
-                for (j = 0; j < rings.length; j++) { var e2 = sh[sh.length - 1 - j].s; rings[j].path.setValueAtTime(ts[i], rr(L.x - e2, y - e2, L.w + 2 * e2, h + 2 * e2, [L.rad[0] + e2, L.rad[1] + e2, L.rad[2] + e2, L.rad[3] + e2])); } }
-            var all = [main, top].concat(rings); for (j = 0; j < all.length; j++) if (all[j]) for (i = 1; i <= all[j].path.numKeys; i++) all[j].path.setInterpolationTypeAtKey(i, KeyframeInterpolationType.HOLD, KeyframeInterpolationType.HOLD);
+                if (main) { main.path().setValueAtTime(ts[i], rr(L.x, y, L.w, h, L.rad)); }
+                if (top) top.path().setValueAtTime(ts[i], rr(L.x, y, L.w, L.bw[0], [0, 0, 0, 0]));
+                for (j = 0; j < rings.length; j++) { var e2 = sh[sh.length - 1 - j].s; rings[j].path().setValueAtTime(ts[i], rr(L.x - e2, y - e2, L.w + 2 * e2, h + 2 * e2, [L.rad[0] + e2, L.rad[1] + e2, L.rad[2] + e2, L.rad[3] + e2])); } }
+            var all = [main, top].concat(rings); for (j = 0; j < all.length; j++) if (all[j]) for (i = 1; i <= all[j].path().numKeys; i++) all[j].path().setInterpolationTypeAtKey(i, KeyframeInterpolationType.HOLD, KeyframeInterpolationType.HOLD);
         }
         return l;
     }

@@ -1061,7 +1061,7 @@ function orbFlood(u) {
   const k = clamp((u - 0.5)/0.7, 0, 1), e = k*k*(3 - 2*k);
   const stops = [[4, 21, 5], [22, 92, 34], [120, 196, 140], [214, 240, 219], [255, 255, 255]], x = e*(stops.length - 1), i = Math.min(stops.length - 2, Math.floor(x)), q = x - i;
   const c = stops[i].map((v, j) => Math.round(v + (stops[i + 1][j] - v)*q));
-  Object.assign(f.style, {display: k > 0 ? 'block' : 'none', opacity: 1, background: `rgb(${c})`});
+  Object.assign(f.style, {display: k > 0 ? 'block' : 'none', opacity: 1, background: `rgb(${c})`}); f.dataset.e = e;
 }
 // scale a camera layer about the frame centre, on top of whatever the shot set this frame
 const zoomAbout = (el, z) => { el.style.transform = `translate(${CX}px,${CY}px) scale(${z}) translate(${-CX}px,${-CY}px) ` + (el.style.transform || ''); };
