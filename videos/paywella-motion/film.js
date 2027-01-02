@@ -498,7 +498,7 @@ const ROLL = ['Maybe', 'Next month', "We'll see.", 'Later', 'Little by little', 
 st.insertAdjacentHTML('beforeend', `
 <img src="${LK}" style="display:none">
 <div class="sh" id="s16"><div class="cam" id="cam16">
-  <div class="a" id="lk16" style="overflow:hidden">${lockPart('lm16', G)}${lockPart('lw16', DG)}</div>
+  <div class="a" id="lk16" style="overflow:hidden">${lockPart('lm16', G)}${lockPart('lw16', DG)}${lockPart('lsw16', 'transparent')}</div>
   <div class="dart" id="d16">${ARW}</div><div class="a" id="dh16" style="background:#fff;-webkit-mask:url(${A}dart.svg) 0 0/100% 100% no-repeat;mask:url(${A}dart.svg) 0 0/100% 100% no-repeat"></div><div class="a" id="df16" style="background:${G};-webkit-mask:url(${A}dart.svg) 0 0/100% 100% no-repeat;mask:url(${A}dart.svg) 0 0/100% 100% no-repeat;transform-origin:100% 50%"></div>
 </div></div>
 <div class="sh" id="s17"><div class="cam" id="cam17">
@@ -989,6 +989,28 @@ function coinArrow(el, r) {
 
 // NIGHT end card: the brand statement in the dark-green room (no photo, no sticky note); the arrow lands beside the name,
 // the promise develops under it, and the call to action arrives last as a small label.
+
+// NIGHT ending: the real lockup lands as before, then a light sweep crosses the logo and it glows, the promise develops
+// under it word by word, and the camera keeps a slow push so the last frame still breathes.
+function lockEnd(u) {
+  run(Math.min(u, 2.2), 24.03, 26.09, 2.4);   // hold on the settled lockup (26.09 itself is the next shot)
+  const h = Math.max(0, u - 2.2), c16 = $('cam16'), z = 1 + 0.035*(1 - Math.exp(-h/1.6));
+  if (h > 0) c16.style.transform = `translate(${CX}px,${CY}px) scale(${z}) translate(${-CX}px,${-CY}px) ` + c16.style.transform;
+  // the sweep: one soft white band, 1.0 s, exponential in-out, masked to the logo's own shape
+  const k = clamp((u - 2.35)/1.0, 0, 1), e = k < 0.5 ? 0.5*Math.pow(2, 20*k - 10) : 1 - 0.5*Math.pow(2, -20*k + 10), sw = $('lsw16');
+  Object.assign(sw.style, {left:0, top:0, width:$('lk16').style.width, height:$('lk16').style.height, opacity: k > 0 && k < 1 ? 1 : 0,
+    background:'linear-gradient(105deg,rgba(255,255,255,0) 42%,rgba(235,255,240,.55) 47%,rgba(255,255,255,.95) 50%,rgba(235,255,240,.55) 53%,rgba(255,255,255,0) 58%) no-repeat',
+    backgroundSize:'300% 100%', backgroundPosition:`${100 - 100*e}% 0`,
+    clipPath:`polygon(0 0,100% 0,100% ${262/443*100}%,${425/1090*100}% ${262/443*100}%,${425/1090*100}% 100%,0 100%)`});   // same parts as the visible logo: never the file's hidden tagline
+  // the glow rises as the band passes and settles to a soft halo that stays
+  const g = h > 0 ? Math.exp(-Math.pow((u - 2.85)/0.45, 2)) : 0, rest = 0.35*clamp((u - 2.6)/0.6, 0, 1), L = Math.max(g, rest);
+  c16.style.filter = L > 0.01 ? `drop-shadow(0 0 ${(4 + 8*L).toFixed(1)}px rgba(111,236,158,${(0.7*L).toFixed(3)})) drop-shadow(0 0 ${(30*L).toFixed(1)}px rgba(65,174,91,${(0.5*L).toFixed(3)}))` : 'none';
+  // the promise, under the logo
+  let c = $('lt16'); if (!c) { $('s16').insertAdjacentHTML('beforeend', '<div class="a" id="lt16" style="left:0;width:100%;text-align:center;font-family:I;font-weight:500;font-size:36px;letter-spacing:-.01em;white-space:nowrap;color:#8FD9A3;z-index:5"></div>'); c = $('lt16'); }
+  c.style.top = CY + 650*443/1090/2 + 44 + 'px';
+  c.style.transform = h > 0 ? `translate(0,${CY*(z - 1)*0.6}px) scale(${z})` : '';
+  c.innerHTML = u > 2.7 ? devWords('keeps count. In the WhatsApp you already use.', (u - 2.7)*30) : '';
+}
 function endCard(u) {
   shotST(u, 'PayWella', 'keeps count. In the WhatsApp you already use.', true);
   let c = $('endL'); if (!c) { $('s9b').insertAdjacentHTML('beforeend', '<div class="a" id="endL" style="left:0;width:100%;text-align:center;font-family:I;font-weight:600;letter-spacing:.02em;white-space:nowrap;color:#7C827E"></div>'); c = $('endL'); }
@@ -1044,8 +1066,8 @@ const SEGS = [
   [1.6, u => run(u, 27.41, 28.36, 1.6, 28.2)],                             // the roll stops on "Look."
   [2.0, u => shotST(u, 'Never say \u201cwe\u2019ll see\u201d again.', 'Say hi on WhatsApp.', false, 110, '#111')],
   [1.6, u => run(u, 28.36, 29.64, 1.6)],                                   // two screens: "Say hi on WhatsApp"
-  [2.4, u => run(u, 24.03, 26.09, 2.4)],                                   // lockup
-  [3.6, u => NIGHT ? endCard(u) : run(u, 29.64, 32.4, 3.6, 31.8)],        // the note (NIGHT: the end card in the film's own look)
+  [NIGHT ? 5.2 : 2.4, u => NIGHT ? lockEnd(u) : run(u, 24.03, 26.09, 2.4)], // lockup (NIGHT: the film ends here, on the real logo)
+  ...(NIGHT ? [] : [[3.6, u => run(u, 29.64, 32.4, 3.6, 31.8)]]),          // the note (light version only)
 ];
 // Glue: from the turn on, every cut is carried by PayWella's own dart in the one gradient (deep green -> green -> butter).
 // It crosses the frame through the cut (a camera-style ease in-out over 0.56 s) with a soft gradient streak behind it.
