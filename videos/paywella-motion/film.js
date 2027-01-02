@@ -838,11 +838,13 @@ if (NIGHT) {
   const tile = `<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='none' stroke='#000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' opacity='.055'><circle cx='30' cy='32' r='11'/><path d='M26 32h8M30 27v10'/><path d='M120 24c10 0 18 8 18 18-10 0-18-8-18-18z'/><path d='M84 96l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z'/><path d='M150 128c-4-5-12-2-10 4 1 4 10 10 10 10s9-6 10-10c2-6-6-9-10-4z'/><path d='M22 140c8-6 18-6 26 0'/><circle cx='60' cy='78' r='3'/><circle cx='160' cy='70' r='4'/><path d='M100 160h20M110 150v20'/></svg>`;
   const WALL = `url("data:image/svg+xml,${encodeURIComponent(tile)}")`;
   document.head.insertAdjacentHTML('beforeend', `<style>
-    #phPT .scr,#phPW .scr{background:#EFE9DF ${WALL} !important;background-size:180px 180px !important}
-    #phPT .phd,#phPW .phd{height:196px;border-bottom:1px solid #E2DDD2;padding:0 26px 22px 18px;gap:14px}
+    #phPT .scr,#phPW .scr,#phPL .scr{background:#FFFFFF !important}
+    .phd,.cmp,.row{background:#FFFFFF !important}
+    .bin{background:#F0F2F1 !important}.bout{background:#FFFFFF !important;box-shadow:0 0 0 1.5px #E6E9E7,0 2px 6px rgba(0,0,0,.06)}
+    #phPT .phd,#phPW .phd{height:196px;border-bottom:1px solid #ECEEED;padding:0 26px 22px 18px;gap:14px}
     #phPT .bb,#phPW .bb,#phPW .card{margin-top:52px}
-    .cmp{padding:22px 26px 58px 26px !important;min-height:160px;align-items:center;gap:16px;border-top:1px solid #E2DDD2}
-    .cmf{border:none !important;background:#fff;box-shadow:0 0 0 1.5px #E4DFD4;padding-right:64px !important}
+    .cmp{padding:22px 26px 58px 26px !important;min-height:160px;align-items:center;gap:16px;border-top:1px solid #ECEEED}
+    .cmf{border:none !important;background:#F0F2F1;box-shadow:none;padding-right:64px !important}
     #phPL .phd{height:372px !important;align-items:flex-start;padding:0}
     #phPL .phd .pnm{position:absolute;left:34px;top:164px;font-size:48px !important;font-weight:700 !important}
     #phPL .row{margin-top:204px}
@@ -853,7 +855,7 @@ if (NIGHT) {
     h.insertAdjacentHTML('afterbegin', `<div style="display:flex;align-items:center;gap:2px;margin-bottom:18px">${ic('<path d="M15 5l-7 7 7 7"/>', 40, 2.6)}<span style="font-size:27px;color:#1b1f1c;font-weight:500">12</span></div>`);
     h.insertAdjacentHTML('beforeend', `<div style="margin-left:auto;display:flex;gap:34px;margin-bottom:20px">${ic('<rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/>', 38)}${ic('<path d="M5 3.5h3.5l1.6 4.4-2.3 1.5a11 11 0 0 0 6.8 6.8l1.5-2.3 4.4 1.6V19a1.6 1.6 0 0 1-1.7 1.6C10.2 20.1 3.9 13.8 3.4 5.2A1.6 1.6 0 0 1 5 3.5z"/>', 34)}</div>`);
     // date chip under the header
-    $(id).querySelector('.scr').insertAdjacentHTML('beforeend', `<div style="position:absolute;top:212px;left:50%;transform:translate(-50%,0);background:rgba(255,255,255,.92);border-radius:14px;padding:6px 18px;font-size:20px;font-weight:500;color:#5b625d;z-index:2;box-shadow:0 1px 1px rgba(0,0,0,.06)">Today</div>`);
+    $(id).querySelector('.scr').insertAdjacentHTML('beforeend', `<div style="position:absolute;top:212px;left:50%;transform:translate(-50%,0);background:#F0F2F1;border-radius:14px;padding:6px 18px;font-size:20px;font-weight:500;color:#5b625d;z-index:2;box-shadow:0 1px 1px rgba(0,0,0,.06)">Today</div>`);
     // composer: sticker inside the field, camera and the send button beside it
     const c = $(id).querySelector('.cmp'); c.firstElementChild.outerHTML = ic('<path d="M12 5v14M5 12h14"/>', 40, 2.4);
     c.insertAdjacentHTML('beforeend', `<div style="position:absolute;right:${26 + 70 + 16 + 38 + 16 + 14}px;top:${22 + 17}px">${ic('<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="10" r=".6" fill="#6b726d"/><circle cx="15" cy="10" r=".6" fill="#6b726d"/>', 36, 1.9, '#6b726d')}</div>`);
@@ -1053,10 +1055,13 @@ function jarShot(u) {
 // NIGHT: behind the globe, the WhatsApp header's colour floods out (accelerating) until the frame is white; the next shot starts
 // on her phone zoomed in so her avatar sits exactly where the globe was, and pulls out
 function orbFlood(u) {
-  // the dark room fades to the header's white behind her face (no shape, no edge): quick ease-in-out over the last 0.4 s
-  const o = $('orb'); let f = $('flood3'); if (!f) { o.insertAdjacentHTML('beforebegin', '<div class="a" id="flood3" style="left:-10%;top:-10%;width:120%;height:120%;background:#F8F6F0"></div>'); f = $('flood3'); }
-  const k = clamp((u - 0.78)/0.4, 0, 1), e = k*k*(3 - 2*k);
-  Object.assign(f.style, {display: k > 0 ? 'block' : 'none', opacity: e});
+  // the green room brightens to the phone's white behind her face: it lifts through lighter greens to pure white
+  // (never through black or grey), slowly, with an ease in and out over the last 0.7 s of the shot
+  const o = $('orb'); let f = $('flood3'); if (!f) { o.insertAdjacentHTML('beforebegin', '<div class="a" id="flood3" style="left:-10%;top:-10%;width:120%;height:120%"></div>'); f = $('flood3'); }
+  const k = clamp((u - 0.5)/0.7, 0, 1), e = k*k*(3 - 2*k);
+  const stops = [[4, 21, 5], [22, 92, 34], [120, 196, 140], [214, 240, 219], [255, 255, 255]], x = e*(stops.length - 1), i = Math.min(stops.length - 2, Math.floor(x)), q = x - i;
+  const c = stops[i].map((v, j) => Math.round(v + (stops[i + 1][j] - v)*q));
+  Object.assign(f.style, {display: k > 0 ? 'block' : 'none', opacity: 1, background: `rgb(${c})`});
 }
 // scale a camera layer about the frame centre, on top of whatever the shot set this frame
 const zoomAbout = (el, z) => { el.style.transform = `translate(${CX}px,${CY}px) scale(${z}) translate(${-CX}px,${-CY}px) ` + (el.style.transform || ''); };
@@ -1119,7 +1124,7 @@ if (NIGHT) document.head.insertAdjacentHTML('beforeend', `<style>
 .sh{background:#041505 !important}
 #s9b{background:#051F04 !important}
 #s6,#s7,#s8,#s9,#s10,#s11,#s12,#s13,#s14,#s15,#s16,#s17,#s18,#s19{background:#061109 !important}
-#s3,#s14,#s20{background:#010603 !important}
+#s14,#s20{background:#010603 !important}
 /* type on the void: soft white display, brand-green support, a faint green bloom on display type only */
 #t1,#n9b,.pcap,#tx6,#tx10,#tx15,#cap15,#tx17,#tl19,#tr19,#pl13{color:#EAF6EC !important;text-shadow:0 0 ${18*K/2.6}px rgba(65,174,91,.35)}
 #l9b{color:#6FD08A !important}
