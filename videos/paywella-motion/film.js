@@ -1046,12 +1046,14 @@ function jarShot(u) {
   pcap($('jrcap'), 'Little by little, it stays.', u, 0.1, 150, CY - 40, 72);
 }
 // Part A tells the story on her phone (the guilt); Part B shows PayWella in the reverse-engineered reference UI.
+// scale a camera layer about the frame centre, on top of whatever the shot set this frame
+const zoomAbout = (el, z) => { el.style.transform = `translate(${CX}px,${CY}px) scale(${z}) translate(${-CX}px,${-CY}px) ` + (el.style.transform || ''); };
 const SEGS = [
   // ---- Part A: the story (WhatsApp, the pain, the guilt)
   [NIGHT ? 3.0 : 1.8, u => { X.r1 = u; run(u, 0, 1.47, NIGHT ? 3.0 : 1.8, 1.0); }],                                   // "Mummy," (NIGHT: longer, so the arrow's entrance can be watched)
   [1.2, u => run(u, 2.81, 3.70, 1.2, 3.6)],                                // the orb becomes Tolu
-  [7.2, u => phoneThread(u*5.0/7.2, false)],                               // her phone: the questions, "We'll see.", read; pull out
-  [1.6, u => run(u, 3.70, 4.31, 1.6, 4.28)],                               // "We'll see." on the giant card
+  [7.2, u => { phoneThread(u*5.0/7.2, false); if (NIGHT) zoomAbout($('camPT'), 1 - 0.06*(Math.exp(2.5*clamp((u - 6.3)/0.9, 0, 1)) - 1)/(Math.exp(2.5) - 1)); }],   // her phone: the questions, "We'll see.", read; pull out (NIGHT: still pulling out at the cut)
+  [1.6, u => { run(u, 3.70, 4.31, 1.6, 4.28); if (NIGHT) zoomAbout($('s4').querySelector('.cam'), 1 + 0.08*Math.exp(-u/0.5)); }],   // "We'll see." on the giant card (NIGHT: carries on the phone's zoom-out at the same speed, ~0.17/s, then settles)
   [1.8, u => run(u, 1.47, 2.81, 1.8, 2.6)],                                // "Every parent has said it."
   [4.6, u => phoneList(u*3.8/4.6)],                                        // her chats: little by little, it goes; Tolu unread
   [2.0, u => run(u, 20.86, 22.14, 2.0, 21.9)],                             // "And on fees day…"
