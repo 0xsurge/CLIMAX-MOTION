@@ -45,8 +45,13 @@ $('orb').innerHTML = orbHTML; $('o4').innerHTML = orbHTML.replace(`${P}girl.jpg"
 const glow = (el, cx, cy, d) => Object.assign(el.style, {left:cx-d+'px', top:cy-d+'px', width:2*d+'px', height:2*d+'px', borderRadius:'50%', background:'radial-gradient(closest-side,rgba(40,60,45,.10),rgba(40,60,45,.035) 60%,rgba(40,60,45,0))'});
 const dart = (el, x, y, w, rot = 0, op = 1, col = G) => { const d = w*0.75; el.style.transform = `translate(${x-60}px,${y-60}px) scale(${d/120})`; el.firstChild.style.transform = `rotate(${rot}deg)`; el.style.opacity = op; const p = el.querySelector('path'); p.style.fill = col; p.style.stroke = col; };
 // typing: the newest character shows in the accent until the next one lands; settles 2 frames after the last
-const typed = (str, n, tEnd, t) => { n = Math.floor(n); const s = str.slice(0, n); if (!s) return ''; if (n >= str.length && t > tEnd + 0.11) return s; return `${s.slice(0,-1)}<span style="color:${G}">${s.slice(-1)}</span>`; };
-const ctyped = (str, n, tEnd, t) => str.slice(0, Math.floor(n)) + (t < tEnd + 0.3 ? `<i style="display:inline-block;width:0.07em;height:1.05em;margin-left:0.06em;vertical-align:-0.18em;background:${G};border-radius:1px"></i>` : '');
+const typed = (str, n, tEnd, t) => NIGHT ? devWords(str, Math.floor(n) + Math.max(0, t - tEnd)*25) : typedRaw(str, n, tEnd, t);
+const typedRaw = (str, n, tEnd, t) => { n = Math.floor(n); const s = str.slice(0, n); if (!s) return ''; if (n >= str.length && t > tEnd + 0.11) return s; return `${s.slice(0,-1)}<span style="color:${G}">${s.slice(-1)}</span>`; };
+const devWords = (str, n) => { let i = 0; return str.split(/(\s+)/).map(w => { const a = i; i += w.length; if (/^\s+$/.test(w)) return w;
+  const dim = clamp((n - a + 10)/5, 0, 1), lit = clamp((n - a)/14, 0, 1), k = lit*lit*(3 - 2*lit), o = 0.16*dim + 0.84*k;
+  return `<span style="opacity:${o.toFixed(3)};text-shadow:0 0 ${(0.35*k).toFixed(2)}em rgba(65,174,91,${(0.45*k).toFixed(3)})">${w}</span>`; }).join(''); };
+const ctyped = (str, n, tEnd, t) => NIGHT && !X.raw ? devWords(str, n + Math.max(0, (t - tEnd))*25) : ctypedRaw(str, n, tEnd, t);
+const ctypedRaw = (str, n, tEnd, t) => str.slice(0, Math.floor(n)) + (t < tEnd + 0.3 ? `<i style="display:inline-block;width:0.07em;height:1.05em;margin-left:0.06em;vertical-align:-0.18em;background:${G};border-radius:1px"></i>` : '');
 const stepChars = (t, times) => times.filter(x => t >= x).length;  // reference types on twos: characters land on frame steps
 const swirl = (el, t) => {
   el.style.background = [[G,0],[BUT,2.1],[DG,4.2],['#9FDCAB',1.1]].map(([c,ph],i)=>{const a=t*2.4+ph, r=24+9*Math.sin(t*1.7+i);
@@ -103,7 +108,7 @@ function well(t) {
       let dmin = 1e9; for (let i = 1; i <= 4; i++) { const dd = (q - RS[i])*sc; if (Math.abs(dd) < Math.abs(dmin)) dmin = dd; }
       if (Math.abs(dmin) < 1.3) { const f = ss(0.3, 1.3, Math.abs(dmin)); c = [lerp(RIM[0], c[0], f), lerp(RIM[1], c[1], f), lerp(RIM[2], c[2], f)]; }
       else if (dmin < -1.3 && dmin > -3.4 && sn > 0.1) { const f = 0.75*(1 - ss(1.3, 3.4, -dmin)); c = [lerp(c[0], 255, f), lerp(c[1], 255, f), lerp(c[2], 255, f)]; }
-      if (NIGHT) { const b = (c[0] + c[1] + c[2])/765, g = Math.pow(1 - b, 0.8); c = [lerp(3, 95, g), lerp(14, 205, g), lerp(6, 115, g)]; }
+      if (NIGHT) { const b = (c[0] + c[1] + c[2])/765, g = Math.pow(1 - b, 0.8); c = [lerp(4, 95, g), lerp(21, 205, g), lerp(5, 115, g)]; }
       px[o] = c[0]; px[o+1] = c[1]; px[o+2] = c[2]; px[o+3] = 255;
     }
   }
@@ -163,8 +168,8 @@ function shot6(t) {
   const bw = 443*K, bx = CX - bw/2, by = (topR + exit)*K, bh = (bot - topR)*K;
   Object.assign($('bar6').style, {left:bx+'px', top:by+'px', width:bw+'px', height:bh+'px'});
   // text types on the reference's rate, 6.28 -> 7.10 (our line is shorter)
-  const msg = 'Yes ma, your order go reach you today.', n = clamp((t - 6.28)/(7.10 - 6.28)*msg.length, 0, msg.length);
-  const tx = $('tx6'); tx.innerHTML = ctyped(msg, n, 7.10, t); Object.assign(tx.style, {left:'46px', top:(bh - 62*K/2 - 22)+'px'});
+  const msg = 'Yes ma, your order will reach you today.', n = clamp((t - 6.28)/(7.10 - 6.28)*msg.length, 0, msg.length);
+  const tx = $('tx6'); tx.innerHTML = ctypedRaw(msg, n, 7.10, t); Object.assign(tx.style, {left:'46px', top:(bh - 62*K/2 - 22)+'px'});
   const sb = $('sb6'); Object.assign(sb.style, {left:(bw - 92 - 36)+'px', top:(bh - 62*K/2 - 46)+'px'});
   // press at 8.56: the button flips colour on alternate frames to 8.83, and the arrowhead fires out to the customer
   const fl = t >= 8.58 && t < 8.86 ? Math.floor((t - 8.58)/0.056) % 2 : 0;
@@ -209,8 +214,8 @@ function shot7(t) {
 // ================= shots 8-10 (10.61-15.94), measured from the reference =================
 const HERQ = 15;   // the square that is her chat (ref [307,276,47,46], left of centre, low)
 // where the evening's money goes: everyone's request gets answered and paid; Tolu's row stays empty
-const ROWS = [['Transport', PAL[2], ['Abeg','Bus fare','Sent ✓','Thanks']], ['Aunty Ngozi', PAL[3], ['Help me','Small','Sent ✓','God bless']],
-              ['Collector', BUT, ['Friday','I go bring','Next week','Sorry']], ['Tolu', '#F2B33D', null]];
+const ROWS = [['Transport', PAL[2], ['Please','Bus fare','Sent ✓','Thanks']], ['Aunty Ngozi', PAL[3], ['Help me','Small','Sent ✓','God bless']],
+              ['Collector', BUT, ['Friday','I will bring it','Next week','Sorry']], ['Tolu', '#F2B33D', null]];
 st.insertAdjacentHTML('beforeend', `
 <div class="sh" id="s8" style="background:#0A2414"><div class="cam" id="cam8">
   ${SQ.map((q,i)=>`<div class="a" id="e${i}" style="border-radius:6px;overflow:hidden">${i===HERQ?`<img src="${P}girl.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 42%">`:''}</div>`).join('')}
@@ -300,13 +305,13 @@ function shot9(t) {
   const tq = 'Total: ?'; $('nt9').textContent = tq.slice(0, Math.floor(clamp((t - 13.6)/0.25*tq.length, 0, tq.length)));
 }
 $('cam10').insertAdjacentHTML('beforeend', `<div class="a" id="ans10" style="inset:0;display:none">
-  <div class="a" id="sq10" style="background:#DDF3E2;border-radius:24px 24px 6px 24px;padding:18px 28px;font-family:I;font-size:40px;color:#0d2a17;white-space:nowrap;transform-origin:100% 100%">${'PayWella, how much I don save?'}</div>
+  <div class="a" id="sq10" style="background:#DDF3E2;border-radius:24px 24px 6px 24px;padding:18px 28px;font-family:I;font-size:40px;color:#0d2a17;white-space:nowrap;transform-origin:100% 100%">${'PayWella, how much have I saved?'}</div>
   <div class="a" id="rr10" style="display:flex;align-items:center;gap:18px;transform-origin:0 50%">
     <div style="width:64px;height:64px;border-radius:50%;background:${G};display:flex;align-items:center;justify-content:center;flex:none"><div class="dart" style="position:relative;transform:scale(.36)">${ARW.replace('<path', '<path fill="#fff" stroke="#fff"')}</div></div>
     <div style="background:#fff;border-radius:24px 24px 24px 6px;box-shadow:0 0 0 1.5px #e6eae6,0 12px 30px rgba(20,40,25,.07);padding:18px 28px;font-family:I;font-size:40px;color:#111;white-space:nowrap" id="rt10"></div></div>
 </div>`);
 // PayWella's answer to her question (inserted after the send): her line becomes a sent bubble, PayWella replies
-const X = {}, ANS = 2.4, ANSQ = 'PayWella, how much I don save?', ANSR = "You've saved every evening this month. Tap to see it all.";
+const X = {}, ANS = 2.4, ANSQ = 'PayWella, how much have I saved?', ANSR = "You've saved every evening this month. Tap to see it all.";
 function answer10(u) {
   const a = $('ans10'); a.style.display = u >= 0 ? 'block' : 'none'; if (u < 0) return;
   const bw = 441*K, bx = CX - bw/2, by = 206*K - 51*K/2;
@@ -316,7 +321,7 @@ function answer10(u) {
   // reply: pops from its avatar on the left, then types
   const rp = spring(u - 0.42, 'default'), rr = $('rr10'), n = clamp((u - 0.55)/0.75*ANSR.length, 0, ANSR.length);
   Object.assign(rr.style, {left:bx + 'px', top:(by - 60*K) + 'px', transform:`scale(${rp})`});
-  $('rt10').innerHTML = ctyped(ANSR, Math.max(1, n), 1.3, u);
+  $('rt10').innerHTML = ctypedRaw(ANSR, Math.max(1, n), 1.3, u);
 }
 st.insertAdjacentHTML('beforeend', `<div class="sh" id="s9b"><div class="cam" id="cam9b"><div class="dart" id="d9b">${ARW}</div>
   <div class="a D" id="n9b" style="font-size:170px;font-weight:600;color:${DG};letter-spacing:-.035em;white-space:nowrap;line-height:1"></div>
@@ -340,8 +345,8 @@ function shot10(t, ansU = -1) {
   const bw = 441*K, bh = 51*K, bx = CX - bw/2, by = 206*K - bh/2;
   Object.assign($('bar10').style, {left:bx+'px', top:by+'px', width:bw+'px', height:bh+'px'});
   Object.assign($('ch10').style, {left:bx + 14*K + 'px', top:by + bh + 9*K + 'px'});
-  const q = 'PayWella, how much I don save?', n = clamp((t - 14.53)/(15.3 - 14.53)*q.length, 0, q.length);
-  $('tx10').innerHTML = ansU >= 0 ? '' : ctyped(q, n, 15.3, t); answer10(ansU);
+  const q = 'PayWella, how much have I saved?', n = clamp((t - 14.53)/(15.3 - 14.53)*q.length, 0, q.length);
+  $('tx10').innerHTML = ansU >= 0 ? '' : ctypedRaw(q, n, 15.3, t); answer10(ansU);
   if (ansU >= 0) pre($('cam10'), 1 + 0.03*eo(ansU, 0, 0.3, 1.2, 0.5), 0, 40*K*eo(ansU, 0.1, 0.15, 0.6, 0.4));
   // pointer from the lower right (15.06) to send (15.39); press 15.5; send flips green on alternate frames to 15.83
   const mv = spring(t - 15.0, 'default'), sbx = bx + bw - 10*K - 13*K, sby = by + bh/2;
@@ -468,7 +473,7 @@ function shot15(t) {
   const gl = 1 - ex(t, 22.2, 0.18);
   Object.assign($('gl15').style, {left:bx + bw*0.55 + 'px', top:by - 6*K + 'px', width:bw*0.5 + 'px', height:bh + 12*K + 'px', background:`linear-gradient(90deg, rgba(249,252,173,0), ${BUT}, ${G})`, opacity:gl});
   const q = "Save ₦1,000 for Tolu's school fees.", n = clamp((t - 22.2)/(23.4 - 22.2)*q.length, 0, q.length);
-  $('tx15').innerHTML = ctyped(q, n, 23.4, t);
+  $('tx15').innerHTML = ctypedRaw(q, n, 23.4, t);
   const fl = t >= 23.61 && t < 23.9 ? 1 - Math.floor((t - 23.61)/0.11) % 2 : 0;
   $('sb15').style.background = fl ? G : DG; $('sb15').style.transform = `scale(${t >= 23.61 && t < 23.7 ? 0.9 : 1})`;
   const d = $('d15'); d.style.transform = `scale(${30*K/120*0.6})`; d.firstChild.style.transform = 'rotate(-90deg)';
@@ -487,8 +492,8 @@ function shot15(t) {
 // the real lockup (mark + wordmark), loaded at runtime as a mask; viewBox 1090 x 443, mark 0-420, word 454-1082 x 110-255
 const LK = A + 'lockup.svg';
 const lockPart = (id, col) => `<div class="a" id="${id}" style="background:${col};-webkit-mask:url(${LK}) 0 0/100% 100% no-repeat;mask:url(${LK}) 0 0/100% 100% no-repeat"></div>`;
-const RING = [['chat','Price?'], ['img','fab1.jpg'], ['rcpt','Saved today'], ['img','girl.jpg'], ['chat','Yes ma'], ['img','table.jpg'], ['rcpt','School fees'], ['img','fab3.jpg'], ['chat','How much I don save?'], ['img','together.jpg']];
-const ROLL = ['Maybe', 'Next month', "We'll see.", 'Later', 'Small small', "We'll see.", 'Maybe', 'Next month', "We'll see.", 'Later', "We'll see.", 'Look.'];
+const RING = [['chat','Price?'], ['img','fab1.jpg'], ['rcpt','Saved today'], ['img','girl.jpg'], ['chat','Yes ma'], ['img','table.jpg'], ['rcpt','School fees'], ['img','fab3.jpg'], ['chat','How much have I saved?'], ['img','together.jpg']];
+const ROLL = ['Maybe', 'Next month', "We'll see.", 'Later', 'Little by little', "We'll see.", 'Maybe', 'Next month', "We'll see.", 'Later', "We'll see.", 'Look.'];
 st.insertAdjacentHTML('beforeend', `
 <img src="${LK}" style="display:none">
 <div class="sh" id="s16"><div class="cam" id="cam16">
@@ -616,23 +621,23 @@ function cap(txt, u, y, col = '#111', size = 30, xc = CX) { const c = $('capG');
 function shot5n(u, mode) {
   const s5 = $('s5'); s5.style.display = 'block'; const cam = s5.firstChild, L = CX - 430, R = CX + 430, win = mode === 'win';
   const b = $('b5'), bb = $('b5b'), r = $('r5'), m = $('m5'), o = $('o5'), sn = $('sn5'), hr = $('hr5');
-  const q1 = 'Mummy, how much we don save?', q2 = 'E go reach my school fees?';
+  const q1 = 'Mummy, how much have we saved?', q2 = 'Will it cover my school fees?';
   const n1 = win ? clamp((u - 0.5)/0.7*q1.length, 0, q1.length) : clamp(7 + u/0.7*(q1.length - 7), 7, q1.length);
-  b.innerHTML = typed(q1, n1, win ? 1.2 : 0.7, u);
+  b.innerHTML = typedRaw(q1, n1, win ? 1.2 : 0.7, u);
   const y1 = CY - 150; Object.assign(b.style, {left:L + 'px', top:y1 + 'px', opacity: win && u < 0.5 ? 0 : 1});
   Object.assign(o.style, {left:L - 106 + 'px', top:y1 + 12 + 'px', opacity: win && u < 0.5 ? 0 : 1});
   const hb = b.offsetHeight + 28;
   // second bubble (ask) / record card (win)
   const t2 = win ? 1.6 : 1.0, s2 = spring(u - t2, 'snappy');
   bb.style.display = win ? 'none' : 'block'; hr.style.display = win ? 'flex' : 'none';
-  if (!win) { bb.innerHTML = u > t2 ? ctyped(q2, clamp((u - t2 - 0.05)/0.7*q2.length, 1, q2.length), t2 + 0.75, u) : '';
+  if (!win) { bb.innerHTML = u > t2 ? ctypedRaw(q2, clamp((u - t2 - 0.05)/0.7*q2.length, 1, q2.length), t2 + 0.75, u) : '';
     Object.assign(bb.style, {left:L + 'px', top:y1 + hb + 'px', transform:`scale(${0.92 + 0.08*s2})`, opacity: u >= t2 ? 1 : 0}); }
   const yR = win ? y1 + hb : y1 + hb + bb.offsetHeight + 28, tR = win ? 1.6 : 1.9, sR = spring(u - tR, 'snappy');
   r.style.width = 'auto'; r.style.height = 'auto';
   if (win) { r.style.background = '#E4F4E8'; r.innerHTML = `<div style="font-weight:600;color:${DG}">Tolu's school fees</div><div style="font-family:I;font-size:32px;color:#3c5a44;margin-top:10px">Saved every evening ✓</div><div style="display:flex;gap:10px;margin-top:16px">${[...Array(10)].map(() => `<i style="width:26px;height:26px;border-radius:50%;background:${G}"></i>`).join('')}</div>`; }
   else { r.style.background = '#E6ECE7';
     r.innerHTML = u < 3.1 ? [0,1,2].map(i => `<i style="display:inline-block;width:16px;height:16px;margin:12px 6px 12px 0;border-radius:50%;background:#8d988f;opacity:${0.35 + 0.65*Math.max(0, Math.sin(u*9 - i*0.9))}"></i>`).join('')
-      : ctyped("We'll see.", clamp((u - 3.1)/0.35*10, 1, 10), 3.45, u); }
+      : ctypedRaw("We'll see.", clamp((u - 3.1)/0.35*10, 1, 10), 3.45, u); }
   const rw = r.offsetWidth, rh = r.offsetHeight;
   Object.assign(r.style, {left:R - 110 - rw + 'px', top:yR + 'px', transformOrigin:'100% 0', transform:`scale(${0.92 + 0.08*sR})`, opacity: u >= tR ? 1 : 0});
   Object.assign(m.style, {left:R - 84 + 'px', top:yR + rh - 84 + 'px', transform:`scale(${sR})`});
@@ -673,9 +678,10 @@ function seek(t, ansU = -1) {
     $('s1').firstChild.style.transform = `translate(${-30*ex(t, 0.5, 0.7)}px,${-8*ex(t, 0.5, 0.7)}px) scale(${zoom})`;
     const txt = 'Mummy,', times = [...txt].map((_, k) => 0.111 + k*0.05), n = stepChars(t, times);
     const el = $('t1'); el.innerHTML = typed(txt, n, times[times.length - 1], t) || '';
-    const tw = n ? el.offsetWidth : 0, mw = 150, gap = n ? 34 : 0;
-    const gx = CX - (mw + gap + tw)/2 + (n ? 0 : 18);                 // recentres as each character lands (no easing: steps, like the ref)
+    const tw = (n || NIGHT) ? el.offsetWidth : 0, mw = 150, gap = (n || NIGHT) ? 34 : 0;
+    const gx = CX - (mw + gap + tw)/2 + ((n || NIGHT) ? 0 : 18);                 // recentres as each character lands (no easing: steps, like the ref)
     dart($('d1'), gx + mw/2, CY + 4, mw, 0);
+    if (NIGHT) coinArrow($('d1'), t*1.2);
     el.style.left = gx + mw + gap + 'px'; el.style.top = CY - 52 + "px";
     const dots = [[0,-1,0.278],[1,0,0.167],[0,1,0.389],[-1,0,0.278]];
     dots.forEach(([a,b,t0],i)=>{ const d=$('x'+i), s=spring(t - t0, 'snappy'); d.style.left=CX+a*420+'px'; d.style.top=CY+b*160+'px'; d.style.transform=`scale(${s})`; d.style.background='radial-gradient(circle at 40% 35%,#fffbe6,#ecd47a 75%)'; d.style.boxShadow='0 2px 6px rgba(60,50,10,.18)'; });
@@ -709,14 +715,14 @@ function seek(t, ansU = -1) {
     $('s5').style.display = 'block';
     const sx = 7*K*ex(t, 4.33, 0.12) + 6*K*ex(t, 4.45, 0.8), sy = -6*K*ex(t, 4.4, 0.7) - 61*K*ex(t, 5.03, 0.12) - 11*K*ex(t, 5.6, 0.5) - 60*K*ei(t, 6.22, 0.06);
     $('s5').firstChild.style.transform = `translate(${sx}px,${sy}px)`;
-    const q = 'Mummy, how much we don save?', n = Math.max(7, clamp(7 + (t - 4.36)/(5.0 - 4.36)*(q.length - 7), 0, q.length));
-    const b = $('b5'), bx = 184*K, by = 186*K - 55; b.innerHTML = typed(q, n, 5.0, t);
+    const q = 'Mummy, how much have we saved?', n = Math.max(7, clamp(7 + (t - 4.36)/(5.0 - 4.36)*(q.length - 7), 0, q.length));
+    const b = $('b5'), bx = 184*K, by = 186*K - 55; b.innerHTML = typedRaw(q, n, 5.0, t);
     Object.assign(b.style, {left:bx+'px', top:by+'px'});
     Object.assign($('o5').style, {left:bx-106+'px', top:by+12+'px'});
     const h5 = X.h5, r = $('r5'), rs = spring(t - 5.111, 'snappy'), rq = 'Ehn… let me check my notebook.';
     // her reply: three typing dots (pulse by time), then the line types while the beat holds
     if (h5 < 0.45) r.innerHTML = [0,1,2].map(i => `<i style="display:inline-block;width:16px;height:16px;margin:40px 6px 0 0;border-radius:50%;background:#8d988f;opacity:${0.35 + 0.65*Math.max(0, Math.sin((t + Math.max(h5, 0))*9 - i*0.9))}"></i>`).join('');
-    else r.innerHTML = ctyped(rq, clamp((h5 - 0.45)/0.6*rq.length, 1, rq.length), 1.05, h5);
+    else r.innerHTML = ctypedRaw(rq, clamp((h5 - 0.45)/0.6*rq.length, 1, rq.length), 1.05, h5);
     $('s5').firstChild.style.transform += ` translate(${-4*K*eo(Math.max(h5, 0), 0, 0.3, 1, 0.5)}px,${-10*K*eo(Math.max(h5, 0), 0, 0.3, 1, 0.5)}px)`; Object.assign(r.style, {left:bx+148*K+'px', top:by+72*K+40+'px', transform:`scale(${0.92+0.08*rs})`, opacity: t >= 5.111 ? 1 : 0});
     const ms = spring(t - 5.16, 'snappy'); Object.assign($('m5').style, {left:bx+148*K+558+22+'px', top:by+72*K+40+28+'px', transform:`scale(${ms})`});
     // the arrow comes to the empty reply, hovers, then droops and falls (falls down while the thread leaves up)
@@ -752,7 +758,7 @@ const phoneCSS = `<style>
 .pav{width:76px;height:76px;border-radius:50%;overflow:hidden;flex:none;background:${G};display:flex;align-items:center;justify-content:center}.pav img{width:100%;height:100%;object-fit:cover}
 .pnm{font-weight:600;font-size:34px;color:#111}.pst{font-size:22px;color:#6c7a70;margin-top:4px}
 .bb{position:absolute;max-width:440px;padding:22px 26px 14px;border-radius:26px;font-size:31px;line-height:1.25;color:#111;box-sizing:border-box}
-.bin{background:#FAF7F0;left:30px;border-top-left-radius:8px;transform-origin:0 100%}.bout{background:#F6F8AC;right:30px;border-top-right-radius:8px;transform-origin:100% 100%}
+.bin{background:#FAF7F0;left:30px;border-top-left-radius:8px;transform-origin:0 100%}.bout{background:#FFFFFF;right:30px;border-top-right-radius:8px;transform-origin:100% 100%}
 .btm{display:block;text-align:right;font-size:18px;color:#6e766f;margin-top:6px}
 .cmp{position:absolute;left:0;right:0;bottom:0;min-height:150px;padding-top:30px !important;background:#F8F6F0;z-index:3;display:flex;align-items:flex-end;gap:18px;padding:0 30px 30px;box-sizing:border-box}
 .cmf{flex:1;min-height:70px;border-radius:36px;border:2px solid #222;padding:14px 26px;box-sizing:border-box;font-size:30px;line-height:1.3;color:#111;white-space:normal;overflow-wrap:anywhere}
@@ -782,14 +788,14 @@ const SEND = `<svg viewBox="0 0 24 24" style="width:34px;height:34px"><path d="M
 const HEART = `<svg viewBox="0 0 24 24" style="width:40px;height:40px;vertical-align:-8px;margin-right:12px"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.3 4.3 2.5h2c.7-1.2 2.1-2.5 4.3-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="${G}"/></svg>`;
 const NAMEHEAD = (img, nm, sub, pos = '50% 42%') => `<div class="phd"><div class="pav">${img ? `<img src="${P}${img}" style="object-position:${pos}">` : `<img src="${A}mark.svg" style="width:62%;height:62%;object-fit:contain">`}</div><div><div class="pnm">${nm}</div><div class="pst">${sub}</div></div></div>`;
 const RECORD = `<div class="card" style="position:relative;left:0;right:0;width:440px"><div style="font-weight:${HIG ? 600 : 700};font-size:28px">Tolu's school fees</div><div style="font-size:24px;opacity:.9;margin-top:6px">Saved every evening ✓</div><div style="display:flex;gap:9px;margin-top:18px">${[...Array(10)].map(() => '<i style="width:24px;height:24px;border-radius:50%;background:#F6F8AC"></i>').join('')}</div></div>`;
-const LROWS = [['collector.jpg', 'Collector', '8:30 PM', 'Ehn, I go bring am next week'], ['her.jpg', 'Aunty Ngozi', '8:12 PM', 'I don send am. God bless'],
-  ['fab2.jpg', 'Bus driver', '7:55 PM', 'Transport don pay'], ['table.jpg', 'Light bill', '7:40 PM', 'Paid'], ['girl.jpg', 'Tolu', '8:41 PM', 'E go reach my school fees?']];
+const LROWS = [['collector.jpg', 'Collector', '8:30 PM', 'I will bring it next week'], ['her.jpg', 'Aunty Ngozi', '8:12 PM', 'I have sent it. God bless'],
+  ['fab2.jpg', 'Bus driver', '7:55 PM', 'Transport paid'], ['table.jpg', 'Light bill', '7:40 PM', 'Paid'], ['girl.jpg', 'Tolu', '8:41 PM', 'Will it cover my school fees?']];
 st.insertAdjacentHTML('beforeend', phoneCSS + `
 <div class="sh" id="sPT"><div class="cam" id="camPT"><div class="phn" id="phPT"><div class="scr">
   ${NAMEHEAD('girl.jpg', 'Tolu', 'online')}
-  <div class="bb bin" id="pt1">Mummy, how much we don save?<span class="btm">8:41 PM</span></div>
-  <div class="bb bin" id="pt2">E go reach my school fees?<span class="btm">8:41 PM</span></div>
-  <div class="bb bout" id="pt3">We'll see.<span class="btm">8:52 PM <span id="ptk"></span></span></div>
+  <div class="bb bin" id="pt1">Mummy, how much have we saved?<span class="btm">8:41 PM</span></div>
+  <div class="bb bin" id="pt2">Will it cover my school fees?<span class="btm">8:41 PM</span></div>
+  <div class="bb bout" id="pt3" style="overflow:hidden"><span id="ptw" style="display:inline-block">We'll see.</span><span id="ptd" style="position:absolute;left:26px;top:22px;display:flex;gap:8px">${[0,1,2].map(()=>'<i style="width:12px;height:12px;border-radius:50%;background:#9aa39c;display:block"></i>').join('')}</span><span class="btm">8:52 PM <span id="ptk"></span></span><i id="ptsw" style="position:absolute;top:0;bottom:0;width:55%;left:0;pointer-events:none;background:linear-gradient(90deg,rgba(65,174,91,0),rgba(65,174,91,.55) 55%,rgba(249,252,173,.95) 80%,rgba(249,252,173,0))"></i></div>
   <div class="bb bout" id="pt4" style="background:transparent;padding:0">${RECORD}</div>
   <div class="bb bin" id="pt5">${HEART}Thank you Mummy<span class="btm">9:02 PM</span></div>
   <div class="cmp"><div style="font-size:44px;color:#333">+</div><div class="cmf" id="ptc"></div><div class="snd" id="pts">${SEND}</div></div>
@@ -826,23 +832,49 @@ function phoneCam(cam, u, px, py, keys) {
   cam.style.transformOrigin = '0 0'; cam.style.transform = `translate(${tx - sx*z}px,${ty - sy*z}px) scale(${z})`;
 }
 const easeOutCrit = x => x <= 0 ? 0 : 1 - (1 + 22*x)*Math.exp(-22*x);   // critically damped: settles in ~0.3 s, never overshoots
-const pop = (el, u, t0, show = true, dy = 40) => { if (HIG) { const s = easeOutCrit(u - t0); Object.assign(el.style, {opacity: show && u >= t0 ? 1 : 0, transform:`translate(0,${(1 - s)*24}px) scale(${0.92 + 0.08*s})`}); return; } const s = spring(u - t0, 'snappy'); Object.assign(el.style, {opacity: show && u >= t0 ? 1 : 0, transform:`translate(0,${(1 - s)*dy}px) scale(${0.6 + 0.4*s})`}); };
+const pop = (el, u, t0, show = true, dy = 40) => { if (HIG) { const s = easeOutCrit(u - t0); Object.assign(el.style, {opacity: show && u >= t0 ? 1 : 0, transform:`translate(0,${(1 - s)*24}px) scale(${0.92 + 0.08*s})`}); return; } const s = spring(u - t0, {k:320, c:23}); Object.assign(el.style, {opacity: show && u >= t0 ? 1 : 0, transform:`translate(0,${(1 - s)*dy}px) scale(${0.6 + 0.4*s})`}); };   // a subtle bounce: ~7% overshoot, settles in ~0.45 s
 const typeIn = (el, str, u, t0, t1) => { el.innerHTML = u < t0 ? '' : ctyped(str, clamp((u - t0)/(t1 - t0)*str.length, 0, str.length), t1, u); };
 function pcap(el, txt, u, t0, x, y, size, col) { el.style.fontSize = size + 'px'; if (col) el.style.color = col; el.style.left = x + 'px'; el.style.top = y + 'px'; typeIn(el, txt, u, t0, t0 + Math.min(0.6, txt.length*0.035)); }
 // the thread on Mummy's phone. ask: her two questions; Mummy starts an answer, deletes it, sends "We'll see."; read.
 // win: next term the same question; Mummy forwards her PayWella record; Tolu: a heart. Both end by pulling out to the whole phone.
+
+function nightRoom(sh, u, side) {
+  if (!NIGHT) return; let b = sh.querySelector('.npool'); if (!b) { sh.insertAdjacentHTML('afterbegin', '<div class="a npool"></div>'); b = sh.querySelector('.npool'); }
+  const d = 1500, x = side > 0 ? W - d*0.35 + 60*Math.sin(u*0.5) : -d*0.65 + 60*Math.sin(u*0.5), y = H*0.62 - d/2 + 40*Math.cos(u*0.4);
+  Object.assign(b.style, {left:x + 'px', top:y + 'px', width:d + 'px', height:d + 'px', borderRadius:'50%', zIndex:0,
+    background:'radial-gradient(closest-side,rgba(31,201,8,1) 0%,rgba(31,201,8,.96) 22%,rgba(30,187,8,.82) 34%,rgba(25,150,9,.58) 46%,rgba(19,109,11,.34) 58%,rgba(12,70,8,.16) 70%,rgba(8,40,7,.06) 82%,rgba(4,21,5,0) 100%)', filter:'blur(60px)'});
+}
+function nightPhone(el, u, ry = -12, rx = 6, rz = -3) {
+  if (!NIGHT) return; const k = ex(u, 0, 0.11), spin = 78*(1 - k);    // edge-on -> settled, exponential like the reference
+  el.style.transformOrigin = '50% 50%'; el.style.transform = `perspective(3200px) rotateY(${ry + spin + 2*Math.sin(u*0.6)}deg) rotateX(${rx + Math.sin(u*0.45)}deg) rotateZ(${rz}deg)`;
+}
+
+// a soft light sweep crosses the phone screen (diagonal band, once per cue, 0.9 s, exponential in-out); the screen glows as it passes
+function nightSweep(ph, u, cues) {
+  if (!NIGHT) return; const scr = ph.querySelector('.scr'); let b = scr.querySelector('.nsw');
+  if (!b) { scr.insertAdjacentHTML('beforeend', '<div class="nsw" style="position:absolute;top:-20%;bottom:-20%;width:70%;left:0;z-index:20;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(190,245,205,.16) 32%,rgba(255,255,255,.55) 50%,rgba(190,245,205,.16) 68%,rgba(255,255,255,0) 100%);box-shadow:none"></div>'); b = scr.querySelector('.nsw'); }
+  const c = cues.find(c => u > c && u < c + 0.9); if (c === undefined) { b.style.opacity = 0; return; }
+  const k = (u - c)/0.9, e = k < 0.5 ? 0.5*Math.pow(2, 20*k - 10) : 1 - 0.5*Math.pow(2, -20*k + 10);
+  Object.assign(b.style, {opacity: 1, transform: `translateX(${-110 + 280*e}%)`});
+}
 function phoneThread(u, win) {
-  $('sPT').style.display = 'block'; const px = win ? 1080 : CX - PHN.w/2, py = 120;
+  $('sPT').style.display = 'block'; nightRoom($('sPT'), u, win ? -1 : 1); nightPhone($('phPT'), u, win ? 12 : -10); nightSweep($('phPT'), u, win ? [0.2, 3.0] : [0.15, 4.05]); const px = win ? 1080 : CX - PHN.w/2, py = 120;
   Object.assign($('phPT').style, {left:px + 'px', top:py + 'px'});
   const p1 = $('pt1'), p2 = $('pt2'), p3 = $('pt3'), p4 = $('pt4'), p5 = $('pt5'), cm = $('ptc');
   p1.style.top = '230px'; p2.style.top = '390px'; p3.style.top = '540px'; p4.style.top = '400px'; p5.style.top = '690px';
   if (!win) {
-    pop(p1, u, 0.05); pop(p2, u, 0.85); pop(p3, u, 3.35); p4.style.opacity = 0; p5.style.opacity = 0;
+    pop(p1, u, 0.05); pop(p2, u, 0.85); pop(p3, u, 3.35);
+    // the gradient line passes across the new bubble and the words appear behind it (0.4 s), then it is gone
+    { const k = clamp((u - 3.5)/0.42, 0, 1), e = k < 0.5 ? 0.5*Math.pow(2, 20*k - 10) : 1 - 0.5*Math.pow(2, -20*k + 10), x = -60 + 175*e;
+      $('ptsw').style.left = x + '%'; $('ptsw').style.opacity = k > 0 && k < 1 ? 1 : 0;
+      $('ptw').style.clipPath = `inset(0 ${clamp(100 - (x + 45), 0, 100)}% 0 0)`;
+      const dots = $('ptd'); dots.style.opacity = u < 3.5 ? 1 : clamp(1 - (u - 3.5)/0.12, 0, 1);
+      [...dots.children].forEach((d, i) => { d.style.transform = `translate(0,${-6*Math.max(0, Math.sin((u - i*0.09)*14))}px)`; }); } p4.style.opacity = 0; p5.style.opacity = 0;
     // she starts typing an honest answer, stops, deletes it, and types the easy one
     const a = 'We never save rea', del = clamp((u - 2.45)/0.3, 0, 1);
-    if (u < 2.45) cm.innerHTML = u < 1.5 ? '<span style="color:#9aa39c">Message</span>' : ctyped(a, clamp((u - 1.5)/0.75*a.length, 0, a.length), 2.25, u);
-    else if (u < 2.8) cm.innerHTML = ctyped(a, a.length*(1 - del), 99, u);
-    else if (u < 3.35) cm.innerHTML = ctyped("We'll see.", clamp((u - 2.85)/0.35*10, 0, 10), 3.2, u);
+    if (u < 2.45) cm.innerHTML = u < 1.5 ? '<span style="color:#9aa39c">Message</span>' : ctypedRaw(a, clamp((u - 1.5)/0.75*a.length, 0, a.length), 2.25, u);
+    else if (u < 2.8) cm.innerHTML = ctypedRaw(a, a.length*(1 - del), 99, u);
+    else if (u < 3.35) cm.innerHTML = ctypedRaw("We'll see.", clamp((u - 2.85)/0.35*10, 0, 10), 3.2, u);
     else cm.innerHTML = '<span style="color:#9aa39c">Message</span>';
     $('pts').style.transform = `scale(${u >= 3.3 && u < 3.42 ? 0.86 : 1})`;
     $('ptk').innerHTML = TK(u > 3.9 ? (HIG ? '#1B74B0' : '#3FA2E0') : (HIG ? '#7d867f' : '#9aa39c'));
@@ -857,19 +889,19 @@ function phoneThread(u, win) {
 }
 // her chats: everyone's request answered and paid, one after another; Tolu's message last, unread
 function phoneList(u) {
-  $('sPL').style.display = 'block'; const px = 1080, py = 40; Object.assign($('phPL').style, {left:px + 'px', top:py + 'px'});
+  $('sPL').style.display = 'block'; nightRoom($('sPL'), u, -1); nightPhone($('phPL'), u, 12); nightSweep($('phPL'), u, [0.1, 2.3]); const px = 1080, py = 40; Object.assign($('phPL').style, {left:px + 'px', top:py + 'px'});
   LROWS.forEach((r, i) => pop($('pl'+i), u, 0.15 + i*0.32, true, 60));
   const b = $('plb'), sb = spring(u - 1.75, 'snappy'); b.style.transform = `scale(${sb})`;
   phoneCam($('camPL'), u, px, py, [[0, 310, 520, 0.95, 1390, CY], [2.3, 310, 710, 1.42, 1380, CY]]);
-  pcap($('plcap'), 'Small small, it goes.', u, 0.3, 150, CY - 40, 72);
+  pcap($('plcap'), 'Little by little, it goes.', u, 0.3, 150, CY - 40, 72);
 }
 // PayWella: say it (her words), see it (the details), approve it (her PIN), saved
 function phonePW(u) {
-  $('sPW').style.display = 'block'; const px = 1080, py = 60; Object.assign($('phPW').style, {left:px + 'px', top:py + 'px'});
+  $('sPW').style.display = 'block'; nightRoom($('sPW'), u, -1); nightPhone($('phPW'), u, 12); nightSweep($('phPW'), u, [0.1, 3.0, 6.2]); const px = 1080, py = 60; Object.assign($('phPW').style, {left:px + 'px', top:py + 'px'});
   const w1 = $('pw1'), w2 = $('pw2'), w3 = $('pw3'), cm = $('pwc'), sheet = $('pwp');
   w1.style.top = '240px'; w2.style.top = '420px';
   const q = "Save ₦1,000 for Tolu's school fees";
-  cm.innerHTML = u < 1.8 ? (u < 0.3 ? '<span style="color:#9aa39c">Message</span>' : ctyped(q, clamp((u - 0.3)/1.2*q.length, 0, q.length), 1.5, u)) : '<span style="color:#9aa39c">Message</span>';
+  cm.innerHTML = u < 1.8 ? (u < 0.3 ? '<span style="color:#9aa39c">Message</span>' : ctypedRaw(q, clamp((u - 0.3)/1.2*q.length, 0, q.length), 1.5, u)) : '<span style="color:#9aa39c">Message</span>';
   $('pws').style.transform = `scale(${u >= 1.7 && u < 1.82 ? 0.86 : 1})`;
   pop(w1, u, 1.8);
   w2.innerHTML = u < 2.85 ? [0,1,2].map(i => `<i style="display:inline-block;width:14px;height:14px;margin:8px 5px 8px 0;border-radius:50%;background:#8d988f;opacity:${0.35 + 0.65*Math.max(0, Math.sin(u*9 - i*0.9))}"></i>`).join('') : 'Of course. Here are the details to check.<span class="btm">8:58 PM</span>';
@@ -892,6 +924,20 @@ function phonePW(u) {
 // ---------- the film: script A ("We'll see"), as segments [duration, render(u)] ----------
 // run(): plays an existing shot's own time span [a, b] at 1/1.2 speed; when the segment is longer, the shot holds at h
 // (its local hold time goes to X[key]) while the whole frame keeps a slow breathing push, so nothing freezes.
+
+// The opening coin of the Monica film, measured frame by frame (videos/reference/monica-ref/STUDY.md §6), applied to our arrow:
+// it flies in from ~6.8x while turning in plane, flips a full turn about the horizontal axis (slow start, speed peak at 0.87 s,
+// then an exponential settle), dips ~2% of the frame at the flip and springs back with a small overshoot, and its glow and
+// brightness rise as it turns to face us.
+function coinArrow(el, r) {
+  const S = 1 + 4.6*Math.exp(-r/0.045) + 1.2*Math.exp(-r/0.22);
+  const rz = -140*Math.exp(-r/0.2), P = gl(r, 0.87, 0.18, 0.28), th = 360*P;
+  const bump = {k:300, c:14}, dy = 0.02*H*(spring(r - 0.72, bump) - spring(r - 0.92, bump));
+  const face = Math.abs(Math.cos(th*Math.PI/180)), lit = clamp(0.35 + 0.65*P, 0, 1)*(0.55 + 0.45*face);
+  el.style.transform += ` translate(0,${dy/(parseFloat(el.style.transform.split('scale(')[1]) || 1)}px) scale(${S})`;
+  el.firstChild.style.transform = `perspective(500px) rotateZ(${rz}deg) rotateX(${th}deg)`;
+  el.style.filter = `brightness(${(0.6 + 0.4*lit).toFixed(3)}) drop-shadow(0 0 ${(10*lit).toFixed(1)}px rgba(111,236,158,${(0.75*lit).toFixed(3)})) drop-shadow(0 0 ${(30*lit).toFixed(1)}px rgba(65,174,91,${(0.45*lit).toFixed(3)}))`;
+}
 function run(u, a, b, dur, h = null, key = null) {
   const span = (b - a)*1.2; let t, hl = -1;
   if (dur <= span || h === null) t = a + (b - a)*u/dur;
@@ -915,7 +961,7 @@ function jarShot(u) {
   const z = z0*(1 + 0.06*eo(u, 0, 1.2, 2.5, 0.5)), fx = 1360, fy = 560;
   cam.style.transformOrigin = '0 0';
   cam.style.transform = `translate(${fx - (fx - px)*z/z0}px,${fy - (fy + 50)*z/z0}px) scale(${z})`;
-  pcap($('jrcap'), 'Small small, it stays.', u, 0.1, 150, CY - 40, 72);
+  pcap($('jrcap'), 'Little by little, it stays.', u, 0.1, 150, CY - 40, 72);
 }
 // Part A tells the story on her phone (the guilt); Part B shows PayWella in the reverse-engineered reference UI.
 const SEGS = [
@@ -925,7 +971,7 @@ const SEGS = [
   [7.2, u => phoneThread(u*5.0/7.2, false)],                               // her phone: the questions, "We'll see.", read; pull out
   [1.6, u => run(u, 3.70, 4.31, 1.6, 4.28)],                               // "We'll see." on the giant card
   [1.8, u => run(u, 1.47, 2.81, 1.8, 2.6)],                                // "Every parent has said it."
-  [4.6, u => phoneList(u*3.8/4.6)],                                        // her chats: small small, it goes; Tolu unread
+  [4.6, u => phoneList(u*3.8/4.6)],                                        // her chats: little by little, it goes; Tolu unread
   [2.0, u => run(u, 20.86, 22.14, 2.0, 21.9)],                             // "And on fees day…"
   [2.4, u => shotST(u, 'You never stopped saving.', 'Nobody kept count.', false, 120, '#111')],
   // ---- the turn
@@ -936,7 +982,7 @@ const SEGS = [
   [2.4, u => run(u, 15.94, 17.89, 2.4)],                                   // the savings page
   [2.0, u => run(u, 17.89, 19.58, 2.0)],                                   // "Every naira, written down."
   [1.6, u => run(u, 19.58, 20.86, 1.6)],                                   // "Counting your days"
-  [1.8, u => jarShot(u)],                                                  // the jar: small small, it stays
+  [1.8, u => jarShot(u)],                                                  // the jar: little by little, it stays
   [1.6, u => run(u, 26.09, 27.41, 1.6)],                                   // the ring: "Your money, in your words."
   [1.6, u => run(u, 27.41, 28.36, 1.6, 28.2)],                             // the roll stops on "Look."
   [2.0, u => shotST(u, 'Never say \u201cwe\u2019ll see\u201d again.', 'Say hi on WhatsApp.', false, 110, '#111')],
@@ -973,17 +1019,22 @@ window.__preload = [ff('GSF', FD + 'GoogleSansFlex.ttf', {weight:'100 1000'}), f
   ...[...st.querySelectorAll('img')].map(i => i.decode().catch(() => 0))];
 if (NIGHT) document.head.insertAdjacentHTML('beforeend', `<style>
 /* ground: PayWella's deep green pushed to near black, lit from the middle (a light pool, not a leak) */
-.sh{background:radial-gradient(70% 80% at 50% 52%,#0B2E14 0%,#05170A 48%,#010603 100%) !important}
+/* ground: flat, one solid colour per part, exactly as measured on the reference (no vignette, so no visible rings) */
+.sh{background:#041505 !important}
+#s9b{background:#051F04 !important}
+#s6,#s7,#s8,#s9,#s10,#s11,#s12,#s13,#s14,#s15,#s16,#s17,#s18,#s19{background:#061109 !important}
 #s3,#s14,#s20{background:#010603 !important}
 /* type on the void: soft white display, brand-green support, a faint green bloom on display type only */
 #t1,#n9b,.pcap,#tx6,#tx10,#tx15,#cap15,#tx17,#tl19,#tr19,#pl13{color:#EAF6EC !important;text-shadow:0 0 ${18*K/2.6}px rgba(65,174,91,.35)}
 #l9b{color:#6FD08A !important}
 #t2,#cap12{color:#EAF6EC !important}
-#wash12{background:linear-gradient(90deg,rgba(5,23,10,0),rgba(5,23,10,.96) 25%,#05170A) !important}
+#wash12{background:linear-gradient(90deg,rgba(6,17,9,0),rgba(6,17,9,.96) 25%,#061109) !important}
 #lw16{background:#EAF6EC !important}
-#dh16{background:#0B2E14 !important}
+#dh16{background:#061109 !important}
 #tx6,#pill7,#tx10{color:#111 !important;text-shadow:none}
 /* phones sit in a green light pool */
-.phn{box-shadow:0 0 0 2px #1d3a24,0 80px 200px rgba(65,174,91,.28),0 0 360px rgba(65,174,91,.18) !important}
+/* the phone reads as a phone on the dark ground: a thin graphite edge, a lit metal rim (measured #6C726E on the reference), the black bezel inside, and the island */
+.phn{box-shadow:0 0 0 3px #1b1d1c,0 0 0 9px #6C726E,0 0 0 11px #3F4140,0 0 0 12px rgba(255,255,255,.12) !important}
+.phn .scr::after{content:'';position:absolute;left:50%;top:22px;width:190px;height:54px;margin-left:-95px;border-radius:30px;background:#050505;z-index:30}
 </style>`);
 })();
