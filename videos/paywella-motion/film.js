@@ -29,7 +29,7 @@ st.innerHTML = `<style>
 .D{font-family:GSF,I;font-optical-sizing:auto}
 .orb{border-radius:50%;overflow:hidden;-webkit-mask:radial-gradient(closest-side,#000 90%,transparent 100%)}
 </style>
-<div class="sh" id="s1"><div class="cam"><div class="a D" id="t1" style="font-size:104px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;line-height:1"></div><div class="dart" id="d1">${ARW}</div>${[0,1,2,3].map(i=>`<i class="dot" id="x${i}"></i>`).join('')}</div></div>
+<div class="sh" id="s1"><div class="cam"><div class="a D" id="t1" style="font-size:104px;font-weight:400;letter-spacing:-.02em;white-space:nowrap;line-height:1"></div><div class="dart" id="d1">${ARW}</div>${[0,1,2,3].map(i=>`<i class="dot" id="x${i}"></i>`).join('')}</div></div>
 <div class="sh" id="s2"><canvas id="cv" width="${Math.round(W*DPR)}" height="${Math.round(H*DPR)}" class="a" style="left:0;top:0;width:${W}px;height:${H}px"></canvas><div class="a" id="o2" style="inset:0"></div></div>
 <div class="sh" id="s3"><div class="cam"><div class="a" id="g3"></div><div class="a orb" id="orb"></div></div></div>
 <div class="sh" id="s4"><div class="cam"><div class="a" id="g4"></div><div class="a orb" id="o4"></div><div class="a" id="card4" style="background:#fff;border-radius:22px;box-shadow:0 0 0 1.5px #ececec,0 24px 60px rgba(20,40,25,.07)"><div class="a D" id="t4" style="font-size:308px;font-weight:400;letter-spacing:-.035em;white-space:nowrap;line-height:1"></div></div><div class="dart" id="d4">${ARW}</div></div></div>
@@ -677,7 +677,7 @@ function seek(t, ansU = -1) {
     $('s1').style.display = 'block';
     // NIGHT: as the arrow starts its flip the whole frame eases into a slow zoom that keeps accelerating (exponential ease-in)
     // into the cut, so it flows straight into the globe growing with Tolu's face in the next shot
-    const r1 = X.r1 ?? t*1.2, pz = clamp((r1 - 1.1)/1.9, 0, 1), nz = NIGHT ? 0.2*(Math.exp(3.2*pz) - 1)/(Math.exp(3.2) - 1) : 0;
+    const r1 = X.r1 ?? t*1.2, pz = clamp((r1 - 0.95)/1.25, 0, 1), nz = NIGHT ? 0.2*(Math.exp(3.2*pz) - 1)/(Math.exp(3.2) - 1) : 0;
     const zoom = 1 + 0.03*ex(t, 0.45, 0.9) + nz + 0.196*ei(t, 1.444, 0.13);   // ref keeps spreading slowly through the hold
     $('s1').firstChild.style.transform = `translate(${-30*ex(t, 0.5, 0.7)}px,${-8*ex(t, 0.5, 0.7)}px) scale(${zoom})`;
     const txt = 'Mummy,', times = [...txt].map((_, k) => 0.111 + k*0.05), n = stepChars(t, times);
@@ -981,8 +981,8 @@ function phonePW(u) {
 function coinArrow(el, r) {
   // fly-in: from 4.5x, decelerating (exponential ease-out over ~1.2 s) so the eye can follow it, then a small hop as it lands
   const fin = 1 - Math.exp(-r/0.32), S = 1 + 3.5*(1 - fin) + 0.06*(spring(r - 0.95, {k:260, c:13}) - spring(r - 1.1, {k:260, c:13}));
-  const rz = -140*(1 - fin), P = gl(r, 1.9, 0.24, 0.34), th = 360*P;
-  const bump = {k:300, c:14}, dy = 0.02*H*(spring(r - 1.72, bump) - spring(r - 1.95, bump));
+  const rz = -140*(1 - fin), P = gl(r, 1.6, 0.22, 0.3), th = 360*P;
+  const bump = {k:300, c:14}, dy = 0.02*H*(spring(r - 1.42, bump) - spring(r - 1.65, bump));
   const face = Math.abs(Math.cos(th*Math.PI/180)), lit = clamp(0.45 + 0.55*clamp(r/1.2, 0, 1), 0, 1)*(0.5 + 0.5*face);
   el.style.transform += ` translate(0,${dy/(parseFloat(el.style.transform.split('scale(')[1]) || 1)}px) scale(${S})`;
   el.firstChild.style.transform = `perspective(500px) rotateZ(${rz}deg) rotateX(${th}deg)`;
@@ -1050,9 +1050,9 @@ function jarShot(u) {
 const zoomAbout = (el, z) => { el.style.transform = `translate(${CX}px,${CY}px) scale(${z}) translate(${-CX}px,${-CY}px) ` + (el.style.transform || ''); };
 const SEGS = [
   // ---- Part A: the story (WhatsApp, the pain, the guilt)
-  [NIGHT ? 3.0 : 1.8, u => { X.r1 = u; run(u, 0, 1.47, NIGHT ? 3.0 : 1.8, 1.0); }],                                   // "Mummy," (NIGHT: longer, so the arrow's entrance can be watched)
+  [NIGHT ? 2.2 : 1.8, u => { X.r1 = u; run(u, 0, 1.47, NIGHT ? 2.2 : 1.8, 1.0); }],                                   // "Mummy," (NIGHT: longer, so the arrow's entrance can be watched)
   [1.2, u => run(u, 2.81, 3.70, 1.2, 3.6)],                                // the orb becomes Tolu
-  [7.2, u => { phoneThread(u*5.0/7.2, false); if (NIGHT) zoomAbout($('camPT'), 1 - 0.06*(Math.exp(2.5*clamp((u - 6.3)/0.9, 0, 1)) - 1)/(Math.exp(2.5) - 1)); }],   // her phone: the questions, "We'll see.", read; pull out (NIGHT: still pulling out at the cut)
+  [NIGHT ? 6.15 : 7.2, u => { phoneThread(u*5.0/7.2, false); if (NIGHT) zoomAbout($('camPT'), 1 - 0.08*(Math.exp(2.5*clamp((u - 5.6)/0.55, 0, 1)) - 1)/(Math.exp(2.5) - 1)); }],   // her phone: the questions, "We'll see.", read; pull out (NIGHT: still pulling out at the cut)
   [1.6, u => { run(u, 3.70, 4.31, 1.6, 4.28); if (NIGHT) zoomAbout($('s4').querySelector('.cam'), 1 + 0.08*Math.exp(-u/0.5)); }],   // "We'll see." on the giant card (NIGHT: carries on the phone's zoom-out at the same speed, ~0.17/s, then settles)
   [1.8, u => run(u, 1.47, 2.81, 1.8, 2.6)],                                // "Every parent has said it."
   [4.6, u => phoneList(u*3.8/4.6)],                                        // her chats: little by little, it goes; Tolu unread
