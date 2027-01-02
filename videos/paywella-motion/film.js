@@ -675,7 +675,10 @@ function seek(t, ansU = -1) {
     // ---- shot 1: mark alone at centre; dots pop right (0.17), left+top (0.28), bottom (0.39); text types on twos
     // 0.11-0.56 while the group re-centres in steps; hold; from 1.0 s an accelerating zoom to x1.2 into the cut.
     $('s1').style.display = 'block';
-    const zoom = 1 + 0.03*ex(t, 0.45, 0.9) + 0.196*ei(t, 1.444, 0.13);   // ref keeps spreading slowly through the hold
+    // NIGHT: as the arrow starts its flip the whole frame eases into a slow zoom that keeps accelerating (exponential ease-in)
+    // into the cut, so it flows straight into the globe growing with Tolu's face in the next shot
+    const r1 = X.r1 ?? t*1.2, pz = clamp((r1 - 1.1)/1.9, 0, 1), nz = NIGHT ? 0.2*(Math.exp(3.2*pz) - 1)/(Math.exp(3.2) - 1) : 0;
+    const zoom = 1 + 0.03*ex(t, 0.45, 0.9) + nz + 0.196*ei(t, 1.444, 0.13);   // ref keeps spreading slowly through the hold
     $('s1').firstChild.style.transform = `translate(${-30*ex(t, 0.5, 0.7)}px,${-8*ex(t, 0.5, 0.7)}px) scale(${zoom})`;
     const txt = 'Mummy,', times = [...txt].map((_, k) => 0.111 + k*0.05), n = stepChars(t, times);
     const el = $('t1'); el.innerHTML = typed(txt, n, times[times.length - 1], t) || '';
