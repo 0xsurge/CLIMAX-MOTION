@@ -1027,7 +1027,7 @@ window.seek = T => {
   st.querySelectorAll('.sh').forEach(e => { if (e.style.display === 'block') { e.style.transformOrigin = '50% 50%'; e.style.transform = `translate(${dx}px,${dy}px) scale(1.012) ` + e.style.transform; } });
 };
 const ff = (name, url, desc) => new FontFace(name, `url(${url})`, desc).load().then(f => document.fonts.add(f)).catch(() => 0);
-window.__preload = [ff('GSF', FD + 'GoogleSansFlex.ttf', {weight:'100 1000'}), ff('I', A + 'Inter-0.ttf', {weight:'400'}), ff('I', A + 'Inter-1.ttf', {weight:'600 700'}), ff('CV', A + 'Caveat-0.ttf'),
+window.__preload = [ff('GSF', A + 'Inter-0.ttf', {weight:'100 549'}), ff('GSF', A + 'Inter-1.ttf', {weight:'550 749'}), ff('GSF', A + 'Inter-2.ttf', {weight:'750 1000'})   /* display face is Inter: it carries ₦ and every Yoruba, Igbo and Hausa letter (Google Sans Flex has no ₦) */, ff('I', A + 'Inter-0.ttf', {weight:'400'}), ff('I', A + 'Inter-1.ttf', {weight:'600 700'}), ff('CV', A + 'Caveat-0.ttf'),
   ...[...st.querySelectorAll('img')].map(i => i.decode().catch(() => 0))];
 if (NIGHT) document.head.insertAdjacentHTML('beforeend', `<style>
 /* ground: PayWella's deep green pushed to near black, lit from the middle (a light pool, not a leak) */
@@ -1044,7 +1044,7 @@ if (NIGHT) document.head.insertAdjacentHTML('beforeend', `<style>
 #wash12{background:linear-gradient(90deg,rgba(6,17,9,0),rgba(6,17,9,.96) 25%,#061109) !important}
 #lw16{background:#EAF6EC !important}
 #dh16{background:#061109 !important}
-#tx6,#pill7,#tx10{color:#111 !important;text-shadow:none}
+#tx6,#pill7,#tx10,#tx15{color:#111 !important;text-shadow:none}
 /* phones sit in a green light pool */
 /* the phone reads as a phone on the dark ground: a thin graphite edge, a lit metal rim (measured #6C726E on the reference), the black bezel inside, and the island */
 .phn{box-shadow:0 0 0 3px #1b1d1c,0 0 0 9px #6C726E,0 0 0 11px #3F4140,0 0 0 12px rgba(255,255,255,.12) !important}
