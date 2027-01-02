@@ -15,7 +15,8 @@ const gl = (t, tp, ti, ts, s = 0.3) => { const c = (1 - s)/ti + s/ts, ao = 1/(1 
 const mv = (t, tp, tau, s = 0.3) => gl(t, tp, tau, Math.max(0.24, tau*3), s);
 const eo = (t, tc, tf, ts, s = 0.4) => t < tc ? 0 : (1 - s)*(1 - Math.exp(-(t - tc)/tf)) + s*(1 - Math.exp(-(t - tc)/ts));   // ease-out with the reference's slow tail
 const pre = (el, s, tx, ty, ox = W/2, oy = H/2) => { el.style.transform = `translate(${(1 - s)*(W/2 - ox) + tx}px,${(1 - s)*(H/2 - oy) + ty}px) scale(${s}) ` + el.style.transform; };   // measured reference camera layered over a shot
-const ARW = `<svg viewBox="0 0 120 120"><path d="M112 60L10 22L40 60L10 98Z" stroke-width="5" stroke-linejoin="round"/></svg>`;   // bare arrowhead: no shaft, no circle
+const ARW = NIGHT ? `<svg viewBox="0 0 120 120" style="overflow:visible"><path d="M116 60L4 8L30 60L4 112Z" stroke-width="9" stroke-linejoin="round"/></svg>`   // NIGHT: a broader, fuller arrowhead (the user asked for it fatter)
+  : `<svg viewBox="0 0 120 120"><path d="M112 60L10 22L40 60L10 98Z" stroke-width="5" stroke-linejoin="round"/></svg>`;   // bare arrowhead: no shaft, no circle
 const DPR = window.devicePixelRatio || 1, PW = Math.round(W*DPR), PH = Math.round(H*DPR);   // ring canvas drawn at device resolution (sharp at --scale=2)
 const st = document.getElementById('stage');
 st.innerHTML = `<style>
@@ -681,7 +682,7 @@ function seek(t, ansU = -1) {
     const tw = (n || NIGHT) ? el.offsetWidth : 0, mw = 150, gap = (n || NIGHT) ? 34 : 0;
     const gx = CX - (mw + gap + tw)/2 + ((n || NIGHT) ? 0 : 18);                 // recentres as each character lands (no easing: steps, like the ref)
     dart($('d1'), gx + mw/2, CY + 4, mw, 0);
-    if (NIGHT) coinArrow($('d1'), t*1.2);
+    if (NIGHT) coinArrow($('d1'), X.r1 ?? t*1.2);
     el.style.left = gx + mw + gap + 'px'; el.style.top = CY - 52 + "px";
     const dots = [[0,-1,0.278],[1,0,0.167],[0,1,0.389],[-1,0,0.278]];
     dots.forEach(([a,b,t0],i)=>{ const d=$('x'+i), s=spring(t - t0, 'snappy'); d.style.left=CX+a*420+'px'; d.style.top=CY+b*160+'px'; d.style.transform=`scale(${s})`; d.style.background='radial-gradient(circle at 40% 35%,#fffbe6,#ecd47a 75%)'; d.style.boxShadow='0 2px 6px rgba(60,50,10,.18)'; });
@@ -930,13 +931,15 @@ function phonePW(u) {
 // then an exponential settle), dips ~2% of the frame at the flip and springs back with a small overshoot, and its glow and
 // brightness rise as it turns to face us.
 function coinArrow(el, r) {
-  const S = 1 + 4.6*Math.exp(-r/0.045) + 1.2*Math.exp(-r/0.22);
-  const rz = -140*Math.exp(-r/0.2), P = gl(r, 0.87, 0.18, 0.28), th = 360*P;
-  const bump = {k:300, c:14}, dy = 0.02*H*(spring(r - 0.72, bump) - spring(r - 0.92, bump));
-  const face = Math.abs(Math.cos(th*Math.PI/180)), lit = clamp(0.35 + 0.65*P, 0, 1)*(0.55 + 0.45*face);
+  // fly-in: from 4.5x, decelerating (exponential ease-out over ~1.2 s) so the eye can follow it, then a small hop as it lands
+  const fin = 1 - Math.exp(-r/0.32), S = 1 + 3.5*(1 - fin) + 0.06*(spring(r - 0.95, {k:260, c:13}) - spring(r - 1.1, {k:260, c:13}));
+  const rz = -140*(1 - fin), P = gl(r, 1.9, 0.24, 0.34), th = 360*P;
+  const bump = {k:300, c:14}, dy = 0.02*H*(spring(r - 1.72, bump) - spring(r - 1.95, bump));
+  const face = Math.abs(Math.cos(th*Math.PI/180)), lit = clamp(0.45 + 0.55*clamp(r/1.2, 0, 1), 0, 1)*(0.5 + 0.5*face);
   el.style.transform += ` translate(0,${dy/(parseFloat(el.style.transform.split('scale(')[1]) || 1)}px) scale(${S})`;
   el.firstChild.style.transform = `perspective(500px) rotateZ(${rz}deg) rotateX(${th}deg)`;
-  el.style.filter = `brightness(${(0.6 + 0.4*lit).toFixed(3)}) drop-shadow(0 0 ${(10*lit).toFixed(1)}px rgba(111,236,158,${(0.75*lit).toFixed(3)})) drop-shadow(0 0 ${(30*lit).toFixed(1)}px rgba(65,174,91,${(0.45*lit).toFixed(3)}))`;
+  // the coin's light: a bright rim (#6FEC9E), a halo ~0.6 of its size, and a wide soft bloom, all rising as it faces us
+  el.style.filter = `brightness(${(0.7 + 0.45*lit).toFixed(3)}) drop-shadow(0 0 ${(3*lit).toFixed(1)}px rgba(111,236,158,${lit.toFixed(3)})) drop-shadow(0 0 ${(22*lit).toFixed(1)}px rgba(80,220,130,${(0.95*lit).toFixed(3)})) drop-shadow(0 0 ${(64*lit).toFixed(1)}px rgba(65,174,91,${(0.6*lit).toFixed(3)}))`;
 }
 
 // NIGHT end card: the brand statement in the dark-green room (no photo, no sticky note); the arrow lands beside the name,
@@ -975,7 +978,7 @@ function jarShot(u) {
 // Part A tells the story on her phone (the guilt); Part B shows PayWella in the reverse-engineered reference UI.
 const SEGS = [
   // ---- Part A: the story (WhatsApp, the pain, the guilt)
-  [1.8, u => run(u, 0, 1.47, 1.8, 1.0)],                                   // "Mummy,"
+  [NIGHT ? 3.0 : 1.8, u => { X.r1 = u; run(u, 0, 1.47, NIGHT ? 3.0 : 1.8, 1.0); }],                                   // "Mummy," (NIGHT: longer, so the arrow's entrance can be watched)
   [1.2, u => run(u, 2.81, 3.70, 1.2, 3.6)],                                // the orb becomes Tolu
   [7.2, u => phoneThread(u*5.0/7.2, false)],                               // her phone: the questions, "We'll see.", read; pull out
   [1.6, u => run(u, 3.70, 4.31, 1.6, 4.28)],                               // "We'll see." on the giant card
@@ -1036,6 +1039,7 @@ if (NIGHT) document.head.insertAdjacentHTML('beforeend', `<style>
 /* type on the void: soft white display, brand-green support, a faint green bloom on display type only */
 #t1,#n9b,.pcap,#tx6,#tx10,#tx15,#cap15,#tx17,#tl19,#tr19,#pl13{color:#EAF6EC !important;text-shadow:0 0 ${18*K/2.6}px rgba(65,174,91,.35)}
 #l9b{color:#6FD08A !important}
+.dart{filter:brightness(1.1) drop-shadow(0 0 3px rgba(111,236,158,.9)) drop-shadow(0 0 14px rgba(80,220,130,.7)) drop-shadow(0 0 40px rgba(65,174,91,.4))}
 #t2,#cap12{color:#EAF6EC !important}
 #wash12{background:linear-gradient(90deg,rgba(6,17,9,0),rgba(6,17,9,.96) 25%,#061109) !important}
 #lw16{background:#EAF6EC !important}
